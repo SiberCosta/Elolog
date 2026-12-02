@@ -20,7 +20,12 @@ ao navegador tal como vem; uma resposta guardada que tenha sido redirecionada é
 const limpa=r=>r&&r.redirected?new Response(r.body,{status:r.status,statusText:r.statusText,headers:r.headers}):r;const ehApp=/\/area-cliente(\.html)?$/.test(url.pathname);
 try{const response=await fetch(event.request);if(response.type==="opaqueredirect")return response;if(!response.ok)throw new Error("Falha ao carregar a página");
 if(ehApp){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(APP,copy))}return response}catch(error){
-return limpa(ehApp?await caches.match(APP,{ignoreSearch:true}):await caches.match(event.request,{ignoreSearch:true}))||limpa(await caches.match(OFFLINE))}})());return}/* v237: ficheiros com «?h=» (pacote da área de cliente) têm o conteúdo no nome; nunca mudam, por isso vêm primeiro da cache do aparelho. */
+return limpa(ehApp?await caches.match(APP,{ignoreSearch:true}):await caches.match(event.request,{ignoreSearch:true}))||limpa(await caches.match(OFFLINE))}})());return}/* v237: ficheiros com «?v=» (estilos e scripts versionados) abrem logo da cache e atualizam-se em segundo plano para a próxima vez;
+   numa versão nova o «?v=» muda, por isso nunca se mostra uma versão antiga de uma publicação nova. */
+if(url.searchParams.has("v")){event.respondWith(caches.open(CACHE).then(async cache=>{const guardado=await cache.match(event.request);
+const rede=fetch(event.request).then(response=>{if(response.ok)cache.put(event.request,response.clone());return response});
+if(guardado){event.waitUntil(rede.catch(()=>{}));return guardado}return rede.catch(()=>caches.match(event.request,{ignoreSearch:true}))}));return}
+/* v237: ficheiros com «?h=» (pacote da área de cliente) têm o conteúdo no nome; nunca mudam, por isso vêm primeiro da cache do aparelho. */
 if(url.searchParams.has("h")){event.respondWith(caches.match(event.request).then(c=>c||fetch(event.request).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE).then(async cache=>{for(const k of await cache.keys())if(new URL(k.url).pathname===url.pathname&&k.url!==event.request.url)await cache.delete(k);await cache.put(event.request,copy)})}return response})));return}
 event.respondWith(fetch(event.request).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy))}return response}
 ).catch(()=>caches.match(event.request,{ignoreSearch:true})))});
