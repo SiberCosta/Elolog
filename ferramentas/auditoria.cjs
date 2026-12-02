@@ -46,8 +46,12 @@ for (const f of [...js, ...lista(RAIZ, [".html"])]) if (/service_role"?\s*[:=]\s
 if (fs.existsSync("ferramentas/app/pacote.mjs")) { const r = require("child_process").spawnSync(process.execPath, ["ferramentas/app/pacote.mjs", "--verificar"], { encoding: "utf8" });
   if (r.status !== 0) p("pacote desatualizado", "app/comum/pacote.js", (r.stderr || r.stdout).trim()) }
 
+// 8) pré-carregamento (<link rel="preload">) igual aos <script> e estilos de cada página
+if (fs.existsSync("ferramentas/site/precarregar.py")) { const r = require("child_process").spawnSync("python3", ["ferramentas/site/precarregar.py", "--verificar"], { encoding: "utf8" });
+  if (r.status !== 0 && !r.error) p("pré-carregamento desatualizado", "*", (r.stdout || r.stderr).trim()) }
+
 // relatório
 const grupos = {}; for (const x of problemas) (grupos[x.tipo] ||= []).push(x);
 console.log(`Auditoria Elolog: ${js.length} ficheiros JS, ${problemas.length} problema(s)`);
 for (const [t, l] of Object.entries(grupos)) { console.log(`\n## ${t} (${l.length})`); l.slice(0, 60).forEach(x => console.log(`- ${x.ficheiro}: ${x.msg}`)); if (l.length > 60) console.log(`… e mais ${l.length - 60}`) }
-process.exitCode = problemas.some(x => ["sintaxe", "script em falta", "cache do service worker", "pacote desatualizado"].includes(x.tipo)) ? 1 : 0;
+process.exitCode = problemas.some(x => ["sintaxe", "script em falta", "cache do service worker", "pacote desatualizado", "pré-carregamento desatualizado"].includes(x.tipo)) ? 1 : 0;

@@ -29,13 +29,17 @@ const hash = crypto.createHash("sha256").update(conteudo).digest("hex").slice(0,
 const pagina = fs.readFileSync(PAGINA, "utf8");
 if (!REF.test(pagina)) { console.error("pagina-3.js não tem a referência ao pacote"); process.exit(1) }
 const novaPagina = pagina.replace(REF, `comum/pacote.js?h=${hash}`);
+/* area-cliente.html pede o pacote logo no início (<link rel="preload">, ver ferramentas/site/precarregar.py): mesmo endereço. */
+const HTML = "app/area-cliente.html", html = fs.readFileSync(HTML, "utf8");
+const novoHtml = html.replace(new RegExp(REF.source, "g"), `comum/pacote.js?h=${hash}`);
 
 if (process.argv.includes("--verificar")) {
   const atual = fs.existsSync(PACOTE) ? fs.readFileSync(PACOTE, "utf8") : "";
-  if (atual !== conteudo || novaPagina !== pagina) { console.error("O pacote da área de cliente está desatualizado: corra  node ferramentas/app/pacote.mjs"); process.exit(1) }
+  if (atual !== conteudo || novaPagina !== pagina || novoHtml !== html) { console.error("O pacote da área de cliente está desatualizado: corra  node ferramentas/app/pacote.mjs"); process.exit(1) }
   console.log(`Pacote atualizado (${ficheiros.length} ficheiros, h=${hash})`);
 } else {
   fs.writeFileSync(PACOTE, conteudo);
   if (novaPagina !== pagina) fs.writeFileSync(PAGINA, novaPagina);
+  if (novoHtml !== html) fs.writeFileSync(HTML, novoHtml);
   console.log(`Pacote gerado: ${ficheiros.length} ficheiros, ${Math.round(conteudo.length / 1024)} KB, h=${hash}`);
 }

@@ -1,5 +1,6 @@
 # Elolog — verificação de cada PR: o pacote da área de cliente (app/comum/pacote.js) tem de corresponder aos ficheiros originais.
-# Se ficar vermelho: corra  node ferramentas/app/pacote.mjs  e junte as alterações ao PR.
+# e cada página tem de pedir logo no início os ficheiros que usa (ferramentas/site/precarregar.py).
+# Se ficar vermelho: corra  node ferramentas/app/pacote.mjs  e  python3 ferramentas/site/precarregar.py  e junte as alterações ao PR.
 name: Verificar PR
 
 on:
@@ -18,3 +19,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: Pacote da área de cliente atualizado
         run: node ferramentas/app/pacote.mjs --verificar
+      - name: Pré-carregamento das páginas atualizado
+        run: python3 ferramentas/site/precarregar.py --verificar
