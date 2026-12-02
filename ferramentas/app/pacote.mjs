@@ -3,8 +3,9 @@
    Antes eram 158 pedidos, um a seguir ao outro (cerca de 7 s a abrir a área de cliente); agora é 1.
    Uso (na raiz do projeto):  node ferramentas/app/pacote.mjs            → gera o pacote e atualiza a referência em pagina-3.js
                               node ferramentas/app/pacote.mjs --verificar → só confirma que o pacote está atualizado (sai com 1 se não)
-   A lista e a ordem estão em ferramentas/app/pacote-lista.txt. O Cloudflare corre este script em cada publicação,
-   por isso o site nunca fica com um pacote desatualizado; a auditoria (ferramentas/auditoria.cjs) avisa se o do repositório estiver. */
+   A lista e a ordem estão em ferramentas/app/pacote-lista.txt. Depois de mudar qualquer ficheiro da lista, corra este script
+   e publique também app/comum/pacote.js e pagina-3.js. Se se esquecer, a verificação dos PR (.github/workflows/verificar.yml)
+   e a auditoria (ferramentas/auditoria.cjs) ficam vermelhas. */
 import fs from "node:fs";
 import crypto from "node:crypto";
 

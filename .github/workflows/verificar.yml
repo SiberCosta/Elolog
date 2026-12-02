@@ -1,0 +1,20 @@
+# Elolog — verificação de cada PR: o pacote da área de cliente (app/comum/pacote.js) tem de corresponder aos ficheiros originais.
+# Se ficar vermelho: corra  node ferramentas/app/pacote.mjs  e junte as alterações ao PR.
+name: Verificar PR
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pacote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pacote da área de cliente atualizado
+        run: node ferramentas/app/pacote.mjs --verificar
