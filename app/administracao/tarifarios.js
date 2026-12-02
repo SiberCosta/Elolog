@@ -3,7 +3,7 @@
    Tudo o que aqui se decide é o que o motor de preços usa (fonte única). Peças em tarifarios-vistas.js, formulários em tarifarios-forms.js. */
 (function(){"use strict";
 const T=()=>window.elologTarifarios,F=()=>window.elologTarifariosForms,V=()=>window.elologTarifariosVistas;
-const ABAS=[["visao","Visão geral","chart"],["gerais","Tarifários gerais ELOLog","tag"],["prestadores","Tarifários dos prestadores","building"],["veiculos","Tarifários de veículos","truck"],
+const ABAS=[["visao","Visão geral","chart"],["gerais","Tarifários gerais ELOLog","tag"],["prestadores","Tarifários dos prestadores","building"],["veiculos","Tarifários de veículos","truck"],["viaturas","Transporte de viaturas","ship"],
   ["comissoes","Comissões","wallet"],["simulador","Simulador de preços","calc"],["historico","Histórico e auditoria","file"]];
 let aba="visao",cache={},filtro={empresa:"",estado:""},busca="";
 const b=(txt,attrs,cl="btn-secondary")=>`<button type="button" class="${cl}" ${attrs}>${txt}</button>`;
@@ -51,6 +51,7 @@ const R={
   comissoes(){const l=cache.comissoes||[];return`<div class="tf-topo"><p>A regra mais específica ganha: prestador, modalidade e rota. Em empate, a promocional e depois a de maior prioridade. «Incluída»: retida ao preço do prestador. «À parte»: o cliente vê uma taxa de serviço.</p>${b("Nova regra de comissão",'data-novo="comissao"',"btn-primary")}</div>
     ${l.length?V().tabela(l.map(c=>V().linhaComissao(c,b("Alterar",`data-editar="comissao" data-id="${c.id}"`))).join("")):V().vazio("Ainda não há regras de comissão","Sem regra, a Elolog não aplica comissão aos preços.","wallet")}`},
   simulador(){return F()?.testarHtml?.(cache.empresas||[])||""},
+  viaturas(){return(window.elologRecomendacaoPesos?.html()||"")+(window.elologTarifasViaturas?.html("admin")||"")},
   historico(){return V().historico(cache.historico||[])}};
 
 async function carregar(){const A=T().API;try{const[tarifas,gerais,comissoes,suplementos,historico,empresas,veiculos]=await Promise.all([A.tarifas(),A.gerais(),A.comissoes(),A.suplementos(),A.historico(),A.empresas(),A.veiculos()]);

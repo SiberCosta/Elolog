@@ -1,0 +1,30 @@
+/* Elolog — propostas comparadas e dados da viatura (modelo híbrido C, v189). Cores do sistema: azul #255575, texto #1a3140. */
+.pc-cartao{display:flex;flex-direction:column;gap:6px;padding-top:14px}
+.pc-cartao.pc-recomendada{border-color:#255575;box-shadow:0 0 0 2px rgba(37,85,117,.18)}
+.pc-selo{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.01em;
+  padding:3px 9px;border-radius:999px;background:#e8f0f5;color:#1d4a66;border:1px solid #c5d6e2}
+.pc-selo.pc-pendente{background:#fff7e6;color:#7a4b00;border-color:#f1d49a}
+.pc-meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:#425563}
+.pc-meta span{display:inline-flex;align-items:center;gap:5px}
+.pc-fiab{font-weight:700;color:#1a3140}.pc-fiab small{font-weight:400;color:#5c6e7b}.pc-fiab.sem{font-weight:400;color:#5c6e7b}
+.pc-lista{font-size:12px;color:#33495a}.pc-lista>span{font-weight:700;display:block;margin-bottom:2px}
+.pc-lista ul{margin:0;padding-left:16px}.pc-lista li{margin:1px 0}
+.pc-exclui>span{color:#8a3b2e}
+.pc-msg{margin:0;font-size:12px;color:#5c6e7b}
+.pc-avisos{margin:0;padding-left:16px;font-size:11.5px;color:#6b5b2e}
+.pc-detalhe,.pc-porque{font-size:12px;color:#33495a;border-top:1px solid #e6edf2;padding-top:6px}
+.pc-detalhe summary,.pc-porque summary{cursor:pointer;font-weight:600;color:#255575;list-style-position:inside;min-height:28px;display:flex;align-items:center}
+.pc-detalhe ul,.pc-porque ul{list-style:none;margin:6px 0 0;padding:0}
+.pc-detalhe li,.pc-porque li{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.pc-porque li small{color:#6b7c88;margin-left:4px}.pc-porque p{margin:6px 0 0;color:#6b7c88;font-size:11.5px}
+.pc-detalhe summary:focus-visible,.pc-porque summary:focus-visible{outline:2px solid #255575;outline-offset:2px;border-radius:4px}
+
+/* dados da viatura */
+.vt-bloco{margin-top:12px;padding:12px;border:1px solid #dbe4ea;border-radius:10px;background:#fbfdfe}
+.vt-grelha{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.vt-anda{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.vt-anda legend{font-weight:600;font-size:13px;margin-bottom:4px;padding:0}
+.vt-anda label{display:flex;align-items:center;gap:6px;font-weight:400;min-height:28px}
+.vt-nota{margin:8px 0 0;font-size:12px;color:#5c6e7b}
+@media (max-width:900px){.vt-grelha{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.vt-grelha{grid-template-columns:1fr}}

@@ -3,7 +3,7 @@
    O prestador cria e gere as suas regras: entram logo em vigor (a Elolog só pode suspender). Os preços vêm sempre do motor no servidor (simular_preco). */
 (function(){"use strict";
 const T=()=>window.elologTarifarios,F=()=>window.elologTarifariosForms,V=()=>window.elologTarifariosVistas;
-const ABAS=[["visao","Visão geral","chart"],["gerais","Tarifários gerais ELOLog","tag"],["prestadores","Tarifários dos prestadores","building"],["veiculos","Tarifários de veículos","truck"],
+const ABAS=[["visao","Visão geral","chart"],["gerais","Tarifários gerais ELOLog","tag"],["prestadores","Tarifários dos prestadores","building"],["veiculos","Tarifários de veículos","truck"],["viaturas","Transporte de viaturas","ship"],
   ["comissoes","Comissões","wallet"],["simulador","Simulador de preços","calc"],["historico","Histórico e auditoria","file"]];
 const MET={"por peso":"peso","por volume":"volume","por quantidade":"unidade","por unidade":"unidade","preço fixo":"fixo","preco fixo":"fixo"};
 const EST={"Ativa":"aprovada","Por aprovar":"pendente","Alterações pedidas":"alteracoes_pedidas","Rejeitada":"rejeitada","Suspensa pela Elolog":"suspensa","Inativa":"inativa","Substituída":"substituida","Rascunho":"rascunho"};
@@ -39,12 +39,13 @@ const R={
   comissoes(){const l=cache.comissoes||[];return`<div class="tf-topo"><p>As comissões Elolog que se aplicam à sua empresa. «Incluída»: é retida ao seu preço. «À parte»: o cliente paga uma taxa de serviço e o seu preço não muda.</p></div>
     ${l.length?V().tabela(l.map(c=>V().linhaComissao(c)).join("")):V().vazio("Sem comissões ativas","Neste momento a Elolog não aplica comissão às suas tarifas.","wallet")}`},
   simulador(){return F()?.testarHtml?.([],{prestador:true})||""},
+  viaturas(){return window.elologTarifasViaturas?.html("prestador")||""},
   historico(){return V().historico(cache.historico||[])}};
 
 function desenhar(){const box=document.getElementById("rcCentro");if(!box)return;const n=minhas().filter(t=>["alteracoes_pedidas","rejeitada"].includes(t.estado)).length;
   box.innerHTML=`${V().caixaBusca(busca)}<div class="fs-filtros tf-abas" role="tablist">${ABAS.map(([k,nome,ic])=>`<button type="button" role="tab" aria-selected="${aba===k}" class="fs-filtro ${aba===k?"on":""} ${k==="visao"&&n?"aviso":""}" data-rc-aba="${k}"><i class="ic ic-${ic}" aria-hidden="true"></i><span>${nome}</span>${k==="visao"&&n?`<b>${n}</b>`:""}</button>`).join("")}</div>
     ${!T().API.online()?'<p class="tf-nota">Demonstração: os tarifários gerais, veículos e comissões são exemplos. As suas tarifas são as que criar aqui.</p>':""}${(cache.avisos||[]).filter(Boolean).length&&aba!=="prestadores"?`<p class="tf-nota">Parte da informação não carregou: ${V().esc(cache.avisos.filter(Boolean)[0])}</p>`:""}
-    <div class="tf-corpo">${!carregado&&!["prestadores","simulador"].includes(aba)?'<p class="tf-nota">A carregar…</p>':R[aba]()}</div>`;
+    <div class="tf-corpo">${!carregado&&!["prestadores","simulador","viaturas"].includes(aba)?'<p class="tf-nota">A carregar…</p>':R[aba]()}</div>`;
   {const t=box.querySelector('.tf-abas [aria-selected="true"]');if(t)t.parentElement.scrollLeft=t.offsetLeft-t.parentElement.offsetLeft-16}
   if(busca)document.getElementById("tfBuscaRes").innerHTML=V().busca(busca,{...cache,tarifas:minhas()})}
 

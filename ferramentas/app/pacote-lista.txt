@@ -26,6 +26,8 @@ comum/registo.js
 comum/registo-pessoal.js
 comum/vazios-textos.js
 comum/painel-vazio.js
+cliente/viatura-campos.js
+cliente/propostas-comparadas.js
 cliente/servidor.js
 cliente/sincronizar.js
 cliente/so-meus.js
@@ -125,6 +127,8 @@ comum/integracoes.js
 comum/limites-anexos.js
 comum/som-notificacoes.js
 administracao/tarifarios.js
+comum/tarifas-viaturas.js
+administracao/recomendacao-pesos.js
 administracao/site-publico.js
 administracao/classificacoes.js
 comum/atualizacoes-plataforma.js

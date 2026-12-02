@@ -1,0 +1,16 @@
+/* Elolog — tarifas de viaturas e pesos da recomendação (modelo híbrido C, v189) */
+.tv-linha small{display:block}
+.tv-antigas{margin-top:10px}
+.tv-dialogo{border:0;border-radius:12px;padding:0;max-width:min(760px,96vw);width:100%;box-shadow:0 20px 50px rgba(15,23,42,.25)}
+.tv-dialogo::backdrop{background:rgba(11,28,41,.45)}
+.tv-form{padding:18px 20px;display:flex;flex-direction:column;gap:10px;max-height:90vh;overflow:auto}
+.tv-form h3{margin:0 0 4px;font-size:18px;color:#1a3140}
+.tv-grelha{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tv-form textarea{width:100%;resize:vertical}
+.tv-erro{margin:0;min-height:1em;color:#a1261b;font-size:13px}
+.tv-botoes{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.rp-caixa{margin-bottom:18px;padding:14px;border:1px solid #dbe4ea;border-radius:10px;background:#fbfdfe}
+.rp-grelha{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.rp-soma{margin:4px 0;font-size:13px;font-weight:700}.rp-soma.ok{color:#087443}.rp-soma.erro{color:#a1261b}
+@media (max-width:760px){.tv-grelha,.rp-grelha{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:460px){.tv-grelha,.rp-grelha{grid-template-columns:1fr}.tv-botoes>button{flex:1}}
