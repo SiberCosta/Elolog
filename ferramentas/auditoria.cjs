@@ -29,7 +29,7 @@ const versoes = {}; for (const f of [...lista(RAIZ, [".html"]), ...js]) for (con
 if (Object.keys(versoes).length > 1) p("versões misturadas", "*", JSON.stringify(versoes));
 
 // 4) tamanho (regra: ficheiros com 200 linhas ou menos; documentação e instaladores SQL não contam)
-for (const f of [...js, ...lista(RAIZ, [".css", ".html"])]) { const n = fs.readFileSync(f, "utf8").split("\n").length; if (n > 201) p("mais de 200 linhas", f, n + " linhas") }
+for (const f of [...js, ...lista(RAIZ, [".css", ".html"])]) { if (f === "app/comum/pacote.js") continue; const n = fs.readFileSync(f, "utf8").split("\n").length; if (n > 201) p("mais de 200 linhas", f, n + " linhas") }
 
 // 5) português do Brasil em textos visíveis (palavras inequívocas; exceções entre «» ou em comentários de código são raras)
 const BR = /\b(usuári[oa]s?|cadastr(o|ar|ado|ados)|celular(es)?|tela(s)? de|equipe|contato(s)?|salvar|deletar|ônibus|planilha|time de|baixar o app|você precisa|fatura(mento)? emitido pelo|caminhão|caminhões|aplicativo)\b/i;
@@ -42,8 +42,16 @@ for (const f of lista(RAIZ, [".html"])) { const s = fs.readFileSync(f, "utf8");
   if (!/name="referrer"/.test(s)) p("segurança", f, "sem meta referrer") }
 for (const f of [...js, ...lista(RAIZ, [".html"])]) if (/service_role"?\s*[:=]\s*["']ey|SUPABASE_SERVICE_ROLE_KEY\s*=\s*["']/.test(fs.readFileSync(f, "utf8"))) p("segurança", f, "possível chave service_role no front-end");
 
+// 7) pacote da área de cliente (app/comum/pacote.js) igual aos ficheiros originais
+if (fs.existsSync("ferramentas/app/pacote.mjs")) { const r = require("child_process").spawnSync(process.execPath, ["ferramentas/app/pacote.mjs", "--verificar"], { encoding: "utf8" });
+  if (r.status !== 0) p("pacote desatualizado", "app/comum/pacote.js", (r.stderr || r.stdout).trim()) }
+
+// 8) pré-carregamento (<link rel="preload">) igual aos <script> e estilos de cada página
+if (fs.existsSync("ferramentas/site/precarregar.py")) { const r = require("child_process").spawnSync("python3", ["ferramentas/site/precarregar.py", "--verificar"], { encoding: "utf8" });
+  if (r.status !== 0 && !r.error) p("pré-carregamento desatualizado", "*", (r.stdout || r.stderr).trim()) }
+
 // relatório
 const grupos = {}; for (const x of problemas) (grupos[x.tipo] ||= []).push(x);
 console.log(`Auditoria Elolog: ${js.length} ficheiros JS, ${problemas.length} problema(s)`);
 for (const [t, l] of Object.entries(grupos)) { console.log(`\n## ${t} (${l.length})`); l.slice(0, 60).forEach(x => console.log(`- ${x.ficheiro}: ${x.msg}`)); if (l.length > 60) console.log(`… e mais ${l.length - 60}`) }
-process.exitCode = problemas.some(x => ["sintaxe", "script em falta", "cache do service worker"].includes(x.tipo)) ? 1 : 0;
+process.exitCode = problemas.some(x => ["sintaxe", "script em falta", "cache do service worker", "pacote desatualizado", "pré-carregamento desatualizado"].includes(x.tipo)) ? 1 : 0;

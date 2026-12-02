@@ -316,3 +316,28 @@ Problemas e ações:
 | 4 | Ninguém é avisado se o site ou o Supabase caírem | **Feito**: `.github/workflows/vigilancia.yml`, de hora a hora; falha ⇒ email do GitHub |
 | 5 | A cópia de segurança diária (`copia-seguranca.yml`) falha todos os dias desde 27 nov.: faltam os segredos `SUPABASE_DB_URL` e `COPIA_SENHA` | **Por fazer pelo dono** (credenciais): GitHub › Settings › Secrets and variables › Actions, ver `COPIAS_DE_SEGURANCA.md` |
 | 6 | As pré-visualizações dos PR falhavam (`wrangler preview` exige o bloco `previews`) | **Corrigido** em `wrangler.jsonc`; as pré-visualizações levam `X-Robots-Tag: noindex` |
+
+## Área de cliente lenta a abrir (2 dez. 2026)
+
+- **Causa**: `pagina-3.js` escrevia 158 `<script>` que o navegador carregava um a seguir ao outro (cada um com uma ida ao servidor). Medido no Chrome: cerca de 7,4 s só em scripts.
+- **Correção**: os 158 ficheiros vão num só `app/comum/pacote.js`, pela mesma ordem (`ferramentas/app/pacote-lista.txt`, gerado com `node ferramentas/app/pacote.mjs`). Sem embrulho, para as funções e variáveis continuarem globais. Verificado antes de juntar: nenhum `"use strict"`, nenhuma função ou `const` repetida, nenhuma referência no carregamento a algo declarado num ficheiro posterior.
+- **Resultado** (Playwright, 40 ms de latência): 9,9 s → 2,6 s. Mesmas 713 funções globais e 755 ids, sem erros novos, mesmos ecrãs em `?acesso=prestador`, `?acesso=administracao` e `?confirmado=1`.
+- **Regra nova**: depois de mudar um ficheiro da lista, correr `node ferramentas/app/pacote.mjs`. A verificação dos PR e a auditoria avisam se faltar.
+- **Endereço `www`**: a regra de redirecionamento `www` → `elolog.pt` foi **desligada**: chocava com o redirecionamento contrário que os navegadores guardaram do GitHub Pages (o ficheiro CNAME estava `www.elolog.pt`) e o site andava às voltas à primeira visita. Os dois endereços servem o site; os canónicos indicam `elolog.pt`.
+
+### Verificação da velocidade de todas as páginas (2 dez. 2026)
+
+Medido com Playwright, 40 ms de latência e 2,5 MB/s (tempo até a página estar carregada; «ondas» = pedidos que só começam quando o anterior acaba).
+
+| Página | Antes | Depois | Ondas antes → depois |
+|---|---|---|---|
+| Início | 0,94 s | 0,80 s | 2 → 1 |
+| Simulador | 0,72 s | 0,58 s | 2 → 1 |
+| Legal e 3 guias | 0,95–0,97 s | 0,50–0,52 s | 10 → 1 |
+| Seguimento / Validar | 0,17 s | 0,13–0,17 s | 1–2 → 1 |
+| Área de cliente (cliente, prestador, consola) | 9,9 s (sem pacote) / 2,6 s | 1,9–2,0 s | 15 → 1 |
+
+- **Causa das ondas**: scripts normais no fim das páginas (e estilos depois de um script) só eram pedidos quando o anterior acabava.
+- **Correção**: `ferramentas/site/precarregar.py` põe no `<head>` um `<link rel="preload">` para cada um; a ordem de execução não muda.
+- **Verificado**: mesmo texto, mesmos ids, mesmas funções globais e mesmas folhas de estilo; capturas de ecrã idênticas (0,0 % de diferença com animações paradas) em início, simulador, legal, validar e área de cliente; nenhum aviso novo na consola.
+- **Regra**: depois de juntar ou tirar um `<script>`/estilo de uma página, correr `python3 ferramentas/site/precarregar.py`. A verificação dos PR e a auditoria avisam se faltar.

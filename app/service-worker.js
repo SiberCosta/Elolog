@@ -1,4 +1,4 @@
-const CACHE="elolog-operator-pwa-v236";const APP="area-cliente.html";const OFFLINE="offline.html";const SHELL=[APP,OFFLINE,"manifest.webmanifest","../partilhado/estilos/layout.css","../partilhado/scripts/dados-demo.js","comum/base-2.css","comum/base-3.css","comum/base-4.css","comum/pagina-1.js","comum/pagina-2.js","comum/pagina-3.js","comum/pagina-4.js","comum/pagina-5.js","../partilhado/fontes/WorkSans-Regular.woff","../partilhado/fontes/WorkSans-Bold.woff",
+const CACHE="elolog-operator-pwa-v237";const APP="area-cliente.html";const OFFLINE="offline.html";const SHELL=[APP,OFFLINE,"manifest.webmanifest","../partilhado/estilos/layout.css","../partilhado/scripts/dados-demo.js","comum/base-2.css","comum/base-3.css","comum/base-4.css","comum/pagina-1.js","comum/pagina-2.js","comum/pagina-3.js","comum/pagina-4.js","comum/pagina-5.js","../partilhado/fontes/WorkSans-Regular.woff","../partilhado/fontes/WorkSans-Bold.woff",
 "../partilhado/estilos/profissional.css","../partilhado/estilos/acabamento.css","../partilhado/estilos/identidade.css","cliente/painel.css","comum/paineis.css","comum/avisos.js","comum/base-1.css",
 "administracao/painel.css","cliente/fluxo.css","prestador/fila.css","comum/painel.css","prestador/estilos.css",
 "comum/estado.js","comum/login.js","prestador/encomendas.js",
@@ -20,5 +20,12 @@ ao navegador tal como vem; uma resposta guardada que tenha sido redirecionada é
 const limpa=r=>r&&r.redirected?new Response(r.body,{status:r.status,statusText:r.statusText,headers:r.headers}):r;const ehApp=/\/area-cliente(\.html)?$/.test(url.pathname);
 try{const response=await fetch(event.request);if(response.type==="opaqueredirect")return response;if(!response.ok)throw new Error("Falha ao carregar a página");
 if(ehApp){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(APP,copy))}return response}catch(error){
-return limpa(ehApp?await caches.match(APP,{ignoreSearch:true}):await caches.match(event.request,{ignoreSearch:true}))||limpa(await caches.match(OFFLINE))}})());return}event.respondWith(fetch(event.request).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy))}return response}
+return limpa(ehApp?await caches.match(APP,{ignoreSearch:true}):await caches.match(event.request,{ignoreSearch:true}))||limpa(await caches.match(OFFLINE))}})());return}/* v237: ficheiros com «?v=» (estilos e scripts versionados) abrem logo da cache e atualizam-se em segundo plano para a próxima vez;
+   numa versão nova o «?v=» muda, por isso nunca se mostra uma versão antiga de uma publicação nova. */
+if(url.searchParams.has("v")){event.respondWith(caches.open(CACHE).then(async cache=>{const guardado=await cache.match(event.request);
+const rede=fetch(event.request).then(response=>{if(response.ok)cache.put(event.request,response.clone());return response});
+if(guardado){event.waitUntil(rede.catch(()=>{}));return guardado}return rede.catch(()=>caches.match(event.request,{ignoreSearch:true}))}));return}
+/* v237: ficheiros com «?h=» (pacote da área de cliente) têm o conteúdo no nome; nunca mudam, por isso vêm primeiro da cache do aparelho. */
+if(url.searchParams.has("h")){event.respondWith(caches.match(event.request).then(c=>c||fetch(event.request).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE).then(async cache=>{for(const k of await cache.keys())if(new URL(k.url).pathname===url.pathname&&k.url!==event.request.url)await cache.delete(k);await cache.put(event.request,copy)})}return response})));return}
+event.respondWith(fetch(event.request).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy))}return response}
 ).catch(()=>caches.match(event.request,{ignoreSearch:true})))});
