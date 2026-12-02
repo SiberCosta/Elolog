@@ -1,4 +1,4 @@
-# Cabeçalhos para o Cloudflare Pages (ignorado pelo GitHub Pages).
+# Cabeçalhos HTTP do site (Cloudflare Workers, ficheiros estáticos).
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
@@ -13,3 +13,22 @@
   Cache-Control: max-age=3600
 /robots.txt
   Cache-Control: max-age=3600
+
+# Estilos, scripts, imagens e tipos de letra: o navegador guarda-os 1 hora sem perguntar ao servidor
+# e, depois disso, mostra o que tem enquanto confirma em segundo plano (até 1 dia).
+# As páginas HTML continuam sempre frescas (não estão nestas pastas). Os estilos e scripts levam «?v=N»,
+# por isso uma publicação nova muda o endereço e chega logo a toda a gente.
+/partilhado/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/site/estilos/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/site/scripts/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/app/comum/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/app/cliente/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/app/prestador/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/app/administracao/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
