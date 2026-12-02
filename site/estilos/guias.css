@@ -1,0 +1,18 @@
+/* Páginas-guia do site (enviar para São Tomé, custos, navios). Reaproveitam o aspeto da página legal. */
+.guia-hero-acoes{margin-top:22px}
+.guia-passos{margin:0;padding-left:22px;display:grid;gap:12px}
+.guia-passos li{padding-left:4px;line-height:1.6}
+.guia-faq{border-top:1px solid #e3eaf0;padding:14px 0}
+.guia-faq:first-of-type{border-top:0}
+.guia-faq summary{cursor:pointer;font-weight:700;color:#13293D;list-style:none;display:flex;justify-content:space-between;gap:12px;min-height:44px;align-items:center}
+.guia-faq summary::-webkit-details-marker{display:none}
+.guia-faq summary::after{content:"+";font-size:22px;line-height:1;color:#1F7A5C;transition:transform .2s}
+.guia-faq[open] summary::after{transform:rotate(45deg)}
+.guia-faq p{margin:6px 0 0;line-height:1.65}
+html:not(#ec):not(#gc) body .legal-conteudo .simulator-section-card.guia-cta{background-image:linear-gradient(135deg,#13293D,#1F5F8B)!important;background-color:#13293D!important;color:#fff;border-color:transparent}
+html body .legal-conteudo .guia-cta h2,html body .legal-conteudo .guia-cta p{color:#fff!important}
+.guia-cta-acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.legal-conteudo .guia-cta .btn-secondary{border-color:rgba(255,255,255,.7);color:#fff;background:transparent}
+.legal-conteudo .guia-cta .btn-secondary:hover{background:rgba(255,255,255,.12)}
+@media (prefers-reduced-motion:reduce){.guia-faq summary::after{transition:none}}
+.legal-conteudo .guia-cta .btn-primary{background:#fff;color:#13293D;border-color:#fff}
