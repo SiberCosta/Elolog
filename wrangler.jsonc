@@ -4,6 +4,8 @@
 {
   "name": "elolog",
   "compatibility_date": "2026-11-01",
+  // Pré-visualização de cada ramo (PR) num endereço *.workers.dev; não mexe na produção.
+  "previews": {},
   "assets": {
     "directory": "./",
     "html_handling": "none",

@@ -305,3 +305,14 @@ Problemas e ações:
 | 3 | O Google não conhece o site (domínio novo, sem ligações de outros sites) | **Por fazer pelo dono**: Google Search Console (verificar o domínio, enviar `sitemap.xml`, pedir indexação da página inicial) e Bing Webmaster Tools |
 | 4 | Bing/IndexNow | Chave IndexNow publicada na raiz (`8eec5dadcdedd63eb527d467a77f2c2e.txt`). Depois de publicado, pode avisar-se o Bing das páginas novas |
 | 5 | Pouca presença fora do site | Recomendado: Perfil de Empresa no Google, páginas no LinkedIn e no Facebook com ligação para elolog.pt (depois junta-se `sameAs` aos dados estruturados) |
+
+## Alojamento no Cloudflare: verificação após a mudança (2 dez. 2026)
+
+| # | Situação | Ação |
+|---|---|---|
+| 1 | `elolog.pt` e `www.elolog.pt` mostravam o mesmo site (conteúdo duplicado) | **Feito**: regra de redirecionamento 301 no Cloudflare `www` → `elolog.pt`, com caminho e parâmetros preservados. Quem tinha sessão aberta em `www` entra uma vez de novo |
+| 2 | `/prestador` e `/admin` davam «Página não encontrada» desde a passagem para o Cloudflare (`html_handling: none`) | **Corrigido** em `_redirects` |
+| 3 | Sem estatísticas de visitas | **Feito**: Cloudflare Web Analytics (sem cookies, configuração automática); CSP das 17 páginas autoriza `static.cloudflareinsights.com` e `cloudflareinsights.com` |
+| 4 | Ninguém é avisado se o site ou o Supabase caírem | **Feito**: `.github/workflows/vigilancia.yml`, de hora a hora; falha ⇒ email do GitHub |
+| 5 | A cópia de segurança diária (`copia-seguranca.yml`) falha todos os dias desde 27 nov.: faltam os segredos `SUPABASE_DB_URL` e `COPIA_SENHA` | **Por fazer pelo dono** (credenciais): GitHub › Settings › Secrets and variables › Actions, ver `COPIAS_DE_SEGURANCA.md` |
+| 6 | As pré-visualizações dos PR falhavam (`wrangler preview` exige o bloco `previews`) | **Corrigido** em `wrangler.jsonc`; as pré-visualizações levam `X-Robots-Tag: noindex` |

@@ -1,1 +1,5 @@
 / /index.html 200
+/prestador /app/area-cliente.html?acesso=prestador 302
+/prestador/ /app/area-cliente.html?acesso=prestador 302
+/admin /app/area-cliente.html?acesso=administracao 302
+/admin/ /app/area-cliente.html?acesso=administracao 302

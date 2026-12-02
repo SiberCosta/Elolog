@@ -1,0 +1,42 @@
+# Elolog — vigilância de hora a hora: confirma que o site e o Supabase respondem.
+# Se algo falhar, a execução fica vermelha e o GitHub envia um email ao dono do repositório.
+# Não usa segredos nem altera nada: só faz pedidos de leitura.
+name: Vigilância do site
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Site e Supabase
+        run: |
+          falhas=0
+          pagina() { # endereço, texto que tem de aparecer
+            for tentativa in 1 2 3; do
+              corpo=$(curl -sS -L --max-time 20 -w '\n%{http_code}' "$1") || corpo=$'\n000'
+              codigo=$(printf '%s' "$corpo" | tail -n1)
+              if [ "$codigo" = "200" ] && printf '%s' "$corpo" | grep -q "$2"; then echo "OK   $1"; return 0; fi
+              sleep 20
+            done
+            echo "::error::$1 respondeu $codigo"; falhas=$((falhas+1))
+          }
+          pagina https://elolog.pt/ "Elolog"
+          pagina https://elolog.pt/site/inicio.html "Elolog"
+          pagina https://elolog.pt/site/simulador.html "Elolog"
+          pagina https://elolog.pt/app/area-cliente.html "Elolog"
+          # Supabase: sem chave responde 401; 5xx ou sem resposta significa que está em baixo.
+          for tentativa in 1 2 3; do
+            codigo=$(curl -s -o /dev/null --max-time 20 -w '%{http_code}' https://wcggcpdiswbzrdpwgdpb.supabase.co/rest/v1/) || codigo=000
+            if [ "$codigo" != "000" ] && [ "$codigo" -lt 500 ]; then echo "OK   Supabase ($codigo)"; break; fi
+            sleep 20
+          done
+          if [ "$codigo" = "000" ] || [ "$codigo" -ge 500 ]; then echo "::error::Supabase respondeu $codigo"; falhas=$((falhas+1)); fi
+          [ "$falhas" -eq 0 ]
