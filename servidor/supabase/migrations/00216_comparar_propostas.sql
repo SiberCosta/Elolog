@@ -47,6 +47,7 @@ begin
   if least(coalesce((p ->> 'quantidade')::numeric, 0), coalesce((p ->> 'peso_kg')::numeric, 0), coalesce((p ->> 'volume_m3')::numeric, 0), coalesce((p ->> 'km')::numeric, 0),
            coalesce((p ->> 'valor_declarado')::numeric, 0)) < 0 then raise exception 'Valores negativos não são permitidos.'; end if;
   if length(coalesce(p ->> 'descricao', '')) > 1000 then raise exception 'A descrição é demasiado longa.'; end if;
+  if v = 'null'::jsonb then v := null; end if;                           -- o cliente envia «viatura: null» quando não é viatura
   if v is not null and (jsonb_typeof(v) <> 'object' or length(v::text) > 2000) then raise exception 'Dados da viatura inválidos.'; end if;
   for r in select e.id, e.nome from empresas_disponiveis e order by e.nome loop
     km := case when rec then private.km_recolha(r.id, lat, lon, coalesce(nullif(p -> 'kms' ->> r.id::text, '')::numeric, nullif(p ->> 'km', '')::numeric)) else 0 end;
@@ -63,10 +64,10 @@ begin
     m := l -> 'm'; av := '{}';
     if (m ->> 'disponivel')::boolean then
       sp := round(100 * pmin / nullif((m ->> 'preco_final')::numeric, 0), 1);
-      if nullif(m ->> 'prazo_dias', '') is null then sd := 50; av := av || 'Prazo não indicado pelo prestador.'; else sd := round(100 * dmin / (m ->> 'prazo_dias')::numeric, 1); end if;
+      if nullif(m ->> 'prazo_dias', '') is null then sd := 50; av := array_append(av, 'Prazo não indicado pelo prestador.'); else sd := round(100 * dmin / (m ->> 'prazo_dias')::numeric, 1); end if;
       if smax = 0 then ss := 50; else ss := round(100 * coalesce(jsonb_array_length(m -> 'servicos_incluidos'), 0) / smax, 1); end if;
       if coalesce((l -> 'f' ->> 'n')::int, 0) >= 3 then sf := round(100 * (l -> 'f' ->> 'media')::numeric / 5, 1);
-      else sf := 50; av := av || ('Ainda com poucas avaliações de clientes (' || coalesce(l -> 'f' ->> 'n', '0') || ').'); end if;
+      else sf := 50; av := array_append(av, 'Ainda com poucas avaliações de clientes (' || coalesce(l -> 'f' ->> 'n', '0') || ').'); end if;
       tot := round(((w ->> 'preco')::numeric * sp + (w ->> 'fiabilidade')::numeric * sf + (w ->> 'prazo')::numeric * sd + (w ->> 'servicos')::numeric * ss) / 100, 1);
       linhas := (select jsonb_agg(case when y ->> 'id' = l ->> 'id' then y || jsonb_build_object('tot', tot, 'av', to_jsonb(av),
                   'crit', jsonb_build_object('preco', sp, 'fiabilidade', sf, 'prazo', sd, 'servicos', ss, 'pesos', w)) else y end) from jsonb_array_elements(linhas) y);

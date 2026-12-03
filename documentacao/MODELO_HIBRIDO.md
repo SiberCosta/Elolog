@@ -71,6 +71,9 @@ Migrações aplicadas e testadas **dentro de transações desfeitas** (nada fico
 - **43 — fluxo**: comparação com 2 prestadores (A 1 185 € recomendado com 74,5 pontos; B 800 € com 74,0); comissão de 30 % para A não muda a pontuação; pesos 70/10/10/10 → B recomendado; só cotações → nenhuma recomendada; envio com viatura (1 185 €, custo 1 035 €); operador abaixo do custo recusado, autorização do administrador → aceite; proposta acima → prazo e serviços na proposta → encomenda com viatura, preço congelado e comissão de 8 % (104 €) uma só vez; permissões (cliente e operador não criam tarifas, nem noutra empresa).
 - **Interface** (Playwright, 1280 e 390 px): cartões com «Recomendado pela ELOLog», «Pendente de confirmação», prazo, modalidade, inclui/não inclui, detalhe do preço e «Porque recomendamos» (abrir o detalhe não escolhe a proposta); bloco da viatura só com «Veículo»; formulário de tarifas valida campos por método.
 
-## 5. Ordem de publicação
-1. Aplicar 00213–00217 (exige autorização expressa: 00217 cria a comissão de 8 %).
-2. Só depois fazer merge da interface (sem a coluna `viatura`, guardar um pedido de «Veículo» falhava).
+## 5. Publicação
+- **3 dez. 2026**: aplicadas 00213, 00214, 00215, 00216 e a correção 00218 (autorização «AUTORIZO 213-216»).
+- **00217 (comissão de 8 %) não aplicada**, por decisão do dono: a comissão continua a 0 % até ser criada em Administração › Regras de cobrança › Comissões.
+- Verificação em produção (transação desfeita): a comparação sem viatura dá o mesmo preço que antes (1 900 €); «Veículo» sem tarifa de viatura usa a tarifa antiga (2 100 €); envio e aceitação de um pedido normal iguais ao que era.
+- **Erro encontrado e corrigido nessa verificação (00218)**: quando o prestador não indicava prazo, juntar o aviso «Prazo não indicado» fazia falhar a comparação (`texto[] || 'texto'`). Os testes 42/43 não o apanharam porque todas as tarifas de teste tinham prazo. Corrigido antes de a interface usar a função.
+- Interface: PR #29 (merge depois das migrações, que já estão aplicadas).

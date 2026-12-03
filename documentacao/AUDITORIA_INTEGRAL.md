@@ -341,3 +341,6 @@ Medido com Playwright, 40 ms de latência e 2,5 MB/s (tempo até a página estar
 - **Correção**: `ferramentas/site/precarregar.py` põe no `<head>` um `<link rel="preload">` para cada um; a ordem de execução não muda.
 - **Verificado**: mesmo texto, mesmos ids, mesmas funções globais e mesmas folhas de estilo; capturas de ecrã idênticas (0,0 % de diferença com animações paradas) em início, simulador, legal, validar e área de cliente; nenhum aviso novo na consola.
 - **Regra**: depois de juntar ou tirar um `<script>`/estilo de uma página, correr `python3 ferramentas/site/precarregar.py`. A verificação dos PR e a auditoria avisam se faltar.
+
+## Modelo híbrido C (3 dez. 2026)
+Ver `documentacao/MODELO_HIBRIDO.md`. Aplicadas 00213–00216 e 00218; 00217 (comissão 8 %) por aplicar, por decisão do dono. Erro de `text[] || 'texto'` em `precos_comparar` encontrado na verificação em produção e corrigido (00218) antes de a interface o usar.
