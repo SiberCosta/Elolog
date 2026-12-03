@@ -18,6 +18,8 @@ html:not(#ds):not(#ds-2) body :is(table,.pv-tab,[class*="kpi"],.stat-card) :is(t
 
 /* cartões e contentores de secção: borda, sem sombra, cantos contidos */
 html:not(#ds):not(#ds-2) body :is(.card,.ec-cartao,.client-modal-card){border-radius:var(--ds-r-3)!important;background-image:none!important}
+/* painéis do Centro de comando e dos painéis iniciais: mesma borda, sem sombra */
+html:not(#ds):not(#ds-2) body :is(.pv-cartao,.pa-cartao){border-radius:var(--ds-r-3)!important;box-shadow:none!important;border:1px solid var(--ds-fio)!important;background-image:none!important}
 html:not(#ds):not(#ds-2) body .page>:is(.card,section.card){box-shadow:var(--ds-sombra-0)!important;border:1px solid var(--ds-fio)!important;background:var(--ds-superficie)!important}
 
 /* barra de deslocamento discreta */

@@ -79,5 +79,5 @@ componente obriga hoje a seletores como `#sidebar#sidebar#sidebar#sidebar`.
    (`btn-*`, campos, tabelas, etiquetas, janelas, avisos, vazios). Assim o HTML e o JS não mudam e nada deixa de funcionar.
 3. **Retirar depois o CSS antigo que fica coberto**, ecrã a ecrã, para baixar as 93 folhas de estilo e os `!important`.
 4. **Três pontos de quebra**: telemóvel ≤ 640 px, tablet ≤ 1024 px, computador acima disso.
-5. **Identidade por perfil só onde tem função**: a Administração com moldura escura (consola interna); o prestador e as suas funções,
-   e o cliente, com menu claro e a cor da área (azul para o prestador, verde para o cliente).
+5. **Identidade por perfil só onde tem função**: a Administração com menu claro (consola interna da equipa Elolog); o prestador e as
+   suas funções com menu azul-marinho, sem a fotografia decorativa; o cliente com a cor verde. A cor do perfil fica no indicador do menu.
