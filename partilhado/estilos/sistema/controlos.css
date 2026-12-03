@@ -86,6 +86,16 @@ html:not(#ds):not(#ds-2) body .pf-etapa{border-radius:var(--ds-r-3)!important;bo
 /* etiquetas das viagens no calendário marítimo */
 html:not(#ds):not(#ds-2) body .maritime-voyage-chip{border-radius:var(--ds-r-2)!important;box-shadow:none!important;background-image:none!important}
 
+/* ---------- terreno (operador de recolha e entrega): alvos grandes mantidos, cantos e cores do sistema ---------- */
+html:not(#ds):not(#ds-2) body.field-operator-mode .page :is(button,a[role=button]):not(.btn-primary):not(.btn-secondary):not(.btn-danger):not(.btn-success):not([role=tab]):not(.fs-filtro){border-radius:var(--ds-r-3)!important;background-image:none!important}
+html:not(#ds):not(#ds-2) body.field-operator-mode .page button.primary:not(.field-dashboard-actions>button){background:var(--ds-superficie)!important;border:1px solid var(--ds-marca)!important;color:var(--ds-marca)!important;font-weight:var(--ds-peso-forte)!important}
+@media(hover:hover){html:not(#ds):not(#ds-2) body.field-operator-mode .page button.primary:not(.field-dashboard-actions>button):hover{background:var(--ds-marca)!important;color:#fff!important}}
+/* ícones dos atalhos: estavam a branco sobre azul-claro e quase não se viam */
+html:not(#ds):not(#ds-2) body .field-dashboard-actions button>span{background:var(--ds-marca-suave)!important;border-radius:var(--ds-r-2)!important}
+html:not(#ds):not(#ds-2) body .field-dashboard-actions button>span .ic{background-color:var(--ds-marca)!important}
+html:not(#ds):not(#ds-2) body .field-dashboard-actions button.danger>span{background:var(--ds-erro-fundo)!important}
+html:not(#ds):not(#ds-2) body .field-dashboard-actions button.danger>span .ic{background-color:var(--ds-erro)!important}
+
 /* ---------- telemóvel: alvos de toque de 44 px ---------- */
 @media(max-width:640px){
   html:not(#ds):not(#ds-2) body :is(.btn-primary,.btn-secondary,.btn-danger,.btn-success){min-height:var(--ds-altura-g)!important}
