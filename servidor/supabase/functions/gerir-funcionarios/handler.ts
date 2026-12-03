@@ -10,6 +10,7 @@ export interface FuncionarioBD {
   id: string; nome: string; email: string; papel: Papel; ativo: boolean;
   numero_interno: string | null; veiculo_habitual: string | null; telefone: string | null;
   licenca_conducao: string | null; permissoes: string[] | null;
+  areas_negadas?: string[] | null; areas_concedidas?: string[] | null;
 }
 export type FalhaNegocio = { erro: string };       // mensagem segura para mostrar ao utilizador
 
@@ -45,6 +46,7 @@ function publico(f: FuncionarioBD) {
     id: f.id, nome: f.nome, email: f.email, papel: f.papel, ativo: f.ativo,
     numeroInterno: f.numero_interno ?? '', veiculo: f.veiculo_habitual ?? '', telefone: f.telefone ?? '',
     licenca: f.licenca_conducao ?? '', permissoes: f.permissoes ?? [],
+    areasNegadas: f.areas_negadas ?? [], areasConcedidas: f.areas_concedidas ?? [],
   };
 }
 
