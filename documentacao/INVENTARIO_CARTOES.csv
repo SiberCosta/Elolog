@@ -1,209 +1,209 @@
 Área,Página,Título da página,Componente (classe),Tipo de cartão,Quantidade,Clicável,Exemplo de conteúdo,Ficheiro,Origem,Estado da migração
-Administração Elolog,(global),Menu lateral e topo,field-board-panel,Acompanhamento logístico,1,Não,Agenda do operador Próximos serviços Ver rota Ainda sem serviços atrib,app/prestador/equipa-terreno-1.js,Visto no ecrã,Por migrar
-Administração Elolog,(global),Menu lateral e topo,field-dashboard-actions,Acompanhamento logístico,1,Não,Abrir rota Consultar próximo destino Minhas recolhas 0 por concluir Mi,app/prestador/equipa-terreno-1.js,Visto no ecrã,Por migrar
-Administração Elolog,(global),Menu lateral e topo,field-dashboard-hero,Acompanhamento logístico,1,Não,"CENTRO DE OPERAÇÕES Serviços de hoje no terreno. domingo, 15 de novemb",app/prestador/equipa-terreno-1.js,Visto no ecrã,Por migrar
-Administração Elolog,(global),Menu lateral e topo,field-dashboard-kpis,Indicador (KPI),1,Não,Serviços de hoje 0 0 em execução Por realizar 0 Atribuídos a si Atrasa,app/prestador/equipa-terreno-1.js,Visto no ecrã,Por migrar
-Administração Elolog,(global),Menu lateral e topo,nv-proximo,Notificação / próximo passo,1,Sim,O seu próximo passo Um cliente precisa da sua ajuda Responder aos pedi,app/comum/navegacao-viva.js,Visto no ecrã,Por migrar
-Administração Elolog,(global),Menu lateral e topo,section (sem classe),Secção de página / formulário,2,Não,Prioridade atual Sem serviço pendente 0 Nada à sua espera Todas as ope,,Visto no ecrã,Por migrar
-Administração Elolog,(global),Menu lateral e topo,topbar,Secção de página / formulário,1,Não,Ao vivo Dashboard Recolhas Entregas Rota Pagamentos Ocorrências Histór,app/cliente/criar-encomenda.js,Visto no ecrã,Por migrar
-Administração Elolog,adminAccess,Funcionários e permissões,card,Contentor de página («card»),1,Não,"Funcionários e permissões Supervisão global de limites, funções, sessõ",app/cliente/servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,adminAccess,Funcionários e permissões,card.eq-cartao,Contentor de página («card»),1,Não,Equipa Elolog Funcionários que gerem o portal. Cada um entra com o seu,app/cliente/servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,adminAccess,Funcionários e permissões,provider-order-empty.vz,Estado vazio,1,Não,Ainda nenhuma empresa criou equipa As equipas aparecem aqui à medida q,app/administracao/clientes-servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,adminAccess,Funcionários e permissões,admin-access-intro,Funcionários e acessos,1,Não,Selecione uma empresa Funcionários organizados por prestador Clique nu,app/administracao/paginas.js,Visto no ecrã,Por migrar
-Administração Elolog,adminAccess,Funcionários e permissões,div (sem classe),Secção de página / formulário,3,Não,Empresas prestadoras 0,,Visto no ecrã,Por migrar
-Administração Elolog,adminActiveProviders,Prestadores ativos,card,Contentor de página («card»),1,Não,Prestadores ativos As transportadoras que trabalham na Elolog. Abra um,app/cliente/servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,adminActiveProviders,Prestadores ativos,provider-order-empty.vz,Estado vazio,1,Não,Nenhuma empresa com estes filtros Limpe a pesquisa ou escolha «Todos o,app/administracao/clientes-servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,adminAudit,Auditoria de prestador,au-escolha,Site / janelas,1,Não,"Escolha um prestador Verá as verificações, a atividade e poderá export",app/administracao/auditoria.js,Visto no ecrã,Por migrar
-Administração Elolog,adminBilling,Faturação da plataforma,card,Contentor de página («card»),1,Não,Faturação da plataforma Subscrições Elolog: separadas dos pagamentos d,app/cliente/servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,adminBilling,Faturação da plataforma,div (sem classe),Secção de página / formulário,3,Não,"Receita mensal 0,00 €",,Visto no ecrã,Por migrar
-Administração Elolog,adminClients,Clientes,card,Contentor de página («card»),1,Não,Clientes Ainda não há clientes Os clientes aparecem aqui quando fizere,app/cliente/servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,adminClients,Clientes,provider-order-empty.vz,Estado vazio,1,Não,Ainda não há clientes Os clientes aparecem aqui quando fizerem a prime,app/administracao/clientes-servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,adminCommissions,Comissões e regras comerciais,card,Contentor de página («card»),1,Não,"As regras de comissão que o motor de preços usa (por prestador, modali",app/cliente/servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,adminCommissions,Comissões e regras comerciais,div (sem classe),Secção de página / formulário,3,Não,"Regra padrão 3,5%",,Visto no ecrã,Por migrar
-Administração Elolog,adminCompliance,Documentos e conformidade,card,Contentor de página («card»),1,Não,Documentos e conformidade Documentos na plataforma 0 Prestadores pende,app/cliente/servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,adminCompliance,Documentos e conformidade,div (sem classe),Secção de página / formulário,3,Não,Documentos na plataforma 0,,Visto no ecrã,Por migrar
-Administração Elolog,adminOperations,Supervisão de operações,card,Contentor de página («card»),1,Não,Supervisão de operações Selecione primeiro a empresa prestadora e cons,app/cliente/servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,adminOperations,Supervisão de operações,provider-order-empty.vz,Estado vazio,1,Não,Nenhuma empresa com essa pesquisa Experimente o NIF ou parte do nome.,app/administracao/clientes-servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,adminPlans,Planos e subscrições,card,Contentor de página («card»),1,Não,"Planos e subscrições Preços, limites, funcionalidades e contratos pers",app/cliente/servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,adminPlans,Planos e subscrições,admin-plan-card,Financeiro / pagamento,2,Não,14 dias experimentais Básico 29 €/mês 3 funcionários 100 operações/mês,app/administracao/paginas.js,Visto no ecrã,Por migrar
-Administração Elolog,adminPlans,Planos e subscrições,admin-plan-card.featured,Financeiro / pagamento,1,Não,30 dias experimentais Profissional 79 €/mês 15 funcionários 1.000 oper,app/administracao/paginas.js,Visto no ecrã,Por migrar
-Administração Elolog,adminProviderDocuments,Documentação dos prestadores,card,Contentor de página («card»),1,Não,Documentação dos prestadores Ainda não há prestadores Crie o primeiro ,app/cliente/servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,adminProviderDocuments,Documentação dos prestadores,provider-order-empty.vz,Estado vazio,1,Não,Ainda não há prestadores Crie o primeiro ou aguarde os pedidos de insc,app/administracao/clientes-servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,adminProviderRequests,Pedidos de inscrição de prestadores,card,Contentor de página («card»),1,Não,Pedidos de inscrição de prestadores Não há empresas à espera de valida,app/cliente/servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,adminProviderRequests,Pedidos de inscrição de prestadores,provider-order-empty.vz,Estado vazio,1,Não,Não há empresas à espera de validação Quando uma transportadora pedir ,app/administracao/clientes-servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,adminReports,Relatórios,admin-report-download,Ação rápida,1,Sim,"Relatório de operações Encomendas, estados, rotas e prestadores EXCEL",app/prestador/simulacao-direta.js,Visto no ecrã,Por migrar
-Administração Elolog,adminReports,Relatórios,admin-report-download.access,Ação rápida,1,Sim,"Relatório de acessos Sessões, utilizadores e tentativas de login EXCEL",app/prestador/simulacao-direta.js,Visto no ecrã,Por migrar
-Administração Elolog,adminReports,Relatórios,card,Contentor de página («card»),1,Não,Relatórios Descarregue os dados operacionais e de segurança da platafo,app/cliente/servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,adminSecurity,Segurança e auditoria,card,Contentor de página («card»),1,Não,Segurança e auditoria Autenticação de dois fatores A configurar no ser,app/cliente/servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,adminSecurity,Segurança e auditoria,provider-order-empty.vz,Estado vazio,1,Não,"Ainda sem eventos Cada ação sensível fica registada aqui, com quem a f",app/administracao/clientes-servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,adminSecurity,Segurança e auditoria,div (sem classe),Secção de página / formulário,3,Não,Autenticação de dois fatores A configurar no servidor,,Visto no ecrã,Por migrar
-Administração Elolog,adminSettings,Configurações da plataforma,admin-setting-card,Configuração,10,Não,Nome da plataforma,app/administracao/paginas.js,Visto no ecrã,Por migrar
-Administração Elolog,adminSettings,Configurações da plataforma,card,Contentor de página («card»),1,Não,"Configurações da plataforma Identidade, localização, processos, notifi",app/cliente/servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,adminSupport,Apoio e reclamações,card,Contentor de página («card»),1,Não,"Apoio e reclamações Filas distintas para clientes e prestadores, com p",app/cliente/servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,adminSupport,Apoio e reclamações,provider-order-empty.vz,Estado vazio,1,Não,Ninguém precisa de ajuda agora Quando um cliente ou prestador pedir ap,app/administracao/clientes-servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,adminSupport,Apoio e reclamações,div (sem classe),Secção de página / formulário,3,Não,Apoio ao cliente 0 abertos,,Visto no ecrã,Por migrar
-Administração Elolog,adminSuspendedProviders,Prestadores suspensos,card,Contentor de página («card»),1,Não,Prestadores suspensos Nenhuma empresa suspensa Quando suspender um pre,app/cliente/servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,adminSuspendedProviders,Prestadores suspensos,provider-order-empty.vz,Estado vazio,1,Não,"Nenhuma empresa suspensa Quando suspender um prestador, ele fica aqui ",app/administracao/clientes-servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,adminTariffs,,card.tf-pagina,Financeiro / pagamento,1,Não,Regras de cobrança Centro de controlo comercial e tarifário. Os presta,app/cliente/servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,adminTariffs,,tf-busca,Financeiro / pagamento,1,Não,Motor de busca,app/administracao/tarifarios-vistas.js,Visto no ecrã,Por migrar
-Administração Elolog,adminTariffs,,tf-cartao,Financeiro / pagamento,3,Não,"Atlântico Cargo Lda, versão 2 Lisboa a São Tomé, por peso Aprovada Lis",app/administracao/tarifarios.js,Visto no ecrã,Por migrar
-Administração Elolog,adminTariffs,,tf-kpi,Indicador (KPI),6,Não,3 Publicadas nos últimos 14 dias,app/administracao/tarifarios-vistas.js,Visto no ecrã,Por migrar
-Administração Elolog,clientProfile,Dados do Cliente,card.client-profile-card,Cliente,1,Não,Dados do Cliente Nome / Empresa João Silva NIF — Telefone — E-mail — M,app/cliente/servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,clientProfile,Dados do Cliente,client-data-wide,Cliente,1,Não,Morada —,app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,clientProfile,Dados do Cliente,div (sem classe),Secção de página / formulário,4,Não,Nome / Empresa João Silva,,Visto no ecrã,Por migrar
-Administração Elolog,clientSimulation,Simulação de cotação,client-optional-tool,Ação rápida,2,Não,Fotografias 0,app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,clientSimulation,Simulação de cotação,client-sim-results.ss-resumo,Indicador (KPI),1,Não,Resumo da simulação Muda à medida que preenche Distância total 0 km To,app/comum/simulacao-site.js,Visto no ecrã,Por migrar
-Administração Elolog,clientSimulation,Simulação de cotação,sim-total,Indicador (KPI),1,Não,Preço A aguardar proposta,app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,clientSimulation,Simulação de cotação,client-cargo-information,Secção de página / formulário,1,Não,Informações da carga Preço declarado (€),app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,clientSimulation,Simulação de cotação,client-cargo-observations.form-group,Secção de página / formulário,1,Não,Observações,app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,clientSimulation,Simulação de cotação,client-sim-section.destinatario-envio,Simulação / cotação,1,Não,Destinatário da encomenda Dados de quem recebe a encomenda. ETAPA 02 U,app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,clientSimulation,Simulação de cotação,client-sim-section.sim-route-section,Simulação / cotação,1,Não,"Dados da rota Origem, destino, data e recolha. ETAPA 01 Origem Destino",app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,clientSimulation,Simulação de cotação,client-sim-section.sim-volumes-section,Simulação / cotação,1,Não,Volumes / carga Registe cada carga. O volume é calculado por Comprimen,app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,clientSupport,Apoio Cliente,card,Contentor de página («card»),1,Não,"ATENDIMENTO Apoio Cliente Precisa de ajuda com uma encomenda, pagament",app/cliente/servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,dashboard,0,alta,Secção de página / formulário,2,Sim,2 prestadores já pagaram e esperam a sua confirmação Confirme o pagame,app/comum/notificacoes.js,Visto no ecrã,Por migrar
-Administração Elolog,dashboard,0,pv-acomp.pv-acomp-larga,Acompanhamento logístico,1,Não,Navios com carga Elolog Escolha um navio para ver as encomendas que le,app/administracao/painel-vivo.js,Visto no ecrã,Por migrar
-Administração Elolog,dashboard,0,pv-cartao.pv-tab-c,Prestador,1,Não,"Encomendas a acompanhar Com atraso, pagamento pendente ou suspensas, e",app/administracao/painel-vivo.js,Visto no ecrã,Por migrar
-Administração Elolog,dashboard,0,pv-escuro.pv-negocio,Prestador,1,Não,Negócio nos últimos 30 dias 7 dias 30 dias 90 dias Simulações feitas 4,app/administracao/painel-vivo.js,Visto no ecrã,Por migrar
-Administração Elolog,dashboard,0,pv-faixa.pv-atencao,Acompanhamento logístico,1,Não,"Atenção necessária O que está à espera de si, do mais urgente para o m",app/administracao/painel-vivo-seccoes.js,Visto no ecrã,Por migrar
-Administração Elolog,dashboard,0,pv-faixa.pv-corrente,Acompanhamento logístico,1,Não,Onde estão as encomendas Operações em curso por etapa da cadeia logíst,app/administracao/painel-vivo-seccoes.js,Visto no ecrã,Por migrar
-Administração Elolog,dashboard,0,pv-pers,Secção de página / formulário,1,Não,7 dias 30 dias 90 dias,app/administracao/painel-vivo-seccoes.js,Visto no ecrã,Por migrar
-Administração Elolog,dashboard,0,pv-viagem,Acompanhamento logístico,3,Não,"Ilhéu das Rolas viagem 118 Em rota Lisboa São Tomé 16 encomendas, Atlâ",app/administracao/painel-vivo.js,Visto no ecrã,Por migrar
-Administração Elolog,dashboard,0,sa-filtros,Secção de página / formulário,1,Não,Todas Simuladas Enviadas Cotação Convertidas,app/administracao/simulacoes.js,Visto no ecrã,Por migrar
-Administração Elolog,dashboard,0,pv-escuro.pv-heroi,Painel (cabeçalho),1,Não,"Demonstração, 14:13 Pedido por contacto Auditoria de prestador 2 assun",app/administracao/painel-vivo.js,Visto no ecrã,Por migrar
-Administração Elolog,dashboard,0,pa-cartao.sa-cartao,Prestador,1,Não,"Simulações dos clientes 3 recentes, 1 só simuladas, 1 enviadas, 1 conv",app/administracao/simulacoes.js,Visto no ecrã,Por migrar
-Administração Elolog,documents,Documentos,card,Contentor de página («card»),1,Não,Documentos Escolher ficheiro Enviar documento Carregue um documento e ,app/cliente/servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,documents,Documentos,client-doc-toolbar,Documento,1,Não,Escolher ficheiro Enviar documento,app/comum/pagina-3.js,Visto no ecrã,Por migrar
-Administração Elolog,documents,Documentos,client-doc-empty.vz,Estado vazio,1,Não,Ainda não há documentos As faturas e os comprovativos das suas encomen,app/cliente/documentos-pagamentos.js,Visto no ecrã,Por migrar
-Administração Elolog,operations,Operações,card,Contentor de página («card»),1,Não,Operações + Nova operação Nenhuma operação encontrada.,app/cliente/servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,payments,Pagamentos,card,Contentor de página («card»),1,Não,"Pagamentos Total registado 0,00 € Por pagar 0,00 € Pago 0,00 € Pagamen",app/cliente/servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,payments,Pagamentos,client-payment-empty.vz,Estado vazio,1,Não,Nada nesta categoria Escolha outro separador para ver os restantes pag,app/cliente/documentos-pagamentos.js,Visto no ecrã,Por migrar
-Administração Elolog,payments,Pagamentos,client-payment-panel,Financeiro / pagamento,1,Não,Pagamentos Todos (0) Pendentes (0) Concluídos (0) Nada nesta categoria,app/cliente/documentos-pagamentos.js,Visto no ecrã,Por migrar
-Administração Elolog,payments,Pagamentos,client-payment-kpi,Indicador (KPI),1,Não,"Total registado 0,00 €",app/cliente/documentos-pagamentos.js,Visto no ecrã,Por migrar
-Administração Elolog,payments,Pagamentos,client-payment-kpi.paid,Indicador (KPI),1,Não,"Pago 0,00 €",app/cliente/documentos-pagamentos.js,Visto no ecrã,Por migrar
-Administração Elolog,payments,Pagamentos,client-payment-kpi.pending,Indicador (KPI),1,Não,"Por pagar 0,00 €",app/cliente/documentos-pagamentos.js,Visto no ecrã,Por migrar
-Administração Elolog,proposals,Propostas,card,Contentor de página («card»),1,Não,Propostas Nenhuma proposta disponível.,app/cliente/servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,providerArmazenamento,Armazenamento,provider-status-card.et-cartao,Indicador (KPI),1,Não,Etapa 6 de 11 Receber a carga no armazém Confira a quantidade e o esta,app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,providerAutomation,O que a Elolog faz por si,automation-log,Configuração,1,Não,"Atividade recente O que a Elolog tratou por si, do mais recente para o",app/prestador/automacao.js,Visto no ecrã,Por migrar
-Administração Elolog,providerAutomation,O que a Elolog faz por si,automation-rule.on,Configuração,9,Não,Registar o que se recebe no terreno Quando o operador recebe um pagame,app/prestador/automacao.js,Visto no ecrã,Por migrar
-Administração Elolog,providerAutomation,O que a Elolog faz por si,automation-empty.vz,Estado vazio,1,Não,Ainda não houve nada para tratar Quando uma regra fizer alguma coisa p,app/comum/painel-vazio.js,Visto no ecrã,Por migrar
-Administração Elolog,providerAutomation,O que a Elolog faz por si,article (sem classe),Secção de página / formulário,3,Não,Feito por si hoje 0 tarefas tratadas sem intervenção,,Visto no ecrã,Por migrar
-Administração Elolog,providerClientProfile,Perfil Cliente,provider-client-inactivity,Cliente,1,Não,Observações internas Visíveis apenas para os funcionários autorizados ,app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,providerClientProfile,Perfil Cliente,div (sem classe),Secção de página / formulário,4,Não,Cliente Selecione um cliente na lista,,Visto no ecrã,Por migrar
-Administração Elolog,providerDestino,Destino,provider-status-card.et-cartao,Indicador (KPI),1,Não,Etapa 9 de 11 Confirmar a chegada Confirme que a carga chegou e em que,app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,providerDirectSimulation,Nova encomenda,provider-optional-tool,Ação rápida,2,Não,Fotografias 0,app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,providerDirectSimulation,Nova encomenda,client-sim-results.ss-resumo,Indicador (KPI),1,Não,Resumo da simulação Muda à medida que preenche Distância 0 km Pacotes ,app/comum/simulacao-site.js,Visto no ecrã,Por migrar
-Administração Elolog,providerDirectSimulation,Nova encomenda,provider-pickup-pricing-status,Indicador (KPI),1,Não,Configure os armazéns e uma tarifa financeira de recolha.,app/prestador/simulacao-direta.js,Visto no ecrã,Por migrar
-Administração Elolog,providerDirectSimulation,Nova encomenda,sim-total,Indicador (KPI),1,Não,"Total estimado 0,00 €",app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,providerDirectSimulation,Nova encomenda,client-cargo-information,Secção de página / formulário,1,Não,Informações da carga Tipo de carga * Selecionar tipo de carga Mudança ,app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,providerDirectSimulation,Nova encomenda,client-cargo-observations.form-group,Secção de página / formulário,1,Não,Observações,app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,providerDirectSimulation,Nova encomenda,client-sim-section.destinatario-envio,Simulação / cotação,2,Não,Remetente Dados de quem envia a carga. ETAPA 01 Nome / Empresa * NIF T,app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,providerDirectSimulation,Nova encomenda,client-sim-section.sim-route-section,Simulação / cotação,1,Não,"Dados da rota Origem, destino, data e recolha. ETAPA 03 Origem * Desti",app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,providerDirectSimulation,Nova encomenda,client-sim-section.sim-volumes-section,Simulação / cotação,1,Não,Volumes / carga Registe cada carga. O volume é calculado por Comprimen,app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,providerDirectSimulation,Nova encomenda,client-volume-head,Simulação / cotação,1,Não,"Volume e dimensões Volume total: 0,000 m³ € Adicionar tarifa + Adicion",app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,providerDirectSimulation,Nova encomenda,provider-volume-table-shell,Simulação / cotação,1,Não,Descrição da carga Tarifa Qtd. Cobrança Preço un. Peso (kg) Comp. (cm),app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,providerDisponivel,Disponível,provider-status-card.et-cartao,Indicador (KPI),1,Não,Etapa 10 de 11 Pronto para levantar Diga ao cliente ou ao destinatário,app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,providerEmployees,Gestão de Funcionários,provider-employee-list-head,Funcionários e acessos,1,Não,Funcionário Função Estado Último acesso Ação,app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,providerEmployees,Gestão de Funcionários,provider-login-table-head,Funcionários e acessos,1,Não,Data e hora Funcionário Função Empresa Resultado,app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,providerEmployees,Gestão de Funcionários,div (sem classe),Secção de página / formulário,4,Não,Total 0,,Visto no ecrã,Por migrar
-Administração Elolog,providerExpedicao,Expedição,provider-status-card.et-cartao,Indicador (KPI),1,Não,"Etapa 7 de 11 Preparar a saída Escolha a viagem, indique o contentor e",app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,providerFieldTeam,Painel,field-board-panel,Acompanhamento logístico,1,Não,Agenda do operador Próximos serviços Ver rota Ainda sem serviços atrib,app/prestador/equipa-terreno-1.js,Visto no ecrã,Por migrar
-Administração Elolog,providerFieldTeam,Painel,field-dashboard-actions,Acompanhamento logístico,1,Não,Abrir rota Consultar próximo destino Minhas recolhas 0 por concluir Mi,app/prestador/equipa-terreno-1.js,Visto no ecrã,Por migrar
-Administração Elolog,providerFieldTeam,Painel,field-dashboard-hero,Acompanhamento logístico,1,Não,"CENTRO DE OPERAÇÕES Serviços de hoje no terreno. domingo, 15 de novemb",app/prestador/equipa-terreno-1.js,Visto no ecrã,Por migrar
-Administração Elolog,providerFieldTeam,Painel,field-dashboard-kpis,Indicador (KPI),1,Não,Serviços de hoje 0 0 em execução Por realizar 0 Atribuídos a si Atrasa,app/prestador/equipa-terreno-1.js,Visto no ecrã,Por migrar
-Administração Elolog,providerFieldTeam,Painel,section (sem classe),Secção de página / formulário,2,Não,Prioridade atual Sem serviço pendente 0 Nada à sua espera Todas as ope,,Visto no ecrã,Por migrar
-Administração Elolog,providerLevantamento,Levantamento,provider-status-card.et-cartao,Indicador (KPI),1,Não,"Etapa 11 de 11 Entregar e fechar a encomenda Registe quem levantou, re",app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,providerOrder,Consultar e alterar encomenda,provider-order-filters,Encomenda / operação,1,Não,Data prevista N.º do projeto / encomenda Cliente Estado Todos Recolha ,app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,providerOrder,Consultar e alterar encomenda,provider-order-list-panel,Encomenda / operação,1,Não,Lista de encomendas Selecione uma encomenda para consultar os dados e ,app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,providerOrder,Consultar e alterar encomenda,provider-order-search,Encomenda / operação,1,Não,Pesquisar encomenda,app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,providerOrderHistory,Histórico de encomendas,provider-history-list-head,Secção de página / formulário,1,Não,Encomenda / cliente Rota Data prevista Estado Ação,app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,providerRecolha,Recolha,provider-status-card.et-cartao,Indicador (KPI),1,Não,"Etapa 4 de 11 Recolher a carga no cliente Combine o dia com o cliente,",app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,providerTransito,Em trânsito,provider-status-card.et-cartao,Indicador (KPI),1,Não,Etapa 8 de 11 Acompanhar a viagem Mantenha a previsão de chegada atual,app/comum/pagina-2.js,Visto no ecrã,Por migrar
-Administração Elolog,tracking,Encomendas,card,Contentor de página («card»),1,Não,Encomendas Acompanhe os envios em curso ou consulte todos os registos ,app/cliente/servidor.js,Visto no ecrã,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,acs-bloco,Cliente,,,,app/administracao/clientes-servidor.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,acs-linha,Cliente,,,,app/administracao/clientes-servidor.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,admin-record-row,Cliente,,,,app/administracao/clientes-servidor.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,admin-document-row,Documento,,,,app/administracao/paginas.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,admin-operation-provider-card,Encomenda / operação,,,,app/administracao/paginas.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,admin-operation-row,Encomenda / operação,,,,app/administracao/paginas.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,ed-cartao,Encomenda / operação,,,,app/administracao/encomendas-diretas.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,au-vazio,Estado vazio,,,,app/administracao/auditoria.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,ed-vazio,Estado vazio,,,,app/administracao/encomendas-diretas-revisao.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,pa-vazio,Estado vazio,,,,app/administracao/equipa.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,pv-vazio,Estado vazio,,,,app/administracao/painel-vivo-seccoes.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,pv-vazio-g,Estado vazio,,,,app/administracao/painel-vivo-seccoes.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,pv-vazio-n,Estado vazio,,,,app/administracao/painel-vivo.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,pv-vazio-ok,Estado vazio,,,,app/administracao/painel-vivo.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,admin-billing-row,Financeiro / pagamento,,,,app/administracao/paginas.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,tf-linha,Financeiro / pagamento,,,,app/administracao/tarifarios-vistas.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,admin-access-company-card,Funcionários e acessos,,,,app/administracao/paginas.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,admin-kpi,Indicador (KPI),,,,app/comum/operacoes-1.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,au-resumo,Indicador (KPI),,,,app/administracao/auditoria.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,ct-kpi,Indicador (KPI),,,,app/administracao/painel.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,ct-resumo,Indicador (KPI),,,,app/administracao/painel.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,pa-kpi,Indicador (KPI),,,,app/administracao/painel.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,pa-resumo,Indicador (KPI),,,,app/administracao/painel.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,pm-resumo,Indicador (KPI),,,,app/administracao/pedido-contacto.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,au-bloco,Site / janelas,,,,app/administracao/auditoria.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,eq-linha,Funcionários e acessos,,,,app/administracao/equipa.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,pa-linha,Prestador,,,,app/administracao/painel.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,pv-row,Prestador,,,,app/administracao/painel-vivo.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,cm-hero,Painel (cabeçalho),,,,app/administracao/centro-movel.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,admin-provider-card-top,Prestador,,,,app/comum/operacoes-1.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,admin-provider-dashboard-card,Prestador,,,,app/comum/operacoes-1.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,admin-provider-drawer-panel,Prestador,,,,app/comum/pagina-3.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,admin-provider-form-section,Prestador,,,,app/administracao/paginas.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,admin-provider-item,Prestador,,,,app/administracao/servidor.js,Encontrado no código,Por migrar
-Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,admin-section-heading,Secção de página / formulário,,,,app/administracao/tarifarios.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,ap-linha,Apoio / reclamação,,,,app/comum/apoio-servidor.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,cdoc-item,Documento,,,,app/comum/centro-doc.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,manifest-page-card,Documento,,,,app/comum/pagina-2.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,manifest-summary,Documento,,,,app/comum/pagina-2.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,border-box,Encomenda / operação,,,,app/offline.html,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,cdoc-vazio,Estado vazio,,,,app/comum/centro-doc.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,ed-prev-vazio,Estado vazio,,,,app/comum/encomendas-diretas-dados.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,em-vazio,Estado vazio,,,,app/comum/chat.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,fo-vazio,Estado vazio,,,,app/comum/centro-doc-modelo.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,notification-empty,Estado vazio,,,,app/comum/operacional.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,nt-vazio,Estado vazio,,,,app/comum/notificacoes.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,oc-vazio,Estado vazio,,,,app/comum/ocorrencias.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,painel-vazio,Estado vazio,,,,app/comum/pagina-3.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,pm-vazio,Estado vazio,,,,app/comum/painel-vazio.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,professional-empty,Estado vazio,,,,app/comum/registo.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,tv-vazio,Estado vazio,,,,app/comum/terreno-motorista.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,login-card,Funcionários e acessos,,,,app/comum/login-funcionario.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,stat-card,Indicador (KPI),,,,app/comum/pagina-1.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,stat-card-action,Indicador (KPI),,,,app/comum/pagina-1.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,stat-card-link,Indicador (KPI),,,,app/comum/pagina-1.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,tv-resumo,Indicador (KPI),,,,app/comum/terreno-vivo.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,notification-item,Notificação / próximo passo,,,,app/comum/notificacoes.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,notification-item-icon,Notificação / próximo passo,,,,app/comum/notificacoes.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,notification-panel,Notificação / próximo passo,,,,app/comum/pagina-1.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,notification-panel-head,Notificação / próximo passo,,,,app/comum/notificacoes.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,em-item,Notificação / próximo passo,,,,app/comum/email-1.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,fill-box,Encomenda / operação,,,,partilhado/scripts/logo-animado.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,fo-cartao,Acompanhamento logístico,,,,app/comum/centro-doc-modelo.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,fo-cartao-corpo,Acompanhamento logístico,,,,app/comum/centro-doc-modelo.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,fo-linha,Acompanhamento logístico,,,,app/comum/ficha-operacao.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,grid-row,Secção de página / formulário,,,,app/comum/pagina-2.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,modal-box,Site / janelas,,,,app/comum/pagina-3.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,nt-linha,Notificação / próximo passo,,,,app/comum/notificacoes.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,oc-item,Notificação / próximo passo,,,,app/comum/ocorrencias.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,pm-linha,Encomenda / operação,,,,app/comum/producao-1.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,profile-register-card,Cliente,,,,app/comum/pagina-5.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,shipment-create-card,Encomenda / operação,,,,app/comum/pagina-3.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,shipment-goods-summary,Encomenda / operação,,,,app/comum/pagina-3.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,shipment-summary,Encomenda / operação,,,,app/comum/pagina-3.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,ss-cartao,Site / janelas,,,,app/comum/simulacao-site.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,tv-bloco,Acompanhamento logístico,,,,app/comum/terreno-motorista.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,tv-cartao,Acompanhamento logístico,,,,app/comum/terreno-motorista.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,user-box,Cliente,,,,app/comum/navegacao-viva.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,auth-brand-panel,Secção de página / formulário,,,,app/comum/pagina-1.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,elo-assistant-panel,Secção de página / formulário,,,,partilhado/scripts/assistente.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,search-box,Secção de página / formulário,,,,app/comum/pagina-2.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,transform-box,Secção de página / formulário,,,,partilhado/scripts/logo-animado.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,sim-goods-list-section,Simulação / cotação,,,,app/comum/pagina-2.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,sim-recipient-section,Simulação / cotação,,,,app/comum/pagina-2.js,Encontrado no código,Por migrar
-Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,sim-section-head,Simulação / cotação,,,,app/comum/pagina-2.js,Encontrado no código,Por migrar
+Administração Elolog,(global),Menu lateral e topo,field-board-panel,Acompanhamento logístico,1,Não,Agenda do operador Próximos serviços Ver rota Ainda sem serviços atrib,app/prestador/equipa-terreno-1.js,Visto no ecrã,Migrado
+Administração Elolog,(global),Menu lateral e topo,field-dashboard-actions,Acompanhamento logístico,1,Não,Abrir rota Consultar próximo destino Minhas recolhas 0 por concluir Mi,app/prestador/equipa-terreno-1.js,Visto no ecrã,Migrado
+Administração Elolog,(global),Menu lateral e topo,field-dashboard-hero,Acompanhamento logístico,1,Não,"CENTRO DE OPERAÇÕES Serviços de hoje no terreno. domingo, 15 de novemb",app/prestador/equipa-terreno-1.js,Visto no ecrã,Migrado
+Administração Elolog,(global),Menu lateral e topo,field-dashboard-kpis,Indicador (KPI),1,Não,Serviços de hoje 0 0 em execução Por realizar 0 Atribuídos a si Atrasa,app/prestador/equipa-terreno-1.js,Visto no ecrã,Migrado
+Administração Elolog,(global),Menu lateral e topo,nv-proximo,Notificação / próximo passo,1,Sim,O seu próximo passo Um cliente precisa da sua ajuda Responder aos pedi,app/comum/navegacao-viva.js,Visto no ecrã,Mantido de propósito
+Administração Elolog,(global),Menu lateral e topo,section (sem classe),Secção de página / formulário,2,Não,Prioridade atual Sem serviço pendente 0 Nada à sua espera Todas as ope,,Visto no ecrã,Sem cartão próprio
+Administração Elolog,(global),Menu lateral e topo,topbar,Secção de página / formulário,1,Não,Ao vivo Dashboard Recolhas Entregas Rota Pagamentos Ocorrências Histór,app/cliente/criar-encomenda.js,Visto no ecrã,Sem cartão próprio
+Administração Elolog,adminAccess,Funcionários e permissões,card,Contentor de página («card»),1,Não,"Funcionários e permissões Supervisão global de limites, funções, sessõ",app/cliente/servidor.js,Visto no ecrã,Migrado
+Administração Elolog,adminAccess,Funcionários e permissões,card.eq-cartao,Contentor de página («card»),1,Não,Equipa Elolog Funcionários que gerem o portal. Cada um entra com o seu,app/cliente/servidor.js,Visto no ecrã,Migrado
+Administração Elolog,adminAccess,Funcionários e permissões,provider-order-empty.vz,Estado vazio,1,Não,Ainda nenhuma empresa criou equipa As equipas aparecem aqui à medida q,app/administracao/clientes-servidor.js,Visto no ecrã,Migrado
+Administração Elolog,adminAccess,Funcionários e permissões,admin-access-intro,Funcionários e acessos,1,Não,Selecione uma empresa Funcionários organizados por prestador Clique nu,app/administracao/paginas.js,Visto no ecrã,Migrado
+Administração Elolog,adminAccess,Funcionários e permissões,div (sem classe),Secção de página / formulário,3,Não,Empresas prestadoras 0,,Visto no ecrã,Sem cartão próprio
+Administração Elolog,adminActiveProviders,Prestadores ativos,card,Contentor de página («card»),1,Não,Prestadores ativos As transportadoras que trabalham na Elolog. Abra um,app/cliente/servidor.js,Visto no ecrã,Migrado
+Administração Elolog,adminActiveProviders,Prestadores ativos,provider-order-empty.vz,Estado vazio,1,Não,Nenhuma empresa com estes filtros Limpe a pesquisa ou escolha «Todos o,app/administracao/clientes-servidor.js,Visto no ecrã,Migrado
+Administração Elolog,adminAudit,Auditoria de prestador,au-escolha,Site / janelas,1,Não,"Escolha um prestador Verá as verificações, a atividade e poderá export",app/administracao/auditoria.js,Visto no ecrã,Migrado
+Administração Elolog,adminBilling,Faturação da plataforma,card,Contentor de página («card»),1,Não,Faturação da plataforma Subscrições Elolog: separadas dos pagamentos d,app/cliente/servidor.js,Visto no ecrã,Migrado
+Administração Elolog,adminBilling,Faturação da plataforma,div (sem classe),Secção de página / formulário,3,Não,"Receita mensal 0,00 €",,Visto no ecrã,Sem cartão próprio
+Administração Elolog,adminClients,Clientes,card,Contentor de página («card»),1,Não,Clientes Ainda não há clientes Os clientes aparecem aqui quando fizere,app/cliente/servidor.js,Visto no ecrã,Migrado
+Administração Elolog,adminClients,Clientes,provider-order-empty.vz,Estado vazio,1,Não,Ainda não há clientes Os clientes aparecem aqui quando fizerem a prime,app/administracao/clientes-servidor.js,Visto no ecrã,Migrado
+Administração Elolog,adminCommissions,Comissões e regras comerciais,card,Contentor de página («card»),1,Não,"As regras de comissão que o motor de preços usa (por prestador, modali",app/cliente/servidor.js,Visto no ecrã,Migrado
+Administração Elolog,adminCommissions,Comissões e regras comerciais,div (sem classe),Secção de página / formulário,3,Não,"Regra padrão 3,5%",,Visto no ecrã,Sem cartão próprio
+Administração Elolog,adminCompliance,Documentos e conformidade,card,Contentor de página («card»),1,Não,Documentos e conformidade Documentos na plataforma 0 Prestadores pende,app/cliente/servidor.js,Visto no ecrã,Migrado
+Administração Elolog,adminCompliance,Documentos e conformidade,div (sem classe),Secção de página / formulário,3,Não,Documentos na plataforma 0,,Visto no ecrã,Sem cartão próprio
+Administração Elolog,adminOperations,Supervisão de operações,card,Contentor de página («card»),1,Não,Supervisão de operações Selecione primeiro a empresa prestadora e cons,app/cliente/servidor.js,Visto no ecrã,Migrado
+Administração Elolog,adminOperations,Supervisão de operações,provider-order-empty.vz,Estado vazio,1,Não,Nenhuma empresa com essa pesquisa Experimente o NIF ou parte do nome.,app/administracao/clientes-servidor.js,Visto no ecrã,Migrado
+Administração Elolog,adminPlans,Planos e subscrições,card,Contentor de página («card»),1,Não,"Planos e subscrições Preços, limites, funcionalidades e contratos pers",app/cliente/servidor.js,Visto no ecrã,Migrado
+Administração Elolog,adminPlans,Planos e subscrições,admin-plan-card,Financeiro / pagamento,2,Não,14 dias experimentais Básico 29 €/mês 3 funcionários 100 operações/mês,app/administracao/paginas.js,Visto no ecrã,Migrado
+Administração Elolog,adminPlans,Planos e subscrições,admin-plan-card.featured,Financeiro / pagamento,1,Não,30 dias experimentais Profissional 79 €/mês 15 funcionários 1.000 oper,app/administracao/paginas.js,Visto no ecrã,Migrado
+Administração Elolog,adminProviderDocuments,Documentação dos prestadores,card,Contentor de página («card»),1,Não,Documentação dos prestadores Ainda não há prestadores Crie o primeiro ,app/cliente/servidor.js,Visto no ecrã,Migrado
+Administração Elolog,adminProviderDocuments,Documentação dos prestadores,provider-order-empty.vz,Estado vazio,1,Não,Ainda não há prestadores Crie o primeiro ou aguarde os pedidos de insc,app/administracao/clientes-servidor.js,Visto no ecrã,Migrado
+Administração Elolog,adminProviderRequests,Pedidos de inscrição de prestadores,card,Contentor de página («card»),1,Não,Pedidos de inscrição de prestadores Não há empresas à espera de valida,app/cliente/servidor.js,Visto no ecrã,Migrado
+Administração Elolog,adminProviderRequests,Pedidos de inscrição de prestadores,provider-order-empty.vz,Estado vazio,1,Não,Não há empresas à espera de validação Quando uma transportadora pedir ,app/administracao/clientes-servidor.js,Visto no ecrã,Migrado
+Administração Elolog,adminReports,Relatórios,admin-report-download,Ação rápida,1,Sim,"Relatório de operações Encomendas, estados, rotas e prestadores EXCEL",app/prestador/simulacao-direta.js,Visto no ecrã,Migrado
+Administração Elolog,adminReports,Relatórios,admin-report-download.access,Ação rápida,1,Sim,"Relatório de acessos Sessões, utilizadores e tentativas de login EXCEL",app/prestador/simulacao-direta.js,Visto no ecrã,Migrado
+Administração Elolog,adminReports,Relatórios,card,Contentor de página («card»),1,Não,Relatórios Descarregue os dados operacionais e de segurança da platafo,app/cliente/servidor.js,Visto no ecrã,Migrado
+Administração Elolog,adminSecurity,Segurança e auditoria,card,Contentor de página («card»),1,Não,Segurança e auditoria Autenticação de dois fatores A configurar no ser,app/cliente/servidor.js,Visto no ecrã,Migrado
+Administração Elolog,adminSecurity,Segurança e auditoria,provider-order-empty.vz,Estado vazio,1,Não,"Ainda sem eventos Cada ação sensível fica registada aqui, com quem a f",app/administracao/clientes-servidor.js,Visto no ecrã,Migrado
+Administração Elolog,adminSecurity,Segurança e auditoria,div (sem classe),Secção de página / formulário,3,Não,Autenticação de dois fatores A configurar no servidor,,Visto no ecrã,Sem cartão próprio
+Administração Elolog,adminSettings,Configurações da plataforma,admin-setting-card,Configuração,10,Não,Nome da plataforma,app/administracao/paginas.js,Visto no ecrã,Migrado
+Administração Elolog,adminSettings,Configurações da plataforma,card,Contentor de página («card»),1,Não,"Configurações da plataforma Identidade, localização, processos, notifi",app/cliente/servidor.js,Visto no ecrã,Migrado
+Administração Elolog,adminSupport,Apoio e reclamações,card,Contentor de página («card»),1,Não,"Apoio e reclamações Filas distintas para clientes e prestadores, com p",app/cliente/servidor.js,Visto no ecrã,Migrado
+Administração Elolog,adminSupport,Apoio e reclamações,provider-order-empty.vz,Estado vazio,1,Não,Ninguém precisa de ajuda agora Quando um cliente ou prestador pedir ap,app/administracao/clientes-servidor.js,Visto no ecrã,Migrado
+Administração Elolog,adminSupport,Apoio e reclamações,div (sem classe),Secção de página / formulário,3,Não,Apoio ao cliente 0 abertos,,Visto no ecrã,Sem cartão próprio
+Administração Elolog,adminSuspendedProviders,Prestadores suspensos,card,Contentor de página («card»),1,Não,Prestadores suspensos Nenhuma empresa suspensa Quando suspender um pre,app/cliente/servidor.js,Visto no ecrã,Migrado
+Administração Elolog,adminSuspendedProviders,Prestadores suspensos,provider-order-empty.vz,Estado vazio,1,Não,"Nenhuma empresa suspensa Quando suspender um prestador, ele fica aqui ",app/administracao/clientes-servidor.js,Visto no ecrã,Migrado
+Administração Elolog,adminTariffs,,card.tf-pagina,Financeiro / pagamento,1,Não,Regras de cobrança Centro de controlo comercial e tarifário. Os presta,app/cliente/servidor.js,Visto no ecrã,Migrado
+Administração Elolog,adminTariffs,,tf-busca,Financeiro / pagamento,1,Não,Motor de busca,app/administracao/tarifarios-vistas.js,Visto no ecrã,Migrado
+Administração Elolog,adminTariffs,,tf-cartao,Financeiro / pagamento,3,Não,"Atlântico Cargo Lda, versão 2 Lisboa a São Tomé, por peso Aprovada Lis",app/administracao/tarifarios.js,Visto no ecrã,Migrado
+Administração Elolog,adminTariffs,,tf-kpi,Indicador (KPI),6,Não,3 Publicadas nos últimos 14 dias,app/administracao/tarifarios-vistas.js,Visto no ecrã,Migrado
+Administração Elolog,clientProfile,Dados do Cliente,card.client-profile-card,Cliente,1,Não,Dados do Cliente Nome / Empresa João Silva NIF — Telefone — E-mail — M,app/cliente/servidor.js,Visto no ecrã,Migrado
+Administração Elolog,clientProfile,Dados do Cliente,client-data-wide,Cliente,1,Não,Morada —,app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,clientProfile,Dados do Cliente,div (sem classe),Secção de página / formulário,4,Não,Nome / Empresa João Silva,,Visto no ecrã,Sem cartão próprio
+Administração Elolog,clientSimulation,Simulação de cotação,client-optional-tool,Ação rápida,2,Não,Fotografias 0,app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,clientSimulation,Simulação de cotação,client-sim-results.ss-resumo,Indicador (KPI),1,Não,Resumo da simulação Muda à medida que preenche Distância total 0 km To,app/comum/simulacao-site.js,Visto no ecrã,Migrado
+Administração Elolog,clientSimulation,Simulação de cotação,sim-total,Indicador (KPI),1,Não,Preço A aguardar proposta,app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,clientSimulation,Simulação de cotação,client-cargo-information,Secção de página / formulário,1,Não,Informações da carga Preço declarado (€),app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,clientSimulation,Simulação de cotação,client-cargo-observations.form-group,Secção de página / formulário,1,Não,Observações,app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,clientSimulation,Simulação de cotação,client-sim-section.destinatario-envio,Simulação / cotação,1,Não,Destinatário da encomenda Dados de quem recebe a encomenda. ETAPA 02 U,app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,clientSimulation,Simulação de cotação,client-sim-section.sim-route-section,Simulação / cotação,1,Não,"Dados da rota Origem, destino, data e recolha. ETAPA 01 Origem Destino",app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,clientSimulation,Simulação de cotação,client-sim-section.sim-volumes-section,Simulação / cotação,1,Não,Volumes / carga Registe cada carga. O volume é calculado por Comprimen,app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,clientSupport,Apoio Cliente,card,Contentor de página («card»),1,Não,"ATENDIMENTO Apoio Cliente Precisa de ajuda com uma encomenda, pagament",app/cliente/servidor.js,Visto no ecrã,Migrado
+Administração Elolog,dashboard,0,alta,Secção de página / formulário,2,Sim,2 prestadores já pagaram e esperam a sua confirmação Confirme o pagame,app/comum/notificacoes.js,Visto no ecrã,Mantido de propósito
+Administração Elolog,dashboard,0,pv-acomp.pv-acomp-larga,Acompanhamento logístico,1,Não,Navios com carga Elolog Escolha um navio para ver as encomendas que le,app/administracao/painel-vivo.js,Visto no ecrã,Mantido de propósito
+Administração Elolog,dashboard,0,pv-cartao.pv-tab-c,Prestador,1,Não,"Encomendas a acompanhar Com atraso, pagamento pendente ou suspensas, e",app/administracao/painel-vivo.js,Visto no ecrã,Mantido de propósito
+Administração Elolog,dashboard,0,pv-escuro.pv-negocio,Prestador,1,Não,Negócio nos últimos 30 dias 7 dias 30 dias 90 dias Simulações feitas 4,app/administracao/painel-vivo.js,Visto no ecrã,Mantido de propósito
+Administração Elolog,dashboard,0,pv-faixa.pv-atencao,Acompanhamento logístico,1,Não,"Atenção necessária O que está à espera de si, do mais urgente para o m",app/administracao/painel-vivo-seccoes.js,Visto no ecrã,Mantido de propósito
+Administração Elolog,dashboard,0,pv-faixa.pv-corrente,Acompanhamento logístico,1,Não,Onde estão as encomendas Operações em curso por etapa da cadeia logíst,app/administracao/painel-vivo-seccoes.js,Visto no ecrã,Mantido de propósito
+Administração Elolog,dashboard,0,pv-pers,Secção de página / formulário,1,Não,7 dias 30 dias 90 dias,app/administracao/painel-vivo-seccoes.js,Visto no ecrã,Mantido de propósito
+Administração Elolog,dashboard,0,pv-viagem,Acompanhamento logístico,3,Não,"Ilhéu das Rolas viagem 118 Em rota Lisboa São Tomé 16 encomendas, Atlâ",app/administracao/painel-vivo.js,Visto no ecrã,Mantido de propósito
+Administração Elolog,dashboard,0,sa-filtros,Secção de página / formulário,1,Não,Todas Simuladas Enviadas Cotação Convertidas,app/administracao/simulacoes.js,Visto no ecrã,Mantido de propósito
+Administração Elolog,dashboard,0,pv-escuro.pv-heroi,Painel (cabeçalho),1,Não,"Demonstração, 14:13 Pedido por contacto Auditoria de prestador 2 assun",app/administracao/painel-vivo.js,Visto no ecrã,Mantido de propósito
+Administração Elolog,dashboard,0,pa-cartao.sa-cartao,Prestador,1,Não,"Simulações dos clientes 3 recentes, 1 só simuladas, 1 enviadas, 1 conv",app/administracao/simulacoes.js,Visto no ecrã,Mantido de propósito
+Administração Elolog,documents,Documentos,card,Contentor de página («card»),1,Não,Documentos Escolher ficheiro Enviar documento Carregue um documento e ,app/cliente/servidor.js,Visto no ecrã,Migrado
+Administração Elolog,documents,Documentos,client-doc-toolbar,Documento,1,Não,Escolher ficheiro Enviar documento,app/comum/pagina-3.js,Visto no ecrã,Migrado
+Administração Elolog,documents,Documentos,client-doc-empty.vz,Estado vazio,1,Não,Ainda não há documentos As faturas e os comprovativos das suas encomen,app/cliente/documentos-pagamentos.js,Visto no ecrã,Migrado
+Administração Elolog,operations,Operações,card,Contentor de página («card»),1,Não,Operações + Nova operação Nenhuma operação encontrada.,app/cliente/servidor.js,Visto no ecrã,Migrado
+Administração Elolog,payments,Pagamentos,card,Contentor de página («card»),1,Não,"Pagamentos Total registado 0,00 € Por pagar 0,00 € Pago 0,00 € Pagamen",app/cliente/servidor.js,Visto no ecrã,Migrado
+Administração Elolog,payments,Pagamentos,client-payment-empty.vz,Estado vazio,1,Não,Nada nesta categoria Escolha outro separador para ver os restantes pag,app/cliente/documentos-pagamentos.js,Visto no ecrã,Migrado
+Administração Elolog,payments,Pagamentos,client-payment-panel,Financeiro / pagamento,1,Não,Pagamentos Todos (0) Pendentes (0) Concluídos (0) Nada nesta categoria,app/cliente/documentos-pagamentos.js,Visto no ecrã,Migrado
+Administração Elolog,payments,Pagamentos,client-payment-kpi,Indicador (KPI),1,Não,"Total registado 0,00 €",app/cliente/documentos-pagamentos.js,Visto no ecrã,Migrado
+Administração Elolog,payments,Pagamentos,client-payment-kpi.paid,Indicador (KPI),1,Não,"Pago 0,00 €",app/cliente/documentos-pagamentos.js,Visto no ecrã,Migrado
+Administração Elolog,payments,Pagamentos,client-payment-kpi.pending,Indicador (KPI),1,Não,"Por pagar 0,00 €",app/cliente/documentos-pagamentos.js,Visto no ecrã,Migrado
+Administração Elolog,proposals,Propostas,card,Contentor de página («card»),1,Não,Propostas Nenhuma proposta disponível.,app/cliente/servidor.js,Visto no ecrã,Migrado
+Administração Elolog,providerArmazenamento,Armazenamento,provider-status-card.et-cartao,Indicador (KPI),1,Não,Etapa 6 de 11 Receber a carga no armazém Confira a quantidade e o esta,app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,providerAutomation,O que a Elolog faz por si,automation-log,Configuração,1,Não,"Atividade recente O que a Elolog tratou por si, do mais recente para o",app/prestador/automacao.js,Visto no ecrã,Migrado
+Administração Elolog,providerAutomation,O que a Elolog faz por si,automation-rule.on,Configuração,9,Não,Registar o que se recebe no terreno Quando o operador recebe um pagame,app/prestador/automacao.js,Visto no ecrã,Migrado
+Administração Elolog,providerAutomation,O que a Elolog faz por si,automation-empty.vz,Estado vazio,1,Não,Ainda não houve nada para tratar Quando uma regra fizer alguma coisa p,app/comum/painel-vazio.js,Visto no ecrã,Migrado
+Administração Elolog,providerAutomation,O que a Elolog faz por si,article (sem classe),Secção de página / formulário,3,Não,Feito por si hoje 0 tarefas tratadas sem intervenção,,Visto no ecrã,Sem cartão próprio
+Administração Elolog,providerClientProfile,Perfil Cliente,provider-client-inactivity,Cliente,1,Não,Observações internas Visíveis apenas para os funcionários autorizados ,app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,providerClientProfile,Perfil Cliente,div (sem classe),Secção de página / formulário,4,Não,Cliente Selecione um cliente na lista,,Visto no ecrã,Sem cartão próprio
+Administração Elolog,providerDestino,Destino,provider-status-card.et-cartao,Indicador (KPI),1,Não,Etapa 9 de 11 Confirmar a chegada Confirme que a carga chegou e em que,app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,providerDirectSimulation,Nova encomenda,provider-optional-tool,Ação rápida,2,Não,Fotografias 0,app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,providerDirectSimulation,Nova encomenda,client-sim-results.ss-resumo,Indicador (KPI),1,Não,Resumo da simulação Muda à medida que preenche Distância 0 km Pacotes ,app/comum/simulacao-site.js,Visto no ecrã,Migrado
+Administração Elolog,providerDirectSimulation,Nova encomenda,provider-pickup-pricing-status,Indicador (KPI),1,Não,Configure os armazéns e uma tarifa financeira de recolha.,app/prestador/simulacao-direta.js,Visto no ecrã,Migrado
+Administração Elolog,providerDirectSimulation,Nova encomenda,sim-total,Indicador (KPI),1,Não,"Total estimado 0,00 €",app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,providerDirectSimulation,Nova encomenda,client-cargo-information,Secção de página / formulário,1,Não,Informações da carga Tipo de carga * Selecionar tipo de carga Mudança ,app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,providerDirectSimulation,Nova encomenda,client-cargo-observations.form-group,Secção de página / formulário,1,Não,Observações,app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,providerDirectSimulation,Nova encomenda,client-sim-section.destinatario-envio,Simulação / cotação,2,Não,Remetente Dados de quem envia a carga. ETAPA 01 Nome / Empresa * NIF T,app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,providerDirectSimulation,Nova encomenda,client-sim-section.sim-route-section,Simulação / cotação,1,Não,"Dados da rota Origem, destino, data e recolha. ETAPA 03 Origem * Desti",app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,providerDirectSimulation,Nova encomenda,client-sim-section.sim-volumes-section,Simulação / cotação,1,Não,Volumes / carga Registe cada carga. O volume é calculado por Comprimen,app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,providerDirectSimulation,Nova encomenda,client-volume-head,Simulação / cotação,1,Não,"Volume e dimensões Volume total: 0,000 m³ € Adicionar tarifa + Adicion",app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,providerDirectSimulation,Nova encomenda,provider-volume-table-shell,Simulação / cotação,1,Não,Descrição da carga Tarifa Qtd. Cobrança Preço un. Peso (kg) Comp. (cm),app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,providerDisponivel,Disponível,provider-status-card.et-cartao,Indicador (KPI),1,Não,Etapa 10 de 11 Pronto para levantar Diga ao cliente ou ao destinatário,app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,providerEmployees,Gestão de Funcionários,provider-employee-list-head,Funcionários e acessos,1,Não,Funcionário Função Estado Último acesso Ação,app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,providerEmployees,Gestão de Funcionários,provider-login-table-head,Funcionários e acessos,1,Não,Data e hora Funcionário Função Empresa Resultado,app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,providerEmployees,Gestão de Funcionários,div (sem classe),Secção de página / formulário,4,Não,Total 0,,Visto no ecrã,Sem cartão próprio
+Administração Elolog,providerExpedicao,Expedição,provider-status-card.et-cartao,Indicador (KPI),1,Não,"Etapa 7 de 11 Preparar a saída Escolha a viagem, indique o contentor e",app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,providerFieldTeam,Painel,field-board-panel,Acompanhamento logístico,1,Não,Agenda do operador Próximos serviços Ver rota Ainda sem serviços atrib,app/prestador/equipa-terreno-1.js,Visto no ecrã,Migrado
+Administração Elolog,providerFieldTeam,Painel,field-dashboard-actions,Acompanhamento logístico,1,Não,Abrir rota Consultar próximo destino Minhas recolhas 0 por concluir Mi,app/prestador/equipa-terreno-1.js,Visto no ecrã,Migrado
+Administração Elolog,providerFieldTeam,Painel,field-dashboard-hero,Acompanhamento logístico,1,Não,"CENTRO DE OPERAÇÕES Serviços de hoje no terreno. domingo, 15 de novemb",app/prestador/equipa-terreno-1.js,Visto no ecrã,Migrado
+Administração Elolog,providerFieldTeam,Painel,field-dashboard-kpis,Indicador (KPI),1,Não,Serviços de hoje 0 0 em execução Por realizar 0 Atribuídos a si Atrasa,app/prestador/equipa-terreno-1.js,Visto no ecrã,Migrado
+Administração Elolog,providerFieldTeam,Painel,section (sem classe),Secção de página / formulário,2,Não,Prioridade atual Sem serviço pendente 0 Nada à sua espera Todas as ope,,Visto no ecrã,Sem cartão próprio
+Administração Elolog,providerLevantamento,Levantamento,provider-status-card.et-cartao,Indicador (KPI),1,Não,"Etapa 11 de 11 Entregar e fechar a encomenda Registe quem levantou, re",app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,providerOrder,Consultar e alterar encomenda,provider-order-filters,Encomenda / operação,1,Não,Data prevista N.º do projeto / encomenda Cliente Estado Todos Recolha ,app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,providerOrder,Consultar e alterar encomenda,provider-order-list-panel,Encomenda / operação,1,Não,Lista de encomendas Selecione uma encomenda para consultar os dados e ,app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,providerOrder,Consultar e alterar encomenda,provider-order-search,Encomenda / operação,1,Não,Pesquisar encomenda,app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,providerOrderHistory,Histórico de encomendas,provider-history-list-head,Secção de página / formulário,1,Não,Encomenda / cliente Rota Data prevista Estado Ação,app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,providerRecolha,Recolha,provider-status-card.et-cartao,Indicador (KPI),1,Não,"Etapa 4 de 11 Recolher a carga no cliente Combine o dia com o cliente,",app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,providerTransito,Em trânsito,provider-status-card.et-cartao,Indicador (KPI),1,Não,Etapa 8 de 11 Acompanhar a viagem Mantenha a previsão de chegada atual,app/comum/pagina-2.js,Visto no ecrã,Migrado
+Administração Elolog,tracking,Encomendas,card,Contentor de página («card»),1,Não,Encomendas Acompanhe os envios em curso ou consulte todos os registos ,app/cliente/servidor.js,Visto no ecrã,Migrado
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,acs-bloco,Cliente,,,,app/administracao/clientes-servidor.js,Encontrado no código,Migrado
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,acs-linha,Cliente,,,,app/administracao/clientes-servidor.js,Encontrado no código,Migrado
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,admin-record-row,Cliente,,,,app/administracao/clientes-servidor.js,Encontrado no código,Migrado
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,admin-document-row,Documento,,,,app/administracao/paginas.js,Encontrado no código,Migrado
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,admin-operation-provider-card,Encomenda / operação,,,,app/administracao/paginas.js,Encontrado no código,Migrado
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,admin-operation-row,Encomenda / operação,,,,app/administracao/paginas.js,Encontrado no código,Migrado
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,ed-cartao,Encomenda / operação,,,,app/administracao/encomendas-diretas.js,Encontrado no código,Migrado
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,au-vazio,Estado vazio,,,,app/administracao/auditoria.js,Encontrado no código,Migrado
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,ed-vazio,Estado vazio,,,,app/administracao/encomendas-diretas-revisao.js,Encontrado no código,Migrado
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,pa-vazio,Estado vazio,,,,app/administracao/equipa.js,Encontrado no código,Migrado
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,pv-vazio,Estado vazio,,,,app/administracao/painel-vivo-seccoes.js,Encontrado no código,Mantido de propósito
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,pv-vazio-g,Estado vazio,,,,app/administracao/painel-vivo-seccoes.js,Encontrado no código,Mantido de propósito
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,pv-vazio-n,Estado vazio,,,,app/administracao/painel-vivo.js,Encontrado no código,Mantido de propósito
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,pv-vazio-ok,Estado vazio,,,,app/administracao/painel-vivo.js,Encontrado no código,Mantido de propósito
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,admin-billing-row,Financeiro / pagamento,,,,app/administracao/paginas.js,Encontrado no código,Migrado
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,tf-linha,Financeiro / pagamento,,,,app/administracao/tarifarios-vistas.js,Encontrado no código,Migrado
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,admin-access-company-card,Funcionários e acessos,,,,app/administracao/paginas.js,Encontrado no código,Migrado
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,admin-kpi,Indicador (KPI),,,,app/comum/operacoes-1.js,Encontrado no código,Migrado
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,au-resumo,Indicador (KPI),,,,app/administracao/auditoria.js,Encontrado no código,Sem cartão próprio
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,ct-kpi,Indicador (KPI),,,,app/administracao/painel.js,Encontrado no código,Migrado
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,ct-resumo,Indicador (KPI),,,,app/administracao/painel.js,Encontrado no código,Mantido de propósito
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,pa-kpi,Indicador (KPI),,,,app/administracao/painel.js,Encontrado no código,Migrado
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,pa-resumo,Indicador (KPI),,,,app/administracao/painel.js,Encontrado no código,Mantido de propósito
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,pm-resumo,Indicador (KPI),,,,app/administracao/pedido-contacto.js,Encontrado no código,Mantido de propósito
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,au-bloco,Site / janelas,,,,app/administracao/auditoria.js,Encontrado no código,Migrado
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,eq-linha,Funcionários e acessos,,,,app/administracao/equipa.js,Encontrado no código,Migrado
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,pa-linha,Prestador,,,,app/administracao/painel.js,Encontrado no código,Migrado
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,pv-row,Prestador,,,,app/administracao/painel-vivo.js,Encontrado no código,Mantido de propósito
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,cm-hero,Painel (cabeçalho),,,,app/administracao/centro-movel.js,Encontrado no código,Mantido de propósito
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,admin-provider-card-top,Prestador,,,,app/comum/operacoes-1.js,Encontrado no código,Sem cartão próprio
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,admin-provider-dashboard-card,Prestador,,,,app/comum/operacoes-1.js,Encontrado no código,Migrado
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,admin-provider-drawer-panel,Prestador,,,,app/comum/pagina-3.js,Encontrado no código,Mantido de propósito
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,admin-provider-form-section,Prestador,,,,app/administracao/paginas.js,Encontrado no código,Migrado
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,admin-provider-item,Prestador,,,,app/administracao/servidor.js,Encontrado no código,Migrado
+Administração Elolog,"(só aparece com dados, numa janela ou num estado)",,admin-section-heading,Secção de página / formulário,,,,app/administracao/tarifarios.js,Encontrado no código,Sem cartão próprio
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,ap-linha,Apoio / reclamação,,,,app/comum/apoio-servidor.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,cdoc-item,Documento,,,,app/comum/centro-doc.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,manifest-page-card,Documento,,,,app/comum/pagina-2.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,manifest-summary,Documento,,,,app/comum/pagina-2.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,border-box,Encomenda / operação,,,,app/offline.html,Encontrado no código,Sem cartão próprio
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,cdoc-vazio,Estado vazio,,,,app/comum/centro-doc.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,ed-prev-vazio,Estado vazio,,,,app/comum/encomendas-diretas-dados.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,em-vazio,Estado vazio,,,,app/comum/chat.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,fo-vazio,Estado vazio,,,,app/comum/centro-doc-modelo.js,Encontrado no código,Mantido de propósito
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,notification-empty,Estado vazio,,,,app/comum/operacional.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,nt-vazio,Estado vazio,,,,app/comum/notificacoes.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,oc-vazio,Estado vazio,,,,app/comum/ocorrencias.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,painel-vazio,Estado vazio,,,,app/comum/pagina-3.js,Encontrado no código,Mantido de propósito
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,pm-vazio,Estado vazio,,,,app/comum/painel-vazio.js,Encontrado no código,Mantido de propósito
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,professional-empty,Estado vazio,,,,app/comum/registo.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,tv-vazio,Estado vazio,,,,app/comum/terreno-motorista.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,login-card,Funcionários e acessos,,,,app/comum/login-funcionario.js,Encontrado no código,Mantido de propósito
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,stat-card,Indicador (KPI),,,,app/comum/pagina-1.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,stat-card-action,Indicador (KPI),,,,app/comum/pagina-1.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,stat-card-link,Indicador (KPI),,,,app/comum/pagina-1.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,tv-resumo,Indicador (KPI),,,,app/comum/terreno-vivo.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,notification-item,Notificação / próximo passo,,,,app/comum/notificacoes.js,Encontrado no código,Mantido de propósito
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,notification-item-icon,Notificação / próximo passo,,,,app/comum/notificacoes.js,Encontrado no código,Sem cartão próprio
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,notification-panel,Notificação / próximo passo,,,,app/comum/pagina-1.js,Encontrado no código,Mantido de propósito
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,notification-panel-head,Notificação / próximo passo,,,,app/comum/notificacoes.js,Encontrado no código,Sem cartão próprio
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,em-item,Notificação / próximo passo,,,,app/comum/email-1.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,fill-box,Encomenda / operação,,,,partilhado/scripts/logo-animado.js,Encontrado no código,Sem cartão próprio
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,fo-cartao,Acompanhamento logístico,,,,app/comum/centro-doc-modelo.js,Encontrado no código,Mantido de propósito
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,fo-cartao-corpo,Acompanhamento logístico,,,,app/comum/centro-doc-modelo.js,Encontrado no código,Mantido de propósito
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,fo-linha,Acompanhamento logístico,,,,app/comum/ficha-operacao.js,Encontrado no código,Mantido de propósito
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,grid-row,Secção de página / formulário,,,,app/comum/pagina-2.js,Encontrado no código,Sem cartão próprio
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,modal-box,Site / janelas,,,,app/comum/pagina-3.js,Encontrado no código,Mantido de propósito
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,nt-linha,Notificação / próximo passo,,,,app/comum/notificacoes.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,oc-item,Notificação / próximo passo,,,,app/comum/ocorrencias.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,pm-linha,Encomenda / operação,,,,app/comum/producao-1.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,profile-register-card,Cliente,,,,app/comum/pagina-5.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,shipment-create-card,Encomenda / operação,,,,app/comum/pagina-3.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,shipment-goods-summary,Encomenda / operação,,,,app/comum/pagina-3.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,shipment-summary,Encomenda / operação,,,,app/comum/pagina-3.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,ss-cartao,Site / janelas,,,,app/comum/simulacao-site.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,tv-bloco,Acompanhamento logístico,,,,app/comum/terreno-motorista.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,tv-cartao,Acompanhamento logístico,,,,app/comum/terreno-motorista.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,user-box,Cliente,,,,app/comum/navegacao-viva.js,Encontrado no código,Sem cartão próprio
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,auth-brand-panel,Secção de página / formulário,,,,app/comum/pagina-1.js,Encontrado no código,Mantido de propósito
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,elo-assistant-panel,Secção de página / formulário,,,,partilhado/scripts/assistente.js,Encontrado no código,Mantido de propósito
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,search-box,Secção de página / formulário,,,,app/comum/pagina-2.js,Encontrado no código,Sem cartão próprio
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,transform-box,Secção de página / formulário,,,,partilhado/scripts/logo-animado.js,Encontrado no código,Sem cartão próprio
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,sim-goods-list-section,Simulação / cotação,,,,app/comum/pagina-2.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,sim-recipient-section,Simulação / cotação,,,,app/comum/pagina-2.js,Encontrado no código,Migrado
+Comum (várias áreas),"(só aparece com dados, numa janela ou num estado)",,sim-section-head,Simulação / cotação,,,,app/comum/pagina-2.js,Encontrado no código,Sem cartão próprio
 Operador de terreno,(global),Menu lateral e topo,field-board-panel,Acompanhamento logístico,1,Não,Agenda do operador Próximos serviços Ver rota Ainda sem serviços atrib,app/prestador/equipa-terreno-1.js,Visto no ecrã,Migrado
 Operador de terreno,(global),Menu lateral e topo,field-dashboard-actions,Acompanhamento logístico,1,Não,Abrir rota Consultar próximo destino Minhas recolhas 0 por concluir Mi,app/prestador/equipa-terreno-1.js,Visto no ecrã,Migrado
 Operador de terreno,(global),Menu lateral e topo,field-dashboard-hero,Acompanhamento logístico,1,Não,"CENTRO DE OPERAÇÕES Serviços de hoje no terreno. domingo, 15 de novemb",app/prestador/equipa-terreno-1.js,Visto no ecrã,Migrado

@@ -20,9 +20,9 @@ Já feito: tabelas base (00011–00013), as 7 Edge Functions publicadas e a apli
    insert into administradores_plataforma (user_id, nome, email, papel)
    select id, 'Administração Elolog', email, 'admin' from auth.users where email = 'O_SEU_EMAIL';
    ```
-   Entre em `https://www.elolog.pt/app/area-cliente.html?acesso=administracao`. Para criar a equipa Elolog ative o código de autenticação (2.º fator) no seu perfil.
-3. **Endereços** — Authentication › URL Configuration: Site URL `https://www.elolog.pt/app/area-cliente.html`; Redirect URLs `https://www.elolog.pt/**`.
-4. **Segredos** — Edge Functions › Secrets: `BREVO_API_KEY`, `EMAIL_REMETENTE` (`notificacoes@elolog.pt`), `APP_URL` e `SITE_URL` (`https://www.elolog.pt/app/area-cliente.html`).
+   Entre em `https://elolog.pt/app/area-cliente.html?acesso=administracao`. Para criar a equipa Elolog ative o código de autenticação (2.º fator) no seu perfil.
+3. **Endereços** — Authentication › URL Configuration: Site URL `https://elolog.pt/app/area-cliente.html`; Redirect URLs `https://elolog.pt/**`.
+4. **Segredos** — Edge Functions › Secrets: `BREVO_API_KEY`, `EMAIL_REMETENTE` (`notificacoes@elolog.pt`), `APP_URL` e `SITE_URL` (`https://elolog.pt/app/area-cliente.html`).
 5. **Cópias de segurança** — no GitHub, atualizar `SUPABASE_DB_URL` (e `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY`) para o projeto novo (ver `COPIAS_DE_SEGURANCA.md`).
 6. **Prestadores e pagamentos** — cada empresa regista-se em «Tornar-se prestador»; a administração aprova; a empresa cria tarifas e, se quiser pagamentos online, grava as chaves ifthenpay.
 
@@ -65,7 +65,7 @@ Só aceita ligações seguras (IMAP 993 e SMTP 465). Contas Gmail/Outlook com 2 
 ## Recuperar a palavra-passe (v74)
 
 - Os emails de recuperação saem pela Brevo (função `recuperar-acesso`), não pelos modelos do Supabase. Basta que existam os segredos `BREVO_API_KEY` e `EMAIL_REMETENTE` (já existem).
-- Em Supabase › Authentication › URL Configuration, confirme **Site URL = `https://www.elolog.pt`** e junte `https://www.elolog.pt/**` às Redirect URLs.
+- Em Supabase › Authentication › URL Configuration, confirme **Site URL = `https://elolog.pt`** e junte `https://elolog.pt/**` às Redirect URLs.
 - Limites: 3 pedidos por email a cada 15 min e 20 por endereço IP por hora.
 
 ## Espaço de ficheiros (v74)
@@ -85,7 +85,7 @@ O Google decide quando atualiza: o título e a descrição costumam aparecer em 
 
 ## Domínio elolog.pt
 
-O endereço principal é **https://www.elolog.pt** (o ficheiro `CNAME` na raiz do projeto já o indica ao GitHub Pages). A aplicação fica em `https://www.elolog.pt/app/area-cliente.html`.
+O endereço principal é **https://www.elolog.pt** (o ficheiro `CNAME` na raiz do projeto já o indica ao GitHub Pages). A aplicação fica em `https://elolog.pt/app/area-cliente.html`.
 
 **1. Registos DNS** (painel do registador do elolog.pt, «Zona DNS» / «Gestão de DNS»):
 
@@ -108,15 +108,15 @@ Apague antes os registos A/CNAME de «página de estacionamento» que o registad
 **3. Brevo**: depois de o domínio ficar «Authenticated», em Senders crie `Elolog <notificacoes@elolog.pt>`.
 
 **4. Supabase**
-- Authentication › URL Configuration › Site URL: `https://www.elolog.pt/app/area-cliente.html`; Redirect URLs: `https://www.elolog.pt/**` (mantenha também `https://sibercosta.github.io/**` enquanto houver links antigos).
-- Edge Functions › Secrets: `EMAIL_REMETENTE` = `notificacoes@elolog.pt`, `APP_URL` e `SITE_URL` = `https://www.elolog.pt/app/area-cliente.html`, `BREVO_API_KEY` = chave da Brevo.
+- Authentication › URL Configuration › Site URL: `https://elolog.pt/app/area-cliente.html`; Redirect URLs: `https://www.elolog.pt/**` (mantenha também `https://sibercosta.github.io/**` enquanto houver links antigos).
+- Edge Functions › Secrets: `EMAIL_REMETENTE` = `notificacoes@elolog.pt`, `APP_URL` e `SITE_URL` = `https://elolog.pt/app/area-cliente.html`, `BREVO_API_KEY` = chave da Brevo.
 
 **5. Receber emails** (contacto@elolog.pt): a Brevo só envia. Para receber, use o reencaminhamento de email do registador (muitos incluem-no grátis) ou o ImprovMX (grátis): aponta `contacto@elolog.pt` para o seu Gmail com 2 registos MX.
 
 ## 0. Email de confirmação de conta (abre «localhost:3000»)
 
 O Supabase usa o «Site URL» para onde reencaminha depois de o utilizador confirmar o email; por omissão é `http://localhost:3000`.
-1. Supabase › Authentication › URL Configuration › **Site URL**: o endereço público da aplicação (`https://www.elolog.pt/app/area-cliente.html`).
+1. Supabase › Authentication › URL Configuration › **Site URL**: o endereço público da aplicação (`https://elolog.pt/app/area-cliente.html`).
 2. Em **Redirect URLs** acrescente `https://<o seu domínio>/app/area-cliente.html*` (e o endereço de testes, se tiver).
 3. Supabase › Edge Functions › Secrets: `SITE_URL` com o mesmo endereço (usado no registo das empresas).
 

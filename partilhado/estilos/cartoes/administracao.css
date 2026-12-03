@@ -1,0 +1,37 @@
+/* Elolog — sistema de cartões, fase 3: Administração Elolog (v190). Mesmo aspeto do cliente e do prestador, sem mudar HTML.
+   Âmbito: body.modo-admin. Os componentes partilhados já entram pelas partes 1 a 4 (o âmbito delas inclui .modo-admin).
+   Ficam de fora, de propósito: o Centro de comando vivo (#dashboard, pv-*, sa-cartao) e a página da auditoria, que têm desenho próprio. */
+
+/* 1. contentor de página (menos o Centro de comando e a auditoria, que não têm caixa à volta) */
+html:not(#ec) body.modo-admin .page:not(#dashboard,#adminAudit)>.card,html:not(#ec) body.modo-admin .page:not(#dashboard,#adminAudit)>section.card{
+  background:var(--ec-fundo)!important;background-image:none!important;border:1px solid var(--ec-borda)!important;border-radius:var(--ec-raio)!important;box-shadow:var(--ec-sombra)!important;padding:22px 24px!important}
+html:not(#ec) body.modo-admin #adminAudit>.card{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+
+/* 2. registos (um cartão por cliente, prestador, documento, operação, cobrança, tarifa, membro da equipa…) */
+html:not(#ec) body.modo-admin :is(.admin-billing-row,.admin-document-row,.admin-operation-row,.admin-operation-provider-card,.admin-access-company-card,.admin-provider-item,
+  .admin-provider-dashboard-card,.admin-setting-card,.admin-plan-card,.acs-linha,.eq-linha,.pa-linha,.ed-cartao,.tf-cartao,.tf-linha){
+  background:var(--ec-fundo)!important;background-image:none!important;border:1px solid var(--ec-borda)!important;border-radius:var(--ec-raio-int)!important;box-shadow:none!important;
+  transition:background-color var(--ec-t),border-color var(--ec-t)}
+@media(hover:hover){html:not(#ec) body.modo-admin :is(.admin-operation-row,.admin-provider-item,.admin-provider-dashboard-card,.acs-linha,.eq-linha,.pa-linha,.ed-cartao,.tf-linha):hover{
+  border-color:var(--ec-borda-ativa)!important;background:var(--ec-fundo-hover)!important}}
+html:not(#ec) body.modo-admin .admin-plan-card.featured{border-color:var(--elo-azul,#1F5F8B)!important;box-shadow:inset 0 0 0 1px var(--elo-azul,#1F5F8B)!important}
+html:not(#ec) body.modo-admin :is(.admin-provider-dashboard-card,.admin-setting-card,.admin-plan-card,.ed-cartao,.tf-cartao) h4{font:var(--ec-titulo)!important;color:var(--ec-tinta)!important}
+
+/* 3. painéis dentro de cartões (filtros, blocos de dados, formulários, introduções) */
+html:not(#ec) body.modo-admin :is(.acs-bloco,.au-bloco,.admin-provider-form-section,.admin-access-intro,.tf-busca,.sa-filtros){
+  background:#F8FAFB!important;background-image:none!important;border:1px solid var(--ec-fio-leve)!important;border-radius:var(--ec-raio-int)!important;box-shadow:none!important}
+
+/* 4. indicadores */
+html:not(#ec) body.modo-admin :is(.admin-kpi,.ct-kpi,.pa-kpi,.tf-kpi){
+  background:var(--ec-fundo)!important;background-image:none!important;border:1px solid var(--ec-borda)!important;border-radius:var(--ec-raio-int)!important;box-shadow:none!important}
+html:not(#ec) body.modo-admin :is(.admin-kpi,.ct-kpi,.pa-kpi,.tf-kpi) small{font:var(--ec-rotulo)!important;color:var(--ec-suave)!important;text-transform:none!important;letter-spacing:0!important}
+
+/* 5. estados vazios: fundo suave, uma frase, sem moldura tracejada */
+html:not(#ec) body.modo-admin :is(.au-vazio,.ed-vazio,.pa-vazio,.au-escolha){
+  background:#F8FAFB!important;background-image:none!important;border:0!important;border-radius:var(--ec-raio-int)!important;box-shadow:none!important;color:var(--ec-suave)!important}
+
+/* 6. telemóvel */
+@media(max-width:640px){
+  html:not(#ec) body.modo-admin .page:not(#dashboard,#adminAudit)>.card{padding:16px!important;border-radius:var(--ec-raio-int)!important}
+  html:not(#ec) body.modo-admin #adminAudit>.card{padding:0!important}
+  html:not(#ec) body.modo-admin :is(.admin-billing-row,.admin-document-row,.admin-operation-row,.tf-linha) :is(button,.btn-primary,.btn-secondary){min-height:42px}}
