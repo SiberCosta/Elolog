@@ -1,0 +1,34 @@
+/* Elolog — estilo próprio da Administração («Consola», v190). Distingue a equipa Elolog do prestador à primeira vista:
+   menu lateral grafite (o prestador tem azul-marinho), acento azul-claro (o do papel admin em vivo.css), cartões mais
+   planos e compactos, com uma linha de acento nos indicadores. Carrega depois de administracao.css e só vale em body.modo-admin.
+   Não mexe no separador ativo do menu nem no fundo da página (o recorte do separador usa a cor do fundo). */
+:root{--ca-grafite:#16212B;--ca-grafite-2:#1E2C38;--ca-acento:var(--elo-azul-claro,#7FA9C6);--ca-borda:#D3DCE3;--ca-raio:8px;--ca-raio-int:6px}
+
+/* 1. menu lateral grafite, sem gradiente */
+html body.modo-admin #sidebar#sidebar#sidebar#sidebar{background:var(--ca-grafite)!important;background-image:none!important}
+html body.modo-admin #sidebar#sidebar#sidebar#sidebar .user-box #userRole{color:var(--ca-acento)!important}
+
+/* 2. topo: fio de acento por baixo, para se ver que está na Consola */
+html body.modo-admin .topbar{box-shadow:inset 0 -2px 0 var(--ca-acento)!important}
+
+/* 3. contentor de página: plano, cantos mais retos, título separado por um fio */
+html:not(#ec) body.modo-admin.modo-admin .page:not(#dashboard,#adminAudit)>:is(.card,section.card){border-color:var(--ca-borda)!important;border-radius:var(--ca-raio)!important;box-shadow:none!important}
+html:not(#ec) body.modo-admin.modo-admin .page:not(#dashboard,#adminAudit)>.card>:is(.card-title,.provider-section-top,.admin-section-heading){padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--ec-fio-leve,#EDF1F3)}
+html:not(#ec) body.modo-admin.modo-admin .page .card-title h3{font-size:17px!important;letter-spacing:0!important}
+
+/* 4. registos compactos, como linhas de uma tabela de trabalho */
+html:not(#ec) body.modo-admin.modo-admin :is(.admin-record-row,.admin-billing-row,.admin-document-row,.admin-operation-row,.admin-operation-provider-card,.admin-access-company-card,
+  .admin-provider-item,.acs-linha,.eq-linha,.pa-linha,.ed-cartao,.tf-linha,.provider-work-card,.provider-order-result-card,.provider-payment-card){border-color:var(--ca-borda)!important;border-radius:var(--ca-raio-int)!important}
+html:not(#ec) body.modo-admin.modo-admin :is(.admin-record-row,.admin-billing-row,.admin-document-row,.admin-operation-row,.acs-linha,.eq-linha,.pa-linha,.tf-linha){padding:10px 14px!important}
+@media(hover:hover){html:not(#ec) body.modo-admin.modo-admin :is(.admin-operation-row,.admin-provider-item,.acs-linha,.eq-linha,.pa-linha,.ed-cartao,.tf-linha,.admin-record-row):hover{
+  border-color:var(--ca-acento)!important;background:#F5F9FC!important}}
+
+/* 5. indicadores: linha de acento azul-claro em cima, número em destaque */
+html:not(#ec) body.modo-admin.modo-admin :is(.admin-kpi,.ct-kpi,.pa-kpi,.tf-kpi,.provider-kpi,.provider-report-kpi,.finance-kpi,.client-payment-kpi,.provider-status-card){
+  border-radius:var(--ca-raio-int)!important;border-color:var(--ca-borda)!important;box-shadow:inset 0 3px 0 var(--ca-acento)!important}
+html:not(#ec) body.modo-admin.modo-admin .provider-status-card{border-left-width:1px!important;border-left-color:var(--ca-borda)!important}
+
+/* 6. painéis, planos e vazios com os mesmos cantos */
+html:not(#ec) body.modo-admin.modo-admin :is(.acs-bloco,.au-bloco,.admin-provider-form-section,.admin-access-intro,.tf-busca,.admin-setting-card,.admin-plan-card,.tf-cartao,
+  .provider-order-filters,.provider-order-list-panel,.client-sim-section,.au-vazio,.ed-vazio,.pa-vazio,.au-escolha,.vz){border-radius:var(--ca-raio-int)!important}
+html:not(#ec) body.modo-admin.modo-admin .admin-plan-card.featured{border-color:var(--ca-acento)!important;box-shadow:inset 0 0 0 1px var(--ca-acento)!important}
