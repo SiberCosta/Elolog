@@ -2,16 +2,16 @@
    Regra da casa mantida: os botões ficam em contorno em repouso e só se preenchem com o rato por cima. */
 
 /* ---------- botões ---------- */
-html:not(#ds):not(#ds-2) body :is(.btn-primary,.btn-secondary,.btn-danger,.btn-success){
+html:not(#ds):not(#ds-2) body :is(.btn-primary,.btn-secondary,.btn-danger,.btn-success,.primary-btn){
   display:inline-flex;align-items:center;justify-content:center;gap:var(--ds-e-2);min-height:var(--ds-altura)!important;padding:0 var(--ds-e-4)!important;
   border-radius:var(--ds-r-2)!important;border:1px solid var(--ds-fio-forte)!important;background:var(--ds-superficie)!important;background-image:none!important;
   font:var(--ds-peso-medio) 14px/1 var(--ds-letra)!important;letter-spacing:0!important;color:var(--ds-tinta-900)!important;box-shadow:none!important;
   transition:background-color var(--ds-rapido) var(--ds-curva),border-color var(--ds-rapido) var(--ds-curva),color var(--ds-rapido) var(--ds-curva)!important;cursor:pointer;white-space:nowrap}
-html:not(#ds):not(#ds-2) body .btn-primary{border-color:var(--ds-marca)!important;color:var(--ds-marca)!important;font-weight:var(--ds-peso-forte)!important}
+html:not(#ds):not(#ds-2) body :is(.btn-primary,.primary-btn){border-color:var(--ds-marca)!important;color:var(--ds-marca)!important;font-weight:var(--ds-peso-forte)!important}
 html:not(#ds):not(#ds-2) body .btn-danger{border-color:var(--ds-erro-borda)!important;color:var(--ds-erro)!important}
 html:not(#ds):not(#ds-2) body .btn-success{border-color:var(--ds-ok-borda)!important;color:var(--ds-ok)!important}
 @media(hover:hover){
-  html:not(#ds):not(#ds-2) body .btn-primary:hover:not(:disabled){background:var(--ds-marca)!important;color:#fff!important}
+  html:not(#ds):not(#ds-2) body :is(.btn-primary,.primary-btn):hover:not(:disabled){background:var(--ds-marca)!important;color:#fff!important}
   html:not(#ds):not(#ds-2) body .btn-secondary:hover:not(:disabled){background:var(--ds-hover)!important;border-color:var(--ds-tinta-400)!important}
   html:not(#ds):not(#ds-2) body .btn-danger:hover:not(:disabled){background:var(--ds-erro)!important;border-color:var(--ds-erro)!important;color:#fff!important}
   html:not(#ds):not(#ds-2) body .btn-success:hover:not(:disabled){background:var(--ds-ok)!important;border-color:var(--ds-ok)!important;color:#fff!important}}
@@ -46,16 +46,20 @@ html:not(#ds):not(#ds-2) body :is(.dropdown-menu,.admin-action-menu-list,[role=m
 html:not(#ds):not(#ds-2) body :is(.dropdown-menu,.admin-action-menu-list,[role=menu],.pw-opcoes-menu) :is(button,a,[role=menuitem]):hover{background:var(--ds-hover)!important}
 
 /* ---------- separadores e filtros segmentados (Centro de comando, Regras de cobrança, terreno…) ---------- */
-html:not(#ds):not(#ds-2) body :is(.pv-abas,.pv-pers,.fs-filtros,[role=tablist]:not(.menu)){
+html:not(#ds):not(#ds-2) body :is(.pv-abas,.pv-pers,.fs-filtros,.client-payment-tabs,[role=tablist]:not(.menu)){
   display:inline-flex;flex-wrap:wrap;gap:2px!important;padding:3px!important;background:var(--ds-afundado)!important;border:0!important;border-radius:var(--ds-r-3)!important;box-shadow:none!important}
-html:not(#ds):not(#ds-2) body :is(.pv-abas>button,.pv-per,.fs-filtro,[role=tablist]:not(.menu)>[role=tab]){
+html:not(#ds):not(#ds-2) body :is(.pv-abas>button,.pv-per,.fs-filtro,.client-payment-tabs>button,[role=tablist]:not(.menu)>[role=tab]){
   min-height:30px!important;padding:0 var(--ds-e-3)!important;border:0!important;border-radius:var(--ds-r-2)!important;background:transparent!important;background-image:none!important;
   color:var(--ds-tinta-700)!important;font:var(--ds-peso-medio) 13px/1 var(--ds-letra)!important;box-shadow:none!important;gap:6px}
-html:not(#ds):not(#ds-2) body :is(.pv-abas>button,.pv-per,.fs-filtro,[role=tablist]:not(.menu)>[role=tab]):is(.on,[aria-selected=true],[aria-pressed=true]){
+html:not(#ds):not(#ds-2) body :is(.pv-abas>button,.pv-per,.fs-filtro,.client-payment-tabs>button,[role=tablist]:not(.menu)>[role=tab]):is(.on,.active,[aria-selected=true],[aria-pressed=true]){
   background:var(--ds-superficie)!important;color:var(--ds-tinta-900)!important;font-weight:var(--ds-peso-forte)!important;box-shadow:var(--ds-sombra-1)!important}
-@media(hover:hover){html:not(#ds):not(#ds-2) body :is(.pv-abas>button,.pv-per,.fs-filtro,[role=tablist]:not(.menu)>[role=tab]):not(.on):not([aria-selected=true]):hover{color:var(--ds-tinta-900)!important;background:rgba(255,255,255,.6)!important}}
+@media(hover:hover){html:not(#ds):not(#ds-2) body :is(.pv-abas>button,.pv-per,.fs-filtro,.client-payment-tabs>button,[role=tablist]:not(.menu)>[role=tab]):not(.on):not(.active):not([aria-selected=true]):hover{color:var(--ds-tinta-900)!important;background:rgba(255,255,255,.6)!important}}
 
 /* ---------- botões com classes próprias, trazidos para o sistema ---------- */
+/* botão de contexto (próximo passo): mantém a cor do estado, com a forma do sistema */
+html:not(#ds):not(#ds-2) body .bt-ctx{min-height:var(--ds-altura)!important;padding:0 var(--ds-e-4)!important;border-radius:var(--ds-r-2)!important;font:var(--ds-peso-forte) 14px/1 var(--ds-letra)!important;box-shadow:none!important;background-image:none!important}
+html:not(#ds):not(#ds-2) body .bt-ctx.bt-urgente{background:var(--ds-aviso-fundo)!important;border:1px solid var(--ds-aviso-borda)!important;color:var(--ds-aviso)!important}
+@media(hover:hover){html:not(#ds):not(#ds-2) body .bt-ctx.bt-urgente:hover{background:var(--ds-aviso)!important;border-color:var(--ds-aviso)!important;color:#fff!important}}
 html:not(#ds):not(#ds-2) body :is(.admin-billing-action,.pr-perigo){
   display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:var(--ds-altura-p)!important;padding:0 var(--ds-e-3)!important;border-radius:var(--ds-r-2)!important;
   border:1px solid var(--ds-fio-forte)!important;background:var(--ds-superficie)!important;background-image:none!important;color:var(--ds-tinta-900)!important;font:var(--ds-peso-medio) 13px/1 var(--ds-letra)!important;box-shadow:none!important}
