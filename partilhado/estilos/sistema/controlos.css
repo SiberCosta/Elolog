@@ -1,0 +1,51 @@
+/* Elolog — Sistema de design (v200), controlos: botões, campos, seleção e menus de opções.
+   Regra da casa mantida: os botões ficam em contorno em repouso e só se preenchem com o rato por cima. */
+
+/* ---------- botões ---------- */
+html:not(#ds):not(#ds-2) body :is(.btn-primary,.btn-secondary,.btn-danger,.btn-success){
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--ds-e-2);min-height:var(--ds-altura)!important;padding:0 var(--ds-e-4)!important;
+  border-radius:var(--ds-r-2)!important;border:1px solid var(--ds-fio-forte)!important;background:var(--ds-superficie)!important;background-image:none!important;
+  font:var(--ds-peso-medio) 14px/1 var(--ds-letra)!important;letter-spacing:0!important;color:var(--ds-tinta-900)!important;box-shadow:none!important;
+  transition:background-color var(--ds-rapido) var(--ds-curva),border-color var(--ds-rapido) var(--ds-curva),color var(--ds-rapido) var(--ds-curva)!important;cursor:pointer;white-space:nowrap}
+html:not(#ds):not(#ds-2) body .btn-primary{border-color:var(--ds-marca)!important;color:var(--ds-marca)!important;font-weight:var(--ds-peso-forte)!important}
+html:not(#ds):not(#ds-2) body .btn-danger{border-color:var(--ds-erro-borda)!important;color:var(--ds-erro)!important}
+html:not(#ds):not(#ds-2) body .btn-success{border-color:var(--ds-ok-borda)!important;color:var(--ds-ok)!important}
+@media(hover:hover){
+  html:not(#ds):not(#ds-2) body .btn-primary:hover:not(:disabled){background:var(--ds-marca)!important;color:#fff!important}
+  html:not(#ds):not(#ds-2) body .btn-secondary:hover:not(:disabled){background:var(--ds-hover)!important;border-color:var(--ds-tinta-400)!important}
+  html:not(#ds):not(#ds-2) body .btn-danger:hover:not(:disabled){background:var(--ds-erro)!important;border-color:var(--ds-erro)!important;color:#fff!important}
+  html:not(#ds):not(#ds-2) body .btn-success:hover:not(:disabled){background:var(--ds-ok)!important;border-color:var(--ds-ok)!important;color:#fff!important}}
+html:not(#ds):not(#ds-2) body :is(.btn-primary,.btn-secondary,.btn-danger,.btn-success):active:not(:disabled){transform:translateY(1px)}
+html:not(#ds):not(#ds-2) body :is(.btn-primary,.btn-secondary,.btn-danger,.btn-success):is(:disabled,[aria-disabled=true]){opacity:.5;cursor:not-allowed}
+html:not(#ds):not(#ds-2) body :is(.btn-primary,.btn-secondary,.btn-danger,.btn-success)[aria-busy=true]{cursor:progress;opacity:.75}
+/* botões pequenos dentro de linhas de tabela e listas */
+html:not(#ds):not(#ds-2) body :is(td,.admin-record-row,.provider-order-result-card,.pv-row) :is(.btn-primary,.btn-secondary,.btn-danger,.btn-success){min-height:var(--ds-altura-p)!important;padding:0 var(--ds-e-3)!important;font-size:13px!important}
+
+/* ---------- campos ---------- */
+html:not(#ds):not(#ds-2) body :is(.page,.modal-box,.client-modal-card,.auth-form,.login-card) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),select,textarea){
+  min-height:var(--ds-altura)!important;padding:0 var(--ds-e-3)!important;border:1px solid var(--ds-fio-forte)!important;border-radius:var(--ds-r-2)!important;
+  background:var(--ds-superficie)!important;color:var(--ds-tinta-900)!important;font:400 14px/1.4 var(--ds-letra)!important;box-shadow:none!important;
+  transition:border-color var(--ds-rapido) var(--ds-curva),box-shadow var(--ds-rapido) var(--ds-curva)}
+html:not(#ds):not(#ds-2) body :is(.page,.modal-box,.client-modal-card,.auth-form,.login-card) textarea{padding:var(--ds-e-2) var(--ds-e-3)!important;min-height:88px!important;line-height:1.5!important}
+html:not(#ds):not(#ds-2) body :is(.page,.modal-box,.client-modal-card,.auth-form,.login-card) :is(input,select,textarea)::placeholder{color:var(--ds-tinta-500);opacity:1}
+html:not(#ds):not(#ds-2) body :is(.page,.modal-box,.client-modal-card,.auth-form,.login-card) :is(input,select,textarea):hover:not(:focus):not(:disabled){border-color:var(--ds-tinta-400)!important}
+html:not(#ds):not(#ds-2) body :is(.page,.modal-box,.client-modal-card,.auth-form,.login-card) :is(input,select,textarea):focus{border-color:var(--ds-marca)!important;box-shadow:var(--ds-foco)!important;outline:0!important}
+html:not(#ds):not(#ds-2) body :is(input,select,textarea):is([aria-invalid=true],.campo-erro,.is-invalid):not(#ds):not(#ds-3){border-color:var(--ds-erro)!important;box-shadow:0 0 0 3px rgba(162,57,42,.16)!important}
+html:not(#ds):not(#ds-2) body :is(input,select,textarea):disabled:not(#ds):not(#ds-3){background:var(--ds-afundado)!important;color:var(--ds-tinta-500)!important;cursor:not-allowed}
+html:not(#ds):not(#ds-2) body :is(.page,.modal-box,.client-modal-card) label{color:var(--ds-tinta-700);font-weight:var(--ds-peso-medio)}
+html:not(#ds):not(#ds-2) body :is(input[type=checkbox],input[type=radio],input[type=range]){accent-color:var(--ds-marca)}
+/* mensagens por baixo do campo */
+html:not(#ds):not(#ds-2) body :is(.campo-ajuda,.field-help,.form-hint){color:var(--ds-tinta-500)!important;font:var(--ds-texto-pequeno)!important}
+html:not(#ds):not(#ds-2) body :is(.campo-erro-msg,.field-error,.form-error,small.campo-erro,span.campo-erro,p.campo-erro){color:var(--ds-erro)!important;font:500 13px/1.4 var(--ds-letra)!important}
+
+/* ---------- menus de opções («Mais ações», listas que abrem) ---------- */
+html:not(#ds):not(#ds-2) body :is(.dropdown-menu,.admin-action-menu-list,[role=menu],.pw-opcoes-menu){
+  background:var(--ds-superficie)!important;border:1px solid var(--ds-fio)!important;border-radius:var(--ds-r-3)!important;box-shadow:var(--ds-sombra-2)!important;padding:var(--ds-e-1)!important}
+html:not(#ds):not(#ds-2) body :is(.dropdown-menu,.admin-action-menu-list,[role=menu],.pw-opcoes-menu) :is(button,a,[role=menuitem]){
+  border-radius:var(--ds-r-1)!important;min-height:var(--ds-altura-p);padding:0 var(--ds-e-3)!important;color:var(--ds-tinta-900)!important;font:400 14px/1.3 var(--ds-letra)!important;background:transparent!important;border:0!important}
+html:not(#ds):not(#ds-2) body :is(.dropdown-menu,.admin-action-menu-list,[role=menu],.pw-opcoes-menu) :is(button,a,[role=menuitem]):hover{background:var(--ds-hover)!important}
+
+/* ---------- telemóvel: alvos de toque de 44 px ---------- */
+@media(max-width:640px){
+  html:not(#ds):not(#ds-2) body :is(.btn-primary,.btn-secondary,.btn-danger,.btn-success){min-height:var(--ds-altura-g)!important}
+  html:not(#ds):not(#ds-2) body :is(.page,.modal-box,.client-modal-card,.auth-form,.login-card) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select){min-height:var(--ds-altura-g)!important;font-size:16px!important}}

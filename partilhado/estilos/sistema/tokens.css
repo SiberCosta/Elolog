@@ -1,0 +1,103 @@
+/* Elolog — Sistema de design (v200), tokens. ÚNICA fonte de cor, letra, espaço, cantos, sombras e movimento.
+   Carrega depois de todas as folhas antigas. Na secção «compatibilidade», as variáveis das três gerações anteriores
+   (identidade.css --e-*, paleta.css --elo-*, cartoes/base.css --ec-*) passam a apontar para estes valores.
+   Princípios: cartões funcionais e com borda (sem sombra), cantos contidos, cor só com significado, contraste AA. */
+:root{
+  /* ---- neutros (tinta e superfícies) ---- */
+  --ds-tinta-900:#0E1F2D;   /* títulos e números */
+  --ds-tinta-700:#2E4251;   /* texto corrido */
+  --ds-tinta-500:#5B6E7D;   /* texto secundário (5,3:1 sobre branco) */
+  --ds-tinta-400:#8796A3;   /* só ícones e marcadores, nunca texto */
+  --ds-fio:#E2E8ED;          /* divisórias e bordas de cartão */
+  --ds-fio-forte:#CBD5DD;    /* bordas de campos e botões */
+  --ds-fundo:#F5F7F9;        /* tela da aplicação */
+  --ds-superficie:#FFFFFF;   /* cartões, tabelas, janelas */
+  --ds-afundado:#EEF2F5;     /* painéis dentro de cartões, cabeçalho de tabela */
+  --ds-hover:#F3F6F8;        /* linha ou item por baixo do rato */
+
+  /* ---- marca ---- */
+  --ds-marca:#1F5F8B;        /* azul Elolog: ação, ligação, seleção */
+  --ds-marca-forte:#174A6D;  /* azul ao passar o rato e premido */
+  --ds-marca-suave:#EAF1F7;  /* fundo de seleção */
+  --ds-mar:#13293D;          /* azul-escuro institucional (consola da administração) */
+  --ds-verde:#1F7A5C;        /* verde Elolog: área do cliente e «concluído» */
+  --ds-verde-suave:#E7F3EE;
+
+  /* ---- estados (texto / fundo / borda) ---- */
+  --ds-ok:#1F6B50;     --ds-ok-fundo:#E6F2EC;     --ds-ok-borda:#BFDCCD;
+  --ds-aviso:#8A5300;  --ds-aviso-fundo:#FBEFD9;  --ds-aviso-borda:#EED3A1;
+  --ds-erro:#A2392A;   --ds-erro-fundo:#FCEFEC;   --ds-erro-borda:#F0C7BF;
+  --ds-info:#1F5F8B;   --ds-info-fundo:#EAF1F7;   --ds-info-borda:#C5D9E8;
+  --ds-neutro:#4A5B68; --ds-neutro-fundo:#EEF2F5; --ds-neutro-borda:#D9E1E7;
+
+  /* ---- cor de cada perfil (só no indicador do menu e no selo do perfil) ---- */
+  --ds-perfil:var(--ds-marca);
+
+  /* ---- tipografia: Work Sans; escala 12 · 13 · 14 · 16 · 18 · 22 · 28 · 36 ---- */
+  --ds-letra:"Work Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --ds-t-12:12px;--ds-t-13:13px;--ds-t-14:14px;--ds-t-16:16px;--ds-t-18:18px;--ds-t-22:22px;--ds-t-28:28px;--ds-t-36:36px;
+  --ds-peso-normal:400;--ds-peso-medio:500;--ds-peso-forte:600;--ds-peso-titulo:700;
+  --ds-titulo-pagina:700 22px/1.25 var(--ds-letra);
+  --ds-titulo-secao:600 16px/1.35 var(--ds-letra);
+  --ds-texto:400 14px/1.5 var(--ds-letra);
+  --ds-texto-pequeno:400 13px/1.45 var(--ds-letra);
+  --ds-rotulo:500 12px/1.35 var(--ds-letra);
+  --ds-numero:700 28px/1.1 var(--ds-letra);
+
+  /* ---- espaço (base 4) ---- */
+  --ds-e-1:4px;--ds-e-2:8px;--ds-e-3:12px;--ds-e-4:16px;--ds-e-5:20px;--ds-e-6:24px;--ds-e-8:32px;--ds-e-10:40px;--ds-e-12:48px;--ds-e-16:64px;
+
+  /* ---- cantos: contidos ---- */
+  --ds-r-1:4px;    /* etiquetas, caixas de seleção */
+  --ds-r-2:6px;    /* botões e campos */
+  --ds-r-3:8px;    /* cartões, painéis, tabelas */
+  --ds-r-4:12px;   /* janelas e menus que flutuam */
+  --ds-r-pilula:999px;
+
+  /* ---- sombras: só para o que flutua ---- */
+  --ds-sombra-0:none;
+  --ds-sombra-1:0 1px 2px rgba(14,31,45,.06);                          /* botão premido, separador ativo */
+  --ds-sombra-2:0 4px 12px rgba(14,31,45,.08),0 1px 3px rgba(14,31,45,.06); /* menus, sugestões, avisos */
+  --ds-sombra-3:0 20px 48px rgba(14,31,45,.18),0 2px 6px rgba(14,31,45,.08); /* janelas */
+  --ds-foco:0 0 0 3px rgba(31,95,139,.28);
+
+  /* ---- controlos ---- */
+  --ds-altura-p:32px;--ds-altura:38px;--ds-altura-g:44px;   /* 44 px = alvo de toque no telemóvel */
+
+  /* ---- movimento ---- */
+  --ds-curva:cubic-bezier(.2,.8,.2,1);--ds-rapido:120ms;--ds-normal:180ms;
+
+  /* ---- grelha (pontos de quebra fixos: telemóvel ≤ 640 px, tablet ≤ 1024 px) ---- */
+  --ds-margem:clamp(16px,3vw,40px);--ds-largura:1520px;
+
+  /* ================= compatibilidade: variáveis antigas → sistema ================= */
+  /* identidade.css (v56) */
+  --e-azul:var(--ds-marca);--e-azul-esc:var(--ds-marca-forte);--e-azul-claro:var(--ds-marca-suave);--e-verde:var(--ds-verde);--e-verde-claro:var(--ds-verde-suave);
+  --e-tinta:var(--ds-tinta-900);--e-texto:var(--ds-tinta-700);--e-suave:var(--ds-tinta-500);--e-fio:var(--ds-fio);--e-fundo:var(--ds-fundo);--e-branco:var(--ds-superficie);
+  --e-aviso:var(--ds-aviso);--e-aviso-claro:var(--ds-aviso-fundo);--e-erro:var(--ds-erro);--e-erro-claro:var(--ds-erro-fundo);
+  --e-letra:var(--ds-letra);--e-sombra:var(--ds-sombra-0);--e-sombra-alta:var(--ds-sombra-3);--e-margem:var(--ds-margem);--e-max:var(--ds-largura);
+  --t-xs:12px;--t-s:13px;--t-m:14px;--t-base:14px;--t-l:18px;--t-xl:22px;--t-2xl:28px;
+  --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:32px;--s-7:48px;
+  --r-s:var(--ds-r-2);--r-m:var(--ds-r-3);--r-l:var(--ds-r-3);--r-pill:var(--ds-r-pilula);
+  /* paleta.css (v108) */
+  --elo-mar:var(--ds-mar);--elo-azul:var(--ds-marca);--elo-verde:var(--ds-verde);
+  --elo-ok:var(--ds-ok);--elo-ok-fundo:var(--ds-ok-fundo);--elo-aviso:var(--ds-aviso);--elo-aviso-fundo:var(--ds-aviso-fundo);
+  --elo-erro:var(--ds-erro);--elo-erro-fundo:var(--ds-erro-fundo);--elo-info:var(--ds-info);--elo-info-fundo:var(--ds-info-fundo);
+  --elo-tinta:var(--ds-tinta-900);--elo-texto:var(--ds-tinta-700);--elo-suave:var(--ds-tinta-500);--elo-fio:var(--ds-fio);--elo-fio-leve:#EEF2F5;
+  --elo-fundo:var(--ds-fundo);--elo-cartao:var(--ds-superficie);--elo-primary:var(--ds-marca);--elo-primary-700:var(--ds-marca-forte);
+  --elo-ink:var(--ds-tinta-900);--elo-muted:var(--ds-tinta-500);--elo-line:var(--ds-fio);--elo-canvas:var(--ds-fundo);--elo-radius:var(--ds-r-3);
+  /* cartoes/base.css (v149) */
+  --ec-raio:var(--ds-r-3);--ec-raio-int:var(--ds-r-2);--ec-raio-pilula:var(--ds-r-pilula);
+  --ec-borda:var(--ds-fio);--ec-borda-ativa:var(--ds-fio-forte);--ec-fio-leve:#EEF2F5;
+  --ec-fundo:var(--ds-superficie);--ec-fundo-hover:var(--ds-hover);--ec-fundo-suave:var(--ds-fundo);
+  --ec-sombra:var(--ds-sombra-0);--ec-sombra-hover:var(--ds-sombra-1);
+  --ec-tinta:var(--ds-tinta-900);--ec-texto:var(--ds-tinta-700);--ec-suave:var(--ds-tinta-500);
+  --ec-t:var(--ds-normal) var(--ds-curva);
+  --ec-titulo:var(--ds-titulo-secao);--ec-rotulo:var(--ds-rotulo);--ec-numero:var(--ds-numero)}
+
+/* perfis: a cor do perfil só aparece no indicador do menu e no selo do utilizador */
+body.modo-cliente{--ds-perfil:var(--ds-verde)}
+body.provider-user-mode{--ds-perfil:var(--ds-marca)}
+body.modo-admin{--ds-perfil:var(--ds-mar)}
+
+@media (prefers-reduced-motion:reduce){:root{--ds-rapido:0ms;--ds-normal:0ms}}

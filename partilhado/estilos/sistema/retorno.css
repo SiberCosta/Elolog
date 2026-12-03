@@ -1,0 +1,45 @@
+/* Elolog — Sistema de design (v200), retorno ao utilizador: janelas, avisos, notificações, vazios e carregamento. */
+
+/* ---------- janelas (modais) ---------- */
+html:not(#ds):not(#ds-2) body :is(.modal,.client-modal,.provider-modal,.client-payment-modal,.password-recovery-modal,.profile-register-modal,.provider-tariff-modal,.tv-modal):not(.modal-box){
+  background-color:rgba(14,31,45,.48)!important;backdrop-filter:none!important}
+html:not(#ds):not(#ds-2) body :is(.modal-box,.client-modal-card){
+  background:var(--ds-superficie)!important;border:1px solid var(--ds-fio)!important;border-radius:var(--ds-r-4)!important;box-shadow:var(--ds-sombra-3)!important}
+html:not(#ds):not(#ds-2) body :is(.modal-box,.client-modal-card) :is(h2,h3){font:var(--ds-titulo-secao)!important;font-size:18px!important;color:var(--ds-tinta-900)!important}
+html:not(#ds):not(#ds-2) body :is(.modal-header){border-bottom:1px solid var(--ds-fio)!important}
+html:not(#ds):not(#ds-2) body :is(.client-modal-actions,.provider-modal-actions,.modal-actions){border-top:1px solid var(--ds-fio);padding-top:var(--ds-e-4)!important;gap:var(--ds-e-2)!important}
+
+/* ---------- avisos dentro da página ---------- */
+html:not(#ds):not(#ds-2) body :is(.admin-alert,.provider-alert,.em-aviso,.mp-aviso,.pa-alerta,.pa-aviso,.pd-alerta,.pm-alerta,.fv-aviso,.espaco-aviso,.reg-politica-aviso){
+  border-radius:var(--ds-r-3)!important;box-shadow:none!important;background-image:none!important;font:var(--ds-texto-pequeno)}
+
+/* ---------- notificações flutuantes ---------- */
+html:not(#ds):not(#ds-2) body .platform-toast{background:var(--ds-superficie)!important;color:var(--ds-tinta-900)!important;border:1px solid var(--ds-fio)!important;
+  border-radius:var(--ds-r-3)!important;box-shadow:var(--ds-sombra-2)!important;background-image:none!important}
+html:not(#ds):not(#ds-2) body .platform-toast-text{color:var(--ds-tinta-700)!important;font:var(--ds-texto-pequeno)!important}
+
+/* ---------- estados vazios: fundo afundado, uma frase, sem moldura tracejada ---------- */
+html:not(#ds):not(#ds-2) body :is(.automation-empty,.ca-vazio,.cdoc-vazio,.client-active-empty,.client-doc-empty,.client-home-empty,.client-payment-empty,.ed-prev-vazio,.ed-vazio,
+  .em-vazio,.employee-empty,.field-board-empty,.finance-empty,.mp-vazio,.notification-empty,.nt-vazio,.oc-vazio,.pa-vazio,.perfil-vazio,.pf-vazio,.professional-empty,
+  .provider-dashboard-empty,.provider-order-empty,.providers-empty,.sp-vazio,.tv-vazio,.au-vazio,.vz){
+  background:var(--ds-afundado)!important;background-image:none!important;border:0!important;border-radius:var(--ds-r-3)!important;box-shadow:none!important;
+  color:var(--ds-tinta-500)!important;font:var(--ds-texto-pequeno)!important}
+html:not(#ds):not(#ds-2) body :is(.provider-order-empty,.employee-empty,.finance-empty,.vz) :is(strong,h4){color:var(--ds-tinta-900)!important;font-weight:var(--ds-peso-forte)!important}
+
+/* ---------- carregamento ---------- */
+/* esqueleto: bloco cinzento com brilho lento, para listas e cartões enquanto os dados chegam */
+html:not(#ds):not(#ds-2) body .ds-esqueleto{display:block;min-height:14px;border-radius:var(--ds-r-1);
+  background:linear-gradient(90deg,var(--ds-afundado) 0%,#F7F9FB 50%,var(--ds-afundado) 100%);background-size:200% 100%;animation:ds-brilho 1.4s ease-in-out infinite}
+html:not(#ds):not(#ds-2) body .ds-esqueleto+.ds-esqueleto{margin-top:var(--ds-e-2)}
+@keyframes ds-brilho{0%{background-position:100% 0}100%{background-position:-100% 0}}
+/* qualquer zona marcada como ocupada fica esbatida e não aceita cliques repetidos */
+html:not(#ds):not(#ds-2) body :is(section,div,form)[aria-busy=true]{opacity:.6;pointer-events:none;transition:opacity var(--ds-normal) var(--ds-curva)}
+/* roda pequena para botões e textos «A carregar…» */
+html:not(#ds):not(#ds-2) body .ds-roda{display:inline-block;width:14px;height:14px;border:2px solid var(--ds-fio-forte);border-top-color:var(--ds-marca);border-radius:50%;animation:ds-roda .7s linear infinite;vertical-align:-2px}
+@keyframes ds-roda{to{transform:rotate(360deg)}}
+
+/* ---------- mensagens de sucesso e erro em bloco ---------- */
+html:not(#ds):not(#ds-2) body .ds-mensagem{display:flex;gap:var(--ds-e-3);padding:var(--ds-e-3) var(--ds-e-4);border-radius:var(--ds-r-3);border:1px solid var(--ds-info-borda);background:var(--ds-info-fundo);color:var(--ds-tinta-900);font:var(--ds-texto-pequeno)}
+html:not(#ds):not(#ds-2) body .ds-mensagem.ok{border-color:var(--ds-ok-borda);background:var(--ds-ok-fundo)}
+html:not(#ds):not(#ds-2) body .ds-mensagem.aviso{border-color:var(--ds-aviso-borda);background:var(--ds-aviso-fundo)}
+html:not(#ds):not(#ds-2) body .ds-mensagem.erro{border-color:var(--ds-erro-borda);background:var(--ds-erro-fundo)}

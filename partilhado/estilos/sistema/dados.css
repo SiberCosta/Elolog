@@ -1,0 +1,45 @@
+/* Elolog — Sistema de design (v200), dados: tabelas, etiquetas de estado e indicadores.
+   As etiquetas mantêm a cor que cada ecrã lhes dá (a cor diz o estado); o sistema só iguala forma, tamanho e letra. */
+
+/* ---------- tabelas ---------- */
+html:not(#ds):not(#ds-2) body :is(.table-wrapper,.pv-tab-w,.finance-table-wrap,.cargo-editor-table-shell){
+  border:1px solid var(--ds-fio)!important;border-radius:var(--ds-r-3)!important;background:var(--ds-superficie)!important;box-shadow:none!important;overflow:auto}
+html:not(#ds):not(#ds-2) body :is(.page,.modal-box,.client-modal-card) table{border-collapse:separate!important;border-spacing:0!important;width:100%}
+html:not(#ds):not(#ds-2) body :is(.page,.modal-box,.client-modal-card) table th,
+html:not(#ds):not(#ds-2) body :is(.page,.modal-box,.client-modal-card) table th>button,
+html:not(#ds):not(#ds-2) body :is(.pv-th,.client-history-table-head,.client-volume-table-head,.cargo-editor-table-head,.provider-employee-list-head,.provider-login-table-head,.provider-history-list-head){
+  font:var(--ds-rotulo)!important;color:var(--ds-tinta-500)!important;text-transform:none!important;letter-spacing:0!important}
+html:not(#ds):not(#ds-2) body :is(.page,.modal-box,.client-modal-card) table th{
+  background:var(--ds-afundado)!important;border-bottom:1px solid var(--ds-fio)!important;padding:var(--ds-e-2) var(--ds-e-4)!important;text-align:left;white-space:nowrap;height:36px}
+html:not(#ds):not(#ds-2) body :is(.page,.modal-box,.client-modal-card) table td{
+  padding:var(--ds-e-3) var(--ds-e-4)!important;border-bottom:1px solid var(--ds-fio)!important;color:var(--ds-tinta-700);font-size:14px;vertical-align:middle;background:transparent}
+html:not(#ds):not(#ds-2) body :is(.page,.modal-box,.client-modal-card) table tbody tr:last-child td{border-bottom:0!important}
+html:not(#ds):not(#ds-2) body :is(.page,.modal-box,.client-modal-card) table td :is(strong,b){color:var(--ds-tinta-900);font-weight:var(--ds-peso-forte)}
+@media(hover:hover){html:not(#ds):not(#ds-2) body :is(.page,.modal-box,.client-modal-card) table tbody tr:hover td{background:var(--ds-hover)!important}}
+/* «tabelas» feitas com linhas de div: cabeçalho igual ao das tabelas verdadeiras */
+html:not(#ds):not(#ds-2) body :is(.client-history-table-head,.client-volume-table-head,.cargo-editor-table-head,.provider-employee-list-head,.provider-login-table-head,.provider-history-list-head){
+  background:var(--ds-afundado)!important;border-bottom:1px solid var(--ds-fio)!important;border-radius:0!important}
+
+/* ---------- etiquetas de estado ---------- */
+html:not(#ds):not(#ds-2) body :is(.status-pill,.estado-pill,.admin-status-pill,.shipment-status-pill,.simulation-status-pill,.tracking-status-pill,.pv-pill,.pf-pill,.sp-pill,.cm-pill,.au-pill,
+  .tf-estado,.work-status,.finance-status,.field-status,.badge,.elo-badge,.proposal-party-badge,.admin-provider-active-badge,.field-live-pill){
+  display:inline-flex!important;align-items:center;gap:var(--ds-e-1);min-height:22px;padding:0 var(--ds-e-2)!important;border-radius:var(--ds-r-1)!important;
+  font:var(--ds-peso-medio) 12px/1 var(--ds-letra)!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap;box-shadow:none!important;background-image:none!important}
+/* classes de estado genéricas que o sistema também oferece a conteúdos novos */
+html:not(#ds):not(#ds-2) body .ds-etiqueta{display:inline-flex;align-items:center;min-height:22px;padding:0 var(--ds-e-2);border-radius:var(--ds-r-1);font:500 12px/1 var(--ds-letra);border:1px solid var(--ds-neutro-borda);background:var(--ds-neutro-fundo);color:var(--ds-neutro)}
+html:not(#ds):not(#ds-2) body .ds-etiqueta.ok{background:var(--ds-ok-fundo);color:var(--ds-ok);border-color:var(--ds-ok-borda)}
+html:not(#ds):not(#ds-2) body .ds-etiqueta.aviso{background:var(--ds-aviso-fundo);color:var(--ds-aviso);border-color:var(--ds-aviso-borda)}
+html:not(#ds):not(#ds-2) body .ds-etiqueta.erro{background:var(--ds-erro-fundo);color:var(--ds-erro);border-color:var(--ds-erro-borda)}
+html:not(#ds):not(#ds-2) body .ds-etiqueta.info{background:var(--ds-info-fundo);color:var(--ds-info);border-color:var(--ds-info-borda)}
+
+/* ---------- indicadores ---------- */
+html:not(#ds):not(#ds-2) body :is(.admin-kpi,.client-payment-kpi,.ct-kpi,.field-kpi,.finance-kpi,.manifest-kpi,.pa-kpi,.provider-kpi,.provider-report-kpi,.pw-kpi,.tf-kpi,.stat-card){
+  background:var(--ds-superficie)!important;background-image:none!important;border:1px solid var(--ds-fio)!important;border-radius:var(--ds-r-3)!important;box-shadow:none!important;padding:var(--ds-e-4)!important}
+html:not(#ds):not(#ds-2) body :is(.admin-kpi,.client-payment-kpi,.ct-kpi,.field-kpi,.finance-kpi,.manifest-kpi,.pa-kpi,.provider-kpi,.provider-report-kpi,.pw-kpi,.tf-kpi,.stat-card) :is(small,.kpi-label){
+  font:var(--ds-rotulo)!important;color:var(--ds-tinta-500)!important;text-transform:none!important;letter-spacing:0!important}
+html:not(#ds):not(#ds-2) body :is(.admin-kpi,.client-payment-kpi,.ct-kpi,.field-kpi,.finance-kpi,.manifest-kpi,.pa-kpi,.provider-kpi,.provider-report-kpi,.pw-kpi,.tf-kpi) strong{
+  font:var(--ds-numero)!important;color:var(--ds-tinta-900)!important;letter-spacing:-.02em!important}
+
+/* ---------- telemóvel: tabelas passam a cartões (o atributo data-label já é posto por componentes.js) ---------- */
+@media(max-width:640px){
+  html:not(#ds):not(#ds-2) body :is(.page,.modal-box) table.tabela-cartoes td{padding:var(--ds-e-2) var(--ds-e-3)!important}}

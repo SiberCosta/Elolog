@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elolog — Sistema de design</title>
+<link rel="stylesheet" href="../partilhado/estilos/sistema/tokens.css">
+<link rel="stylesheet" href="../partilhado/estilos/sistema/base.css">
+<link rel="stylesheet" href="../partilhado/estilos/sistema/controlos.css">
+<link rel="stylesheet" href="../partilhado/estilos/sistema/dados.css">
+<link rel="stylesheet" href="../partilhado/estilos/sistema/retorno.css">
+<style>
+  /* só para esta página de referência */
+  body{margin:0;background:var(--ds-fundo)}
+  .ref{max-width:1120px;margin:0 auto;padding:40px var(--ds-margem) 80px}
+  .ref h1{font:var(--ds-titulo-pagina);font-size:28px;margin:0 0 6px}
+  .ref>p{margin:0 0 32px;color:var(--ds-tinta-500)}
+  .ref h2{font:var(--ds-titulo-secao);margin:40px 0 12px}
+  .grelha{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .amostra{border:1px solid var(--ds-fio);border-radius:var(--ds-r-3);background:#fff;overflow:hidden;font:var(--ds-texto-pequeno)}
+  .amostra i{display:block;height:48px}
+  .amostra span{display:block;padding:8px 10px;color:var(--ds-tinta-700)}
+  .amostra code{color:var(--ds-tinta-500);font-size:12px}
+  .linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .tipo div{display:flex;gap:24px;align-items:baseline;border-bottom:1px solid var(--ds-fio);padding:10px 0}
+  .tipo code{width:90px;color:var(--ds-tinta-500);font-size:12px}
+  .campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  .campos label{display:grid;gap:6px;font-size:13px}
+  .janela{max-width:420px;padding:20px}
+  .vz{padding:20px}
+  @media(max-width:640px){.ref{padding-top:24px}}
+</style>
+</head>
+<body>
+<main class="ref page">
+  <h1>Sistema de design Elolog</h1>
+  <p>Fonte: <code>partilhado/estilos/sistema/</code>. Cada componente abaixo usa as mesmas classes que a aplicação já tem.</p>
+
+  <h2>Cor</h2>
+  <div class="grelha">
+    <div class="amostra"><i style="background:var(--ds-tinta-900)"></i><span>Tinta 900<br><code>#0E1F2D</code></span></div>
+    <div class="amostra"><i style="background:var(--ds-tinta-700)"></i><span>Tinta 700<br><code>#2E4251</code></span></div>
+    <div class="amostra"><i style="background:var(--ds-tinta-500)"></i><span>Tinta 500<br><code>#5B6E7D</code></span></div>
+    <div class="amostra"><i style="background:var(--ds-fio)"></i><span>Fio<br><code>#E2E8ED</code></span></div>
+    <div class="amostra"><i style="background:var(--ds-fundo)"></i><span>Fundo<br><code>#F5F7F9</code></span></div>
+    <div class="amostra"><i style="background:var(--ds-marca)"></i><span>Marca<br><code>#1F5F8B</code></span></div>
+    <div class="amostra"><i style="background:var(--ds-mar)"></i><span>Mar<br><code>#13293D</code></span></div>
+    <div class="amostra"><i style="background:var(--ds-verde)"></i><span>Verde<br><code>#1F7A5C</code></span></div>
+    <div class="amostra"><i style="background:var(--ds-ok-fundo);border-bottom:3px solid var(--ds-ok)"></i><span>Concluído</span></div>
+    <div class="amostra"><i style="background:var(--ds-aviso-fundo);border-bottom:3px solid var(--ds-aviso)"></i><span>Atenção</span></div>
+    <div class="amostra"><i style="background:var(--ds-erro-fundo);border-bottom:3px solid var(--ds-erro)"></i><span>Erro</span></div>
+    <div class="amostra"><i style="background:var(--ds-info-fundo);border-bottom:3px solid var(--ds-info)"></i><span>Informação</span></div>
+  </div>
+
+  <h2>Tipografia (Work Sans)</h2>
+  <div class="tipo">
+    <div><code>28 / 700</code><span style="font:700 28px/1.2 var(--ds-letra);color:var(--ds-tinta-900)">Encomendas em curso</span></div>
+    <div><code>22 / 700</code><span style="font:var(--ds-titulo-pagina);color:var(--ds-tinta-900)">Centro de comando</span></div>
+    <div><code>16 / 600</code><span style="font:var(--ds-titulo-secao);color:var(--ds-tinta-900)">Encomendas a acompanhar</span></div>
+    <div><code>14 / 400</code><span style="font:var(--ds-texto)">Texto corrido de formulários, tabelas e descrições.</span></div>
+    <div><code>13 / 400</code><span style="font:var(--ds-texto-pequeno);color:var(--ds-tinta-500)">Texto de apoio e ajuda por baixo dos campos.</span></div>
+    <div><code>12 / 500</code><span style="font:var(--ds-rotulo);color:var(--ds-tinta-500)">Rótulo de coluna e de indicador</span></div>
+  </div>
+
+  <h2>Botões</h2>
+  <div class="linha">
+    <button class="btn-primary">Criar encomenda</button>
+    <button class="btn-secondary">Exportar</button>
+    <button class="btn-success">Aprovar</button>
+    <button class="btn-danger">Suspender</button>
+    <button class="btn-secondary" disabled>Indisponível</button>
+    <button class="btn-primary" aria-busy="true"><span class="ds-roda"></span>A enviar…</button>
+  </div>
+
+  <h2>Campos</h2>
+  <div class="campos">
+    <label>Origem<input placeholder="Cidade ou porto"></label>
+    <label>Tipo de carga<select><option>Contentor 20 pés</option><option>Viatura</option></select></label>
+    <label>Peso (kg)<input value="abc" aria-invalid="true"><small class="campo-erro">Indique um número.</small></label>
+    <label>Referência<input value="ELO-000231" disabled></label>
+  </div>
+
+  <h2>Tabela e etiquetas</h2>
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Código</th><th>Origem</th><th>Destino</th><th>Chegada</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td><strong>ELO-000231</strong></td><td>Lisboa</td><td>São Tomé</td><td>19/12</td><td><span class="ds-etiqueta ok">Entregue</span></td></tr>
+        <tr><td><strong>ELO-000232</strong></td><td>Porto</td><td>Água Grande</td><td>22/12</td><td><span class="ds-etiqueta info">Em trânsito</span></td></tr>
+        <tr><td><strong>ELO-000233</strong></td><td>Lisboa</td><td>São Tomé</td><td>20/12</td><td><span class="ds-etiqueta aviso">Pagamento</span> <span class="ds-etiqueta erro">Atrasada</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Indicadores</h2>
+  <div class="grelha">
+    <div class="admin-kpi"><small>Encomendas em curso</small><br><strong>128</strong></div>
+    <div class="admin-kpi"><small>Atrasadas</small><br><strong>4</strong></div>
+    <div class="admin-kpi"><small>Faturado este mês</small><br><strong>24 310 €</strong></div>
+  </div>
+
+  <h2>Mensagens, vazios e carregamento</h2>
+  <div style="display:grid;gap:12px">
+    <div class="ds-mensagem ok">Proposta enviada ao cliente.</div>
+    <div class="ds-mensagem aviso">Faltam 2 documentos para libertar a carga.</div>
+    <div class="ds-mensagem erro">Não foi possível guardar. Tente de novo.</div>
+    <div class="provider-order-empty"><strong>Ainda não há encomendas.</strong> As novas aparecem aqui assim que forem criadas.</div>
+    <div><span class="ds-esqueleto" style="width:40%"></span><span class="ds-esqueleto"></span><span class="ds-esqueleto" style="width:70%"></span></div>
+  </div>
+
+  <h2>Janela</h2>
+  <div class="modal-box janela">
+    <h3>Suspender prestador</h3>
+    <p>O prestador deixa de receber pedidos novos. As encomendas em curso continuam.</p>
+    <div class="modal-actions" style="display:flex;justify-content:flex-end"><button class="btn-secondary">Cancelar</button><button class="btn-danger">Suspender</button></div>
+  </div>
+</main>
+</body>
+</html>
