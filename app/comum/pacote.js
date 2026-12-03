@@ -110,7 +110,7 @@ if(error.context&&typeof error.context.json==="function")detalhe=await error.con
 if(error.name==="FunctionsFetchError"||error.name==="FunctionsRelayError")throw new Error("Failed to fetch");throw new Error("O serviço não respondeu como esperado. Tente novamente.")}async function registarPrestador(d){
 return chamarFuncao("registar-prestador",{empresa:{nome:d.empresaNome,nif:d.nif,email:d.empresaEmail,telefone:d.telefone},senhaEmpresa:d.senhaEmpresa,admin:{nome:d.adminNome,email:d.adminEmail,senha:d.adminSenha},plano:d.plano,pagamento:{metodo:d.metodo,
 referencia:d.referencia},aceitouTermos:d.aceitouTermos===true})}async function gerirFuncionarios(acao,dados){return chamarFuncao("gerir-funcionarios",{acao,...dados})}async function listarFuncionarios(){const sb=await cliente();const{data,error}
-=await sb.from("funcionarios").select("id,nome,email,papel,ativo,numero_interno,veiculo_habitual,telefone,licenca_conducao,permissoes,created_at").order("nome",{ascending:true}).limit(500);if(error)throw error;return data||[]}async function loginAdmin(email,
+=await sb.from("funcionarios").select("id,nome,email,papel,ativo,numero_interno,veiculo_habitual,telefone,licenca_conducao,permissoes,areas_negadas,areas_concedidas,created_at").order("nome",{ascending:true}).limit(500);if(error)throw error;return data||[]}async function loginAdmin(email,
 senha){let sb=null;try{sb=await cliente();const{error}=await sb.auth.signInWithPassword({email,password:senha});if(error)throw error;const mfa=await passoMfa(sb);return mfa==="aal2"?await concluirAdmin(sb):{mfa}}catch(e){try{if(sb)await sb.auth.signOut()}
 catch(_){}aviso(mensagem(e),"error");return false}}async function passoMfa(sb){const{data:nivel}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(nivel?.currentLevel==="aal2")return"aal2";const{data:f}=await sb.auth.mfa.listFactors();
 const fator=(f?.totp||[]).find(x=>x.status==="verified");if(fator)return{tipo:"verificar",fator:fator.id};for(const v of(f?.all||[]).filter(x=>x.status!=="verified")){try{await sb.auth.mfa.unenroll({factorId:v.id})}catch(_){}}const{data:e,error}
@@ -1089,7 +1089,7 @@ providerDirectExtraDocuments=providerDirectExtraDocuments.filter(d=>d.id!==id);p
 if(box)box.innerHTML=providerDirectExtraDocuments.map(d=>`<div class="client-extra-doc-row"><strong title="${escAttr(d.name)}"><i class="ic ic-file" aria-hidden="true"></i> ${escapeHtml(d.name)}</strong><small>${formatExtraDocumentSize(d.size)}</small><button type="button" onclick="removeProviderDirectExtraDocument('${d.id}')">Remover</button></div>`).join("")}function toggleProviderDirectPickup(){const pickup=providerDirectValue("providerDirectPickup")==="yes",
 group=document.querySelector(".provider-direct-pickup-address"),distance=document.getElementById("providerDirectDistanceGroup");if(group)group.hidden=!pickup;if(distance)distance.hidden=!pickup;if(!pickup)document.getElementById("providerDirectDistance").value="0";updateProviderDirectNearestWarehouse();updateProviderDirectTotals()}function calculateProviderDirectSimulation(event){event?.preventDefault();if(!requireProviderPermission("create_order"))return;
 const pickup=providerDirectValue("providerDirectPickup")==="yes",required=[["providerDirectClient","Indique o nome ou empresa remetente."],["providerDirectSenderPhone","Indique o telefone do remetente."],["providerDirectSenderAddress","Indique a morada do remetente."],["providerDirectRecipient","Indique o destinatário."],["providerDirectRecipientPhone","Indique o telefone do destinatário."],["providerDirectDeliveryAddress","Indique a morada de entrega."],["providerDirectOrigin","Indique a origem."],
-["providerDirectDestination","Indique o destino."],["providerDirectCargoType","Selecione o tipo de carga."],["providerDirectDate","Indique a data prevista."]],error=document.getElementById("providerDirectSimulationError");if(pickup)required.push(["providerDirectPickupAddress","Indique a morada de recolha."]);for(const[id,message]of required){if(!providerDirectValue(id)){error.textContent=message;error.classList.add("show");document.getElementById(id)?.focus();return}}const volumes=getProviderDirectVolumes(),
+["providerDirectDestination","Indique o destino."],["providerDirectCargoType","Selecione o tipo de carga."],["providerDirectDate","Indique a data prevista."]],error=document.getElementById("providerDirectSimulationError");if(pickup)required.push(["providerDirectPickupAddress","Indique a morada de recolha."]);for(const[id,message]of required){if(!providerDirectValue(id)){error.textContent=message;error.classList.add("show");const el=document.getElementById(id);if(el){el.setAttribute("aria-invalid","true");el.setAttribute("aria-describedby","providerDirectSimulationError");el.addEventListener("input",()=>el.removeAttribute("aria-invalid"),{once:true});el.focus()}return}}const volumes=getProviderDirectVolumes(),
 invalid=volumes.some(v=>!v.description||v.quantity<1||v.method==="volume"&&(v.length<=0||v.width<=0||v.height<=0)||v.method==="weight"&&v.weight<=0);if(!volumes.length||invalid){error.textContent="Preencha a descrição e a quantidade. Para tarifação por volume indique as dimensões; por peso indique o peso. O preço pode ficar em zero.";error.classList.add("show");document.getElementById("providerDirectVolumes")?.scrollIntoView({behavior:"smooth",block:"center"});return}error.textContent="";
 error.classList.remove("show");const distance=pickup?Number(providerDirectValue("providerDirectDistance")||0):0,quantity=volumes.reduce((s,v)=>s+v.quantity,0),weight=volumes.reduce((s,v)=>s+v.weight*v.quantity,0),volume=volumes.reduce((s,v)=>s+v.volume,0),cargoValue=volumes.reduce((s,v)=>s+v.lineValue,0),total=Math.max(0,cargoValue+providerDirectPickupFee());providerDirectSimulationData={client:providerDirectValue("providerDirectClient"),clientNif:providerDirectValue("providerDirectClientNif"),
 senderName:providerDirectValue("providerDirectClient"),senderPhone:providerDirectValue("providerDirectSenderPhone"),senderEmail:providerDirectValue("providerDirectSenderEmail"),senderAddress:providerDirectValue("providerDirectSenderAddress"),pickupAddress:pickup?providerDirectValue("providerDirectPickupAddress"):"Entrega no armazém",recipientName:providerDirectValue("providerDirectRecipient"),recipientPhone:providerDirectValue("providerDirectRecipientPhone"),
@@ -1461,10 +1461,10 @@ box.innerHTML=list.length?list.map(x=>`<div class="provider-login-row"><div>${ne
 function exportProviderLoginHistory(){const company=currentUser?.providerCompany?.name;const list=getProviderLoginHistory().filter(x=>!company||x.company===company);const rows=[["Data e hora","Funcionário","E-mail","Função","Empresa","Resultado","Observação"],...list.map(x=>[new Date(x.dateTime).toLocaleString("pt-PT"),x.name,x.email,providerRoleLabel(x.role),x.company,x.result,x.reason||""])];const csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,
 '""')}"`).join(";")).join("\n");downloadTextFile("Historico-login-empresa.csv","\uFEFF"+csv,"text/csv;charset=utf-8")}function providerRoleLabel(role){return{admin:"Admin",operador:"Operador",field_operator:"Operador de recolha/entrega",armazem:"Armazém",financeiro:"Financeiro"}[role]||role}function renderProviderEmployees(){const list=getProviderEmployees();const total=document.getElementById("providerEmployeeTotal"),active=document.getElementById("providerEmployeeActive"),
 admins=document.getElementById("providerEmployeeAdmins"),finance=document.getElementById("providerEmployeeFinance"),box=document.getElementById("providerEmployeeList");if(total)total.textContent=list.length;if(active)active.textContent=list.filter(e=>e.active).length;if(admins)admins.textContent=list.filter(e=>e.role==="admin"&&e.active).length;if(finance)finance.textContent=list.filter(e=>e.role==="financeiro"&&e.active).length;if(!box)return;
-box.innerHTML=list.length?list.map(e=>`<div class="provider-employee-row"><div><div class="employee-name">${e.name}</div><div class="employee-email">${e.email}</div>${e.role==="operador"?`<small>${(e.permissions||[]).includes("delete_order_history")?"Pode eliminar histórico":"Sem permissão para eliminar histórico"}</small>`:""}${e.role==="field_operator"?`<small>${(e.permissions||[]).includes("confirm_field_prepayment")?"Autoriza pré-pagamentos":"Sem autorização para pré-pagamentos"}</small>`:""}</div><div class="employee-role">${providerRoleLabel(e.role)}</div><div><span class="employee-status ${e.active?"":"inactive"}">${e.active?"Ativo":"Inativo"}</span></div><div class="employee-last">${e.lastAccess&&e.lastAccess!=="Gerido no servidor"?e.lastAccess:"Ver em «Segurança e histórico»"}</div><div class="employee-row-actions pr-acoes"><button type="button" class="employee-action" onclick="openProviderEmployeeEdit('${e.id}')">Editar dados</button><details class="pr-mais"><summary class="employee-action">Mais ações</summary><div role="menu">${e.role==="operador"?`<button type="button" role="menuitem" onclick="toggleProviderEmployeeHistoryDelete('${e.id}')">${(e.permissions||[]).includes("delete_order_history")?"Retirar permissão de eliminar histórico":"Permitir eliminar histórico"}</button>`:""}${e.role==="field_operator"?`<button type="button" role="menuitem" onclick="toggleFieldOperatorPrepayment('${e.id}')">${(e.permissions||[]).includes("confirm_field_prepayment")?"Retirar pré-pagamentos":"Autorizar pré-pagamentos"}</button>`:""}<button type="button" role="menuitem" onclick="openProviderEmployeePasswordReset('${e.id}')">Redefinir palavra-passe</button><button type="button" role="menuitem" onclick="toggleProviderEmployee('${e.id}')">${e.active?"Desativar acesso":"Reativar acesso"}</button><button type="button" role="menuitem" class="pr-perigo" onclick="deleteProviderEmployee('${e.id}')">Eliminar funcionário</button></div></details></div></div>`).join(""):'<div class="employee-empty vz vz2" data-vz="1" role="status"><span class="vz-ic" aria-hidden="true"><i class="ic ic-users"></i></span><strong>Ainda não há ninguém na equipa</strong><p>Crie o primeiro acesso: cada pessoa entra com o seu email e só vê o que a função permite.</p><button type="button" class="btn-secondary vz-acao" onclick="openProviderEmployeeModal()">Criar funcionário</button></div>';
+box.innerHTML=list.length?list.map(e=>`<div class="provider-employee-row"><div><div class="employee-name">${e.name}</div><div class="employee-email">${e.email}</div>${e.role==="operador"?`<small>${(e.permissions||[]).includes("delete_order_history")?"Pode eliminar histórico":"Sem permissão para eliminar histórico"}</small>`:""}${(e.areasNegadas||[]).length+(e.areasConcedidas||[]).length?`<small>Acesso personalizado</small>`:""}${e.role==="field_operator"?`<small>${(e.permissions||[]).includes("confirm_field_prepayment")?"Autoriza pré-pagamentos":"Sem autorização para pré-pagamentos"}</small>`:""}</div><div class="employee-role">${providerRoleLabel(e.role)}</div><div><span class="employee-status ${e.active?"":"inactive"}">${e.active?"Ativo":"Inativo"}</span></div><div class="employee-last">${e.lastAccess&&e.lastAccess!=="Gerido no servidor"?e.lastAccess:"Ver em «Segurança e histórico»"}</div><div class="employee-row-actions pr-acoes"><button type="button" class="employee-action" onclick="openProviderEmployeeEdit('${e.id}')">Editar dados</button>${["operador","armazem","financeiro"].includes(e.role)?`<button type="button" class="employee-action" onclick="elologAreasFuncionario('${e.id}')">Permissões</button>`:""}<details class="pr-mais"><summary class="employee-action">Mais ações</summary><div role="menu">${e.role==="operador"?`<button type="button" role="menuitem" onclick="toggleProviderEmployeeHistoryDelete('${e.id}')">${(e.permissions||[]).includes("delete_order_history")?"Retirar permissão de eliminar histórico":"Permitir eliminar histórico"}</button>`:""}${e.role==="field_operator"?`<button type="button" role="menuitem" onclick="toggleFieldOperatorPrepayment('${e.id}')">${(e.permissions||[]).includes("confirm_field_prepayment")?"Retirar pré-pagamentos":"Autorizar pré-pagamentos"}</button>`:""}<button type="button" role="menuitem" onclick="openProviderEmployeePasswordReset('${e.id}')">Redefinir palavra-passe</button><button type="button" role="menuitem" onclick="toggleProviderEmployee('${e.id}')">${e.active?"Desativar acesso":"Reativar acesso"}</button><button type="button" role="menuitem" class="pr-perigo" onclick="deleteProviderEmployee('${e.id}')">Eliminar funcionário</button></div></details></div></div>`).join(""):'<div class="employee-empty vz vz2" data-vz="1" role="status"><span class="vz-ic" aria-hidden="true"><i class="ic ic-users"></i></span><strong>Ainda não há ninguém na equipa</strong><p>Crie o primeiro acesso: cada pessoa entra com o seu email e só vê o que a função permite.</p><button type="button" class="btn-secondary vz-acao" onclick="openProviderEmployeeModal()">Criar funcionário</button></div>';
 renderProviderLoginHistory()}const FIELD_JOBS_KEY="elolog_field_jobs",FIELD_VEHICLES_KEY="elolog_field_vehicles";let providerFieldView="dashboard";function getFieldJobs(){try{return JSON.parse(localStorage.getItem(FIELD_JOBS_KEY)||"[]")}catch(e){return[]}}function saveFieldJobs(list){localStorage.setItem(FIELD_JOBS_KEY,JSON.stringify(list))}function getFieldVehicles(){try{const saved=JSON.parse(localStorage.getItem(FIELD_VEHICLES_KEY)||"[]");if(saved.length)return saved}catch(e){}
 return getProviderEmployees().filter(e=>e.usualVehicle).map((e,i)=>({id:"VEI-"+i,plate:e.usualVehicle,type:"Viatura operacional",status:"Disponível"}))}function saveFieldVehicles(list){localStorage.setItem(FIELD_VEHICLES_KEY,JSON.stringify(list))}function fieldOperators(){const company=currentProviderCompanyName().toLowerCase();return getProviderEmployees().filter(e=>e.role==="field_operator"&&e.active&&(!company||String(e.company||"").toLowerCase()===company))}
-function fieldCurrentOperator(){const record=currentProviderEmployeeRecord();return record||fieldOperators().find(e=>String(e.email).toLowerCase()===String(currentUser?.email).toLowerCase())}function fieldJobOperation(job){if(!job)return null;return operations.find(o=>String(o.id)===String(job.operationId))||null}function showProviderFieldPage(view="dashboard",button){if(view==="today")view="dashboard";providerFieldView=view;showProviderPage("providerFieldTeam",button);
+function fieldCurrentOperator(){const record=currentProviderEmployeeRecord();return record||fieldOperators().find(e=>String(e.email).toLowerCase()===String(currentUser?.email).toLowerCase())}function fieldJobOperation(job){if(!job)return null;return operations.find(o=>String(o.id)===String(job.operationId))||null}function showProviderFieldPage(view="dashboard",button){if(view==="today")view="dashboard";providerFieldView=view;showProviderPage("providerFieldTeam",button);{const t={dashboard:"Painel",pickups:"Recolhas",deliveries:"Entregas",route:"Rota",payments:"Pagamentos",incidents:"Ocorrências",history:"Histórico",profile:"O meu perfil",support:"Apoio ao operador",vehicles:"Viaturas"}[view],h=document.getElementById("pageTitle");if(t&&h)h.textContent=t}
 setTimeout(()=>{renderProviderFieldTeam();appendFieldPrepaymentAction();appendFieldAbsenceAction()},0)}function fieldJobRow(job){const order=fieldJobOperation(job),operator=fieldOperators().find(e=>e.id===job.operatorId),late=job.scheduledAt&&Date.parse(job.scheduledAt)<Date.now()&&!["Concluída","Concluída com ocorrência","Cancelada"].includes(job.status);
 return`<article class="field-job-row ${!operator?"unassigned":""} ${late?"late":""}"><div><small>Operação</small><strong>${escapeHtml(job.code)}</strong></div><div><small>Tipo</small><strong>${escapeHtml(job.type)}</strong></div><div><small>Cliente / rota</small><strong>${escapeHtml(order?.client||"—")}, ${escapeHtml(order?.origin||"—")} → ${escapeHtml(order?.destination||"—")}</strong></div><div><small>Horário</small><strong>${job.scheduledAt?new Date(job.scheduledAt).toLocaleString("pt-PT",
 {day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}
@@ -2989,7 +2989,7 @@ showProfileRegistrationMessage(S.mensagem(e),"error");if(botao)botao.disabled=fa
 if(!providerRegistrationPayment)return;providerRegistrationPayment.status="Declarado";const estado=document.getElementById("registrationPaymentStatus");
 if(estado)estado.textContent="Pagamento declarado. A subscrição só fica ativa depois de a administração o confirmar. Pode agora criar o perfil do prestador."};let equipa=[];let emCurso=null,repetir=false;const daEquipa=f=>({id:f.id,name:f.nome,email:f.email,
 role:FUNCAO[f.papel]||"operador",active:f.ativo===true,status:f.ativo?"active":"inactive",internalNo:f.numero_interno||"",phone:f.telefone||"",license:f.licenca_conducao||"",usualVehicle:f.veiculo_habitual||"",
-permissions:Array.isArray(f.permissoes)?f.permissoes:[],lastAccess:"Gerido no servidor",company:currentProviderCompanyName()});const originalGet=getProviderEmployees;getProviderEmployees=function(){return sessaoServidor()?equipa:originalGet.apply(this,
+permissions:Array.isArray(f.permissoes)?f.permissoes:[],areasNegadas:f.areas_negadas||[],areasConcedidas:f.areas_concedidas||[],lastAccess:"Gerido no servidor",company:currentProviderCompanyName()});const originalGet=getProviderEmployees;getProviderEmployees=function(){return sessaoServidor()?equipa:originalGet.apply(this,
 arguments)};const originalSave=saveProviderEmployees;saveProviderEmployees=function(){if(!sessaoServidor())return originalSave.apply(this,arguments)};const originalRender=renderProviderEmployees;function atualizarEquipa(){
 if(!sessaoServidor())return Promise.resolve();if(emCurso){repetir=true;return emCurso}emCurso=(async()=>{try{do{repetir=false;equipa=(await S.listarFuncionarios()).map(daEquipa);originalRender.call(window)}while(repetir)}catch(e){
 console.warn("Não foi possível carregar a equipa.",e);aviso(S.mensagem(e),"warning")}finally{emCurso=null}})();return emCurso}renderProviderEmployees=function(){const r=originalRender.apply(this,arguments);if(sessaoServidor())atualizarEquipa();return r};
@@ -4476,6 +4476,10 @@ c=providerFunction()==="field_operator"}catch(e){}const t=document.querySelector
       ["Pagamentos online","elologPagamentos.config(this)","","settings",1],["Integrações (webhooks)","elologIntegracoes.abrir(this)","","settings"],["O meu perfil","showProviderPage('providerPerfil',this)","providerPerfil",""]]]];
   const CAMPO=[["Painel","dashboard","chart"],["Recolhas","pickups","truck"],["Entregas","deliveries","pin"],["Rota","route","map"],["Pagamentos","payments","euro"],["Ocorrências","incidents","warning"],["Histórico","history","clock"],["O meu perfil","profile","user"]];
   const pode=(perm,soAdmin)=>{try{const f=providerFunction();if(soAdmin&&f!=="admin")return false;return!perm||f==="admin"||hasProviderPermission(perm)}catch(e){return true}};
+  /* v195: áreas negadas/concedidas pelo administrador a este funcionário (migração 00219; ver areas-funcionario.js) */
+  const filtrar=(id,its)=>{const m=window.elologMinhasAreas||{},adm=(()=>{try{return providerFunction()==="admin"}catch(e){return false}})();
+    if(!adm&&(m.neg||[]).includes(id))return[];if(!adm&&(m.con||[]).includes(id))return its.filter(x=>!x[4]);return its.filter(x=>pode(x[3],x[4]))};
+  window.elologMenuAreas=AREAS;window.elologReconstruirMenu=()=>{const b=document.getElementById("providerMenuStructure");if(b)b.dataset.feito="";try{construir()}catch(e){}};
   const item=([t,ir,pg])=>`<button type="button" data-pagina="${pg}" onclick="${ir}">${t}</button>`;
   window.elologGrupoPrestador=function(id,b){const g=document.getElementById(id);if(!g)return;const abre=!g.classList.contains("open");
     document.querySelectorAll("#providerMenuStructure .provider-submenu").forEach(s=>s.classList.toggle("open",s===g&&abre));
@@ -4483,7 +4487,7 @@ c=providerFunction()==="field_operator"}catch(e){}const t=document.querySelector
   function construir(){const box=document.getElementById("providerMenuStructure");if(!box||typeof currentUser==="undefined"||currentUser?.role!=="prestador")return;
     let html="";const campo=(()=>{try{return providerFunction()==="field_operator"}catch(e){return false}})();
     if(campo)html=CAMPO.map(([t,k,ic])=>`<button type="button" data-pagina="providerFieldTeam" onclick="showProviderFieldPage('${k}',this)"><span class="mi-l">${I(ic)}${t}</span></button>`).join("")+`<button type="button" onclick="elologChat.abrir(this)"><span class="mi-l">${I("users")}Chat da equipa</span></button>`;
-    else html=AREAS.map(([id,nome,ic,its])=>{const ok=its.filter(x=>pode(x[3],x[4]));if(!ok.length)return"";
+    else html=AREAS.map(([id,nome,ic,its])=>{const ok=filtrar(id,its);if(!ok.length)return"";
       if(ok.length===1)return`<button type="button" data-pagina="${ok[0][2]}" onclick="${ok[0][1]}"><span class="mi-l">${I(ic)}${ok[0][0]}</span></button>`;
       return`<div class="provider-menu-group"><button type="button" class="provider-menu-main" aria-expanded="false" onclick="elologGrupoPrestador('pm-${id}',this)"><span class="mi-l">${I(ic)}${nome}</span><span>⌄</span></button><div id="pm-${id}" class="provider-submenu">${ok.map(item).join("")}</div></div>`}).join("");
     if(box.dataset.feito===html)return;box.dataset.feito=html;box.innerHTML=html;box.classList.add("admin-menu-structure","prov-menu");box.style.display="block";
@@ -4493,6 +4497,77 @@ c=providerFunction()==="field_operator"}catch(e){}const t=document.querySelector
   /* v97: como nos outros perfis, a opção do painel aparece ativa ao entrar */
   function marcarInicio(){const m=document.getElementById("providerMenuStructure");if(!m||m.querySelector("button.active"))return;
     [...m.querySelectorAll("button")].find(b=>/showPage\('dashboard'/.test(b.getAttribute("onclick")||""))?.classList.add("active")}
+})();
+
+;
+/* ===== prestador/areas-funcionario.js ===== */
+/* Elolog — permissões por área de cada funcionário (v195, migração 00219).
+   O administrador da empresa abre «Permissões» na lista da equipa e escolhe que áreas do menu o funcionário vê.
+   - Desmarcar uma área que a função traz → fica em areas_negadas (no servidor corta Propostas e Financeiro).
+   - Marcar uma área que a função não traz → fica em areas_concedidas (só mostra o menu; não alarga o acesso aos dados).
+   Propostas e Financeiro só podem ser dados a operadores e financeiros (a base de dados recusa o resto).
+   Também lê as áreas do próprio funcionário ao entrar, refaz o menu e impede abrir páginas de áreas negadas. */
+(function(){"use strict";
+const S=()=>window.ELOLogServidor,P=()=>window.elologProducao;
+const FUNCAO_PAPEL={operador:"operador",armazem:"armazem",financeiro:"financeiro"};
+const SO_COM_DADOS=["prop","fin"],PODE_DADOS=["operador","financeiro"];
+const DESCR={prop:"Pedidos recebidos, cotações e propostas",op:"Criar, aprovar e acompanhar encomendas",rec:"Recolhas, entregas e ocorrências",
+  arm:"Receção, expedição e manifestos",tr:"Cargas em trânsito e no destino",cli:"Lista de clientes, apoio e reclamações",
+  eq:"Agenda e equipa de terreno",fin:"Recebimentos, faturação e regras de cobrança",doc:"Centro documental e relatórios"};
+const noServidor=()=>{const u=typeof currentUser!=="undefined"?currentUser:null;return u?.role==="prestador"&&u?.providerCompany?.server===true};
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const aviso=(m,t)=>window.showPlatformNotice?.(m,t||"info");
+const areas=()=>(window.elologMenuAreas||[]).filter(([id])=>DESCR[id]);
+
+/* Área visível por omissão para a função (o que o menu mostrava antes desta opção). */
+function padrao(funcao,id){const g=(window.elologMenuAreas||[]).find(a=>a[0]===id);if(!g)return false;
+  const perms=(typeof PROVIDER_PERMISSIONS!=="undefined"&&PROVIDER_PERMISSIONS[funcao])||[];
+  return g[3].some(x=>!x[4]&&(!x[3]||perms.includes(x[3])))}
+const concedivel=(funcao,id)=>!SO_COM_DADOS.includes(id)||PODE_DADOS.includes(funcao);
+
+/* ---------- painel do administrador ---------- */
+window.elologAreasFuncionario=function(id){
+  if(typeof requireProviderPermission==="function"&&!requireProviderPermission("manage_employees"))return;
+  const lista=typeof getProviderEmployees==="function"?getProviderEmployees():[],f=lista.find(x=>String(x.id)===String(id));
+  if(!f||!FUNCAO_PAPEL[f.role])return aviso("Este funcionário não tem áreas configuráveis.","warning");
+  if(!noServidor())return aviso("As permissões por área só funcionam com o servidor ligado.","warning");
+  const neg=f.areasNegadas||[],con=f.areasConcedidas||[];
+  const linhas=areas().map(([a,nome])=>{const base=padrao(f.role,a),marcada=base?!neg.includes(a):con.includes(a),bloq=!base&&!concedivel(f.role,a);
+    const nota=bloq?"Só para operadores e financeiros":base?"Incluída na função":"Extra: só mostra o menu";
+    return`<label class="af-linha${bloq?" af-bloq":""}"><input type="checkbox" data-area="${a}" data-base="${base?1:0}"${marcada?" checked":""}${bloq?" disabled":""}>
+      <span><strong>${esc(nome)}</strong><small>${esc(DESCR[a])}</small></span><em>${esc(nota)}</em></label>`}).join("");
+  const j=P().janela({eyebrow:"PERMISSÕES DE ACESSO",titulo:`${f.name}, ${providerRoleLabel(f.role)}`});
+  j.mostrar(`<p class="af-intro">Escolha as áreas do menu que este funcionário pode abrir. Painel, Comunicação e «O meu perfil» ficam sempre disponíveis.</p>
+    <div class="af-lista" role="group" aria-label="Áreas do menu">${linhas}</div>
+    <p class="campo-ajuda">Ao retirar Propostas ou Financeiro, o servidor também bloqueia esses dados. As alterações valem no próximo carregamento da página do funcionário.</p>`,
+    [{texto:"Repor função",acao:()=>{j.corpo.querySelectorAll("input[data-area]").forEach(c=>{if(!c.disabled)c.checked=c.dataset.base==="1"})}},
+     {texto:"Cancelar",acao:()=>j.fechar()},
+     {texto:"Guardar permissões",principal:true,acao:async()=>{
+       const cx=[...j.corpo.querySelectorAll("input[data-area]")];
+       const areasNegadas=cx.filter(c=>c.dataset.base==="1"&&!c.checked).map(c=>c.dataset.area);
+       const areasConcedidas=cx.filter(c=>c.dataset.base==="0"&&c.checked).map(c=>c.dataset.area);
+       try{const r=await S().gerirFuncionarios("atualizar",{id:f.id,alteracoes:{areasNegadas,areasConcedidas}});if(r&&r.aviso)aviso(r.aviso,"warning");
+         f.areasNegadas=areasNegadas;f.areasConcedidas=areasConcedidas;j.fechar();aviso(`Permissões de ${f.name} guardadas.`,"success");
+         if(typeof renderProviderEmployees==="function")renderProviderEmployees()}
+       catch(e){aviso(S().mensagem(e),"error")}}}]);
+};
+
+/* ---------- o próprio funcionário: lê as suas áreas e refaz o menu ---------- */
+let lidoPara=null;
+async function lerMinhas(){if(!noServidor())return;let u;try{const c=await S().cliente();u=(await c.auth.getUser()).data.user;if(!u||lidoPara===u.id)return;lidoPara=u.id;
+  const{data,error}=await c.from("funcionarios").select("areas_negadas,areas_concedidas").eq("id",u.id).maybeSingle();if(error)throw error;
+  window.elologMinhasAreas={neg:data?.areas_negadas||[],con:data?.areas_concedidas||[]};window.elologReconstruirMenu?.()}
+  catch(e){lidoPara=null;console.warn("Não foi possível ler as áreas do funcionário.",e)}}
+const conf=window.configureRole;if(typeof conf==="function")window.configureRole=function(){const r=conf.apply(this,arguments);
+  if(typeof currentUser!=="undefined"&&currentUser?.role==="prestador")lerMinhas();else{window.elologMinhasAreas=null;lidoPara=null}return r};
+
+/* ---------- abrir diretamente uma página de área negada ---------- */
+function bloqueada(pagina){const m=window.elologMinhasAreas;if(!m||!(m.neg||[]).length||!pagina)return false;
+  try{if(providerFunction()==="admin")return false}catch(e){return false}
+  const donos=(window.elologMenuAreas||[]).filter(([,,,its])=>its.some(x=>x[2]===pagina)).map(a=>a[0]);
+  return donos.length>0&&donos.every(a=>m.neg.includes(a))}
+const ver=window.showProviderPage;if(typeof ver==="function")window.showProviderPage=function(pagina){
+  if(bloqueada(pagina)){aviso("Não tem acesso a esta área. Peça ao administrador da empresa.","warning");return}return ver.apply(this,arguments)};
 })();
 
 ;
@@ -8139,7 +8214,7 @@ function carregar(nome){const[url,obter]=LIBS[nome];if(obter())return Promise.re
 const qr=()=>carregar("qr").catch(()=>null);   // sem QR o documento abre na mesma, com o código escrito por extenso
 
 const absoluto=u=>new URL(u,location.href).href;
-const css=()=>absoluto("comum/centro-doc-folha.css?v=190");
+const css=()=>absoluto("comum/centro-doc-folha.css?v=195");
 const imagensProntas=raiz=>Promise.all([...raiz.querySelectorAll("img")].map(i=>i.complete&&i.naturalWidth?null:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,4000)})));
 
 /* imprimir: uma moldura escondida só com as folhas A4; o diálogo de impressão do navegador também permite «Guardar como PDF» */

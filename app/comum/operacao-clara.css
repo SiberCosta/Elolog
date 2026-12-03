@@ -67,21 +67,21 @@ html:not(#bv) body .pc-detalhe{padding:12px 14px;border-radius:10px;background:v
 html:not(#bv) body #pmTitulo:focus{outline:0!important;box-shadow:none!important}
 html:not(#bv) body .pm-topo small{letter-spacing:0;text-transform:none;font-size:13px}
 html:not(#bv) body .nv-intro{margin:0;color:var(--elo-tinta,#13293D);font-size:15.5px;line-height:1.55}
-html:not(#bv) body .nv-nota{margin:0;color:var(--elo-texto,#4B5D6B);font-size:14px;line-height:1.55}
+
 html:not(#bv) body .nv-seguir{margin:0;padding:14px;border:1px solid var(--elo-fio,#DCE4EA);border-radius:12px}
 html:not(#bv) body .nv-seguir legend{padding:0 6px;color:var(--elo-tinta,#13293D);font-weight:700}
 html:not(#bv) body .nv-seguir>small{display:block;margin-top:8px;color:var(--elo-suave,#6B7D89);font-size:12.5px}
-html:not(#bv) body .nv-tit{margin:4px 0 0;color:var(--elo-tinta,#13293D);font-size:15px}
-html:not(#bv) body .nv-lista{display:grid;gap:10px}
-html:not(#bv) body .nv-cartao{display:grid;gap:12px;padding:14px 16px;border:1px solid var(--elo-fio,#DCE4EA);border-radius:12px}
-html:not(#bv) body .nv-cartao header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-html:not(#bv) body .nv-cartao header strong{display:block;color:var(--elo-tinta,#13293D);font-size:16px}
-html:not(#bv) body .nv-cartao header small{color:var(--elo-suave,#6B7D89);font-size:12.5px}
-html:not(#bv) body .nv-estado{flex:none;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
-html:not(#bv) body .nv-estado.ok{background:var(--elo-ok-fundo,#E7F4EE);color:var(--elo-ok,#1F7A5C)}
-html:not(#bv) body .nv-estado.espera{background:var(--elo-aviso-fundo,#FBF3E4);color:#8A5A12}
-html:not(#bv) body .nv-cartao dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0}
-html:not(#bv) body .nv-cartao dt{color:var(--elo-suave,#6B7D89);font-size:12px}
-html:not(#bv) body .nv-cartao dd{margin:2px 0 0;color:var(--elo-tinta,#13293D);font-weight:600;font-size:14px}
-html:not(#bv) body .nv-cartao footer{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
-html:not(#bv) body .nv-confirmar{border-color:var(--elo-erro,#B42318)!important;color:var(--elo-erro,#B42318)!important}
+
+
+
+
+
+
+
+
+
+
+
+
+
+

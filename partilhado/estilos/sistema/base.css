@@ -1,0 +1,28 @@
+/* Elolog — Sistema de design (v200), base: letra, texto, ligações, foco, seleção e cartões.
+   Prefixo «html:not(#ds):not(#ds-2) body»: ganha às camadas antigas (que usam um só #id falso) sem precisar de mais.
+   Quando o CSS antigo de cada ecrã for retirado (etapa 3 em diante), este prefixo pode baixar. */
+html:not(#ds):not(#ds-2) body{font-family:var(--ds-letra)!important;color:var(--ds-tinta-700);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html:not(#ds):not(#ds-2) body :is(input,select,textarea,button){font-family:inherit}
+html:not(#ds):not(#ds-2) body :is(h1,h2,h3,h4){color:var(--ds-tinta-900);letter-spacing:-.01em}
+html:not(#ds):not(#ds-2) body ::selection{background:var(--ds-marca-suave);color:var(--ds-tinta-900)}
+
+/* ligações dentro do conteúdo */
+html:not(#ds):not(#ds-2) body :is(.page,.modal-box,.client-modal-card) a:not([class]){color:var(--ds-marca);text-underline-offset:2px;text-decoration-thickness:1px}
+html:not(#ds):not(#ds-2) body :is(.page,.modal-box,.client-modal-card) a:not([class]):hover{color:var(--ds-marca-forte)}
+
+/* foco do teclado: um anel azul igual em toda a plataforma */
+html:not(#ds):not(#ds-2) body :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid transparent!important;box-shadow:var(--ds-foco)!important}
+
+/* números: algarismos da mesma largura em tabelas e indicadores */
+html:not(#ds):not(#ds-2) body :is(table,.pv-tab,[class*="kpi"],.stat-card) :is(td,strong,b){font-variant-numeric:tabular-nums}
+
+/* cartões e contentores de secção: borda, sem sombra, cantos contidos */
+html:not(#ds):not(#ds-2) body :is(.card,.ec-cartao,.client-modal-card){border-radius:var(--ds-r-3)!important;background-image:none!important}
+/* painéis do Centro de comando e dos painéis iniciais: mesma borda, sem sombra */
+html:not(#ds):not(#ds-2) body :is(.pv-cartao,.pa-cartao){border-radius:var(--ds-r-3)!important;box-shadow:none!important;border:1px solid var(--ds-fio)!important;background-image:none!important}
+html:not(#ds):not(#ds-2) body .page>:is(.card,section.card){box-shadow:var(--ds-sombra-0)!important;border:1px solid var(--ds-fio)!important;background:var(--ds-superficie)!important}
+
+/* barra de deslocamento discreta */
+html:not(#ds):not(#ds-2) body *{scrollbar-width:thin;scrollbar-color:var(--ds-fio-forte) transparent}
+
+@media (prefers-reduced-motion:reduce){html:not(#ds):not(#ds-2) body *{animation-duration:0ms!important;transition-duration:0ms!important}}

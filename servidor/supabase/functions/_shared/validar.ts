@@ -10,6 +10,9 @@ export const PERMISSOES: readonly string[] = [
   'create_incident', 'confirm_field_prepayment', 'delete_order_history',
 ];
 
+// Áreas do menu do prestador que o administrador pode negar ou conceder. Igual a private.areas_validas() (00219).
+export const AREAS: readonly string[] = ['prop', 'op', 'rec', 'arm', 'tr', 'cli', 'eq', 'fin', 'doc'];
+
 export type Resultado<T> = { ok: true; dados: T } | { ok: false; erro: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -88,6 +91,13 @@ export interface NovoFuncionario {
   telefone: string; licenca: string; permissoes: string[]; ativo: boolean;
 }
 
+function areasValidas(v: unknown): string[] | null {
+  if (!Array.isArray(v) || v.length > AREAS.length) return null;
+  const lista = v.filter((x): x is string => typeof x === 'string');
+  if (lista.length !== v.length || lista.some(x => !AREAS.includes(x))) return null;
+  return [...new Set(lista)];
+}
+
 function permissoesValidas(v: unknown): string[] | null {
   if (!Array.isArray(v) || v.length > PERMISSOES.length) return null;
   const lista = v.filter((x): x is string => typeof x === 'string');
@@ -124,6 +134,7 @@ export function validarAlteracoes(bruto: unknown): Resultado<Record<string, unkn
   const mapa: Record<string, string> = {
     nome: 'nome', papel: 'papel', ativo: 'ativo', numeroInterno: 'numero_interno', veiculo: 'veiculo_habitual',
     telefone: 'telefone', licenca: 'licenca_conducao', permissoes: 'permissoes',
+    areasNegadas: 'areas_negadas', areasConcedidas: 'areas_concedidas',
   };
   const alt: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(bruto)) {
@@ -139,6 +150,10 @@ export function validarAlteracoes(bruto: unknown): Resultado<Record<string, unkn
       const perm = permissoesValidas(v);
       if (!perm) return { ok: false, erro: 'Permissões inválidas.' };
       alt[destino] = perm;
+    } else if (k === 'areasNegadas' || k === 'areasConcedidas') {
+      const areas = areasValidas(v);
+      if (!areas) return { ok: false, erro: 'Áreas inválidas.' };
+      alt[destino] = areas;
     } else {
       const t = texto(v);
       if (t.length > (k === 'nome' ? 100 : 30)) return { ok: false, erro: `O campo ${k} é demasiado longo.` };

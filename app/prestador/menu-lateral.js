@@ -35,6 +35,10 @@
       ["Pagamentos online","elologPagamentos.config(this)","","settings",1],["Integrações (webhooks)","elologIntegracoes.abrir(this)","","settings"],["O meu perfil","showProviderPage('providerPerfil',this)","providerPerfil",""]]]];
   const CAMPO=[["Painel","dashboard","chart"],["Recolhas","pickups","truck"],["Entregas","deliveries","pin"],["Rota","route","map"],["Pagamentos","payments","euro"],["Ocorrências","incidents","warning"],["Histórico","history","clock"],["O meu perfil","profile","user"]];
   const pode=(perm,soAdmin)=>{try{const f=providerFunction();if(soAdmin&&f!=="admin")return false;return!perm||f==="admin"||hasProviderPermission(perm)}catch(e){return true}};
+  /* v195: áreas negadas/concedidas pelo administrador a este funcionário (migração 00219; ver areas-funcionario.js) */
+  const filtrar=(id,its)=>{const m=window.elologMinhasAreas||{},adm=(()=>{try{return providerFunction()==="admin"}catch(e){return false}})();
+    if(!adm&&(m.neg||[]).includes(id))return[];if(!adm&&(m.con||[]).includes(id))return its.filter(x=>!x[4]);return its.filter(x=>pode(x[3],x[4]))};
+  window.elologMenuAreas=AREAS;window.elologReconstruirMenu=()=>{const b=document.getElementById("providerMenuStructure");if(b)b.dataset.feito="";try{construir()}catch(e){}};
   const item=([t,ir,pg])=>`<button type="button" data-pagina="${pg}" onclick="${ir}">${t}</button>`;
   window.elologGrupoPrestador=function(id,b){const g=document.getElementById(id);if(!g)return;const abre=!g.classList.contains("open");
     document.querySelectorAll("#providerMenuStructure .provider-submenu").forEach(s=>s.classList.toggle("open",s===g&&abre));
@@ -42,7 +46,7 @@
   function construir(){const box=document.getElementById("providerMenuStructure");if(!box||typeof currentUser==="undefined"||currentUser?.role!=="prestador")return;
     let html="";const campo=(()=>{try{return providerFunction()==="field_operator"}catch(e){return false}})();
     if(campo)html=CAMPO.map(([t,k,ic])=>`<button type="button" data-pagina="providerFieldTeam" onclick="showProviderFieldPage('${k}',this)"><span class="mi-l">${I(ic)}${t}</span></button>`).join("")+`<button type="button" onclick="elologChat.abrir(this)"><span class="mi-l">${I("users")}Chat da equipa</span></button>`;
-    else html=AREAS.map(([id,nome,ic,its])=>{const ok=its.filter(x=>pode(x[3],x[4]));if(!ok.length)return"";
+    else html=AREAS.map(([id,nome,ic,its])=>{const ok=filtrar(id,its);if(!ok.length)return"";
       if(ok.length===1)return`<button type="button" data-pagina="${ok[0][2]}" onclick="${ok[0][1]}"><span class="mi-l">${I(ic)}${ok[0][0]}</span></button>`;
       return`<div class="provider-menu-group"><button type="button" class="provider-menu-main" aria-expanded="false" onclick="elologGrupoPrestador('pm-${id}',this)"><span class="mi-l">${I(ic)}${nome}</span><span>⌄</span></button><div id="pm-${id}" class="provider-submenu">${ok.map(item).join("")}</div></div>`}).join("");
     if(box.dataset.feito===html)return;box.dataset.feito=html;box.innerHTML=html;box.classList.add("admin-menu-structure","prov-menu");box.style.display="block";

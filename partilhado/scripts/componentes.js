@@ -71,6 +71,11 @@ document.addEventListener("focusout",function(e){var c=e.target;if(c&&c.matches&
 document.addEventListener("input",function(e){var c=e.target;if(c&&c.getAttribute&&c.getAttribute("aria-invalid")==="true"&&!verificar(c))erro(c,"")});
 window.eloValidar=function(ids){var primeiro=null;ids.forEach(function(id){var c=document.getElementById(id);if(!c||c.disabled||!c.offsetParent)return;
   var v=(c.value||"").trim(),m=v?verificar(c):"Campo obrigatório.";erro(c,m);if(m&&!primeiro)primeiro=c});if(primeiro)primeiro.focus({preventScroll:false});return!primeiro};
+/* v200 — validações antigas que só põem o foco no campo em falta: o campo passa também a ficar marcado a vermelho com «Campo obrigatório».
+   Só conta para campos que já estavam visíveis e vazios antes do clique (não para os que uma janela nova foca ao abrir) e nunca para pesquisas. */
+document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("button");if(!b)return;
+  var sel="input:not([type=checkbox]):not([type=radio]):not([type=search]):not([type=file]):not([type=hidden]),select,textarea",antes=[].filter.call(document.querySelectorAll(sel),function(c){return c.offsetParent&&!(c.value||"").trim()});
+  setTimeout(function(){var c=document.activeElement;if(!c||c===b||antes.indexOf(c)<0||(c.value||"").trim())return;if(/pesquis|procurar|search/i.test((c.placeholder||"")+" "+(c.id||"")))return;erro(c,"Campo obrigatório.")},0)},true);
 /* v159 — carregar ficheiros pelo teclado: a etiqueta que esconde o campo de ficheiro passa a ser um botão focável (Enter / Espaço) */
 function ficheiros(r){(r.querySelectorAll?[].slice.call(r.querySelectorAll("label")):[]).forEach(function(l){var i=l.querySelector("input[type=file]");if(!i||l.dataset.fich)return;
   var s=getComputedStyle(i);if(!(i.hidden||s.display==="none"||s.opacity==="0"||parseFloat(s.width)<2))return;l.dataset.fich="1";if(!l.hasAttribute("tabindex"))l.tabIndex=0;l.setAttribute("role","button");

@@ -9,16 +9,14 @@ html body.prov-lateral .cn-v2 span{color:var(--cv-verde)!important;font-size:12p
 html body.prov-lateral .cn-v2 h2{margin:0!important;color:var(--cv-tinta)!important;font-size:28px!important;line-height:1.2}
 html body.prov-lateral .cn-v2 p{margin:0 0 12px!important;color:var(--cv-texto)!important}
 html body.prov-lateral .cn-v2 button{background-color:#fff}
-body.prov-lateral #pdash .cn-mapa{width:100%;height:auto;margin:-28px 0 -28px;align-self:stretch}
-body.prov-lateral #pdash .cn-mapa pattern circle{fill:#8fb3c9}
-body.prov-lateral #pdash .cn-mapa .cn-pontos{opacity:.55}
-body.prov-lateral #pdash .cn-mapa .cn-rota{fill:none;stroke:#1F5F8B;stroke-width:1.6;
-stroke-dasharray:5 7;opacity:.55;animation:cvTraco 18s linear infinite}
-body.prov-lateral #pdash .cn-mapa .cn-no{fill:#1F5F8B}
-body.prov-lateral #pdash .cn-mapa .cn-carga{fill:#1F7A5C}
-body.prov-lateral #pdash .cn-mapa .cn-onda{fill:none;stroke:#3FAE84;stroke-width:1.5;transform-box:fill-box;transform-origin:center;
-animation:cvOnda 2.8s ease-out infinite}
-body.prov-lateral #pdash .cn-mapa .cn-no,body.prov-lateral #pdash .cn-mapa .cn-carga{opacity:1}
+
+
+
+
+
+
+
+
 html body.prov-lateral .pw-kpis.ck-grelha{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;border:1px solid var(--cv-fio);border-radius:18px;background:#fff;box-shadow:0 8px 22px rgba(14,36,51,.05);overflow:hidden}
 html body.prov-lateral .pw-kpi.ck{position:relative;display:grid!important;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:14px;padding:20px 22px!important;border:0!important;border-radius:0!important;background:transparent!important;
 box-shadow:none!important;transition:background-color .2s}
@@ -88,10 +86,10 @@ body.prov-lateral #pdash .cr-seta{width:16px;height:16px;flex:none;color:#9db0bd
 @media(hover:hover){body.prov-lateral #pdash html body .cr-tile:hover{color:var(--cv-azul)}body.prov-lateral #pdash html body .cr-tile:hover .cr-ic{background:var(--cv-azul);color:#fff}body.prov-lateral #pdash html body .cr-tile:hover .cr-seta{color:var(--cv-azul);transform:translateX(3px)}}
 body.prov-lateral #pdash html body .cr-tile:focus-visible{outline:2px solid var(--cv-azul);outline-offset:2px}
 body.prov-lateral #pdash .ch-pesquisa{margin-bottom:14px}
-@media(max-width:1100px){html body.prov-lateral .client-next-step.cn-v2{grid-template-columns:1fr;padding:24px!important}body.prov-lateral #pdash .cn-mapa{display:none}}
+@media(max-width:1100px){html body.prov-lateral .client-next-step.cn-v2{grid-template-columns:1fr;padding:24px!important}}
 @media(max-width:1000px){html body.prov-lateral .pw-kpis.ck-grelha{grid-template-columns:repeat(2,minmax(0,1fr))!important}html body.prov-lateral .pw-kpi.ck:nth-child(3){border-left:0!important}html body.prov-lateral .pw-kpi.ck:nth-child(n+3){border-top:1px solid var(--cv-fio)!important}}
 @media(max-width:760px){body.prov-lateral #pdash .ca-linha{grid-template-columns:1fr;gap:12px}body.prov-lateral #pdash .ca-estado{flex-direction:row;align-items:center;justify-content:space-between}body.prov-lateral #pdash .ca-vazio{grid-template-columns:auto 1fr}body.prov-lateral #pdash .ca-vazio .btn-secondary{grid-column:1/-1}html body.prov-lateral .pw-kpi.ck{grid-template-columns:40px minmax(0,1fr);padding:14px!important}body.prov-lateral #pdash .ck-ic{width:40px;height:40px}body.prov-lateral #pdash .ck-barras{display:none}}
-@media(prefers-reduced-motion:reduce){body.prov-lateral #pdash .cn-mapa .cn-rota,body.prov-lateral #pdash .cn-mapa .cn-onda{animation:none}body.prov-lateral #pdash .cn-mapa .cn-carga{display:none}html body.prov-lateral .pw-kpi.ck,body.prov-lateral #pdash html body .cr-tile,body.prov-lateral #pdash .cr-seta{transition:none}}
+@media(prefers-reduced-motion:reduce){html body.prov-lateral .pw-kpi.ck,body.prov-lateral #pdash html body .cr-tile,body.prov-lateral #pdash .cr-seta{transition:none}}
 /* telemóvel: valores grandes (ex.: 12 840,00 €) cabem no cartão */
 @media(max-width:700px){html body.prov-lateral #pdash .pw-kpi.ck strong{font-size:clamp(18px,5.4vw,26px)!important;overflow-wrap:anywhere}html body.prov-lateral #pdash .pw-kpi.ck{grid-template-columns:40px minmax(0,1fr)!important;padding:16px 14px!important;gap:10px}html body.prov-lateral #pdash .ck-ic{width:40px;height:40px}}
 /* v137: Auditoria e Pedidos concluídos */

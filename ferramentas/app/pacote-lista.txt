@@ -62,6 +62,7 @@ administracao/centro.js
 comum/acesso-por-funcao.js
 prestador/interface.js
 prestador/menu-lateral.js
+prestador/areas-funcionario.js
 comum/recuperar.js
 comum/espaco.js
 comum/declaracoes-pdf.js
