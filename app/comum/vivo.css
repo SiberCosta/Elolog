@@ -105,9 +105,9 @@ html:not(#bv) body.em-suporte #app{padding-top:56px}
 html:not(#bv) body.em-suporte #sidebar{top:56px;height:calc(100% - 56px)}
 @media(max-width:620px){html:not(#bv) body .faixa-suporte span{display:none}html:not(#bv) body .faixa-suporte button{padding:0 10px;font-size:13px}}
 html:not(#bv) body .suporte-caminhos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:6px}
-html:not(#bv) body .pd-saude{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px}
-html:not(#bv) body .pd-saude .fv-mini{justify-self:end}
-@media(max-width:620px){html:not(#bv) body .pd-saude{grid-template-columns:1fr auto}html:not(#bv) body .pd-saude .fv-mini{grid-column:1/-1;justify-self:start}}
+
+
+
 
 /* ---------- Notificações: ação com verbo e o mesmo âmbar «há N dias» dos botões ---------- */
 html:not(#bv) body .notification-item .nt-acao{display:inline-flex;align-items:center;gap:8px;margin-top:6px;color:var(--elo-azul,#1F5F8B);font-size:13px;font-weight:700}

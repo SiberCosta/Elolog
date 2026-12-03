@@ -163,28 +163,28 @@ html body.prov-lateral #providerMenuStructure .provider-submenu{display:none}htm
   html body.prov-lateral .topbar>.mobile-menu{display:none!important}}
 @media(max-width:900px){html body.prov-lateral .topbar>.mobile-menu{display:inline-flex!important}}
 /* dashboard do prestador: cabeçalho discreto, faixa de indicadores e 4 painéis em 2 colunas */
-html body .pd-novo{display:grid;gap:var(--s-5)}
-html body .pd-topo{display:flex;align-items:center;justify-content:space-between;gap:var(--s-4);flex-wrap:wrap;margin-top:var(--s-5)}
-html body .pd-topo h3{margin:0;font-size:var(--t-2xl);color:var(--e-tinta)}html body .pd-topo p{margin:4px 0 0;color:var(--e-suave);font-size:var(--t-m)}
-html body .pd-acoes{display:flex;gap:var(--s-2);flex-wrap:wrap}
-html body .field-operator-center .pd-kpis{grid-template-columns:repeat(5,minmax(0,1fr))!important}
-html body .pd-grelha{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-5)}
-html body .pd-grelha .field-board-panel{padding:var(--s-5)!important;min-width:0}
-html body .pd-grelha .field-board-list{display:grid;gap:0}
-html body .pd-grelha .field-board-item{border-radius:0!important;border:0!important;border-top:1px solid var(--e-fio)!important;background:transparent!important}
-html body .pd-grelha .field-board-item:first-child{border-top:0!important}
-html body .pd-etapa{display:inline-flex;align-self:center;justify-self:start;padding:3px 9px;border-radius:var(--r-pill);background:var(--e-azul-claro);color:var(--e-azul);font-size:var(--t-xs);font-weight:700;white-space:nowrap}
+
+
+
+
+
+
+
+
+
+
+
 html body .pd-alerta .pd-ponto{width:10px;height:10px;border-radius:50%;align-self:center;background:var(--e-aviso);box-shadow:0 0 0 4px var(--e-aviso-claro)}
 html body .pd-alerta.danger .pd-ponto{background:var(--e-erro);box-shadow:0 0 0 4px var(--e-erro-claro)}
-@media(max-width:1200px){html body .field-operator-center .pd-kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
-@media(max-width:900px){html body .pd-grelha{grid-template-columns:1fr}}
-@media(max-width:640px){html body .field-operator-center .pd-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}html body .pd-topo h3{font-size:var(--t-xl)}html body .pd-acoes{width:100%}html body .pd-acoes>button{flex:1}}
+
+
+
 html body.prov-lateral #providerMenuStructure>button{display:flex!important}
 html body.prov-lateral #providerMenuStructure .mi-l{display:flex;align-items:center;gap:12px}
 html body.prov-lateral #sidebar .field-sidebar-company{display:none!important}html body.prov-lateral #sidebar .field-sidebar-status{margin-left:0!important}
 html body.prov-lateral .topbar :is(.elo-lang,.elo-idioma){position:static!important;transform:none!important;margin-left:auto!important}
 html body.prov-lateral .topbar :is(.elo-lang,.elo-idioma)~.notification-center,html body.prov-lateral .topbar .notification-center{margin-left:0}
-html body .pd-grelha .field-board-item{grid-template-columns:minmax(52px,auto) minmax(0,1fr) auto!important;gap:var(--s-4)!important}
+
 html body.modo-lat #sidebar .menu button[aria-current=page]:not(.provider-menu-main){background:rgba(255,255,255,.14)!important;color:#fff!important;font-weight:700!important;box-shadow:none!important}
 html body .field-operator-center .field-dashboard-kpis:not(.pd-kpis){grid-template-columns:repeat(auto-fit,minmax(160px,1fr))!important}html body .field-dashboard-kpis>button{min-width:0!important}
 

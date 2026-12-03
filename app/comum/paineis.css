@@ -107,7 +107,7 @@ html body #clientSimulation .sim-volume-row{display:grid!important;grid-template
 /* v61 — Pedido por contacto (janela em etapas). */
 .pc-grelha{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}.pc-campo{display:flex;flex-direction:column;gap:4px;min-width:0}
 .pc-campo label,.pc-novo legend{font-size:12px;font-weight:700;color:#18384a}.pc-campo :is(input,select,textarea),.pc-mini{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #cfdbe3;border-radius:8px;font:inherit;font-size:14px}
-.pc-mini{width:76px;display:inline-block;padding:6px 8px}.pc-novo{border:1px solid #e3e9ed;border-radius:12px;padding:10px 12px 12px;margin:12px 0 0}
+.pc-novo{border:1px solid #e3e9ed;border-radius:12px;padding:10px 12px 12px;margin:12px 0 0}
 .pc-lista{display:grid;gap:6px;margin:8px 0}.pc-opcao{display:block;width:100%;text-align:left;padding:10px 12px;border:1px solid #e3e9ed;border-radius:10px;background:#f8fafb;cursor:pointer}
 .pc-opcao:hover,.pc-opcao:focus-visible{border-color:#1F5F8B;background:#eef4f8}.pc-opcao small{display:block;color:#607486}
 .pc-prestador{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;border:1px solid #e3e9ed;border-radius:10px;cursor:pointer;background:#fff}

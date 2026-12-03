@@ -144,7 +144,7 @@
 .porta-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 22px;border:1px solid #d5e0e8;border-radius:12px;background:#f3f6f8}.porta-tabs[hidden]{display:none}
 html body .porta-tabs button{display:block;min-height:42px;margin:0;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:#4b5d6b;font-weight:700;font-size:14px;line-height:1.2;box-shadow:none;cursor:pointer}
 html body .porta-tabs button.ativa{background:#fff;color:#13293D;box-shadow:0 1px 4px rgba(14,36,51,.14)}html body .porta-tabs button:focus-visible{outline:3px solid #1F5F8B;outline-offset:1px}
-.porta-equipa{margin:14px 0 0;text-align:center}html body .porta-equipa button{display:inline;min-height:0;padding:4px 6px;border:0;background:none;box-shadow:none;color:#60737f;font-size:12px;font-weight:600;text-decoration:underline;cursor:pointer}
+
 .porta-lembrar{display:flex;align-items:center;gap:8px;margin:-4px 0 14px;font-size:13px;color:#3b5163;cursor:pointer}.porta-lembrar input{width:16px;height:16px;accent-color:#1F5F8B}
 /* v80 — acesso do funcionário */
 .func-erro{min-height:0;margin:0 0 10px;color:#b42318;font-size:13px;font-weight:600}.func-erro:empty{display:none}
@@ -179,10 +179,10 @@ html body .func-voltar{display:inline-block;min-height:0;margin:0 0 10px;padding
 #providerMfaPage .mfa-lig{background:none!important;border:0!important;box-shadow:none!important;min-height:0!important;padding:2px 0!important;color:#1F5F8B!important;font-size:13.5px!important;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #providerMfaPage .mfa-lig:hover{color:#13293D!important}#providerMfaPage .mfa-lig:disabled{color:#8A9AA6!important;text-decoration:none;cursor:default}
 #providerMfaPage .mfa-escolha{display:grid;gap:10px;margin:6px 0 14px}
-#providerMfaPage .mfa-canal{display:grid!important;gap:2px;justify-items:start;text-align:left!important;padding:14px 16px;border:1.5px solid #c9d6df;border-radius:12px;background:#fff;cursor:pointer;color:#13293D}
-#providerMfaPage .mfa-canal strong{font-size:15px}#providerMfaPage .mfa-canal span{font-size:13px;color:#5b6d7a}
-#providerMfaPage .mfa-canal:hover,#providerMfaPage .mfa-canal:focus-visible{border-color:#1F5F8B;outline:none;box-shadow:0 0 0 3px rgba(31,95,139,.15)}
-#providerMfaPage .mfa-canal.sugerido{border-color:#1F5F8B}
+
+
+
+
 
 /* v181: prestações */
 .pm-valor small{flex-basis:100%;text-align:right;font-size:12px;color:var(--e-suave,#5b6b78)}.pm-prest{margin-top:14px}
