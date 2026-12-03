@@ -7,7 +7,7 @@
   --ca-raio:16px;--ca-raio-int:12px;--ca-sombra:0 1px 2px rgba(16,24,40,.04),0 2px 8px rgba(16,24,40,.05);
   --ca-rotulo:600 11.5px/1.3 "Work Sans",system-ui,sans-serif;--ca-suave:#5A6E7E}
 
-/* 1. moldura clara: menu branco com o logótipo a cores, cartões suaves no topo do menu e item ativo em pílula azul cheia
+/* 1. moldura clara: menu branco com o logótipo a cores, cartões suaves no topo do menu e item ativo em fundo azul suave
    (o prestador mantém o menu azul-marinho com a fotografia do porto) */
 html body.modo-admin{background:#EEF2F5!important}
 html body.modo-admin #sidebar#sidebar#sidebar#sidebar{background:#fff!important;background-image:none!important;color:#1B2B38!important;border-right:1px solid #E3E9EE!important;box-shadow:none!important}
@@ -27,8 +27,8 @@ html body.modo-admin #sidebar#sidebar#sidebar#sidebar nav.menu svg,html body.mod
 html body.modo-admin #sidebar#sidebar#sidebar#sidebar nav.menu :is(button,a):hover{background:#F2F6F9!important;color:#13293D!important}
 html body.modo-admin #sidebar#sidebar#sidebar#sidebar nav.menu .provider-menu-main{background:transparent!important}
 html body.modo-admin #sidebar#sidebar#sidebar#sidebar nav.menu .provider-menu-group:has(.provider-submenu.open)>.provider-menu-main{color:#13293D!important;font-weight:700!important}
-html body.modo-admin #sidebar#sidebar#sidebar#sidebar nav.menu :is(button,a):is(.active,[aria-current="page"]){background:var(--ca-acento)!important;color:#fff!important;box-shadow:0 2px 6px rgba(47,102,144,.25)!important}
-html body.modo-admin #sidebar#sidebar#sidebar#sidebar nav.menu :is(button,a):is(.active,[aria-current="page"]) :is(*,svg *){color:#fff!important}
+html body.modo-admin #sidebar#sidebar#sidebar#sidebar nav.menu :is(button,a):is(.active,[aria-current="page"]){background:#E4EEF5!important;color:#1F4F74!important;box-shadow:none!important;font-weight:700!important}
+html body.modo-admin #sidebar#sidebar#sidebar#sidebar nav.menu :is(button,a):is(.active,[aria-current="page"]) :is(*,svg *){color:#1F4F74!important}
 html body.modo-admin #sidebar#sidebar#sidebar#sidebar nav.menu :is(button,a):is(.active,[aria-current="page"])::before,html body.modo-admin #sidebar#sidebar#sidebar#sidebar nav.menu :is(button,a):is(.active,[aria-current="page"])::after{display:none!important}
 html body.modo-admin #sidebar#sidebar#sidebar#sidebar nav.menu .provider-menu-main.secao-ativa{color:#13293D!important;font-weight:700!important;border-color:transparent!important}
 html body.modo-admin #sidebar#sidebar#sidebar#sidebar nav.menu .provider-menu-main.secao-ativa::before{background:var(--ca-acento)!important}
@@ -67,9 +67,14 @@ html:not(#ec) body.modo-admin.modo-admin :is(.au-vazio,.ed-vazio,.pa-vazio,.au-e
 /* 6. campos: cantos médios */
 html:not(#ec) body.modo-admin.modo-admin .page :is(input:not([type=checkbox]):not([type=radio]),select,textarea){border-radius:10px!important;border-color:#DCE3E8!important}
 
-/* 7. tabelas: cabeçalho em maiúsculas pequenas, linhas com fio */
-html:not(#ec) body.modo-admin.modo-admin .page .card table th,html:not(#ec) body.modo-admin.modo-admin :is(.provider-employee-list-head,.provider-login-table-head,.provider-history-list-head){
-  background:transparent!important;font:var(--ca-rotulo)!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:var(--ca-suave)!important;border-bottom:1px solid var(--ca-fio)!important}
+/* 7. tabelas: cabeçalho em maiúsculas pequenas e espaçadas, linhas com fio (também no Centro de comando) */
+html:not(#ec) body.modo-admin.modo-admin .page :is(.card,.pv-cartao) table :is(th,th>button,.pv-th),html:not(#ec) body.modo-admin.modo-admin :is(.provider-employee-list-head,.provider-login-table-head,.provider-history-list-head){
+  background:transparent!important;font:var(--ca-rotulo)!important;letter-spacing:.08em!important;text-transform:uppercase!important;color:var(--ca-suave)!important;border-bottom:1px solid var(--ca-fio)!important}
 html:not(#ec) body.modo-admin.modo-admin .page .card table td{border-bottom:1px solid var(--ca-fio)!important}
+
+/* 8. cabeçalho de cada painel separado do conteúdo por um fio */
+html:not(#ec) body.modo-admin.modo-admin .page:not(#dashboard,#adminAudit)>.card>:is(.card-title,.provider-section-top,.admin-section-heading):first-child,
+html:not(#ec) body.modo-admin.modo-admin #dashboard .pv-cartao>.pv-cab{padding-bottom:14px!important;margin-bottom:16px!important;border-bottom:1px solid var(--ca-fio)!important}
+html:not(#ec) body.modo-admin.modo-admin #dashboard .pv-tab-c>.pv-cab{margin-bottom:0!important}
 
 @media(max-width:640px){html:not(#ec) body.modo-admin.modo-admin .page:not(#dashboard,#adminAudit)>.card{padding:16px!important;border-radius:var(--ca-raio-int)!important}}
