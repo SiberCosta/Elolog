@@ -10,7 +10,7 @@ import { nivelSessao, seguro } from '../_shared/seguranca.ts';
 
 const env = (k: string) => Deno.env.get(k) ?? '';
 const admin = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false, autoRefreshToken: false } });
-const SITE = (env('SITE_URL') || 'https://www.elolog.pt').replace(/\/(app|site)\/.*$/, '').replace(/\/+$/, '');
+const SITE = (env('SITE_URL') || 'https://elolog.pt').replace(/\/(app|site)\/.*$/, '').replace(/\/+$/, '').replace('://www.elolog.pt', '://elolog.pt');   // endereço principal sem www
 const txt = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const EMAIL = /^[^\s@<>"]{1,64}@[^\s@<>"]+\.[a-z]{2,}$/i;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

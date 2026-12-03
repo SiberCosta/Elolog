@@ -1,0 +1,20 @@
+/* Elolog — sistema de cartões, fase 3: componentes comuns a várias áreas (v190).
+   Só se acerta o que é igual em todo o lado: o raio, sem sombras e sem gradientes. Bordas, fundos e cores de estado mantêm-se.
+   Ficam de fora, de propósito: janelas que flutuam por cima da página (precisam da sombra), as folhas para imprimir (fo-*)
+   e os vazios do «Fluxo Vivo» (painel-vazio, pm-vazio), que já seguem o seu próprio desenho. */
+
+/* 1. registos em listas comuns: documentos, notificações, ocorrências, pagamentos, e-mails, terreno, simulação do site */
+html:not(#ec) body :is(.cdoc-item,.nt-linha,.oc-item,.pm-linha,.em-item,.tv-cartao,.ss-cartao,.shipment-create-card,.profile-register-card,.manifest-page-card){
+  border-radius:var(--ec-raio-int,10px)!important;box-shadow:none!important;background-image:none!important}
+
+/* 2. indicadores e resumos */
+html:not(#ec) body :is(.stat-card,.tv-resumo>div,.manifest-summary,.shipment-summary,.shipment-goods-summary){
+  border-radius:var(--ec-raio-int,10px)!important;box-shadow:none!important;background-image:none!important}
+
+/* 3. secções dentro de formulários (simulação, destinatário, blocos do terreno) */
+html:not(#ec) body :is(.sim-goods-list-section,.sim-recipient-section,.tv-bloco){
+  border-radius:var(--ec-raio-int,10px)!important;box-shadow:none!important;background-image:none!important}
+
+/* 4. estados vazios: fundo suave, sem moldura tracejada */
+html:not(#ec) body :is(.cdoc-vazio,.ed-prev-vazio,.em-vazio,.notification-empty,.nt-vazio,.oc-vazio,.professional-empty,.tv-vazio){
+  border-style:solid!important;border-color:transparent!important;border-radius:var(--ec-raio-int,10px)!important;box-shadow:none!important;background-image:none!important}

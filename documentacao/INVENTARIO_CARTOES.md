@@ -1,6 +1,6 @@
 # Inventário dos cartões (v148, 15/11/2026; estado atualizado em v150)
 
-Estado em v151: fases 1 e 2 concluídas (prestador, operador de terreno, cliente e site público). 396 «Migrado», 43 «Sem cartão próprio» (estruturas sem cartão, cobertas pelo contentor), 5 «Mantido de propósito» (capas com fotografia, linha temporal do início e «O seu próximo passo» no menu lateral). Faltam administração e janelas comuns: 205 «Por migrar».
+Estado em v190: as três fases concluídas. 542 «Migrado», 68 «Sem cartão próprio» (estruturas sem cartão, cobertas pelo contentor), 39 «Mantido de propósito» e nenhum «Por migrar». Fase 3 (administração e janelas comuns): `partilhado/estilos/cartoes/administracao.css` e `comuns.css`, e o âmbito das partes 1 a 4 passou a incluir `body.modo-admin`. Mantidos de propósito na fase 3: o Centro de comando vivo (`pv-*`, `sa-*`, `ct-resumo`, `pa-resumo`), a página da auditoria sem caixa à volta, as janelas que flutuam (precisam da sombra), as folhas para imprimir (`fo-*`) e os vazios do Fluxo Vivo. Nota: a fase 3 foi verificada numa página de amostra, sem abrir a administração com dados; confirmar no site depois de publicada.
 
 Base do redesign global dos cartões. «100%» = todos os componentes desta lista, em toda a plataforma.
 

@@ -1,0 +1,53 @@
+/* Elolog — estilo próprio da Administração («Consola», v190). Desenho de consola de operações, diferente do prestador:
+   - prestador: cartões redondos e separados, menu azul-marinho, acento azul;
+   - administração: moldura grafite (menu e fio do topo), painéis planos de cantos retos, listas em tabela contínua
+     (linhas separadas por fios, não caixas soltas), rótulos em maiúsculas pequenas, números tabulares e acento azul-claro.
+   Só vale em body.modo-admin e carrega depois de administracao.css. O dobro da classe (.modo-admin.modo-admin) ganha às partes 1 a 4.
+   Não mexe no separador ativo do menu (o recorte dele usa a cor do fundo da página). */
+:root{--ca-grafite:#141E27;--ca-acento:var(--elo-azul-claro,#7FA9C6);--ca-acento-forte:#2F6690;--ca-borda:#CFD8DF;
+  --ca-fio:#E3E9EE;--ca-zebra:#F7F9FB;--ca-raio:4px;--ca-rotulo:600 11px/1.3 "Work Sans",system-ui,sans-serif}
+
+/* 1. moldura: menu grafite liso; topo branco com fio grafite e acento */
+html body.modo-admin #sidebar#sidebar#sidebar#sidebar{background:var(--ca-grafite)!important;background-image:none!important;border-right:1px solid #0B1218!important}
+html body.modo-admin #sidebar#sidebar#sidebar#sidebar .user-box #userRole{color:var(--ca-acento)!important;letter-spacing:.08em}
+html body.modo-admin.modo-admin .topbar{border-top:3px solid var(--ca-grafite)!important;box-shadow:inset 0 -1px 0 var(--ca-borda),0 1px 0 var(--ca-acento)!important}
+
+/* 2. páginas: painel plano de cantos retos, cabeçalho em faixa neutra com fio por baixo e rótulo em maiúsculas pequenas */
+html:not(#ec) body.modo-admin.modo-admin .page:not(#dashboard,#adminAudit)>:is(.card,section.card){border:1px solid var(--ca-borda)!important;border-radius:var(--ca-raio)!important;box-shadow:none!important;padding:0 0 18px!important}
+html:not(#ec) body.modo-admin.modo-admin .page:not(#dashboard,#adminAudit)>.card>*{margin-left:22px;margin-right:22px}
+html:not(#ec) body.modo-admin.modo-admin .page:not(#dashboard,#adminAudit)>.card>:is(.card-title,.provider-section-top,.admin-section-heading):first-child{
+  margin:0 0 18px!important;padding:14px 22px 13px!important;background:var(--ca-zebra);border-bottom:1px solid var(--ca-borda);border-radius:var(--ca-raio) var(--ca-raio) 0 0}
+html:not(#ec) body.modo-admin.modo-admin .page .section-eyebrow{font:var(--ca-rotulo)!important;letter-spacing:.08em!important;text-transform:uppercase!important;color:var(--ca-acento-forte)!important}
+html:not(#ec) body.modo-admin.modo-admin .page :is(.card-title h3,.provider-section-top h3,.admin-section-heading h3){font:700 18px/1.25 "Work Sans",system-ui,sans-serif!important;letter-spacing:-.01em!important;color:var(--ca-grafite)!important;margin:0!important}
+
+/* 3. listas em tabela contínua: linhas coladas, fio entre elas, faixa alternada e marca de acento ao passar */
+html:not(#ec) body.modo-admin.modo-admin :is(.admin-record-row,.admin-billing-row,.admin-document-row,.admin-operation-row,.acs-linha,.eq-linha,.pa-linha,.tf-linha,.admin-provider-item){
+  border:1px solid var(--ca-fio)!important;border-radius:0!important;margin:0 0 -1px!important;padding:11px 16px!important;background:#fff!important;box-shadow:none!important}
+html:not(#ec) body.modo-admin.modo-admin :is(.admin-record-row,.admin-billing-row,.admin-document-row,.admin-operation-row,.acs-linha,.eq-linha,.pa-linha,.tf-linha,.admin-provider-item):nth-child(even){background:var(--ca-zebra)!important}
+html:not(#ec) body.modo-admin.modo-admin :has(>:is(.admin-record-row,.admin-billing-row,.admin-document-row,.admin-operation-row,.acs-linha,.eq-linha,.pa-linha,.tf-linha,.admin-provider-item)){gap:0!important;row-gap:0!important}
+@media(hover:hover){html:not(#ec) body.modo-admin.modo-admin :is(.admin-record-row,.admin-billing-row,.admin-document-row,.admin-operation-row,.acs-linha,.eq-linha,.pa-linha,.tf-linha,.admin-provider-item):hover{
+  background:#EEF4F8!important;box-shadow:inset 3px 0 0 var(--ca-acento-forte)!important}}
+
+/* 4. indicadores: faixa de acento em cima, rótulo em maiúsculas pequenas, número tabular */
+html:not(#ec) body.modo-admin.modo-admin :is(.admin-kpi,.ct-kpi,.pa-kpi,.tf-kpi,.provider-kpi,.provider-report-kpi,.finance-kpi,.client-payment-kpi,.provider-status-card){
+  border:1px solid var(--ca-borda)!important;border-radius:var(--ca-raio)!important;box-shadow:inset 0 3px 0 var(--ca-acento)!important;background:#fff!important}
+html:not(#ec) body.modo-admin.modo-admin :is(.admin-kpi,.ct-kpi,.pa-kpi,.tf-kpi,.provider-kpi,.provider-report-kpi,.finance-kpi,.client-payment-kpi,.provider-status-card) :is(small,.provider-status-card>span){
+  font:var(--ca-rotulo)!important;letter-spacing:.07em!important;text-transform:uppercase!important;color:var(--elo-suave,#5A6E7E)!important}
+html:not(#ec) body.modo-admin.modo-admin :is(.admin-kpi,.ct-kpi,.pa-kpi,.tf-kpi,.provider-kpi,.provider-report-kpi,.finance-kpi,.client-payment-kpi) strong{
+  font:700 24px/1.15 "Work Sans",system-ui,sans-serif!important;color:var(--ca-grafite)!important;font-variant-numeric:tabular-nums}
+
+/* 5. painéis, filtros, planos e vazios: cantos retos */
+html:not(#ec) body.modo-admin.modo-admin :is(.acs-bloco,.au-bloco,.admin-provider-form-section,.admin-access-intro,.tf-busca,.provider-order-filters,.provider-order-search,
+  .provider-order-list-panel,.client-sim-section,.au-vazio,.ed-vazio,.pa-vazio,.au-escolha,.vz){border-radius:var(--ca-raio)!important;border-color:var(--ca-fio)!important}
+html:not(#ec) body.modo-admin.modo-admin :is(.admin-setting-card,.admin-plan-card,.tf-cartao,.ed-cartao,.admin-operation-provider-card,.admin-access-company-card,.admin-provider-dashboard-card){
+  border:1px solid var(--ca-borda)!important;border-radius:var(--ca-raio)!important;box-shadow:none!important}
+html:not(#ec) body.modo-admin.modo-admin .admin-plan-card.featured{border-color:var(--ca-acento-forte)!important;box-shadow:inset 0 3px 0 var(--ca-acento-forte)!important}
+
+/* 6. tabelas: cabeçalho em maiúsculas pequenas sobre faixa neutra */
+html:not(#ec) body.modo-admin.modo-admin .page .card table th,html:not(#ec) body.modo-admin.modo-admin :is(.provider-employee-list-head,.provider-login-table-head,.provider-history-list-head){
+  background:var(--ca-zebra)!important;font:var(--ca-rotulo)!important;letter-spacing:.07em!important;text-transform:uppercase!important;color:var(--elo-suave,#5A6E7E)!important}
+
+/* 7. telemóvel: menos margem lateral */
+@media(max-width:640px){
+  html:not(#ec) body.modo-admin.modo-admin .page:not(#dashboard,#adminAudit)>.card>*{margin-left:14px;margin-right:14px}
+  html:not(#ec) body.modo-admin.modo-admin .page:not(#dashboard,#adminAudit)>.card>:is(.card-title,.provider-section-top,.admin-section-heading):first-child{padding:12px 14px!important}}
