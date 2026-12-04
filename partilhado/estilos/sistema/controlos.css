@@ -100,3 +100,8 @@ html:not(#ds):not(#ds-2) body .field-dashboard-actions button.danger>span .ic{ba
 @media(max-width:640px){
   html:not(#ds):not(#ds-2) body :is(.btn-primary,.btn-secondary,.btn-danger,.btn-success){min-height:var(--ds-altura-g)!important}
   html:not(#ds):not(#ds-2) body :is(.page,.modal-box,.client-modal-card,.auth-form,.login-card) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select){min-height:var(--ds-altura-g)!important;font-size:16px!important}}
+/* «Mais ações» criado pela regra «uma ação por cartão» (partilhado/scripts/uma-acao.js): igual a um botão secundário */
+html:not(#ds):not(#ds-2) body details.ds-mais{position:relative;display:inline-flex;flex:0 0 auto}
+html:not(#ds):not(#ds-2) body details.ds-mais>summary{display:inline-flex;align-items:center;gap:6px;min-height:var(--ds-altura);padding:0 14px;border:1px solid var(--ds-fio-forte);border-radius:var(--ds-r-2);background:var(--ds-superficie);color:var(--ds-tinta-900);font:600 14px/1 inherit;cursor:pointer;list-style:none;white-space:nowrap}
+html:not(#ds):not(#ds-2) body details.ds-mais>summary:hover{border-color:var(--ds-marca);color:var(--ds-marca)}
+html:not(#ds):not(#ds-2) body details.ds-mais>summary:focus-visible{outline:none;box-shadow:var(--ds-foco)}

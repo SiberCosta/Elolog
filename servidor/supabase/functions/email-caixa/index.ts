@@ -10,9 +10,8 @@ import { enviarSmtp, ErroSmtp } from './smtp.ts';
 import { construir, enderecos, palavras, separar } from './mime.ts';
 import { abrir, comImap, comPrazo, type Cred, HOST, mensagem, pasta, smtp } from './ligacao.ts';
 import { codigoValido, novoCodigo } from './codigo.ts';
-import { seguro } from '../_shared/seguranca.ts';
+import { nivelSessao, seguro } from '../_shared/seguranca.ts';
 
-function nivel(jwt: string): string { try { return JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal ?? ''; } catch { return ''; } }
 const admin = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', { auth: { persistSession: false, autoRefreshToken: false } });
 const txt = (v: unknown, max = 300) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const ehUuid = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
@@ -39,7 +38,8 @@ Deno.serve(seguro('email-caixa', async (req: Request) => {
   const jwt = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
   const { data: u, error: eu } = jwt ? await admin.auth.getUser(jwt) : { data: null, error: true };
   if (eu || !u?.user) return erro(401, 'sessao', 'Sessão inválida. Entre de novo.');
-  const user = u.user.id, mfa = nivel(jwt) === 'aal2';
+  // aal2 = aplicação de autenticação OU código por email/reserva confirmado nesta sessão (antes só contava a aplicação)
+  const user = u.user.id, mfa = (await nivelSessao(admin, jwt)) === 'aal2';
   const { data: ac } = await admin.rpc('servico_email_acesso', { p_user: user });
   const acesso = (ac ?? {}) as { plataforma?: boolean; empresa?: string | null; delegado?: boolean };
   if (!acesso.empresa && !acesso.plataforma && !acesso.delegado) return erro(403, 'permissao', 'Ainda não tem caixas de email atribuídas. Peça acesso ao administrador.');
