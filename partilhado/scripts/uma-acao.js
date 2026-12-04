@@ -33,7 +33,7 @@ function grupo(g){if(g.dataset.umaAcao||g.closest(FORA)||!g.closest(CARTAO))retu
     principal.insertAdjacentElement("afterend",mais)}
   var menu=mais.querySelector("[role=menu]")||mais.lastElementChild;
   bs.forEach(function(b){if(b===principal)return;b.setAttribute("role","menuitem");
-    if(PERIGO.test(txt(b)+" "+(b.getAttribute("onclick")||""))){b.classList.add("acao-perigo");menu.appendChild(b)}else menu.insertBefore(b,menu.querySelector(".acao-perigo"))})}
+    if(PERIGO.test(txt(b)+" "+(b.getAttribute("onclick")||""))){b.classList.add("acao-perigo");menu.appendChild(b)}else menu.insertBefore(b,[].slice.call(menu.children).filter(function(x){return x.classList.contains("acao-perigo")||PERIGO.test(txt(x))})[0]||null)})}
 function rever(r){var base=r&&r.querySelectorAll?r:document,vistos=new Set();
   [].slice.call(base.querySelectorAll("button,a[class*=btn]")).forEach(function(b){var g=b.parentElement;if(g&&!vistos.has(g)){vistos.add(g);try{grupo(g)}catch(e){}}});
   if(r&&r.parentElement&&r.matches&&r.matches("button"))try{grupo(r.parentElement)}catch(e){}}
