@@ -15,3 +15,9 @@ insert into public.planos (nome, preco_mensal, personalizado, trial_dias, max_fu
   ('Empresarial', 0, true, 30, null, null, null, 'Gestor dedicado', true)
 on conflict (nome) do nothing;
 insert into private.plataforma_config (chave, valor) values ('exigir_mfa_admin', 'false') on conflict do nothing;
+-- Definições do site público (valores por omissão da 00202; a produção só difere nas listas de ocultos).
+insert into public.site_definicoes (chave, valor) values
+  ('saidas', '{"mostrar": true, "max": 6, "ocultas": []}'),
+  ('prestadores', '{"mostrar": true, "auto": true, "max": 8, "escolhidos": [], "ocultos": []}'),
+  ('feed', '{"mostrar": true, "auto": true, "max": 6}')
+on conflict (chave) do nothing;

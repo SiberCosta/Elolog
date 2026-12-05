@@ -1,14 +1,14 @@
 -- 42: motor de preço de viaturas e separação financeira (00213–00217). Corre depois das migrações, numa transação desfeita no fim.
--- Tarifas de teste criadas só dentro da transação, na empresa aprovada real. Relatório na exceção final.
+-- Tarifas e regra de comissão de teste criadas só dentro da transação, na empresa aprovada (dados sintéticos no CI). Relatório na exceção final.
 -- Resultado em 2026-12-02 (com 00213–00217 aplicadas na mesma transação): ok=15 falhas=0 (o 5 falhava só por comparar texto «1200.00»).
 create temp table t42 (n serial, passo text, ok boolean, info text) on commit drop;
 create function pg_temp.ok(p text, c boolean, i text) returns void language sql as $f$ insert into t42(passo, ok, info) values (p, coalesce(c, false), i) $f$;
 do $t$
 declare e uuid := (select id from empresas_disponiveis limit 1); v jsonb; m jsonb; d jsonb; tv tarifas_viaturas; nv tarifas_viaturas; x text; com_antes int;
 begin
-  -- regra de 8 % (00217) aplicada?
-  select count(*) into com_antes from regras_comissao where empresa_id is null and ativa and valor = 8 and tipo_valor = 'percentagem';
-  perform pg_temp.ok('0 comissão de referência 8 % existe', com_antes = 1, com_antes::text);
+  -- decisão do Siber (05/12/2026): sem comissão enquanto o administrador não a configurar na plataforma (a 00217 não é aplicada)
+  select count(*) into com_antes from regras_comissao where ativa;
+  perform pg_temp.ok('0a sem regra de comissão configurada', com_antes = 0, com_antes::text);
   -- tarifas de teste
   insert into tarifas_viaturas (empresa_id, nome, metodo, categoria, preco, taxas, seguro_pct, seguro_minimo, inoperacional_tipo, inoperacional_valor,
                                 custo_operacional, prazo_dias, modalidade, servicos_incluidos, exclusoes, destino)
@@ -21,6 +21,13 @@ begin
   insert into tarifas_viaturas (empresa_id, nome, metodo, contentor, preco, destino, prazo_dias) values (e, 'T42 Contentor 40', 'contentor', '40', 2500, 'Bissau', 30);
   insert into tarifas_viaturas (empresa_id, nome, metodo, categoria, prazo_dias, modalidade) values (e, 'T42 Pesados', 'cotacao', 'pesado', 35, 'Contentor');
 
+  -- 0b. sem regra: comissão 0 e o prestador recebe o preço todo
+  m := private.motor_preco_v(e, null, 'Lisboa', 'São Tomé', 'Veículo', 1, 1100, 0, 0, null, '{"categoria":"ligeiro","marca":"Renault","modelo":"Clio","operacional":true}', 10000);
+  perform pg_temp.ok('0b sem regra: comissão 0', (m ->> 'comissao')::numeric = 0 and (m ->> 'preco_final')::numeric = 1185 and (m ->> 'valor_liquidar')::numeric = 1185,
+          format('com=%s final=%s liq=%s', m ->> 'comissao', m ->> 'preco_final', m ->> 'valor_liquidar'));
+  -- o administrador da plataforma configura a regra de 8 % (só nesta transação); daqui em diante os valores contam com ela
+  insert into regras_comissao (empresa_id, escopo, evento, tipo_valor, valor, ativa, nome, apresentacao, prioridade, motivo_alteracao)
+  values (null, 'encomenda', 'aprovacao', 'percentagem', 8, true, 'Comissão de referência Elolog (8 %)', 'incluida', 0, 'Teste 42: o administrador ativa a regra (desfeito)');
   -- 1. sem dados de viatura: igual ao motor antigo
   m := private.motor_preco_v(e, null, 'Lisboa', 'São Tomé', 'Comercial', 2, 120, 0.4, 0, 'teste', null, null);
   d := private.motor_preco_d(e, null, 'Lisboa', 'São Tomé', 'Comercial', 2, 120, 0.4, 0, 'teste');

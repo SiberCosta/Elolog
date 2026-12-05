@@ -40,7 +40,7 @@ jobs:
 
   testes-sql:
     # Base Supabase descartável nesta máquina: linha de base (supabase/migrations) + dados de referência (supabase/seed.sql),
-    # e os testes SQL de servidor/supabase/testes. Sem segredos nem ligação à produção.
+    # e os testes SQL de servidor/supabase/testes; depois os dados sintéticos (supabase/testes-dados.sql) e os testes que os usam. Sem segredos nem ligação à produção.
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -56,5 +56,10 @@ jobs:
       - name: Linha de base e dados de referência
         run: |
           for f in supabase/migrations/*.sql supabase/seed.sql; do echo "== $f"; psql "$LOCAL" -X -q -v ON_ERROR_STOP=1 -f "$f" > /dev/null; done
-      - name: Testes SQL
+      - name: Testes SQL (1.ª fase, sem dados)
         run: python3 ferramentas/supabase/correr-testes-sql.py "$LOCAL"
+      - name: Dados sintéticos de teste
+        # Só aqui, nesta base descartável. O ficheiro recusa-se a correr se a base já tiver empresas.
+        run: psql "$LOCAL" -X -q -v ON_ERROR_STOP=1 -f supabase/testes-dados.sql
+      - name: Testes SQL (2.ª fase, com dados sintéticos)
+        run: python3 ferramentas/supabase/correr-testes-sql.py "$LOCAL" --com-dados

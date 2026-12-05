@@ -69,6 +69,10 @@ begin
   perform pg_temp.quem(a.adm); perform public.autorizar_preco_abaixo_custo(s.id, 900, 'Cliente frequente: campanha T43');
   perform pg_temp.quem(a.op); enc := public.aceitar_simulacao(s.id, 900);
   perform pg_temp.ok('6c com autorização: encomenda com viatura', enc.preco_total = 900 and enc.viatura ->> 'categoria' = 'ligeiro', enc.codigo || ' ' || enc.preco_total);
+  perform pg_temp.ok('6d aceite sem regra ativa: sem comissão', (enc.preco_detalhe ->> 'comissao')::numeric = 0, enc.codigo || ' com=' || (enc.preco_detalhe ->> 'comissao'));
+  -- o administrador da plataforma configura a comissão de 8 % (decisão do Siber: só cobra a partir daí; desfeito no fim)
+  perform pg_temp.quem(a.pa);
+  insert into regras_comissao (empresa_id, escopo, evento, tipo_valor, valor, nome, apresentacao, prioridade) values (null, 'encomenda', 'aprovacao', 'percentagem', 8, 'T43 8 %', 'incluida', 0);
   -- 7. preço acima → proposta com prazo/serviços; o cliente aceita; detalhe congelado e comissão contada uma vez
   perform pg_temp.quem(a.cli);
   insert into simulacoes (cliente_id, origem, destino, tipo_carga, descricao, quantidade, valor_declarado, viatura)
