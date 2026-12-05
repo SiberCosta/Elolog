@@ -93,6 +93,9 @@ comum/encomendas-diretas-dados.js
 cliente/encomenda-direta.js
 administracao/encomendas-diretas.js
 administracao/encomendas-diretas-revisao.js
+comum/elo-ui.js
+comum/percurso.js
+comum/pagamento-etapas.js
 comum/ficha-operacao-dados.js
 comum/ficha-operacao.js
 comum/ficha-operacao-acoes.js

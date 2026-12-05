@@ -34,7 +34,9 @@ function demo(codigo){const c=String(codigo).toUpperCase(),o=[...ler("th_operati
 
 /* ---------- servidor ---------- */
 async function rpc(nome,args){const c=await P().sb();const{data,error}=await c.rpc(nome,args);if(error)throw new Error(erro(error));return data}
-async function carregar(codigo){if(!online())return demo(codigo);const f=await rpc("encomenda_ficha",{p_codigo:codigo});f.etapa_idx=IDX[f.encomenda.estado]??0;return f}
+async function carregar(codigo){if(!online())return demo(codigo);const f=await rpc("encomenda_ficha",{p_codigo:codigo});f.etapa_idx=IDX[f.encomenda.estado]??0;
+  /* v201: resumo do pagamento para o carril e os bloqueios por etapa (EloUI); se falhar, a ficha abre como antes */
+  try{f.pagamento_resumo=await rpc("pagamento_resumo",{p_encomenda:codigo})}catch(_){f.pagamento_resumo=null}return f}
 async function documento(ficheiro,codigo,categoria){if(!ficheiro)return null;const d=await P().enviarDocumento(ficheiro,{encomenda:codigo,categoria:categoria||"outro",visibilidade:"interna"});return d.id}
 const ACOES={
   avancar:async(f,para,nota,ficheiro,excecao)=>{const doc=await documento(ficheiro,f.encomenda.codigo,"comprovativo");

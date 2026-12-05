@@ -6642,6 +6642,85 @@ window.elologEDRevisao={rever,corrigir,pedir,naoValidar};
 })();
 
 ;
+/* ===== comum/elo-ui.js ===== */
+/* Elolog — EloUI (v201): base dos componentes de interface aprovados (proposta v19, ADR-020). Script clássico, sem framework.
+   Dá só utilitários comuns: escapar texto, valores com moeda, nomes dos estados da encomenda e a leitura defensiva de pagamento_resumo.
+   Os componentes (percurso.js, pagamento-etapas.js) acrescentam-se a window.EloUI e devolvem HTML; quem os chama decide onde o pôr. */
+(function(){"use strict";
+const UI=window.EloUI=window.EloUI||{};
+UI.esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+UI.num=v=>{const n=Number(v);return Number.isFinite(n)?n:null};
+UI.dinheiro=(v,moeda)=>{const n=UI.num(v);if(n===null)return"—";try{return n.toLocaleString("pt-PT",{style:"currency",currency:moeda||"EUR"})}catch(_){return n.toLocaleString("pt-PT",{minimumFractionDigits:2,maximumFractionDigits:2})+" "+(moeda||"EUR")}};
+UI.data=v=>{if(!v)return"";const d=new Date(v);return isNaN(d)?String(v):d.toLocaleDateString("pt-PT",{day:"2-digit",month:"2-digit"})};
+/* As nove estações operacionais = estado_encomenda, por esta ordem. «cancelada» não é estação; «entregue» aparece ao cliente como «Levantado».
+   O pagamento não é um estado: tem o seu carril. */
+UI.ESTACOES=["aprovacao","agendamento","recolha","armazenamento","expedicao","em_transito","destino","disponivel","entregue"];
+UI.NOMES={aprovacao:"Aprovação",agendamento:"Agendamento",recolha:"Recolha",armazenamento:"Armazenamento",expedicao:"Expedição",em_transito:"Em trânsito",
+  destino:"Destino",disponivel:"Disponível",entregue:"Levantado",cancelada:"Cancelada"};
+UI.nomeEstado=e=>UI.NOMES[e]||String(e||"");
+/* Variante de .ds-etiqueta (partilhado/estilos/sistema/dados.css) para cada estado: sem classes novas. */
+UI.variante=e=>e==="cancelada"?"erro":["destino","disponivel","entregue"].includes(e)?"ok":e==="aprovacao"?"aviso":"info";
+UI.etiqueta=e=>`<span class="ds-etiqueta ${UI.variante(e)}">${UI.esc(UI.nomeEstado(e))}</span>`;
+/* pagamento_resumo pode vir com os campos de hoje (total, pago, falta, minimo) ou já alargada (pct_pago, etapas, calendario,
+   excesso_pendente, reembolsos, condicao). Tudo o que faltar fica vazio: nunca se inventa um valor. */
+UI.lerPagamento=r=>{r=r||{};const total=UI.num(r.total),pago=UI.num(r.pago)??0,falta=UI.num(r.falta)??(total===null?null:Math.max(0,total-pago));
+  let pct=UI.num(r.pct_pago);if(pct===null&&total>0)pct=Math.round(Math.min(100,pago/total*100));
+  return{total,pago,falta,pct:pct??0,moeda:r.moeda||"EUR",etapas:Array.isArray(r.etapas)?r.etapas:[],calendario:Array.isArray(r.calendario)?r.calendario:[],
+    excesso:UI.num(r.excesso_pendente)??0,versao:r.condicao?.versao??null}};
+})();
+
+;
+/* ===== comum/percurso.js ===== */
+/* Elolog — EloUI.percurso (v201): linha de percurso da encomenda (proposta de interface v19).
+   Nove estações = estado_encomenda; a atual tem aria-current="step". Suspensa é uma marca na estação atual, não um estado.
+   Por baixo, o carril de pagamento (paralelo, nunca uma estação), lido de pagamento_resumo pelo EloUI.lerPagamento.
+   Uso: el.innerHTML = EloUI.percurso({estado, suspensa, motivo, pagamento, nome, compacto}) — nome(estado) opcional, para usar os rótulos do ecrã. */
+(function(){"use strict";
+const UI=window.EloUI=window.EloUI||{};
+function carril(p,compacto){if(!p||!(p.total>0))return"";/* sem preço ainda (total 0 ou nulo): não há carril */const pct=Math.max(0,Math.min(100,p.pct)),e=UI.esc;
+  return`<div class="eu-carril" role="group" aria-label="Pagamento: ${pct}% pago">
+    <div class="eu-carril-barra" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    <p class="eu-carril-texto"><span>Pago <b>${e(UI.dinheiro(p.pago,p.moeda))}</b> de ${e(UI.dinheiro(p.total,p.moeda))}</span>${
+      p.falta>0?`<span>Falta ${e(UI.dinheiro(p.falta,p.moeda))}</span>`:`<span class="ds-etiqueta ok">Pago</span>`}${
+      p.excesso>0&&!compacto?`<span class="ds-etiqueta aviso">Reembolso pendente ${e(UI.dinheiro(p.excesso,p.moeda))}</span>`:""}</p></div>`}
+UI.percurso=function(o){o=o||{};const e=UI.esc,nome=typeof o.nome==="function"?x=>o.nome(x)||UI.nomeEstado(x):UI.nomeEstado,
+  est=UI.ESTACOES,cancelada=o.estado==="cancelada",i=est.indexOf(o.estado),pag=o.pagamento?(o.pagamento.pct!==undefined&&"etapas"in o.pagamento?o.pagamento:UI.lerPagamento(o.pagamento)):null;
+  const total=est.length,resumo=cancelada?"Encomenda cancelada":i<0?"Estado desconhecido":`Etapa ${i+1} de ${total}, ${nome(o.estado)}${o.suspensa?", suspensa":""}`;
+  const li=est.map((k,n)=>{const c=cancelada||i<0?"":n<i?"feito":n===i?"atual":"";const sus=n===i&&o.suspensa;
+    return`<li class="${c}${sus?" suspensa":""}"${n===i&&!cancelada?' aria-current="step"':""}><span class="eu-ponto" aria-hidden="true">${n<i&&!cancelada?"✓":n+1}</span><span class="eu-nome">${e(nome(k))}</span>${
+      sus?`<span class="eu-nota">Suspensa${o.motivo?": "+e(o.motivo):""}</span>`:""}</li>`}).join("");
+  return`<div class="eu-percurso${o.compacto?" compacto":""}${cancelada?" cancelada":""}">
+    <p class="eu-resumo">${e(resumo)}</p>${cancelada?`<p class="ds-mensagem erro">Esta encomenda foi cancelada${o.motivo?": "+e(o.motivo):""}.</p>`:""}
+    <ol class="eu-estacoes" aria-label="Percurso da encomenda">${li}</ol>${carril(pag,o.compacto)}</div>`};
+})();
+
+;
+/* ===== comum/pagamento-etapas.js ===== */
+/* Elolog — EloUI.bloqueiosEtapa e EloUI.calendarioPrestacoes (v201), modelo único «condição de pagamento» (proposta técnica 3.1, interface v19).
+   Primeiro os bloqueios por etapa (o que tem de estar pago para a encomenda avançar), depois o calendário, que nunca desbloqueia etapas.
+   Ambos recebem o resultado de EloUI.lerPagamento(pagamento_resumo). Sem etapas ou sem calendário devolvem "" e o ecrã fica como hoje.
+   exigencia: "primeiro_pagamento" (sem marca na barra, cumprida com o 1.º pagamento) ou "percentagem" (marca em percentagem_acumulada). */
+(function(){"use strict";
+const UI=window.EloUI=window.EloUI||{};
+const ESTADO={por_pagar:["Por pagar","neutro"],parcial:["Parcial","aviso"],paga:["Paga","ok"],vencida:["Vencida","erro"],anulada:["Anulada","neutro"]};
+UI.bloqueiosEtapa=function(p){if(!p||!p.etapas.length)return"";const e=UI.esc,pct=Math.max(0,Math.min(100,p.pct));
+  const marcas=p.etapas.filter(g=>g.exigencia!=="primeiro_pagamento"&&UI.num(g.percentagem_acumulada)!==null)
+    .map(g=>`<i class="${g.cumprida?"ok":""}" style="left:${Math.min(100,UI.num(g.percentagem_acumulada))}%"></i>`).join("");
+  const itens=p.etapas.map(g=>{const primeiro=g.exigencia==="primeiro_pagamento",alvo=UI.num(g.percentagem_acumulada);
+    const rotulo=primeiro?"1.º pagamento":`${alvo??"—"}%`;
+    const falta=!g.cumprida&&!primeiro&&alvo!==null&&p.total!==null?Math.max(0,Math.round((p.total*alvo/100-p.pago)*100)/100):null;
+    const detalhe=g.cumprida?"Cumprido":primeiro?"Falta o primeiro pagamento":falta!==null?`Faltam ${UI.dinheiro(falta,p.moeda)} para avançar`:"Por cumprir";
+    return`<li class="${g.cumprida?"ok":""}"><span class="eu-exige">${g.cumprida?"✓ ":""}${e(rotulo)}</span><span><b>Antes de ${e(UI.nomeEstado(g.etapa))}</b><small>${e(detalhe)}</small></span></li>`}).join("");
+  return`<div class="eu-bloqueios" role="group" aria-label="O que tem de estar pago para avançar: ${pct}% pago">
+    <div class="eu-bloqueios-barra" aria-hidden="true"><span style="width:${pct}%"></span>${marcas}</div><ul>${itens}</ul></div>`};
+UI.calendarioPrestacoes=function(p){if(!p||!p.calendario.length)return"";const e=UI.esc,soma=p.calendario.reduce((a,x)=>a+(UI.num(x.valor)||0),0)||1;
+  const seg=p.calendario.map(x=>{const[t,v]=ESTADO[x.estado]||[x.estado||"—","neutro"],nome=UI.num(x.numero)===0?"Entrada":`${x.numero}.ª prestação`;
+    return`<li class="${e(x.estado||"")}" style="flex:${(UI.num(x.valor)||0)/soma}"><span class="eu-seg" aria-hidden="true"></span><b>${e(nome)}</b>
+      <small>${e(UI.dinheiro(x.valor,p.moeda))}${x.vencimento?" · "+e(UI.data(x.vencimento)):""}</small><span class="ds-etiqueta ${v}">${e(t)}</span></li>`}).join("");
+  return`<div class="eu-calendario"><p class="eu-calendario-titulo">Calendário de prestações <small>não desbloqueia etapas</small></p><ol>${seg}</ol></div>`};
+})();
+
+;
 /* ===== comum/ficha-operacao-dados.js ===== */
 /* Elolog — Ficha da operação (v100): dados e ações.
    Com servidor: encomenda_ficha (só leitura) e as funções de etapa avancar_encomenda, encomenda_rececao_armazem, encomenda_expedicao,
@@ -6679,7 +6758,9 @@ function demo(codigo){const c=String(codigo).toUpperCase(),o=[...ler("th_operati
 
 /* ---------- servidor ---------- */
 async function rpc(nome,args){const c=await P().sb();const{data,error}=await c.rpc(nome,args);if(error)throw new Error(erro(error));return data}
-async function carregar(codigo){if(!online())return demo(codigo);const f=await rpc("encomenda_ficha",{p_codigo:codigo});f.etapa_idx=IDX[f.encomenda.estado]??0;return f}
+async function carregar(codigo){if(!online())return demo(codigo);const f=await rpc("encomenda_ficha",{p_codigo:codigo});f.etapa_idx=IDX[f.encomenda.estado]??0;
+  /* v201: resumo do pagamento para o carril e os bloqueios por etapa (EloUI); se falhar, a ficha abre como antes */
+  try{f.pagamento_resumo=await rpc("pagamento_resumo",{p_encomenda:codigo})}catch(_){f.pagamento_resumo=null}return f}
 async function documento(ficheiro,codigo,categoria){if(!ficheiro)return null;const d=await P().enviarDocumento(ficheiro,{encomenda:codigo,categoria:categoria||"outro",visibilidade:"interna"});return d.id}
 const ACOES={
   avancar:async(f,para,nota,ficheiro,excecao)=>{const doc=await documento(ficheiro,f.encomenda.codigo,"comprovativo");
@@ -6709,7 +6790,13 @@ const linha=(t,v)=>v==null||v===""?"":`<div><dt>${esc(t)}</dt><dd>${esc(v)}</dd>
 const pessoa=p=>p&&(p.nome||p.telefone||p.email)?[p.nome,p.telefone,p.email,p.morada].filter(Boolean).map(esc).join("<br>"):"—";
 let f=null,cod="",aba="resumo";
 
-function percurso(){const{ETAPAS,RESP,ACAO}=F(),i=f.etapa_idx,fin=f.financeiro||{};const ch=f.chegou_em||{},hist=f.historico||[];
+/* v201: linha de percurso aprovada (EloUI.percurso) no topo; por baixo fica a lista detalhada de sempre, com datas e responsáveis */
+const ESTACAO={2:"aprovacao",3:"recolha",5:"armazenamento",6:"expedicao",7:"em_transito",8:"destino",9:"disponivel",10:"entregue"};
+function pagamentoUI(){const x=f.financeiro||{};return window.EloUI?.lerPagamento(f.pagamento_resumo||(x.preco!=null?{total:x.preco,pago:x.pago,falta:x.em_divida}:null))}
+function linhaPercurso(){const U=window.EloUI,e=f.encomenda||{};if(!U?.percurso)return"";const estado=e.estado||ESTACAO[f.etapa_idx];if(!estado)return"";
+  return U.percurso({estado,suspensa:!!e.suspensa,motivo:e.suspensa_motivo,pagamento:pagamentoUI(),nome:F().nomeEstado})}
+function percurso(){return linhaPercurso()+percursoDetalhe()}
+function percursoDetalhe(){const{ETAPAS,RESP,ACAO}=F(),i=f.etapa_idx,fin=f.financeiro||{};const ch=f.chegou_em||{},hist=f.historico||[];
   const quem=k=>hist.find(h=>h.para===k)?.responsavel,quando=ks=>ks.map(k=>ch[k]).filter(Boolean).sort()[0];
   const KEYS=[[],[],["aprovacao"],["agendamento","recolha"],[],["armazenamento"],["expedicao"],["em_transito"],["destino"],["disponivel"],["entregue"]];
   return`<ol class="fo-linha">${ETAPAS.map((n,k)=>{let st=k<i?"feito":k===i?"atual":"";if(k===0)st=f.simulacao||i>0?"feito":st;if(k===1)st=f.proposta||i>1?"feito":st;
@@ -6739,9 +6826,10 @@ function carga(){const e=f.encomenda,a=f.armazem,vol=Array.isArray(e.volumes)?e.
   <h5>Fotografias</h5>${fotos.length?`<div class="fo-fotos">${fotos.map((d,i)=>d.caminho?`<button type="button" class="fo-foto" data-foto="${esc(d.caminho)}">${esc(d.nome)}</button>`:d.src||d.dataUrl?`<img src="${esc(d.src||d.dataUrl)}" alt="Fotografia ${i+1}">`:"").join("")}</div>`:'<p class="fo-vazio">Sem fotografias.</p>'}
   <h5>Documentos</h5>${docs.length?`<ul class="fo-docs">${docs.map(d=>`<li>${d.caminho?`<button type="button" class="ed-link" data-doc="${esc(d.caminho)}" data-nome="${esc(d.nome)}"><i class="ic ic-file" aria-hidden="true"></i> ${esc(d.nome)}</button>`:`📄 ${esc(d.nome)}`} <small>${esc(d.categoria||"")}</small></li>`).join("")}</ul>`:'<p class="fo-vazio">Sem documentos.</p>'}`}
 
-function financeiro(){const x=f.financeiro||{},pg=f.pagamentos||[];return`${x.pendentes?`<p class="fo-alerta">Alerta financeiro: ${x.pendentes} pagamento(s) pendente(s).</p>`:""}
+function financeiro(){const x=f.financeiro||{},pg=f.pagamentos||[],U=window.EloUI,pu=pagamentoUI();return`${x.pendentes?`<p class="fo-alerta">Alerta financeiro: ${x.pendentes} pagamento(s) pendente(s).</p>`:""}
   <div class="fo-kpis"><div><span>Preço</span><strong>${eur(x.preco)}</strong></div><div><span>Comissão Elolog</span><strong>${x.comissao==null?"—":eur(x.comissao)}</strong><small>${esc(x.comissao_regra||"sem regra ativa")}</small></div>
     <div><span>Pago</span><strong>${eur(x.pago)}</strong></div><div class="${x.em_divida>0?"fo-divida":""}"><span>Em dívida</span><strong>${eur(x.em_divida)}</strong></div></div>
+  ${U?.bloqueiosEtapa?U.bloqueiosEtapa(pu)+U.calendarioPrestacoes(pu):""}
   ${pg.length?`<table class="fo-tab"><thead><tr><th>Pagamento</th><th>Tipo</th><th>Valor</th><th>Estado</th><th>Data</th></tr></thead><tbody>${pg.map(p=>`<tr><td>${esc(p.codigo||"—")}</td><td>${esc(p.tipo)}</td><td>${eur(p.valor)}</td>
     <td><span class="fo-chip ${p.estado==="pago"?"ok":p.estado==="pendente"||p.estado==="parcial"?"amb":""}">${esc(p.estado)}</span></td><td>${esc(dt(p.pago_em||p.em))}</td></tr>`).join("")}</tbody></table>`:'<p class="fo-vazio">Sem pagamentos registados.</p>'}`}
 

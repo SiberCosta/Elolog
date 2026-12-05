@@ -1,0 +1,27 @@
+/* Elolog — linha de percurso (EloUI.percurso, v201). Só variáveis --ds-* de partilhado/estilos/sistema/tokens.css; carregado só pela área de cliente.
+   Horizontal quando há espaço; vertical abaixo de 560 px de largura do contentor (telemóvel e painéis estreitos). */
+.eu-percurso{container-type:inline-size;display:grid;gap:var(--ds-e-3);margin:0 0 var(--ds-e-4)}
+.eu-resumo{margin:0;font:var(--ds-texto-pequeno);color:var(--ds-tinta-500)}
+.eu-estacoes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));position:relative}
+.eu-estacoes::before{content:"";position:absolute;left:5.5%;right:5.5%;top:13px;height:2px;background:var(--ds-fio-forte)}
+.eu-estacoes li{position:relative;display:grid;justify-items:center;gap:var(--ds-e-1);text-align:center;min-width:0}
+.eu-ponto{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 12px/1 var(--ds-letra);background:var(--ds-superficie);
+  border:2px solid var(--ds-fio-forte);color:var(--ds-tinta-500);position:relative;z-index:1}
+.eu-nome{font:var(--ds-rotulo);color:var(--ds-tinta-500);overflow-wrap:normal;hyphens:auto}
+.eu-estacoes li.feito .eu-ponto{background:var(--ds-verde);border-color:var(--ds-verde);color:#fff}
+.eu-estacoes li.atual .eu-ponto{background:var(--ds-marca);border-color:var(--ds-marca);color:#fff;box-shadow:var(--ds-foco)}
+.eu-estacoes li.atual .eu-nome{color:var(--ds-tinta-900);font-weight:var(--ds-peso-forte)}
+.eu-estacoes li.suspensa .eu-ponto{background:var(--ds-superficie);color:var(--ds-aviso);border:3px double var(--ds-aviso);box-shadow:none}
+.eu-nota{font:var(--ds-rotulo);color:var(--ds-aviso)}
+.eu-percurso.cancelada .eu-estacoes{opacity:.55}
+/* Largura média: só a primeira, a atual e a última levam nome visível; as outras ficam para leitores de ecrã (nunca palavras partidas). */
+@container (min-width:561px) and (max-width:860px){
+  .eu-estacoes li:not(.atual):not(:first-child):not(:last-child) .eu-nome{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .eu-estacoes li.atual .eu-nome,.eu-estacoes li:first-child .eu-nome,.eu-estacoes li:last-child .eu-nome{white-space:nowrap}}
+@container (max-width:560px){
+  .eu-estacoes{grid-template-columns:minmax(0,1fr);gap:0}
+  .eu-estacoes::before{left:13px;right:auto;top:14px;bottom:14px;width:2px;height:auto}
+  .eu-estacoes li{grid-template-columns:28px minmax(0,1fr);justify-items:start;align-items:center;text-align:left;column-gap:var(--ds-e-3);padding:var(--ds-e-1) 0}
+  .eu-nota{grid-column:2}}
+.eu-percurso.compacto .eu-nome{font-size:var(--ds-t-12)}
+@media (prefers-reduced-motion:no-preference){.eu-estacoes li.atual .eu-ponto{transition:box-shadow var(--ds-normal) var(--ds-curva)}}
