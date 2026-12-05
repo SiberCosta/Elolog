@@ -1,0 +1,39 @@
+# Elolog — registar a linha de base no histórico de migrações da produção (ver ferramentas/supabase/registar-linha-de-base.sql).
+# Só corre quando o ficheiro ferramentas/supabase/REGISTAR_LINHA_DE_BASE é acrescentado a este ramo (depois de revisto o plano).
+# Antes de escrever, volta a exportar o esquema e confirma que é igual ao que foi validado; se não for, pára sem mexer em nada.
+name: Registar a linha de base (escreve no histórico da produção)
+
+on:
+  push:
+    branches: [claude/project-thread-v6akbv]
+    paths: ['ferramentas/supabase/REGISTAR_LINHA_DE_BASE']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: registar-linha-de-base
+  cancel-in-progress: false
+
+jobs:
+  registar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Confirmar que a produção não mudou desde a validação
+        run: |
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f /tmp/esquema.sql
+          cat ferramentas/supabase/linha-de-base-antes.sql /tmp/esquema.sql ferramentas/supabase/linha-de-base-depois.sql > /tmp/linha.sql
+          if cmp -s /tmp/linha.sql supabase/migrations/20261205000000_linha_de_base.sql; then echo "::notice::Esquema igual ao validado"
+          else echo "::error::O esquema da produção mudou desde a validação. Nada foi escrito."; exit 1; fi
+      - name: Registar no histórico (uma transação)
+        run: |
+          psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -v ficheiro=supabase/migrations/20261205000000_linha_de_base.sql \
+            -f ferramentas/supabase/registar-linha-de-base.sql > /tmp/res.txt
+          echo "::notice title=Registo::$(tr '\n' ' ' < /tmp/res.txt)"
