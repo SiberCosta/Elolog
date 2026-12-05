@@ -1,0 +1,40 @@
+# Elolog — linha de base do esquema (só leitura): exporta o ESQUEMA da produção (sem dados) para comparar e servir de migração inicial.
+# Não escreve nada na base de dados. Usa o segredo SUPABASE_DB_URL já usado pela cópia de segurança diária.
+# O ficheiro fica como artefacto do GitHub durante 3 dias (repositório privado).
+name: Linha de base do esquema (só leitura)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-v6akbv]
+    paths: ['.github/workflows/linha-de-base-esquema.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  esquema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - name: Verificar segredo
+        run: '[ -n "$SUPABASE_DB_URL" ] || { echo "::error::Falta SUPABASE_DB_URL"; exit 1; }'
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Exportar só o esquema
+        run: |
+          mkdir -p saida
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f saida/esquema.sql
+          [ -s saida/esquema.sql ] || { echo "::error::esquema vazio"; exit 1; }
+          grep -ciE '^(insert|copy) ' saida/esquema.sql && { echo "::error::o ficheiro tem dados"; exit 1; } || true
+          wc -c saida/esquema.sql
+          supabase --version > saida/versao-cli.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: esquema-producao
+          path: saida/
+          retention-days: 3
+          if-no-files-found: error
