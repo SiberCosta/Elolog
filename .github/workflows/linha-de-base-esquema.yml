@@ -12,7 +12,7 @@ on:
     paths: ['.github/workflows/linha-de-base-esquema.yml', 'ferramentas/supabase/**']
 
 permissions:
-  contents: read
+  contents: write   # só para guardar a linha de base validada neste ramo (nunca no main)
 
 jobs:
   esquema:
@@ -39,9 +39,12 @@ jobs:
         run: |
           mkdir -p /tmp/local && cd /tmp/local && supabase init --force >/dev/null
           supabase db start
-      - name: Aplicar o esquema na base local
+      - name: Montar a linha de base
         run: |
-          if psql "$LOCAL" -v ON_ERROR_STOP=1 -q -f saida/esquema.sql > saida/aplicar.log 2>&1; then
+          cat ferramentas/supabase/linha-de-base-antes.sql saida/esquema.sql ferramentas/supabase/linha-de-base-depois.sql > saida/linha_de_base.sql
+      - name: Aplicar a linha de base na base local
+        run: |
+          if psql "$LOCAL" -v ON_ERROR_STOP=1 -q -f saida/linha_de_base.sql > saida/aplicar.log 2>&1; then
             echo "::notice title=Aplicação local::o esquema aplicou-se sem erros"
           else
             echo "::error title=Aplicação local::$(grep -m3 -iE 'ERROR' saida/aplicar.log | tr '\n' ' ')"; exit 1
@@ -70,12 +73,26 @@ jobs:
               dif += [f"so_prod {k[0]} {k[1]}" for k in so_p]+[f"so_local {k[0]} {k[1]}" for k in so_l]+[f"diferente {k[0]} {k[1]} | prod={a[k][:90]} | local={b[k][:90]}" for k in mud]
           open('saida/resumo.txt','w').write('\n'.join(linhas+['']+dif))
           print('::notice title=Resumo por categoria::'+' ; '.join(linhas))
-          if not dif: print(f'::notice title=Comparação::esquema local IGUAL à produção ({len(a)} objetos)')
+          if not dif:
+              print(f'::notice title=Comparação::esquema local IGUAL à produção ({len(a)} objetos)')
+              open('saida/IGUAL','w').write('1')
           else:
               print(f'::warning title=Comparação::{len(dif)} objetos diferentes')
               for n in range(0, min(len(dif),400), 40):
                   print('::notice title=Diferenças %d::' % n + ' %0A'.join(x[:260] for x in dif[n:n+40]))
           PY
+      - name: Guardar a linha de base validada neste ramo
+        if: github.ref == 'refs/heads/claude/project-thread-v6akbv'
+        run: |
+          if [ ! -f saida/IGUAL ]; then echo "::warning::Não guardada: o esquema local ainda difere da produção."; exit 0; fi
+          mkdir -p supabase/migrations
+          cp saida/linha_de_base.sql supabase/migrations/20261205000000_linha_de_base.sql
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add supabase/migrations/20261205000000_linha_de_base.sql
+          if git diff --cached --quiet; then echo "::notice::Linha de base já guardada e igual."; exit 0; fi
+          git commit -m "Linha de base do esquema validada (igual à produção, sem dados)"
+          git push
+          echo "::notice title=Linha de base::guardada em supabase/migrations/20261205000000_linha_de_base.sql"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
