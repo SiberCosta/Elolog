@@ -49,19 +49,33 @@ jobs:
       - name: Comparar produção e base local
         run: |
           q=ferramentas/supabase/impressao-esquema.sql
-          psql "$SUPABASE_DB_URL" -X -A -t -F '|' -c 'set default_transaction_read_only = on' -f "$q" > saida/prod.txt
-          psql "$LOCAL" -X -A -t -F '|' -f "$q" > saida/local.txt
+          PGOPTIONS='-c default_transaction_read_only=on' psql "$SUPABASE_DB_URL" -X -A -t -F '|' -v ON_ERROR_STOP=1 -f "$q" > saida/prod.txt
+          psql "$LOCAL" -X -A -t -F '|' -v ON_ERROR_STOP=1 -f "$q" > saida/local.txt
           diff saida/prod.txt saida/local.txt > saida/diferencas.txt || true
-          for cat in $(cut -d'|' -f1 saida/prod.txt saida/local.txt | sort -u); do
-            echo "$cat prod=$(grep -c "^$cat|" saida/prod.txt) local=$(grep -c "^$cat|" saida/local.txt)"
-          done > saida/contagens.txt
-          echo "::notice title=Contagens::$(tr '\n' ';' < saida/contagens.txt)"
-          n=$(grep -c '^[<>]' saida/diferencas.txt || true)
-          if [ "$n" = "0" ]; then echo "::notice title=Comparação::esquema local IGUAL à produção ($(wc -l < saida/prod.txt) objetos)"
-          else
-            echo "::warning title=Comparação::$n linhas diferentes"
-            grep '^[<>]' saida/diferencas.txt | cut -c1-180 | head -40 | while IFS= read -r l; do echo "::warning title=Diferença::$l"; done
-          fi
+          python3 - <<'PY'
+          import collections
+          def ler(f):
+              d={}
+              for l in open(f, encoding='utf-8'):
+                  p=l.rstrip('\n').split('|',2)
+                  if len(p)==3: d[(p[0],p[1])]=p[2]
+              return d
+          a,b=ler('saida/prod.txt'),ler('saida/local.txt')
+          cats=sorted({k[0] for k in a}|{k[0] for k in b})
+          linhas=[]; dif=[]
+          for c in cats:
+              ka={k for k in a if k[0]==c}; kb={k for k in b if k[0]==c}
+              so_p=sorted(ka-kb); so_l=sorted(kb-ka); mud=sorted(k for k in ka&kb if a[k]!=b[k])
+              linhas.append(f"{c}: prod={len(ka)} local={len(kb)} so_prod={len(so_p)} so_local={len(so_l)} diferentes={len(mud)}")
+              dif += [f"so_prod {k[0]} {k[1]}" for k in so_p]+[f"so_local {k[0]} {k[1]}" for k in so_l]+[f"diferente {k[0]} {k[1]} | prod={a[k][:90]} | local={b[k][:90]}" for k in mud]
+          open('saida/resumo.txt','w').write('\n'.join(linhas+['']+dif))
+          print('::notice title=Resumo por categoria::'+' ; '.join(linhas))
+          if not dif: print(f'::notice title=Comparação::esquema local IGUAL à produção ({len(a)} objetos)')
+          else:
+              print(f'::warning title=Comparação::{len(dif)} objetos diferentes')
+              for n in range(0, min(len(dif),400), 40):
+                  print('::notice title=Diferenças %d::' % n + ' %0A'.join(x[:260] for x in dif[n:n+40]))
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
