@@ -94,8 +94,8 @@ insert into r select 29, estado = 'pendente' and tentativas = 1 and proxima_em >
 update eventos_saida set tentativas = 7; set local role service_role;
 select servico_webhook_resultado((select min(id) from eventos_saida), false, 'HTTP 500'); reset role;
 insert into r select 30, estado = 'falhou', 'à 8.ª tentativa falhada desiste' from eventos_saida order by id limit 1;
-insert into r select 31, not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname <> 'validar_empresa'
-  and has_function_privilege('anon', p.oid, 'execute')), 'o público continua a executar só validar_empresa';
+insert into r select 31, not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname not in ('validar_empresa', 'site_conteudo', 'rastrear_encomenda')
+  and has_function_privilege('anon', p.oid, 'execute')), 'o público só executa validar_empresa, site_conteudo e rastrear_encomenda';
 
 reset role;
 select n, case when ok then 'ok' else 'FALHOU' end, nome from r order by n;

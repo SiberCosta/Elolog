@@ -11,16 +11,10 @@ if not URL or 'supabase.co' in URL or 'pooler' in URL:
     sys.exit('Indique o endereço de uma base de TESTE local (nunca a produção).')
 PASTA = os.path.join(os.path.dirname(__file__), '..', '..', 'servidor', 'supabase', 'testes')
 
-# Falhas conhecidas e explicadas (não contam): o teste tem uma expectativa antiga ou depende do que só a produção tem.
-CONHECIDAS = {
-    '01_instalacao.sql': ['anon só executa validar_empresa'],  # site_conteudo e rastrear_encomenda são públicos de propósito (site)
-    '05_producao.sql': ['tarefas agendadas existem'],          # a base de teste não agenda tarefas (pg_cron) de propósito
-    '29_regras_cobranca.sql': ['prestador sem armazém: usa o km indicado'],  # desde a v168 (00201) sem armazém a recolha fica fora do preço
-    '31_fase1.sql': ['o público continua a executar só validar_empresa'],    # como no 01: site_conteudo e rastrear_encomenda são públicos
-}
+# Sem exceções: cada teste afirma o comportamento pretendido. Linhas «PENDENTE» (dependem do ambiente) contam-se à parte.
+CONHECIDAS = {}
 # Precisam de dados de teste próprios (empresa, encomenda, prestador disponível) ou testam funções retiradas: ainda não automatizados.
 PENDENTES = {
-    '21_funis.sql': 'painel_funis foi retirado (v104)',
     '24_regras_operacao.sql': 'precisa de encomenda com pagamento',
     '34_site_publico.sql': 'precisa de saídas e prestadores do site',
     '35_site_cores_calendario.sql': 'só relatório informativo',
@@ -48,13 +42,14 @@ for f in sorted(glob.glob(os.path.join(PASTA, '[0-9]*.sql'))):
     for a, b in REL.findall(saida):
         if a != b: maus.append(f'RELATORIO {a}/{b}')
     bons = len([l for l in saida.splitlines() if BOM.search(l)]) + sum(int(a) for a, _ in REL.findall(saida))
+    pend = [l.strip() for l in saida.splitlines() if l.strip().startswith('PENDENTE')]
     erros = [l.strip() for l in saida.splitlines() if 'ERROR:' in l]
     erro_sem_relatorio = erros and bons == 0
     if maus or erro_sem_relatorio:
         total_falhas += 1
         linhas.append(f'FALHA     {nome}: ' + ' | '.join((maus or erros)[:5])[:400])
     else:
-        linhas.append(f'OK        {nome}: {bons} verificações')
+        linhas.append(f'OK        {nome}: {bons} verificações' + (f' ({len(pend)} pendente(s) de ambiente: ' + '; '.join(pend) + ')' if pend else ''))
 print('\n'.join(linhas))
 print(f"\n{sum(l.startswith('OK') for l in linhas)} ficheiros OK, {total_falhas} com falhas, {len(PENDENTES)} pendentes.")
 sys.exit(1 if total_falhas else 0)

@@ -99,7 +99,7 @@ select pg_temp.como('11111111-1111-1111-1111-111111111111');
 insert into r select 26, count(*) = 1 and bool_and(lat is not null), 'o cliente vê o ponto de partida do armazém (sem morada)' from public.pontos_recolha() where empresa_id = :A;
 insert into r select 27, (select recolha_km from public.precos_simulacao(jsonb_build_object('origem','Lisboa','destino','São Tomé','quantidade',2,'peso_kg',100,'volume_m3',0.5,'recolha',true,'lat',38.8029,'lon',-9.3817,'kms',jsonb_build_object(:A,28.4))) where prestador_id = :A) = 28.4, 'km por estrada indicado e plausível: usa 28,4 km';
 insert into r select 28, (select recolha_km from public.precos_simulacao(jsonb_build_object('origem','Lisboa','destino','São Tomé','quantidade',2,'peso_kg',100,'volume_m3',0.5,'recolha',true,'lat',38.8029,'lon',-9.3817,'kms',jsonb_build_object(:A,2))) where prestador_id = :A) between 26 and 30, 'km impossível (2 km): o servidor usa a linha reta × 1,3';
-insert into r select 29, (select recolha_km from public.precos_simulacao(jsonb_build_object('origem','Lisboa','destino','São Tomé','recolha',true,'lat',38.8029,'lon',-9.3817,'km',15)) where prestador_id = :B) = 15, 'prestador sem armazém: usa o km indicado';
+insert into r select 29, (select recolha_km from public.precos_simulacao(jsonb_build_object('origem','Lisboa','destino','São Tomé','recolha',true,'lat',38.8029,'lon',-9.3817,'km',15)) where prestador_id = :B) = 0, 'prestador sem armazém: recolha fora do preço (km 0, «recolha por juntar ao preço», v168/00201)';
 reset role;
 select n, case when ok then 'OK' else 'FALHOU' end as resultado, nome from r order by n;
 select count(*) filter (where ok) || '/' || count(*) as total from r;

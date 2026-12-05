@@ -10,7 +10,7 @@ do $teste$ declare
   ea constant uuid := 'b5000000-0000-4000-8000-000000000001'; eb constant uuid := 'b5000000-0000-4000-8000-000000000002';
   en constant uuid := 'e5000000-0000-4000-8000-000000000001'; dc constant uuid := 'd5000000-0000-4000-8000-000000000001';
   qr text := 'A:500000000*B:123456789*C:PT*D:FT*E:N*F:' || to_char(current_date, 'YYYYMMDD') || '*G:FT A/1*H:ABCD1234-1*I1:PT*N:23.00*O:123.00*Q:ab12*R:1234';
-  v_rel text := ''; v_ok int := 0; v_total int := 0; r record; v jsonb; begin
+  v_rel text := ''; v_pend text := ''; v_ok int := 0; v_total int := 0; r record; v jsonb; begin
   create temp table resultados (n serial, nome text, ok boolean, detalhe text);
   execute $f$ create function pg_temp.t(p_nome text, p_user uuid, p_sql text, p_esperado text, p_papel text default 'authenticated')
   returns void language plpgsql as $b$ declare v_n bigint; v_ok boolean := false; v_det text := ''; begin
@@ -91,11 +91,17 @@ do $teste$ declare
   perform pg_temp.t('D2 cliente junta documento à sua encomenda', cl, format($q$insert into documentos (cliente_id, encomenda_id, categoria, nome, visibilidade, storage_path, enviado_por, mime, tamanho_bytes) values (auth.uid(), %L, 'outro', 'y.pdf', 'cliente', auth.uid() || '/y.pdf', auth.uid(), 'application/pdf', 100)$q$, en), 'ok');
   perform set_config('request.jwt.claims', '{"role":"service_role"}', true); update documentos set verificado = true where nome = 'y.pdf';
   perform pg_temp.t('D3 a empresa vê o documento do cliente', aa, $q$select * from documentos where nome = 'y.pdf'$q$, 'linhas=1');
-  perform pg_temp.t('T1 tarefas agendadas existem', null, $q$select count(*) from cron.job where jobname like 'elolog-%'$q$, '=4', 'postgres');
+  -- T1 só se o agendador estiver configurado (segredo url_projeto no cofre, como na produção); senão fica PENDENTE de ambiente.
+  if to_regclass('cron.job') is not null and exists (select 1 from vault.secrets where name = 'url_projeto') then
+    perform pg_temp.t('T1 as 7 tarefas agendadas existem', null, $q$select count(*) from cron.job where jobname in ('elolog-automacao','elolog-emails',
+      'elolog-limpar-net','elolog-pagamentos','elolog-seguimento','elolog-terreno','elolog-webhooks')$q$, '=7', 'postgres');
+  else
+    v_pend := v_pend || E'PENDENTE T1 tarefas agendadas · ambiente sem agendador (pg_cron/cofre por configurar)\n';
+  end if;
 
   for r in select * from resultados order by n loop
     v_total := v_total + 1; if r.ok then v_ok := v_ok + 1; end if;
     v_rel := v_rel || case when r.ok then 'OK    ' else 'FALHA ' end || r.nome || ' · ' || r.detalhe || E'\n';
   end loop;
-  raise exception E'\n===== TESTE 5 Elolog (o erro é propositado: desfaz tudo) =====\n%\n===== % de % verificações passaram =====', v_rel, v_ok, v_total;
+  raise exception E'\n===== TESTE 5 Elolog (o erro é propositado: desfaz tudo) =====\n%\n===== % de % verificações passaram =====', v_rel || v_pend, v_ok, v_total;
 end $teste$;
