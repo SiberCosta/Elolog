@@ -24,10 +24,10 @@ jobs:
     steps:
       - name: Verificar segredo
         run: '[ -n "$SUPABASE_DB_URL" ] || { echo "::error::Falta SUPABASE_DB_URL"; exit 1; }'
-      - uses: actions/checkout@v4
-      - uses: supabase/setup-cli@v1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
         with:
-          version: latest
+          version: 3.5.0   # a mesma versão que exportou o esquema validado
       - name: Exportar só o esquema
         run: |
           mkdir -p saida
@@ -93,7 +93,7 @@ jobs:
           git commit -m "Linha de base do esquema validada (igual à produção, sem dados)"
           git push
           echo "::notice title=Linha de base::guardada em supabase/migrations/20261205000000_linha_de_base.sql"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: esquema-producao
