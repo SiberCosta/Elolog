@@ -1,7 +1,7 @@
 # Elolog — verificação de cada PR: o pacote da área de cliente (app/comum/pacote.js) tem de corresponder aos ficheiros originais,
 # e cada página tem de pedir logo no início os ficheiros que usa (ferramentas/site/precarregar.py).
 # Se ficar vermelho: corra  node ferramentas/app/pacote.mjs  e  python3 ferramentas/site/precarregar.py  e junte as alterações ao PR.
-# Também corre os testes da lógica das Edge Functions (servidor/supabase/functions/_testes).
+# Também corre os testes das Edge Functions (_testes) e os testes SQL numa base Supabase descartável (testes-sql).
 name: Verificar PR
 
 on:
@@ -37,3 +37,24 @@ jobs:
         run: |
           set -e
           for t in *.test.mts; do echo "::group::$t"; npx -y tsx@4 "$t"; echo "::endgroup::"; done
+
+  testes-sql:
+    # Base Supabase descartável nesta máquina: linha de base (supabase/migrations) + dados de referência (supabase/seed.sql),
+    # e os testes SQL de servidor/supabase/testes. Sem segredos nem ligação à produção.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      LOCAL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
+        with:
+          version: 3.5.0
+      - name: Base de teste
+        run: |
+          mkdir -p /tmp/teste && cd /tmp/teste && supabase init --force >/dev/null && supabase db start
+      - name: Linha de base e dados de referência
+        run: |
+          for f in supabase/migrations/*.sql supabase/seed.sql; do echo "== $f"; psql "$LOCAL" -X -q -v ON_ERROR_STOP=1 -f "$f" > /dev/null; done
+      - name: Testes SQL
+        run: python3 ferramentas/supabase/correr-testes-sql.py "$LOCAL"
