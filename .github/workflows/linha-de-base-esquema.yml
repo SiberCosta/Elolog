@@ -38,7 +38,6 @@ jobs:
       - name: Base local descartável
         run: |
           mkdir -p /tmp/local && cd /tmp/local && supabase init --force >/dev/null
-          sed -i 's/^major_version = .*/major_version = 17/' supabase/config.toml
           supabase db start
       - name: Aplicar o esquema na base local
         run: |
