@@ -36,6 +36,11 @@ linhas as (
     from pg_type t join sch n on n.oid = t.typnamespace where t.typtype in ('e','d','c') and t.oid not in (select objid from ext)
       and not exists (select 1 from pg_class c where c.reltype = t.oid)
   union all
+  select 'padrao', pg_get_userbyid(d.defaclrole)||'.'||coalesce(n.nspname,'*')||'.'||d.defaclobjtype::text,
+         coalesce((select string_agg(z, ',' order by z) from (select (case when y.grantee=0 then 'PUBLIC' else y.grantee::regrole::text end)||'='||y.privilege_type z from aclexplode(d.defaclacl) y) w),'-')
+    from pg_default_acl d left join pg_namespace n on n.oid = d.defaclnamespace
+   where pg_get_userbyid(d.defaclrole) = 'postgres' and coalesce(n.nspname,'*') in ('public','private','*')
+  union all
   select 'esquema', nspname, coalesce((select string_agg(z, ',' order by z) from (select (case when y.grantee=0 then 'PUBLIC' else y.grantee::regrole::text end)||'='||y.privilege_type||(case when y.is_grantable then '*' else '' end) z from pg_namespace x, aclexplode(x.nspacl) y where x.oid = sch.oid) w),'-') from sch
 )
 select cat, obj, def from linhas order by cat, obj;
