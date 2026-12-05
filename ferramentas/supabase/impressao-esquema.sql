@@ -5,7 +5,7 @@ with ext as (select objid from pg_depend where deptype = 'e'),
 sch as (select oid, nspname from pg_namespace where nspname in ('public','private')),
 linhas as (
   select 'funcao' cat, n.nspname||'.'||p.proname||'('||pg_get_function_identity_arguments(p.oid)||')' obj,
-         md5(pg_get_functiondef(p.oid))||' sd='||p.prosecdef||' acl='||coalesce((select string_agg(x::text, ',' order by x::text) from aclexplode(p.proacl) x),'-') def
+         md5(pg_get_functiondef(p.oid))||' sd='||p.prosecdef||' acl='||coalesce((select string_agg(z, ',' order by z) from (select (case when x.grantee=0 then 'PUBLIC' else x.grantee::regrole::text end)||'='||x.privilege_type||(case when x.is_grantable then '*' else '' end) z from aclexplode(p.proacl) x) w),'-') def
     from pg_proc p join sch n on n.oid = p.pronamespace where p.prokind in ('f','p') and p.oid not in (select objid from ext)
   union all
   select 'coluna', n.nspname||'.'||c.relname||'.'||a.attname,
@@ -14,7 +14,7 @@ linhas as (
     left join pg_attrdef d on d.adrelid = a.attrelid and d.adnum = a.attnum
    where a.attnum > 0 and not a.attisdropped and c.relkind in ('r','p','v','m','f')
   union all
-  select 'tabela', n.nspname||'.'||c.relname, c.relkind::text||' rls='||c.relrowsecurity||' force='||c.relforcerowsecurity||' acl='||coalesce((select string_agg(x::text, ',' order by x::text) from aclexplode(c.relacl) x),'-')
+  select 'tabela', n.nspname||'.'||c.relname, c.relkind::text||' rls='||c.relrowsecurity||' force='||c.relforcerowsecurity||' acl='||coalesce((select string_agg(z, ',' order by z) from (select (case when x.grantee=0 then 'PUBLIC' else x.grantee::regrole::text end)||'='||x.privilege_type||(case when x.is_grantable then '*' else '' end) z from aclexplode(c.relacl) x) w),'-')
     from pg_class c join sch n on n.oid = c.relnamespace where c.relkind in ('r','p','v','m','S','f') and c.oid not in (select objid from ext)
   union all
   select 'restricao', n.nspname||'.'||cl.relname||'.'||co.conname, md5(pg_get_constraintdef(co.oid))
@@ -36,6 +36,6 @@ linhas as (
     from pg_type t join sch n on n.oid = t.typnamespace where t.typtype in ('e','d','c') and t.oid not in (select objid from ext)
       and not exists (select 1 from pg_class c where c.reltype = t.oid)
   union all
-  select 'esquema', nspname, coalesce((select string_agg(y::text, ',' order by y::text) from pg_namespace x, aclexplode(x.nspacl) y where x.oid = sch.oid),'-') from sch
+  select 'esquema', nspname, coalesce((select string_agg(z, ',' order by z) from (select (case when y.grantee=0 then 'PUBLIC' else y.grantee::regrole::text end)||'='||y.privilege_type||(case when y.is_grantable then '*' else '' end) z from pg_namespace x, aclexplode(x.nspacl) y where x.oid = sch.oid) w),'-') from sch
 )
 select cat, obj, def from linhas order by cat, obj;
