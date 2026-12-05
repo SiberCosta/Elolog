@@ -1,0 +1,101 @@
+# Elolog — linha de base do esquema (só leitura na produção).
+# 1) Exporta o ESQUEMA da produção (sem dados) com o segredo SUPABASE_DB_URL já usado pela cópia de segurança diária.
+# 2) Aplica-o numa base Supabase local, descartável, dentro desta máquina do GitHub.
+# 3) Compara a «impressão digital» do esquema (ferramentas/supabase/impressao-esquema.sql) da produção e da base local.
+# Não escreve nada na produção. O esquema fica como artefacto durante 3 dias (repositório privado).
+name: Linha de base do esquema (só leitura)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-v6akbv]
+    paths: ['.github/workflows/linha-de-base-esquema.yml', 'ferramentas/supabase/**']
+
+permissions:
+  contents: write   # só para guardar a linha de base validada neste ramo (nunca no main)
+
+jobs:
+  esquema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      LOCAL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+    steps:
+      - name: Verificar segredo
+        run: '[ -n "$SUPABASE_DB_URL" ] || { echo "::error::Falta SUPABASE_DB_URL"; exit 1; }'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
+        with:
+          version: 3.5.0   # a mesma versão que exportou o esquema validado
+      - name: Exportar só o esquema
+        run: |
+          mkdir -p saida
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f saida/esquema.sql
+          [ -s saida/esquema.sql ] || { echo "::error::esquema vazio"; exit 1; }
+          if grep -qiE '^(insert into|copy ) ' saida/esquema.sql; then echo "::error::o ficheiro tem dados"; exit 1; fi
+          echo "::notice title=Esquema exportado::$(wc -c < saida/esquema.sql) bytes, $(grep -c '^CREATE' saida/esquema.sql) instruções CREATE; CLI $(supabase --version)"
+      - name: Base local descartável
+        run: |
+          mkdir -p /tmp/local && cd /tmp/local && supabase init --force >/dev/null
+          supabase db start
+      - name: Montar a linha de base
+        run: |
+          cat ferramentas/supabase/linha-de-base-antes.sql saida/esquema.sql ferramentas/supabase/linha-de-base-depois.sql > saida/linha_de_base.sql
+      - name: Aplicar a linha de base na base local
+        run: |
+          if psql "$LOCAL" -v ON_ERROR_STOP=1 -q -f saida/linha_de_base.sql > saida/aplicar.log 2>&1; then
+            echo "::notice title=Aplicação local::o esquema aplicou-se sem erros"
+          else
+            echo "::error title=Aplicação local::$(grep -m3 -iE 'ERROR' saida/aplicar.log | tr '\n' ' ')"; exit 1
+          fi
+      - name: Comparar produção e base local
+        run: |
+          q=ferramentas/supabase/impressao-esquema.sql
+          PGOPTIONS='-c default_transaction_read_only=on' psql "$SUPABASE_DB_URL" -X -A -t -F '|' -v ON_ERROR_STOP=1 -f "$q" > saida/prod.txt
+          psql "$LOCAL" -X -A -t -F '|' -v ON_ERROR_STOP=1 -f "$q" > saida/local.txt
+          diff saida/prod.txt saida/local.txt > saida/diferencas.txt || true
+          python3 - <<'PY'
+          import collections
+          def ler(f):
+              d={}
+              for l in open(f, encoding='utf-8'):
+                  p=l.rstrip('\n').split('|',2)
+                  if len(p)==3: d[(p[0],p[1])]=p[2]
+              return d
+          a,b=ler('saida/prod.txt'),ler('saida/local.txt')
+          cats=sorted({k[0] for k in a}|{k[0] for k in b})
+          linhas=[]; dif=[]
+          for c in cats:
+              ka={k for k in a if k[0]==c}; kb={k for k in b if k[0]==c}
+              so_p=sorted(ka-kb); so_l=sorted(kb-ka); mud=sorted(k for k in ka&kb if a[k]!=b[k])
+              linhas.append(f"{c}: prod={len(ka)} local={len(kb)} so_prod={len(so_p)} so_local={len(so_l)} diferentes={len(mud)}")
+              dif += [f"so_prod {k[0]} {k[1]}" for k in so_p]+[f"so_local {k[0]} {k[1]}" for k in so_l]+[f"diferente {k[0]} {k[1]} | prod={a[k][:90]} | local={b[k][:90]}" for k in mud]
+          open('saida/resumo.txt','w').write('\n'.join(linhas+['']+dif))
+          print('::notice title=Resumo por categoria::'+' ; '.join(linhas))
+          if not dif:
+              print(f'::notice title=Comparação::esquema local IGUAL à produção ({len(a)} objetos)')
+              open('saida/IGUAL','w').write('1')
+          else:
+              print(f'::warning title=Comparação::{len(dif)} objetos diferentes')
+              for n in range(0, min(len(dif),400), 40):
+                  print('::notice title=Diferenças %d::' % n + ' %0A'.join(x[:260] for x in dif[n:n+40]))
+          PY
+      - name: Guardar a linha de base validada neste ramo
+        if: github.ref == 'refs/heads/claude/project-thread-v6akbv'
+        run: |
+          if [ ! -f saida/IGUAL ]; then echo "::warning::Não guardada: o esquema local ainda difere da produção."; exit 0; fi
+          mkdir -p supabase/migrations
+          cp saida/linha_de_base.sql supabase/migrations/20261205000000_linha_de_base.sql
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add supabase/migrations/20261205000000_linha_de_base.sql
+          if git diff --cached --quiet; then echo "::notice::Linha de base já guardada e igual."; exit 0; fi
+          git commit -m "Linha de base do esquema validada (igual à produção, sem dados)"
+          git push
+          echo "::notice title=Linha de base::guardada em supabase/migrations/20261205000000_linha_de_base.sql"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: esquema-producao
+          path: saida/
+          retention-days: 3

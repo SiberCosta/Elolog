@@ -34,11 +34,12 @@ begin
   exception when others then insert into t_r(passo,resultado) values ('2 reenviar a mesma simulação','OK recusado: '||left(sqlerrm,50)); end;
   -- 3. prestador (operador) aceita com preço
   perform set_config('request.jwt.claims', json_build_object('sub',a.op,'role','authenticated')::text, true);
-  begin enc := public.aceitar_simulacao((select v::uuid from t_v where k='sim'), 350);
+  -- (00214: abaixo do custo calculado só com autorização; aqui o prestador aceita o preço calculado pela tarifa)
+  begin enc := public.aceitar_simulacao((select v::uuid from t_v where k='sim'), null);
     insert into t_v values ('enc', enc.id::text);
-    insert into t_r(passo,resultado) values ('3 prestador aceita (350 €)','OK encomenda '||enc.codigo||' estado='||enc.estado||' preço='||enc.preco_total);
+    insert into t_r(passo,resultado) values ('3 prestador aceita ao preço calculado','OK encomenda '||enc.codigo||' estado='||enc.estado||' preço='||enc.preco_total);
   exception when others then insert into t_r(passo,resultado) values ('3 prestador aceita','ERRO '||sqlerrm); end;
-  begin perform public.aceitar_simulacao((select v::uuid from t_v where k='sim'), 350); insert into t_r(passo,resultado) values ('4 aceitar outra vez (duplo clique)','FALHA: duplicou');
+  begin perform public.aceitar_simulacao((select v::uuid from t_v where k='sim'), null); insert into t_r(passo,resultado) values ('4 aceitar outra vez (duplo clique)','FALHA: duplicou');
   exception when others then insert into t_r(passo,resultado) values ('4 aceitar outra vez (duplo clique)','OK recusado: '||left(sqlerrm,50)); end;
   -- 5. aprovação → agendamento → recolha
   begin perform public.avancar_encomenda((select v::uuid from t_v where k='enc'),'agendamento','Teste'); insert into t_r(passo,resultado) values ('5 aprovação → agendamento','OK');
@@ -57,7 +58,14 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub',a.op,'role','authenticated')::text, true);
   begin perform public.avancar_encomenda((select v::uuid from t_v where k='enc'),'armazenamento','Teste'); insert into t_r(passo,resultado) values ('10 recolha → armazenamento','OK');
   exception when others then insert into t_r(passo,resultado) values ('10 recolha → armazenamento','ERRO '||sqlerrm); end;
-  begin perform public.avancar_encomenda((select v::uuid from t_v where k='enc'),'expedicao','Teste'); insert into t_r(passo,resultado) values ('11 armazenamento → expedição','OK');
+  -- regra atual (00210): 100% pago antes da Expedição
+  begin perform public.avancar_encomenda((select v::uuid from t_v where k='enc'),'expedicao','Teste'); insert into t_r(passo,resultado) values ('10b expedição sem pagamento','FALHA: aceite');
+  exception when others then insert into t_r(passo,resultado) values ('10b expedição sem pagamento','OK recusado: '||left(sqlerrm,60)); end;
+  reset role;   -- simula a confirmação do pagamento total pelo serviço de pagamentos
+  insert into pagamentos (empresa_id, encomenda_id, cliente_id, tipo, valor, moeda, estado, metodo, pago_em)
+    select empresa_id, id, cliente_id, 'total', preco_total, 'EUR', 'pago', 'teste', now() from encomendas where id = (select v::uuid from t_v where k='enc');
+  set local role authenticated;
+  begin perform public.avancar_encomenda((select v::uuid from t_v where k='enc'),'expedicao','Teste'); insert into t_r(passo,resultado) values ('11 armazenamento → expedição (pago)','OK');
   exception when others then insert into t_r(passo,resultado) values ('11 armazenamento → expedição','ERRO '||sqlerrm); end;
   begin perform public.avancar_encomenda((select v::uuid from t_v where k='enc'),'em_transito','Teste'); insert into t_r(passo,resultado) values ('12 em trânsito sem navio','FALHA: aceite');
   exception when others then insert into t_r(passo,resultado) values ('12 em trânsito sem navio','OK recusado: '||left(sqlerrm,60)); end;
@@ -73,7 +81,13 @@ begin
   exception when others then insert into t_r(passo,resultado) values ('16 destino processado → disponível','ERRO '||sqlerrm); end;
   begin perform public.avancar_encomenda((select v::uuid from t_v where k='enc'),'entregue','Teste'); insert into t_r(passo,resultado) values ('17 entregar sem confirmar levantamento','FALHA: aceite');
   exception when others then insert into t_r(passo,resultado) values ('17 entregar sem confirmar levantamento','OK recusado: '||left(sqlerrm,60)); end;
-  begin perform public.encomenda_levantamento((select v::uuid from t_v where k='enc'), 'CC 12345678', null);
+  -- regra atual: o levantamento exige o comprovativo de entrega assinado (o carregamento do ficheiro é simulado aqui)
+  reset role; set local session_replication_role = replica;   -- como no teste 24: sem storage, o ficheiro é só o registo
+  insert into documentos (empresa_id, encomenda_id, categoria, nome, visibilidade, storage_path, enviado_por, verificado)
+    select empresa_id, id, 'entrega', 'entrega-assinada.pdf', 'interna', 'teste/entrega.pdf', a.op, true from encomendas where id = (select v::uuid from t_v where k='enc')
+    returning id::text into r;
+  set local session_replication_role = origin; set local role authenticated;
+  begin perform public.encomenda_levantamento((select v::uuid from t_v where k='enc'), 'CC 12345678', r::uuid);
     perform public.avancar_encomenda((select v::uuid from t_v where k='enc'),'entregue','Teste'); insert into t_r(passo,resultado) values ('18 levantamento confirmado → entregue','OK');
   exception when others then insert into t_r(passo,resultado) values ('18 levantamento confirmado → entregue','ERRO '||left(sqlerrm,120)); end;
   begin perform public.avancar_encomenda((select v::uuid from t_v where k='enc'),'cancelada','Teste'); insert into t_r(passo,resultado) values ('19 cancelar depois de entregue','FALHA: aceite');

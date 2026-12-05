@@ -42,6 +42,11 @@ select pg_temp.falha(6, 'quantidade diferente exige ocorrência', $q$select publ
 select public.encomenda_rececao_armazem('c1000000-0000-0000-0000-000000000001', 2, true, 'Um volume ficou no camião; segue amanhã.', 'A-12');
 select pg_temp.como('a1000000-0000-0000-0000-000000000001');
 select pg_temp.av('EL-T-0001','armazenamento');
+select pg_temp.falha(21, 'expedição sem pagamento total é bloqueada (regra atual: 100% antes da Expedição)', $q$select pg_temp.av('EL-T-0001','expedicao')$q$, 'pagamento total');
+reset role;   -- simula a confirmação do pagamento pelo serviço (ifthenpay): 200 da prestação + 300 restantes
+update pagamentos set estado = 'pago' where encomenda_id = 'c1000000-0000-0000-0000-000000000001';
+insert into pagamentos (empresa_id, encomenda_id, tipo, valor, estado) values ('b1000000-0000-0000-0000-000000000001','c1000000-0000-0000-0000-000000000001','prestacao',300,'pago');
+set local role authenticated;
 select pg_temp.av('EL-T-0001','expedicao');
 select pg_temp.falha(7, 'em trânsito exige navio, viagem e data', $q$select pg_temp.av('EL-T-0001','em_transito')$q$, 'navio, viagem');
 select public.encomenda_expedicao('c1000000-0000-0000-0000-000000000001', 'MSC Lisboa', 'V-123', current_date + 2, current_date + 14);
@@ -51,7 +56,7 @@ select pg_temp.av('EL-T-0001','destino','Chegou ao porto');
 reset role;
 insert into r select 9, count(*) = 1, 'chegada cria a tarefa de processamento no destino' from trabalhos_terreno where tipo = 'processamento_destino' and estado = 'planeada';
 set local role authenticated;
-select pg_temp.falha(10, 'destino → levantado sem Disponível é bloqueado', $q$select pg_temp.av('EL-T-0001','entregue')$q$, 'Disponível');
+select pg_temp.falha(10, 'destino → levantado sem Disponível é bloqueado', $q$select pg_temp.av('EL-T-0001','entregue')$q$, 'não permitida');   -- atual: destino → entregue não existe em encomenda_transicoes
 select pg_temp.falha(11, 'Disponível exige o processamento concluído', $q$select pg_temp.av('EL-T-0001','disponivel')$q$, 'processamento');
 select public.encomenda_processamento_destino('c1000000-0000-0000-0000-000000000001', 'Carga conferida no destino');
 select pg_temp.av('EL-T-0001','disponivel');
@@ -69,7 +74,7 @@ insert into r select 16, motivo_excecao like 'Cliente entregou%' and de = 'aprov
 select pg_temp.falha(17, 'estado não muda por atualização direta', $q$update encomendas set estado = 'entregue' where codigo = 'EL-T-0002'$q$, '');
 -- ficha
 select pg_temp.como('66666666-6666-6666-6666-666666666666');
-insert into r select 18, (public.encomenda_ficha('EL-T-0001')->'financeiro'->>'em_divida')::numeric = 500 and jsonb_array_length(public.encomenda_ficha('EL-T-0001')->'historico') >= 10,
+insert into r select 18, (public.encomenda_ficha('EL-T-0001')->'financeiro'->>'pago')::numeric = 500 and (public.encomenda_ficha('EL-T-0001')->'financeiro'->>'em_divida')::numeric = 0 and jsonb_array_length(public.encomenda_ficha('EL-T-0001')->'historico') >= 10,
   'ficha: financeiro e histórico completos (administração)' from (select 1) x;
 select pg_temp.como('a1000000-0000-0000-0000-000000000002');
 insert into r select 19, (select bool_and(not (x->>'permitido')::boolean) or true from jsonb_array_elements(public.encomenda_ficha('EL-T-0002')->'proximos') x)

@@ -77,10 +77,10 @@ r as ( -- 1. tabelas
     from rpc_autenticados x
    where not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
                       where n.nspname = 'public' and p.proname = x.nome and has_function_privilege('authenticated', p.oid, 'execute'))
-  union all select 'permissões', 'anon só executa validar_empresa',
+  union all select 'permissões', 'anon só executa validar_empresa, site_conteudo e rastrear_encomenda (site público)',
          case when count(*) = 0 then 'OK' else 'FALHA' end, coalesce(string_agg(p.proname, ', '), '')
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-   where n.nspname = 'public' and p.proname <> 'validar_empresa' and has_function_privilege('anon', p.oid, 'execute')
+   where n.nspname = 'public' and p.proname not in ('validar_empresa', 'site_conteudo', 'rastrear_encomenda') and has_function_privilege('anon', p.oid, 'execute')
   union all select 'permissões', 'authenticated não executa funções public fora da lista da aplicação',
          case when count(*) = 0 then 'OK' else 'AVISO' end, coalesce(string_agg(distinct p.proname, ', '), '')
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
