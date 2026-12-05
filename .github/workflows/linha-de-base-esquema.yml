@@ -1,13 +1,15 @@
-# Elolog — linha de base do esquema (só leitura): exporta o ESQUEMA da produção (sem dados) para comparar e servir de migração inicial.
-# Não escreve nada na base de dados. Usa o segredo SUPABASE_DB_URL já usado pela cópia de segurança diária.
-# O ficheiro fica como artefacto do GitHub durante 3 dias (repositório privado).
+# Elolog — linha de base do esquema (só leitura na produção).
+# 1) Exporta o ESQUEMA da produção (sem dados) com o segredo SUPABASE_DB_URL já usado pela cópia de segurança diária.
+# 2) Aplica-o numa base Supabase local, descartável, dentro desta máquina do GitHub.
+# 3) Compara a «impressão digital» do esquema (ferramentas/supabase/impressao-esquema.sql) da produção e da base local.
+# Não escreve nada na produção. O esquema fica como artefacto durante 3 dias (repositório privado).
 name: Linha de base do esquema (só leitura)
 
 on:
   workflow_dispatch:
   push:
     branches: [claude/project-thread-v6akbv]
-    paths: ['.github/workflows/linha-de-base-esquema.yml']
+    paths: ['.github/workflows/linha-de-base-esquema.yml', 'ferramentas/supabase/**']
 
 permissions:
   contents: read
@@ -15,12 +17,14 @@ permissions:
 jobs:
   esquema:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      LOCAL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
     steps:
       - name: Verificar segredo
         run: '[ -n "$SUPABASE_DB_URL" ] || { echo "::error::Falta SUPABASE_DB_URL"; exit 1; }'
+      - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
           version: latest
@@ -29,12 +33,39 @@ jobs:
           mkdir -p saida
           supabase db dump --db-url "$SUPABASE_DB_URL" -f saida/esquema.sql
           [ -s saida/esquema.sql ] || { echo "::error::esquema vazio"; exit 1; }
-          grep -ciE '^(insert|copy) ' saida/esquema.sql && { echo "::error::o ficheiro tem dados"; exit 1; } || true
-          wc -c saida/esquema.sql
-          supabase --version > saida/versao-cli.txt
+          if grep -qiE '^(insert into|copy ) ' saida/esquema.sql; then echo "::error::o ficheiro tem dados"; exit 1; fi
+          echo "::notice title=Esquema exportado::$(wc -c < saida/esquema.sql) bytes, $(grep -c '^CREATE' saida/esquema.sql) instruções CREATE; CLI $(supabase --version)"
+      - name: Base local descartável
+        run: |
+          mkdir -p /tmp/local && cd /tmp/local && supabase init --force >/dev/null
+          sed -i 's/^major_version = .*/major_version = 17/' supabase/config.toml
+          supabase db start
+      - name: Aplicar o esquema na base local
+        run: |
+          if psql "$LOCAL" -v ON_ERROR_STOP=1 -q -f saida/esquema.sql > saida/aplicar.log 2>&1; then
+            echo "::notice title=Aplicação local::o esquema aplicou-se sem erros"
+          else
+            echo "::error title=Aplicação local::$(grep -m3 -iE 'ERROR' saida/aplicar.log | tr '\n' ' ')"; exit 1
+          fi
+      - name: Comparar produção e base local
+        run: |
+          q=ferramentas/supabase/impressao-esquema.sql
+          psql "$SUPABASE_DB_URL" -X -A -t -F '|' -c 'set default_transaction_read_only = on' -f "$q" > saida/prod.txt
+          psql "$LOCAL" -X -A -t -F '|' -f "$q" > saida/local.txt
+          diff saida/prod.txt saida/local.txt > saida/diferencas.txt || true
+          for cat in $(cut -d'|' -f1 saida/prod.txt saida/local.txt | sort -u); do
+            echo "$cat prod=$(grep -c "^$cat|" saida/prod.txt) local=$(grep -c "^$cat|" saida/local.txt)"
+          done > saida/contagens.txt
+          echo "::notice title=Contagens::$(tr '\n' ';' < saida/contagens.txt)"
+          n=$(grep -c '^[<>]' saida/diferencas.txt || true)
+          if [ "$n" = "0" ]; then echo "::notice title=Comparação::esquema local IGUAL à produção ($(wc -l < saida/prod.txt) objetos)"
+          else
+            echo "::warning title=Comparação::$n linhas diferentes"
+            grep '^[<>]' saida/diferencas.txt | cut -c1-180 | head -40 | while IFS= read -r l; do echo "::warning title=Diferença::$l"; done
+          fi
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: esquema-producao
           path: saida/
           retention-days: 3
-          if-no-files-found: error

@@ -1,6 +1,7 @@
-# Elolog — verificação de cada PR: o pacote da área de cliente (app/comum/pacote.js) tem de corresponder aos ficheiros originais.
+# Elolog — verificação de cada PR: o pacote da área de cliente (app/comum/pacote.js) tem de corresponder aos ficheiros originais,
 # e cada página tem de pedir logo no início os ficheiros que usa (ferramentas/site/precarregar.py).
 # Se ficar vermelho: corra  node ferramentas/app/pacote.mjs  e  python3 ferramentas/site/precarregar.py  e junte as alterações ao PR.
+# Também corre os testes da lógica das Edge Functions (servidor/supabase/functions/_testes).
 name: Verificar PR
 
 on:
@@ -21,3 +22,18 @@ jobs:
         run: node ferramentas/app/pacote.mjs --verificar
       - name: Pré-carregamento das páginas atualizado
         run: python3 ferramentas/site/precarregar.py --verificar
+
+  testes-funcoes:
+    # Testes da lógica das Edge Functions (servidor/supabase/functions/_testes): sem rede nem base de dados.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Testes das Edge Functions
+        working-directory: servidor/supabase/functions/_testes
+        run: |
+          set -e
+          for t in *.test.mts; do echo "::group::$t"; npx -y tsx@4 "$t"; echo "::endgroup::"; done
