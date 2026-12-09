@@ -118,3 +118,11 @@ html:not(#bv) body .tf-pagina,html:not(#bv) body .tf-pagina>*,html:not(#bv) body
 .provider-warehouse-settings>header>div{flex:1 1 auto}.provider-warehouse-settings>header>button{white-space:nowrap}
 .provider-warehouse-settings.arm-destaque{outline:2px solid #1f6f8b;outline-offset:4px;transition:outline-color .4s}
 .provider-pickup-pricing-status .arm-gerir{margin-left:8px}
+/* v204: extrato e resumo mensal de comissões (comissoes-extrato.js) */
+.cx-comissoes{margin-top:var(--ds-e-5,24px)}
+.cx-mes{display:flex;align-items:center;gap:var(--ds-e-2,8px);margin:0 0 var(--ds-e-3,12px);flex-wrap:wrap}
+.cx-mes strong{min-width:9em;text-align:center}.cx-mes strong::first-letter{text-transform:uppercase}
+.cx-mes button{min-width:40px;min-height:40px;padding:0}
+.cx-estorno{color:var(--ds-erro,#b42318)}
+.cx-detalhe{padding:var(--ds-e-2,8px) 0 var(--ds-e-3,12px) var(--ds-e-4,16px);border-left:2px solid var(--ds-fio-forte,#cbd5e1);margin:0 0 var(--ds-e-3,12px)}
+.cx-comissoes .tf-estado{white-space:nowrap}

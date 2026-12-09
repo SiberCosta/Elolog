@@ -111,6 +111,7 @@ comum/titulos-pagina.js
 administracao/modo-suporte.js
 administracao/tarifarios-dados.js
 administracao/tarifarios-vistas.js
+comum/comissoes-extrato.js
 administracao/tarifarios-forms.js
 prestador/regras-cobranca.js
 prestador/busca-tarifas.js
