@@ -72,7 +72,9 @@ document.addEventListener("click",async e=>{const box=document.getElementById("a
 document.addEventListener("change",e=>{const s=e.target.closest?.("#adminTariffsContent [data-filtro]");if(!s)return;filtro[s.dataset.filtro]=s.value;desenhar()});
 let espera;document.addEventListener("input",e=>{if(e.target.id!=="tfBusca"||!e.target.closest("#adminTariffsContent"))return;busca=e.target.value;clearTimeout(espera);
   espera=setTimeout(()=>{const r=document.getElementById("tfBuscaRes");if(r)r.innerHTML=V().busca(busca,cache)},200)});
-document.addEventListener("DOMContentLoaded",()=>{garantirPagina();const ir=window.showAdminPage;if(typeof ir==="function")window.showAdminPage=function(page){const r=ir.apply(this,arguments);
+document.addEventListener("DOMContentLoaded",()=>{garantirPagina();const ir=window.showAdminPage;if(typeof ir==="function")window.showAdminPage=function(page,el){
+  /* v265: o antigo ecrã Subscrições › Comissões lia regras guardadas só no navegador (ex.: «3,5 %») que o motor não usa; abre agora as regras reais */
+  if(page==="adminCommissions"){aba="comissoes";page="adminTariffs"}const r=ir.call(this,page,el);
   if(page==="adminTariffs"){const t=document.getElementById("pageTitle");if(t)t.textContent="Regras de cobrança";carregar()}return r}});
 window.elologTarifariosAdmin={carregar,desenhar,abrirAba:k=>{aba=k;desenhar()}};
 })();
