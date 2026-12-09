@@ -72,3 +72,9 @@ html body #app .v19-vazio{margin:0;padding:var(--ds-e-3);border-radius:8px;backg
 html body #app #adminDirectOrders.active{background:#fff;border:1px solid var(--ds-fio);border-radius:10px;padding:var(--ds-e-6)}
 html body #app #adminDirectOrders .ed-topo h2{font:var(--ds-titulo-secao);margin:0}
 html body #app #adminClassif .sp-sub{margin-top:var(--ds-e-6)}
+/* Regras de cobrança: a lupa ficava por cima do texto (controlos.css de partilhado/ repõe o padding) */
+html:not(#ds):not(#ds-2):not(#v19) body .tf-busca input{padding-left:40px!important}
+/* Relatórios › Auditoria do prestador: painel v19 com margem interior (o estilo antigo tirava o padding) */
+html:not(#ec):not(#v19) body.modo-admin #app #adminAudit>.card{padding:var(--ds-e-6)!important}
+html:not(#ec):not(#v19) body.modo-admin #app #adminAudit .admin-section-heading{border-bottom:1px solid var(--ds-fio)}
+html:not(#ec):not(#v19) body.modo-admin #app #adminAudit h3{font:var(--ds-titulo-secao)}
