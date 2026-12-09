@@ -76,7 +76,7 @@ begin
   m := private.motor_preco_v(e, null, 'Lisboa', 'São Tomé', 'Veículo', 1, 0, 0, 0, null, v, 10000);
   perform pg_temp.ok('10c preço novo só na nova versão', (m ->> 'preco_base')::numeric = 950, m ->> 'preco_base');
   -- 11. comissão separada: soma ao preço, não ao líquido, e continua a ser cobrada uma só vez
-  update regras_comissao set apresentacao = 'separada' where empresa_id is null and ativa and valor = 8;
+  update regras_comissao set apresentacao = 'separada', motivo_alteracao = 'Teste 42: comissão separada' where empresa_id is null and ativa and valor = 8;
   m := private.motor_preco_v(e, null, 'Lisboa', 'São Tomé', 'Veículo', 1, 0, 0, 0, null, v, 10000);
   perform pg_temp.ok('11 comissão separada', (m ->> 'preco_final')::numeric = (m ->> 'custo_prestador')::numeric + 150 + 40 + (m ->> 'comissao')::numeric
           and (m ->> 'valor_liquidar')::numeric = (m ->> 'custo_prestador')::numeric + 190, format('final=%s liq=%s com=%s', m ->> 'preco_final', m ->> 'valor_liquidar', m ->> 'comissao'));

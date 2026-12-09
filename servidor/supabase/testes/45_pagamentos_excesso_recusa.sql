@@ -47,7 +47,7 @@ begin
   -- 6. o reembolso pendente não conta como pago enquanto não for feito: o excesso continua visível
   if (r->>'reembolsos')::numeric = 0 then ok := ok + 1; else falhas := falhas + 1; o := o || E'\n6 FALHA reembolso pendente contado'; end if;
   -- 7. COM-09: regra ativa de 8 % e encomenda congelada com comissão 0 sem regra → o rótulo não fala da regra ativa
-  insert into regras_comissao (nome, escopo, evento, tipo_valor, valor, ativa) values ('Regra de teste 45', 'global', 'aprovacao', 'percentagem', 8, true);
+  insert into regras_comissao (nome, escopo, evento, tipo_valor, valor, ativa, motivo_alteracao) values ('Regra de teste 45', 'global', 'aprovacao', 'percentagem', 8, true, 'Teste 45 (desfeito)');
   set local session_replication_role = replica;  -- dados de partida: o preço aceite está protegido contra alterações
   update encomendas set preco_detalhe = coalesce(preco_detalhe, '{}'::jsonb) || jsonb_build_object('comissao', 0, 'comissao_regra', null) where id = en.id;
   set local session_replication_role = origin;

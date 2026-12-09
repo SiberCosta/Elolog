@@ -35,11 +35,11 @@ begin
   select pontuacao into t1 from public.precos_comparar(pc) where prestador_id = a.p1;
   -- 2. a comissão não mexe na recomendação: comissão de 30 % só para A (incluída) → mesma pontuação
   perform pg_temp.quem(a.pa);
-  insert into regras_comissao (empresa_id, escopo, evento, tipo_valor, valor, nome, apresentacao, prioridade) values (a.p1, 'encomenda', 'aprovacao', 'percentagem', 30, 'T43', 'incluida', 5);
+  insert into regras_comissao (empresa_id, escopo, evento, tipo_valor, valor, nome, apresentacao, prioridade, motivo_alteracao) values (a.p1, 'encomenda', 'aprovacao', 'percentagem', 30, 'T43', 'incluida', 5, 'Teste 43 (desfeito)');
   perform pg_temp.quem(a.cli);
   select pontuacao into t2 from public.precos_comparar(pc) where prestador_id = a.p1;
   perform pg_temp.ok('2 comissão diferente não muda a pontuação', t1 = t2, t1 || ' / ' || t2);
-  perform pg_temp.quem(a.pa); delete from regras_comissao where nome = 'T43';
+  perform pg_temp.quem(a.pa); update regras_comissao set ativa = false, motivo_alteracao = 'Teste 43: desligar' where nome = 'T43';  -- as regras já não se apagam
   -- 3. pesos: só a Elolog, inteiros que somam 100; com preço 70 a mais barata (B) passa a recomendada
   perform pg_temp.quem(a.cli);
   begin perform public.guardar_recomendacao_pesos('{"preco":70,"fiabilidade":10,"prazo":10,"servicos":10}', 'teste'); perform pg_temp.ok('3a cliente muda pesos', false, 'aceitou');
@@ -72,7 +72,7 @@ begin
   perform pg_temp.ok('6d aceite sem regra ativa: sem comissão', (enc.preco_detalhe ->> 'comissao')::numeric = 0, enc.codigo || ' com=' || (enc.preco_detalhe ->> 'comissao'));
   -- o administrador da plataforma configura a comissão de 8 % (decisão do Siber: só cobra a partir daí; desfeito no fim)
   perform pg_temp.quem(a.pa);
-  insert into regras_comissao (empresa_id, escopo, evento, tipo_valor, valor, nome, apresentacao, prioridade) values (null, 'encomenda', 'aprovacao', 'percentagem', 8, 'T43 8 %', 'incluida', 0);
+  insert into regras_comissao (empresa_id, escopo, evento, tipo_valor, valor, nome, apresentacao, prioridade, motivo_alteracao) values (null, 'encomenda', 'aprovacao', 'percentagem', 8, 'T43 8 %', 'incluida', 0, 'Teste 43 (desfeito)');
   -- 7. preço acima → proposta com prazo/serviços; o cliente aceita; detalhe congelado e comissão contada uma vez
   perform pg_temp.quem(a.cli);
   insert into simulacoes (cliente_id, origem, destino, tipo_carga, descricao, quantidade, valor_declarado, viatura)
