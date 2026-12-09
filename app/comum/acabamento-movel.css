@@ -1,0 +1,18 @@
+/* Elolog — acabamento no telemóvel da área autenticada (v263; proposta v19 «tudo cabe no seu enquadramento»).
+   Só app/ (não partilhado/: o site público não muda, ADR-015). Carrega depois do sistema de design. Só abaixo de 600 px. */
+@media (max-width:600px){
+  /* título da página no topo: o seletor de idioma fica só com o globo (o nome acessível mantém o idioma) */
+  .topbar .elo-idioma .elo-idioma-cod,.topbar .elo-idioma .elo-idioma-seta{display:none}
+  .topbar .elo-idioma-botao{min-width:44px;min-height:44px;padding-inline:10px;justify-content:center}
+  .topbar #pageTitle{min-width:0}
+  /* separadores do Financeiro em grelha 3×2 (todos visíveis), em vez de três linhas desalinhadas */
+  html body .finance-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 4px!important}
+  html body .finance-tabs>button{min-height:44px;padding:8px 4px!important;text-align:center;white-space:normal;line-height:1.2}
+  #app main.main{padding-bottom:96px}
+  /* cabeçalhos com título + contador + botão: empilham em vez de espremer o texto */
+  .provider-order-list-header{flex-direction:column!important;align-items:stretch!important;gap:8px}
+  .provider-order-list-header>div:first-child{max-width:none!important}
+  .provider-report-section-head{flex-direction:column;align-items:flex-start;gap:4px}
+  /* títulos de secção na mesma escala do resto da página */
+  .provider-declarations-head h3{font-size:22px;line-height:1.2}
+}
