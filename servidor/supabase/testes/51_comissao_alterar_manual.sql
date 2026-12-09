@@ -1,6 +1,6 @@
 -- Teste 51: alterar a comissão de uma encomenda aceite (20261209700000_comissao_alterar_manual; CT-COM-3; Siber 09/12 15:15).
--- CC-01..04 acesso, motivo, sem comissão, limites; CC-05 antes de 100 %; CC-06..08 débito, estorno e complemento (origem comissao);
--- CC-09 ajuste de preço mantém a comissão manual; CC-10 limitada pela base; CC-11 subir antes de 100 %; CC-12 ficha e extrato.
+-- CC-01..04 acesso (empresa e operador da plataforma recusados), motivo, sem comissão, limites; CC-05 antes de 100 %; CC-06..08 débito, estorno e complemento (origem comissao);
+-- CC-09 ajuste de preço mantém a comissão manual; CC-10 limitada pela base; CC-11 subir antes de 100 %; CC-12 ficha (pode_alterar_comissao, comissao_base) e extrato.
 begin;
 create temp table t51 (n serial, passo text, ok boolean, info text) on commit drop;
 create function pg_temp.ok(p text, c boolean, i text default null) returns void language sql as
@@ -48,7 +48,11 @@ begin
   perform pg_temp.quem(adm);
   x := pg_temp.erro(format('select alterar_comissao_encomenda(%L, 50, %L)', e.id, 'Acordo comercial'));
   perform pg_temp.ok('CC-01 a empresa não altera a comissão (42501)', x like '42501%', x);
+  update administradores_plataforma set papel = 'operador' where user_id = pa;
   perform pg_temp.quem(pa);
+  x := pg_temp.erro(format('select alterar_comissao_encomenda(%L, 50, %L)', e.id, 'Acordo comercial'));
+  perform pg_temp.ok('CC-01b operador da plataforma não altera a comissão (42501)', x like '42501%', x);
+  update administradores_plataforma set papel = 'admin' where user_id = pa;
   x := pg_temp.erro(format('select alterar_comissao_encomenda(%L, 50, %L)', e.id, 'ok'));
   perform pg_temp.ok('CC-02 motivo curto é recusado', x like '%motivo%', x);
   x := pg_temp.erro(format('select alterar_comissao_encomenda(%L, 10, %L)', e0.id, 'Acordo comercial'));
@@ -107,6 +111,17 @@ begin
   j := encomenda_ficha(e.codigo) -> 'financeiro';
   perform pg_temp.ok('CC-12a ficha: moeda, ajustes, comissao_ajustes e comissao_manual', j ->> 'moeda' = 'EUR' and jsonb_array_length(j -> 'ajustes') = 2
     and jsonb_array_length(j -> 'comissao_ajustes') = 4 and (j ->> 'comissao_manual')::boolean, j::text);
+  perform pg_temp.ok('CC-12c admin: pode_alterar_comissao e comissao_base na ficha; sem comissão congelada, não pode',
+    (encomenda_ficha(e.codigo) ->> 'pode_alterar_comissao')::boolean and (j ->> 'comissao_base')::numeric > 0
+    and not (encomenda_ficha(e0.codigo) ->> 'pode_alterar_comissao')::boolean, j::text);
+  update administradores_plataforma set papel = 'operador' where user_id = pa;
+  perform pg_temp.ok('CC-12d operador da plataforma: pode_alterar_comissao = false',
+    not (encomenda_ficha(e.codigo) ->> 'pode_alterar_comissao')::boolean);
+  update administradores_plataforma set papel = 'admin' where user_id = pa;
+  perform pg_temp.quem(fin);
+  perform pg_temp.ok('CC-12e financeiro da empresa: pode_alterar_comissao = false',
+    not (encomenda_ficha(e.codigo) ->> 'pode_alterar_comissao')::boolean);
+  perform pg_temp.quem(pa);
   j := minhas_comissoes_lancamentos(current_date, emp);
   perform pg_temp.ok('CC-12b extrato com origem', exists (select 1 from jsonb_array_elements(j -> 'linhas') l where l ->> 'origem' = 'comissao')
     and not exists (select 1 from jsonb_array_elements(j -> 'linhas') l where l ->> 'origem' is null), (j -> 'linhas')::text);
