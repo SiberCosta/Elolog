@@ -1,0 +1,24 @@
+/* Elolog — tabelas em cartões no telemóvel (tabelas-movel.js; proposta v19). Só abaixo de 600 px; no ecrã largo nada muda. */
+@media (max-width:600px){
+  table.ds-cartoes{min-width:0!important;width:100%!important;border:0!important;background:transparent!important}
+  table.ds-cartoes thead{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  table.ds-cartoes,table.ds-cartoes tbody{display:block}
+  table.ds-cartoes tbody tr{display:block;margin:0 0 10px;padding:10px 12px;border:1px solid #dfe7ee;border-radius:12px;background:#fff;box-shadow:none}
+  table.ds-cartoes tbody tr:last-child{margin-bottom:0}
+  table.ds-cartoes tbody td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:5px 0!important;border:0!important;
+    text-align:right!important;white-space:normal!important;min-width:0;overflow-wrap:anywhere;font-size:14px}
+  table.ds-cartoes tbody td::before{content:attr(data-l);flex:0 0 auto;max-width:45%;text-align:left;color:#5c6e7b;font-size:12px;font-weight:600}
+  table.ds-cartoes tbody td:first-child{display:block;text-align:left!important;padding:0 0 6px!important;margin-bottom:4px;border-bottom:1px solid #edf2f6!important;
+    color:#13293D;font-size:15px;font-weight:700}
+  table.ds-cartoes tbody td:first-child::before{content:none}
+  table.ds-cartoes tbody td[data-l=""]::before{content:none}
+  table.ds-cartoes tbody td.ds-cartao-acoes{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:8px;padding-top:8px!important;text-align:left!important}
+  table.ds-cartoes tbody td.ds-cartao-acoes::before{content:none}
+  table.ds-cartoes tbody td.ds-cartao-acoes>:is(button,a,select){flex:1 1 auto;min-height:44px}
+  table.ds-cartoes tbody tr.ds-cartao-inteiro{padding:12px;border-style:dashed}
+  table.ds-cartoes tbody tr.ds-cartao-inteiro td{display:block;text-align:left!important;border:0!important;margin:0;padding:0!important}
+  table.ds-cartoes tbody td:empty{display:none}
+  table.ds-cartoes tbody tr.ds-cartao-inteiro td::before{content:none}
+  /* invólucros com deslocamento horizontal deixam de ser precisos */
+  :is(.finance-table-wrap,.pf-tabela,.ct-tab-wrap,.oe-tabela,.ig-tab-wrap):has(>table.ds-cartoes){overflow:visible!important;border:0!important}
+}
