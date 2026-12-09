@@ -1,6 +1,7 @@
 -- Alterar a comissão de uma encomenda aceite (contrato CT-COM-3 do Arquiteto; pedido do Siber 09/12/2026 15:15:
 -- «Criar o botão para alterar a comissão aprovada»). Ficha com ajustes e moeda; origem no extrato (pedidos do Frontend).
---  1. public.alterar_comissao_encomenda(encomenda, comissão, motivo): só a plataforma (administração/operação); motivo ≥ 5 caracteres;
+--  1. public.alterar_comissao_encomenda(encomenda, comissão, motivo): só administradores da ELOLog (papel 'admin'; operador → 42501,
+--     Siber 09/12 15:27); motivo ≥ 5 caracteres;
 --     0 ≤ comissão ≤ base; o preço ao cliente não muda, o líquido do prestador acerta a diferença; preco_detalhe.comissao_ajustes[] e
 --     comissao_manual = true; auditoria (alterar_comissao) e aviso à empresa (comissao_alterada).
 --     Livro (origem 'comissao'): desce com débito → estorno imediato; sobe com 100 % pago → débito complementar imediato;
@@ -197,8 +198,9 @@ CREATE OR REPLACE FUNCTION "public"."alterar_comissao_encomenda"("p_encomenda" "
 declare e encomendas; motivo text := trim(coalesce(p_motivo, '')); det jsonb; base numeric; com0 numeric; com1 numeric; dif numeric;
         deb comissao_lancamentos; devida numeric; liquida numeric; v numeric; est jsonb; cheio boolean; regra jsonb;
 begin
-  if not private.plataforma_admin_operador() then
-    raise exception 'Só a ELOLog (administração ou operação da plataforma) altera a comissão.' using errcode = '42501'; end if;
+  if not (private.e_admin_plataforma()
+          and exists (select 1 from administradores_plataforma a where a.user_id = auth.uid() and a.ativo and a.papel = 'admin')) then
+    raise exception 'Só um administrador da ELOLog altera a comissão.' using errcode = '42501'; end if;
   if length(motivo) < 5 then raise exception 'Indique o motivo da alteração da comissão (5 caracteres ou mais).'; end if;
   select * into e from encomendas where id = p_encomenda for update;
   if not found then raise exception 'Encomenda inexistente.'; end if;

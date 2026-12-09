@@ -1,5 +1,5 @@
 -- Teste 51: alterar a comissão de uma encomenda aceite (20261209700000_comissao_alterar_manual; CT-COM-3; Siber 09/12 15:15).
--- CC-01..04 acesso, motivo, sem comissão, limites; CC-05 antes de 100 %; CC-06..08 débito, estorno e complemento (origem comissao);
+-- CC-01..04 acesso (empresa e operador da plataforma recusados), motivo, sem comissão, limites; CC-05 antes de 100 %; CC-06..08 débito, estorno e complemento (origem comissao);
 -- CC-09 ajuste de preço mantém a comissão manual; CC-10 limitada pela base; CC-11 subir antes de 100 %; CC-12 ficha e extrato.
 begin;
 create temp table t51 (n serial, passo text, ok boolean, info text) on commit drop;
@@ -48,7 +48,11 @@ begin
   perform pg_temp.quem(adm);
   x := pg_temp.erro(format('select alterar_comissao_encomenda(%L, 50, %L)', e.id, 'Acordo comercial'));
   perform pg_temp.ok('CC-01 a empresa não altera a comissão (42501)', x like '42501%', x);
+  update administradores_plataforma set papel = 'operador' where user_id = pa;
   perform pg_temp.quem(pa);
+  x := pg_temp.erro(format('select alterar_comissao_encomenda(%L, 50, %L)', e.id, 'Acordo comercial'));
+  perform pg_temp.ok('CC-01b operador da plataforma não altera a comissão (42501)', x like '42501%', x);
+  update administradores_plataforma set papel = 'admin' where user_id = pa;
   x := pg_temp.erro(format('select alterar_comissao_encomenda(%L, 50, %L)', e.id, 'ok'));
   perform pg_temp.ok('CC-02 motivo curto é recusado', x like '%motivo%', x);
   x := pg_temp.erro(format('select alterar_comissao_encomenda(%L, 10, %L)', e0.id, 'Acordo comercial'));
