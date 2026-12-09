@@ -4,7 +4,8 @@
 (function(){"use strict";
 const F=()=>window.elologFichaDados;
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
-const eur=v=>v==null?"—":Number(v).toLocaleString("pt-PT",{style:"currency",currency:"EUR"});
+/* v260: moeda da encomenda (EUR ou STN), vinda de encomenda_ficha.financeiro.moeda */
+const eur=v=>{if(v==null)return"—";const m=String(f?.financeiro?.moeda||f?.encomenda?.moeda||"EUR").toUpperCase();try{return Number(v).toLocaleString("pt-PT",{style:"currency",currency:m})}catch(_){return Number(v).toFixed(2)+" "+m}};
 const dt=v=>v?new Date(v).toLocaleString("pt-PT",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).replace(", 00:00",""):"—";
 const dia=v=>v?new Date(v).toLocaleDateString("pt-PT"):"—";
 const aviso=(t,k)=>window.showPlatformNotice?.(t,k||"info");
@@ -50,9 +51,10 @@ function carga(){const e=f.encomenda,a=f.armazem,vol=Array.isArray(e.volumes)?e.
   <h5>Documentos</h5>${docs.length?`<ul class="fo-docs">${docs.map(d=>`<li>${d.caminho?`<button type="button" class="ed-link" data-doc="${esc(d.caminho)}" data-nome="${esc(d.nome)}"><i class="ic ic-file" aria-hidden="true"></i> ${esc(d.nome)}</button>`:`📄 ${esc(d.nome)}`} <small>${esc(d.categoria||"")}</small></li>`).join("")}</ul>`:'<p class="fo-vazio">Sem documentos.</p>'}`}
 
 function financeiro(){const x=f.financeiro||{},pg=f.pagamentos||[],U=window.EloUI,pu=pagamentoUI();return`${x.pendentes?`<p class="fo-alerta">Alerta financeiro: ${x.pendentes} pagamento(s) pendente(s).</p>`:""}
-  <div class="fo-kpis"><div><span>Preço</span><strong>${eur(x.preco)}</strong></div><div><span>Comissão Elolog</span><strong>${x.comissao==null?"Sem comissão":eur(x.comissao)}</strong><small>${esc(x.comissao_regra||"aceite sem regra de comissão")}</small></div>
+  <div class="fo-kpis"><div><span>Preço</span><strong>${eur(x.preco)}</strong></div><div><span>Comissão Elolog</span><strong>${x.comissao==null?"Sem comissão":eur(x.comissao)}</strong><small>${esc(x.comissao_manual?"alterada pela ELOLog":x.comissao_regra||"aceite sem regra de comissão")}</small></div>
     <div><span>Pago</span><strong>${eur(x.pago)}</strong></div><div class="${x.em_divida>0?"fo-divida":""}"><span>Em dívida</span><strong>${eur(x.em_divida)}</strong></div></div>
   ${window.elologPrecoAlterar?.botao(f)||""}
+  ${window.elologComissaoAlterar?.botao(f)||""}
   ${U?.bloqueiosEtapa?U.bloqueiosEtapa(pu)+U.calendarioPrestacoes(pu):""}
   ${pg.length?`<table class="fo-tab"><thead><tr><th>Pagamento</th><th>Tipo</th><th>Valor</th><th>Estado</th><th>Data</th></tr></thead><tbody>${pg.map(p=>`<tr><td>${esc(p.codigo||"—")}</td><td>${esc(p.tipo)}</td><td>${eur(p.valor)}</td>
     <td><span class="fo-chip ${p.estado==="pago"?"ok":p.estado==="pendente"||p.estado==="parcial"?"amb":""}">${esc(p.estado)}</span></td><td>${esc(dt(p.pago_em||p.em))}</td></tr>`).join("")}</tbody></table>`:'<p class="fo-vazio">Sem pagamentos registados.</p>'}`}

@@ -37,7 +37,7 @@ async function abrirPrestador(id,moeda){const s=est.admin;if(s.aberta===id+moeda
 const totais=t=>(t||[]).length?V().kpis(t.map(x=>[`Total do mês (${x.moeda})`,eur(x.total,x.moeda)])):"";
 const fatura=(est_,num)=>{if(!est_)return'<span class="tf-estado neutro">Na próxima fatura</span>';const[t,c]=FAT[est_]||[est_,"neutro"];return`<span class="tf-estado ${c}">${e(t)}${num?" "+e(num):""}</span>`};
 function linhasExtrato(d,moeda){const l=(d?.linhas||[]).filter(x=>!moeda||x.moeda===moeda);
-  return l.length?V().tabela(l.map(x=>`<div class="tf-linha" role="row"><div><strong>${e(x.encomenda_codigo||"—")}</strong><small>${x.tipo==="estorno"?"Estorno":"Paga a 100%"} em ${dia(x.tipo==="estorno"?x.lancado_em:x.pago_total_em||x.lancado_em)}</small></div>
+  return l.length?V().tabela(l.map(x=>`<div class="tf-linha" role="row"><div><strong>${e(x.encomenda_codigo||"—")}</strong><small>${rotulo(x)} em ${dia(x.tipo==="estorno"||(x.origem&&x.origem!=="pagamento")?x.lancado_em:x.pago_total_em||x.lancado_em)}</small></div>
     <div><small>Base ${e(eur(x.base,x.moeda))}${x.percentagem!=null?` × ${e(x.percentagem)} %`:""}</small></div><div><strong class="${x.valor<0?"cx-estorno":""}">${e(eur(x.valor,x.moeda))}</strong></div><div class="tf-acoes">${fatura(x.fatura_estado,x.fatura_numero)}</div></div>`).join(""))
     :V().vazio("Sem lançamentos neste mês","A comissão é lançada quando uma encomenda aceite depois da ativação fica 100% paga.","wallet")}
 
@@ -65,5 +65,8 @@ function secao(papel,ativa){est[papel].ativa=!!ativa;setTimeout(()=>carregar(pap
 document.addEventListener("click",ev=>{const b=ev.target.closest?.("[data-cx-mes],[data-cx-abrir]");if(!b||!b.closest(".cx-comissoes"))return;
   if(b.dataset.cxMes){const p=b.dataset.cxPapel,s=est[p];s.mes=mover(s.mes||mesAtual(),Number(b.dataset.cxMes));s.aberta=null;return carregar(p)}
   abrirPrestador(b.dataset.cxAbrir,b.dataset.cxMoeda)});
+/* v260: origem do lançamento (CT-COM-2/3): pagamento, reembolso, preco, comissao. Sem origem (servidor antigo): como antes. */
+function rotulo(x){const o=x.origem;if(o==="preco")return x.valor<0?"Ajuste de preço (estorno)":"Ajuste de preço";if(o==="comissao")return x.valor<0?"Comissão reduzida pela ELOLog":"Comissão aumentada pela ELOLog";
+  if(o==="reembolso")return"Estorno por reembolso";return x.tipo==="estorno"?"Estorno":"Paga a 100%"}
 window.elologComissoes={secao,carregar,_est:est,_mesAtual:mesAtual,_DEMO:DEMO};
 })();
