@@ -87,6 +87,7 @@ window.ELOLOG_VAZIOS={
 "Sem registos para este prestador no período escolhido.":["Nada neste período","Escolha um período maior para ver a atividade desta empresa."],
 "Sem notificações operacionais.":["Está tudo em dia","Quando algo precisar de si, avisamos aqui."],
 "Sem encomendas diretas neste filtro.":["Nada neste filtro","Escolha outro filtro para ver as restantes encomendas diretas."],
+"Ainda não há encomendas diretas.":["Ainda não há encomendas diretas","Aparecem aqui quando um cliente combinar o serviço diretamente com um prestador e enviar o comprovativo."],
 "Ainda não registou encomendas diretas.":["Já negociou com uma transportadora?","Registe aqui a encomenda que combinou diretamente; nós validamos e encaminhamos.","Registar encomenda direta","elologEncDireta.nova()"],
 /* ---------- painéis ---------- */
 "Sem pedidos no período.":["Ainda sem pedidos neste período","Escolha um período maior para comparar."],
