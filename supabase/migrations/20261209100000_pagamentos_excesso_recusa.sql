@@ -6,6 +6,9 @@
 -- 2. servico_preparar_pedido: ao criar um pedido novo, expira os pedidos pendentes de qualquer método, não só do mesmo (PG-10).
 -- 3. encomenda_ficha: o rótulo da comissão vem só da regra congelada em preco_detalhe.comissao_regra; sem ela,
 --    «aceite sem regra de comissão», mesmo com comissão 0 e uma regra ativa hoje (COM-09).
+--    Na ficha, «pendentes» deixa de contar reembolsos; estes vêm em «reembolsos_pendentes».
+-- Concorrência: servico_confirmar_pedido e servico_preparar_pedido bloqueiam a encomenda (FOR UPDATE) antes do pedido,
+--    na mesma ordem, para que dois avisos ou dois pedidos simultâneos fiquem em série.
 -- 4. recusar_proposta: a simulação só volta a «enviada» quando não fica nenhuma outra proposta por decidir.
 
 CREATE OR REPLACE FUNCTION "public"."servico_confirmar_pedido"("p_order_id" "text", "p_chave" "text", "p_valor" numeric, "p_origem" "text") RETURNS "text"
@@ -14,8 +17,12 @@ CREATE OR REPLACE FUNCTION "public"."servico_confirmar_pedido"("p_order_id" "tex
     AS $$
 declare p pedidos_pagamento; c empresa_pagamentos_config; v_pag uuid; en encomendas; v_pago numeric; v_resta numeric; v_excesso numeric; v_reemb_pend numeric; v_expirado boolean;
 begin
-  select * into p from pedidos_pagamento where order_id = p_order_id for update;
+  -- Ordem de bloqueio igual em servico_preparar_pedido: encomenda e depois pedido. Dois avisos simultâneos da mesma
+  -- encomenda (ex.: Multibanco expirado e MB WAY) ficam em série e o segundo vê o pagamento do primeiro (excesso).
+  select * into p from pedidos_pagamento where order_id = p_order_id;
   if p.id is null then return 'desconhecido'; end if;
+  perform 1 from encomendas where id = p.encomenda_id for update;
+  select * into p from pedidos_pagamento where id = p.id for update;
   select * into c from empresa_pagamentos_config where empresa_id = p.empresa_id;
   if p_origem = 'aviso' and (c.chave_antiphishing is null or p_chave is distinct from c.chave_antiphishing) then return 'chave_invalida'; end if;
   if p.estado = 'pago' then return 'ja_pago'; end if;
@@ -30,10 +37,12 @@ begin
     case when p.metodo = 'mbway' then 'MB WAY' else 'Multibanco' end, coalesce(p.referencia, p.request_id, p.order_id), now())
   returning id into v_pag;
   update pedidos_pagamento set estado = 'pago', pago_em = now(), pagamento_id = v_pag, updated_at = now() where id = p.id;
+  v_excesso := (private.pagamento_estado(p.encomenda_id) ->> 'excesso_pendente')::numeric;
   insert into notificacoes (user_id, tipo, titulo, corpo, referencia_tabela, referencia_id)
   values (p.cliente_id, 'pagamento_recebido', case when v_resta > 0 then 'Prestação recebida' else 'Pagamento recebido' end,
     'Recebemos ' || private.valor_pt(p.valor) || ' € da encomenda ' || en.codigo || '.'
-      || case when v_resta > 0 then ' Falta pagar ' || private.valor_pt(v_resta) || ' € antes da expedição.' else ' A encomenda está paga.' end,
+      || case when v_resta > 0 then ' Falta pagar ' || private.valor_pt(v_resta) || ' € antes da expedição.' else ' A encomenda está paga.' end
+      || case when v_excesso > 0 then ' O valor pago a mais (' || private.valor_pt(v_excesso) || ' €) vai ser devolvido.' else '' end,
     'pagamentos', v_pag);
   insert into notificacoes (empresa_id, tipo, titulo, corpo, referencia_tabela, referencia_id)
   values (p.empresa_id, 'pagamento_recebido', case when v_resta > 0 then 'Prestação recebida · ' else 'Pagamento recebido · ' end || en.codigo,
@@ -41,7 +50,6 @@ begin
       || case when v_resta > 0 then ' Em dívida: ' || private.valor_pt(v_resta) || ' €.' else '' end,
     'pagamentos', v_pag);
   -- Pagamento acima do total: reembolso pendente pelo excesso ainda não coberto e aviso ao financeiro e ao administrador (INT-24, INT-25).
-  v_excesso := (private.pagamento_estado(p.encomenda_id) ->> 'excesso_pendente')::numeric;
   select coalesce(sum(valor), 0) into v_reemb_pend from pagamentos
    where encomenda_id = p.encomenda_id and tipo = 'reembolso' and estado in ('pendente', 'parcial');
   if v_excesso - v_reemb_pend > 0.009 then
@@ -81,7 +89,8 @@ CREATE OR REPLACE FUNCTION "public"."servico_preparar_pedido"("p_cliente" "uuid"
     AS $_$
 declare en encomendas; c empresa_pagamentos_config; v_pago numeric; v_falta numeric; v_min numeric; v_valor numeric; p pedidos_pagamento;
 begin
-  select * into en from encomendas where codigo = p_encomenda and cliente_id = p_cliente;
+  -- Bloqueia a encomenda (mesma ordem que servico_confirmar_pedido): dois pedidos simultâneos não deixam dois pendentes (PG-10).
+  select * into en from encomendas where codigo = p_encomenda and cliente_id = p_cliente for update;
   if en.id is null then raise exception 'Encomenda não encontrada.'; end if;
   select * into c from empresa_pagamentos_config where empresa_id = en.empresa_id and ativo;
   if c.empresa_id is null then raise exception 'Esta empresa ainda não aceita pagamentos online.'; end if;
@@ -149,9 +158,11 @@ begin
     'pagamentos', (select coalesce(jsonb_agg(jsonb_build_object('codigo', pg.codigo, 'tipo', pg.tipo, 'valor', pg.valor, 'estado', pg.estado, 'metodo', pg.metodo, 'pago_em', pg.pago_em, 'em', pg.created_at) order by pg.created_at), '[]'::jsonb)
                      from pagamentos pg where pg.encomenda_id = e.id),
     'financeiro', case when ve_estado then private.pagamento_estado(e.id) else '{}'::jsonb end || jsonb_build_object('preco', e.preco_total, 'pago', pago, 'em_divida', greatest(e.preco_total - pago, 0), 'comissao', comissao,
-                     'comissao_regra', case when comissao is null or regra is null then 'aceite sem regra de comissão'
+                     'comissao_regra', case when regra is null and coalesce(comissao, 0) = 0 then 'aceite sem regra de comissão'
+                       when regra is null then 'regra não registada no preço aceite'
                        when regra ->> 'tipo_valor' = 'percentagem' then (regra ->> 'valor')::numeric || ' %' else (regra ->> 'valor')::numeric || ' € fixo' end,
-                     'pendentes', (select count(*) from pagamentos pg where pg.encomenda_id = e.id and pg.estado in ('pendente','parcial'))),
+                     'pendentes', (select count(*) from pagamentos pg where pg.encomenda_id = e.id and pg.tipo <> 'reembolso' and pg.estado in ('pendente','parcial')),
+                     'reembolsos_pendentes', (select count(*) from pagamentos pg where pg.encomenda_id = e.id and pg.tipo = 'reembolso' and pg.estado in ('pendente','parcial'))),
     'historico', (select coalesce(jsonb_agg(jsonb_build_object('de', h.de, 'para', h.para, 'em', h.created_at, 'responsavel', coalesce(h.responsavel, f.nome), 'prestador', h.prestador,
                      'nota', h.nota, 'motivo_excecao', h.motivo_excecao, 'documentos', (select jsonb_agg(d.nome) from documentos d where d.id = any (h.documentos))) order by h.id), '[]'::jsonb)
                      from encomenda_historico h left join funcionarios f on f.id = h.user_id where h.encomenda_id = e.id),
