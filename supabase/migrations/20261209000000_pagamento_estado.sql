@@ -10,6 +10,8 @@
 --   condicao.versao e calendario: ainda não existem condições de pagamento versionadas nem plano de prestações guardado;
 --   devolvem versao null (origem «regras_gerais») e calendario vazio até essas tabelas existirem. As etapas refletem as regras atuais:
 --   1.º pagamento antes de Armazenamento só para encomendas registadas no terreno; 100% antes de Expedição.
+-- A ficha só mostra a comissão congelada no preço aceite (preco_detalhe.comissao); sem ela, «aceite sem regra de comissão».
+-- Ao confirmar um pagamento online que passe o total, o financeiro e o administrador da empresa recebem um aviso (pagamento_excesso).
 -- Não muda permissões: o resumo continua só para o próprio cliente; a ficha mantém o acesso e os campos que já tinha.
 
 CREATE OR REPLACE FUNCTION "private"."pagamento_estado"("p_encomenda_id" "uuid") RETURNS "jsonb"
@@ -28,7 +30,7 @@ begin
     v_primeiro := exists (select 1 from pagamentos pg where pg.encomenda_id = e.id and pg.tipo <> 'reembolso' and pg.estado in ('pendente','parcial','pago'));
     v_etapas := v_etapas || jsonb_build_object('etapa', 'armazenamento', 'exigencia', 'primeiro_pagamento', 'percentagem_acumulada', null, 'cumprida', v_primeiro);
   end if;
-  v_etapas := v_etapas || jsonb_build_object('etapa', 'expedicao', 'exigencia', 'total', 'percentagem_acumulada', 100,
+  v_etapas := v_etapas || jsonb_build_object('etapa', 'expedicao', 'exigencia', 'percentagem', 'percentagem_acumulada', 100,
     'cumprida', v_total <= 0 or v_pago >= v_total - 0.01);
   return jsonb_build_object(
     'total', v_total,
@@ -126,7 +128,8 @@ begin
     or (adm and exists (select 1 from administradores_plataforma a where a.user_id = auth.uid() and a.ativo and a.papel in ('admin','operador')));
   select coalesce(sum(case when tipo = 'reembolso' then -valor else valor end), 0) into pago from pagamentos where encomenda_id = e.id and estado = 'pago';
   select * into regra from regras_comissao c where c.ativa and (c.empresa_id = e.empresa_id or c.empresa_id is null) order by (c.empresa_id is null), c.updated_at desc limit 1;
-  comissao := case when (e.preco_detalhe ->> 'comissao') is not null then (e.preco_detalhe ->> 'comissao')::numeric when regra.id is null then null when regra.tipo_valor = 'percentagem' then round(e.preco_total * regra.valor / 100, 2) else regra.valor end;
+  -- Só a comissão congelada no preço aceite (decisão do Siber, 05/12 04:42): sem ela, não há comissão, mesmo com uma regra ativa hoje.
+  comissao := (e.preco_detalhe ->> 'comissao')::numeric;
   r := jsonb_build_object(
     'encomenda', to_jsonb(e) - 'pin_validacao_hash',
     'prestador', (select coalesce(nome_comercial, nome) from empresas where id = e.empresa_id),
@@ -143,7 +146,7 @@ begin
     'pagamentos', (select coalesce(jsonb_agg(jsonb_build_object('codigo', pg.codigo, 'tipo', pg.tipo, 'valor', pg.valor, 'estado', pg.estado, 'metodo', pg.metodo, 'pago_em', pg.pago_em, 'em', pg.created_at) order by pg.created_at), '[]'::jsonb)
                      from pagamentos pg where pg.encomenda_id = e.id),
     'financeiro', case when ve_estado then private.pagamento_estado(e.id) else '{}'::jsonb end || jsonb_build_object('preco', e.preco_total, 'pago', pago, 'em_divida', greatest(e.preco_total - pago, 0), 'comissao', comissao,
-                     'comissao_regra', case when regra.id is null then null when regra.tipo_valor = 'percentagem' then regra.valor || ' %' else regra.valor || ' € fixo' end,
+                     'comissao_regra', case when comissao is null then 'aceite sem regra de comissão' when regra.id is null then null when regra.tipo_valor = 'percentagem' then regra.valor || ' %' else regra.valor || ' € fixo' end,
                      'pendentes', (select count(*) from pagamentos pg where pg.encomenda_id = e.id and pg.estado in ('pendente','parcial'))),
     'historico', (select coalesce(jsonb_agg(jsonb_build_object('de', h.de, 'para', h.para, 'em', h.created_at, 'responsavel', coalesce(h.responsavel, f.nome), 'prestador', h.prestador,
                      'nota', h.nota, 'motivo_excecao', h.motivo_excecao, 'documentos', (select jsonb_agg(d.nome) from documentos d where d.id = any (h.documentos))) order by h.id), '[]'::jsonb)
@@ -203,7 +206,7 @@ CREATE OR REPLACE FUNCTION "public"."servico_confirmar_pedido"("p_order_id" "tex
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'public'
     AS $$
-declare p pedidos_pagamento; c empresa_pagamentos_config; v_pag uuid; en encomendas; v_pago numeric; v_resta numeric;
+declare p pedidos_pagamento; c empresa_pagamentos_config; v_pag uuid; en encomendas; v_pago numeric; v_resta numeric; v_excesso numeric;
 begin
   select * into p from pedidos_pagamento where order_id = p_order_id for update;
   if p.id is null then return 'desconhecido'; end if;
@@ -229,6 +232,19 @@ begin
     private.valor_pt(p.valor) || ' € por ' || case when p.metodo = 'mbway' then 'MB WAY' else 'Multibanco' end || '.'
       || case when v_resta > 0 then ' Em dívida: ' || private.valor_pt(v_resta) || ' €.' else '' end,
     'pagamentos', v_pag);
+  -- Pagamento acima do total: avisar o financeiro (e o administrador) da empresa; o reembolso continua a ser manual.
+  v_excesso := (private.pagamento_estado(p.encomenda_id) ->> 'excesso_pendente')::numeric;
+  if v_excesso > 0 then
+    insert into notificacoes (user_id, empresa_id, tipo, titulo, corpo, referencia_tabela, referencia_id)
+    select f.id, p.empresa_id, 'pagamento_excesso', 'Pagamento acima do total · ' || en.codigo,
+      'A encomenda ' || en.codigo || ' recebeu ' || private.valor_pt(v_excesso) || ' € acima do total. Há um reembolso a tratar.', 'pagamentos', v_pag
+      from funcionarios f where f.empresa_id = p.empresa_id and f.ativo and f.papel in ('financeiro', 'admin_empresa');
+    if not found then
+      insert into notificacoes (empresa_id, tipo, titulo, corpo, referencia_tabela, referencia_id)
+      values (p.empresa_id, 'pagamento_excesso', 'Pagamento acima do total · ' || en.codigo,
+        'A encomenda ' || en.codigo || ' recebeu ' || private.valor_pt(v_excesso) || ' € acima do total. Há um reembolso a tratar.', 'pagamentos', v_pag);
+    end if;
+  end if;
   insert into auditoria (empresa_id, acao, entidade, entidade_id, depois)
   values (p.empresa_id, 'pagamento_online', 'pagamentos', v_pag::text,
     jsonb_build_object('metodo', p.metodo, 'valor', p.valor, 'origem', p_origem, 'resta', v_resta));
