@@ -147,6 +147,7 @@ prestador/perguntas-terreno.js
 prestador/auditoria-concluidos.js
 administracao/dados-servidor.js
 administracao/acessos-servidor.js
+administracao/conformidade-estado.js
 prestador/estado-encomenda.js
 prestador/acessos-servidor.js
 cliente/criar-encomenda.js
