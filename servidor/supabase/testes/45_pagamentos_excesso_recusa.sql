@@ -43,7 +43,7 @@ begin
   select count(*) into n from notificacoes where tipo = 'pagamento_excesso' and empresa_id = en.empresa_id and corpo like '%pedido já expirado%'
     and user_id in ('e0000000-0000-4000-8000-000000000001', 'e0000000-0000-4000-8000-000000000005');
   o := o || E'\n5 avisos: ' || n;
-  if n = 2 then ok := ok + 1; else falhas := falhas + 1; o := o || ' FALHA'; end if;
+  if n = 2 and exists (select 1 from notificacoes where user_id = cli and corpo like '%vai ser devolvido%') then ok := ok + 1; else falhas := falhas + 1; o := o || ' FALHA'; end if;
   -- 6. o reembolso pendente não conta como pago enquanto não for feito: o excesso continua visível
   if (r->>'reembolsos')::numeric = 0 then ok := ok + 1; else falhas := falhas + 1; o := o || E'\n6 FALHA reembolso pendente contado'; end if;
   -- 7. COM-09: regra ativa de 8 % e encomenda congelada com comissão 0 sem regra → o rótulo não fala da regra ativa
@@ -55,7 +55,7 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', op, 'role', 'authenticated')::text, true);
   f := encomenda_ficha(en.codigo) -> 'financeiro';
   o := o || format(E'\n7 congelada 0: comissao=%s regra=%s', f->>'comissao', f->>'comissao_regra');
-  if f->>'comissao_regra' = 'aceite sem regra de comissão' then ok := ok + 1; else falhas := falhas + 1; o := o || ' FALHA'; end if;
+  if f->>'comissao_regra' = 'aceite sem regra de comissão' and (f->>'reembolsos_pendentes')::int = 1 and (f->>'pendentes')::int = 0 then ok := ok + 1; else falhas := falhas + 1; o := o || ' FALHA'; end if;
   -- 8. com regra congelada de 5 %, mostra a congelada e não a ativa (8 %)
   set local session_replication_role = replica;
   update encomendas set preco_detalhe = preco_detalhe || jsonb_build_object('comissao', 6, 'comissao_regra',
@@ -81,6 +81,12 @@ begin
   select estado::text into est from simulacoes where id = sim;
   o := o || E'\n10 as duas recusadas: ' || est;
   if est = 'enviada' then ok := ok + 1; else falhas := falhas + 1; o := o || ' FALHA'; end if;
+  -- 11. concorrência (não reproduzível num teste SQL): as duas funções bloqueiam a encomenda antes do pedido
+  if (select prosrc from pg_proc where proname = 'servico_confirmar_pedido') ilike '%from encomendas where id = p.encomenda_id for update%'
+     and (select prosrc from pg_proc where proname = 'servico_preparar_pedido') ilike '%from encomendas where codigo = p_encomenda and cliente_id = p_cliente for update%'
+     and position('from encomendas where id = p.encomenda_id for update' in (select prosrc from pg_proc where proname = 'servico_confirmar_pedido'))
+       < position('pedidos_pagamento where id = p.id for update' in (select prosrc from pg_proc where proname = 'servico_confirmar_pedido'))
+  then ok := ok + 1; else falhas := falhas + 1; o := o || E'\n11 FALHA: falta o bloqueio da encomenda'; end if;
   raise exception 'RELATORIO ok=% falhas=% %', ok, falhas, o;
 end $$;
 rollback;
