@@ -4,24 +4,33 @@
 @media (min-width:1024px){
   /* barra lateral da administração: azul da marca como na proposta v19 (antes branca, consola-admin.css v200); o prestador e o cliente
      já têm o menu azul-marinho. O quinto #sidebar ganha às regras de consola-admin.css. */
-  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar{background:linear-gradient(180deg,var(--ds-marca-forte) 0%,var(--ds-marca) 100%)!important;color:#fff!important;border-right:0!important}
-  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar .ct-logo img{filter:brightness(0) invert(1)!important}
-  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar .user-box{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:10px!important}
-  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar .user-box :is(#userName,#userRole){color:#fff!important}
-  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar .field-sidebar-avatar{background:#fff!important;color:var(--ds-marca-forte)!important}
-  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar .nv-proximo{border-radius:10px!important}
-  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar .pwa-install-button{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.18)!important}
-  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar .pwa-install-button :is(strong,small,div,span){color:#fff!important}
-  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu :is(button,a){color:rgba(255,255,255,.88)!important;border-radius:8px!important}
-  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu svg,html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu svg *,html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu i.ic{color:rgba(255,255,255,.75)!important}
-  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu :is(button,a):hover{background:rgba(255,255,255,.1)!important;color:#fff!important}
-  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu .provider-menu-group:has(.provider-submenu.open)>.provider-menu-main,html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu .provider-menu-main.secao-ativa{color:#fff!important}
-  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu .provider-menu-main.secao-ativa::before{background:#fff!important}
-  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu :is(button,a):is(.active,[aria-current="page"]){background:rgba(255,255,255,.18)!important;color:#fff!important}
-  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu :is(button,a):is(.active,[aria-current="page"]) :is(*,svg *){color:#fff!important}
-  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar .provider-submenu{border-left:1px solid rgba(255,255,255,.22)!important}
-  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar .logout{color:#fff!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.2)!important}
-  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar :focus-visible{outline:2px solid #fff!important;outline-offset:2px}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar{background:linear-gradient(180deg,var(--ds-marca-forte) 0%,var(--ds-marca) 100%)!important;color:#fff!important;border-right:0!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar .ct-logo img{filter:brightness(0) invert(1)!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar .user-box{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:10px!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar .user-box :is(#userName,#userRole){color:#fff!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar .field-sidebar-avatar{background:#fff!important;color:var(--ds-marca-forte)!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar .nv-proximo{border-radius:10px!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar .pwa-install-button{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.18)!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar .pwa-install-button :is(strong,small,div,span){color:#fff!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu :is(button,a){color:rgba(255,255,255,.88)!important;border-radius:8px!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu svg,html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu svg *,html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu i.ic{color:rgba(255,255,255,.75)!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu :is(button,a):hover{background:rgba(255,255,255,.1)!important;color:#fff!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu .provider-menu-group:has(.provider-submenu.open)>.provider-menu-main,html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu .provider-menu-main.secao-ativa{color:#fff!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu .provider-menu-main.secao-ativa::before{background:#fff!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu :is(button,a):is(.active,[aria-current="page"]){background:rgba(255,255,255,.18)!important;color:#fff!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu :is(button,a):is(.active,[aria-current="page"]) :is(*,svg *){color:#fff!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar .provider-submenu{border-left:1px solid rgba(255,255,255,.22)!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar .logout{color:#fff!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.2)!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar :focus-visible{outline:2px solid #fff!important;outline-offset:2px}
+  /* prestador e cliente: sem a capa do porto e sem a aba clara com cantos côncavos (menu-movel.css v103); a opção ativa fica como na administração */
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar::before{content:none!important;display:none!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar :is(.menu,.provider-menu-structure)>button:is(.active,.client-menu-active,[aria-current="page"]):not(.client-group){background:rgba(255,255,255,.18)!important;color:#fff!important;margin-right:0!important;width:100%!important;border-radius:8px!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar :is(.menu,.provider-menu-structure)>button:is(.active,.client-menu-active,[aria-current="page"]):not(.client-group)::before{content:none!important;display:none!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar :is(.menu,.provider-menu-structure)>button:is(.active,.client-menu-active,[aria-current="page"]):not(.client-group)::after{content:none!important;display:none!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar :is(.provider-menu-structure,.provider-submenu,.client-submenu) button{color:rgba(255,255,255,.88)!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar :is(.provider-submenu,.client-submenu) button:is(.active,.client-menu-active,[aria-current="page"]){background:rgba(255,255,255,.18)!important;color:#fff!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar :is(.menu>button.client-group[aria-expanded="true"],.provider-menu-group:has(>.provider-submenu.open)>.provider-menu-main){background:rgba(255,255,255,.1)!important;box-shadow:inset 3px 0 0 #fff!important;color:#fff!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar :is(.provider-submenu,.client-submenu) button{box-shadow:none!important}
   /* topo: título na escala do sistema, linha fina por baixo */
   html body #app .topbar{border-bottom:1px solid var(--ds-fio)!important;box-shadow:none!important}
   html body #app .topbar #pageTitle{font:var(--ds-titulo-pagina)!important;letter-spacing:-.01em;color:var(--ds-tinta-900)}
@@ -78,3 +87,17 @@ html:not(#ds):not(#ds-2):not(#v19) body .tf-busca input{padding-left:40px!import
 html:not(#ec):not(#v19) body.modo-admin #app #adminAudit>.card{padding:var(--ds-e-6)!important}
 html:not(#ec):not(#v19) body.modo-admin #app #adminAudit .admin-section-heading{border-bottom:1px solid var(--ds-fio)}
 html:not(#ec):not(#v19) body.modo-admin #app #adminAudit h3{font:var(--ds-titulo-secao)}
+/* Painel do prestador e do cliente (v19): faixa de indicadores sem ícones nem mini-gráficos, cartões de 10 px com linha fina e sem sombra */
+html:not(#v19) body #app :is(#pdash,#cdash) .ck-grelha{border:1px solid var(--ds-fio)!important;border-radius:10px!important;box-shadow:none!important;background:var(--ds-superficie)!important}
+html:not(#v19) body #app :is(#pdash,#cdash) .ck-grelha>.ck{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:flex-start!important;padding:var(--ds-e-4) var(--ds-e-5)!important;border-radius:0!important;box-shadow:none!important;background:none!important;min-height:0!important}
+html:not(#v19) body #app :is(#pdash,#cdash) .ck-grelha>.ck:hover{background:var(--ds-hover)!important}
+html:not(#v19) body #app :is(#pdash,#cdash) :is(.ck-ic,.ck-barras,.ck-progresso,.ck-selo){display:none!important}
+html:not(#v19) body #app :is(#pdash,#cdash) .ck-txt small{font:var(--ds-rotulo)!important;color:var(--ds-tinta-500)!important}
+html:not(#v19) body #app :is(#pdash,#cdash) .ck-txt strong{font:var(--ds-numero)!important;font-size:var(--ds-t-28,28px)!important;font-variant-numeric:tabular-nums;color:var(--ds-tinta-900)!important}
+html:not(#v19) body #app :is(#pdash,#cdash) .ck-txt em{font:var(--ds-texto-pequeno)!important;color:var(--ds-tinta-500)!important}
+html:not(#v19) body #app main :is(.pa-cartao,.client-next-step){border:1px solid var(--ds-fio)!important;border-radius:10px!important;box-shadow:none!important;background:var(--ds-superficie)!important}
+html:not(#v19) body #app :is(#pdash,#cdash) .pa-cartao :is(h2,h3){font:var(--ds-titulo-secao)!important}
+html:not(#v19) body #app :is(#pdash,#cdash) .pa-cabecalho h1,html:not(#v19) body #app :is(#pdash,#cdash) .pa-cabecalho h2{font:var(--ds-titulo-pagina)!important;color:var(--ds-tinta-900)}
+/* títulos de secção do prestador: linha fina em vez do traço escuro de 2 px */
+html:not(#v19) body #app main :is(.card-title,.finance-heading,.provider-section-top,.maritime-calendar-head,.manifest-page-head){border-bottom:1px solid var(--ds-fio)!important}
+html:not(#v19) body #app main .provider-section-top :is(h2,h3){font:var(--ds-titulo-secao)!important;color:var(--ds-tinta-900)}
