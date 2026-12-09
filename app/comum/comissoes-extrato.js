@@ -45,7 +45,9 @@ function navegar(papel){const s=est[papel],fut=s.mes>=mesAtual();
   return`<div class="cx-mes" role="group" aria-label="Mês do extrato"><button type="button" class="btn-secondary" data-cx-mes="-1" data-cx-papel="${papel}" aria-label="Mês anterior">‹</button><strong>${e(nomeMes(s.mes))}</strong><button type="button" class="btn-secondary" data-cx-mes="1" data-cx-papel="${papel}" aria-label="Mês seguinte"${fut?" disabled":""}>›</button></div>`}
 
 function corpo(papel){const s=est[papel];
-  if(!s.ativa&&online())return V().vazio("Comissão ainda não ativada",papel==="admin"?"Quando ativar uma regra de comissão, as encomendas aceites a partir desse momento passam a ter comissão, lançada aqui quando ficam 100% pagas.":"A Elolog ainda não cobra comissão à sua empresa. Quando a ativar, as encomendas aceites a partir daí aparecem aqui quando ficarem 100% pagas.","wallet");
+  /* INT-31: desativar só trava débitos novos; os lançamentos e faturas já devidos continuam a ver-se. «Não ativada» só sem regra ativa E sem lançamentos. */
+  const semLinhas=!s.dados||!(s.dados.linhas||[]).length;
+  if(!s.ativa&&online()&&(s.erro==="indisponivel"||(!s.erro&&s.dados&&semLinhas)))return V().vazio("Comissão ainda não ativada",papel==="admin"?"Quando ativar uma regra de comissão, as encomendas aceites a partir desse momento passam a ter comissão, lançada aqui quando ficam 100% pagas.":"A Elolog ainda não cobra comissão à sua empresa. Quando a ativar, as encomendas aceites a partir daí aparecem aqui quando ficarem 100% pagas.","wallet");
   if(s.erro==="indisponivel")return V().vazio("Extrato ainda não disponível","O servidor ainda não tem o registo de comissões. Esta secção liga-se sozinha quando estiver pronto.","clock");
   if(s.erro)return`<p class="tf-nota">Não conseguimos ler as comissões: ${e(s.erro)}</p>`;if(!s.dados)return'<p class="tf-nota">A carregar…</p>';
   if(papel==="prestador")return totais(s.dados.totais)+linhasExtrato(s.dados);
@@ -58,7 +60,7 @@ function corpo(papel){const s=est[papel];
 function desenhar(papel){const box=document.getElementById("cxComissoes-"+papel);if(!box)return;box.innerHTML=`<h4 class="tf-sub">${papel==="admin"?"Comissões por prestador":"Extrato de comissões"}</h4>${navegar(papel)}${!online()?'<p class="tf-nota">Demonstração: lançamentos de exemplo.</p>':""}${corpo(papel)}`}
 
 /* chamado pelos separadores «Comissões»: devolve o lugar e carrega em segundo plano. ativa = há pelo menos uma regra ativa */
-function secao(papel,ativa){est[papel].ativa=!!ativa;setTimeout(()=>{if(est[papel].ativa||!online())carregar(papel);else desenhar(papel)},0);return`<section class="cx-comissoes" id="cxComissoes-${papel}" aria-live="polite"></section>`}
+function secao(papel,ativa){est[papel].ativa=!!ativa;setTimeout(()=>carregar(papel),0);return`<section class="cx-comissoes" id="cxComissoes-${papel}" aria-live="polite"></section>`}
 
 document.addEventListener("click",ev=>{const b=ev.target.closest?.("[data-cx-mes],[data-cx-abrir]");if(!b||!b.closest(".cx-comissoes"))return;
   if(b.dataset.cxMes){const p=b.dataset.cxPapel,s=est[p];s.mes=mover(s.mes||mesAtual(),Number(b.dataset.cxMes));s.aberta=null;return carregar(p)}
