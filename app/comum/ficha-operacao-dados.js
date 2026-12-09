@@ -34,7 +34,11 @@ function demo(codigo){const c=String(codigo).toUpperCase(),o=[...ler("th_operati
 
 /* ---------- servidor ---------- */
 async function rpc(nome,args){const c=await P().sb();const{data,error}=await c.rpc(nome,args);if(error)throw new Error(erro(error));return data}
-async function carregar(codigo){if(!online())return demo(codigo);const f=await rpc("encomenda_ficha",{p_codigo:codigo});f.etapa_idx=IDX[f.encomenda.estado]??0;return f}
+async function carregar(codigo){if(!online())return demo(codigo);const f=await rpc("encomenda_ficha",{p_codigo:codigo});f.etapa_idx=IDX[f.encomenda.estado]??0;
+  /* v201: pagamento_resumo só serve contas de cliente (procura a encomenda por cliente_id = auth.uid()). Para funcionários e plataforma
+     a fonte é encomenda_ficha.financeiro; os bloqueios por etapa para eles esperam um contrato próprio do servidor (com RLS por empresa). */
+  f.pagamento_resumo=null;if(eCliente())try{f.pagamento_resumo=await rpc("pagamento_resumo",{p_encomenda:codigo})}catch(_){}return f}
+function eCliente(){try{return typeof currentUser!=="undefined"&&currentUser?.role==="cliente"}catch(_){return false}}
 async function documento(ficheiro,codigo,categoria){if(!ficheiro)return null;const d=await P().enviarDocumento(ficheiro,{encomenda:codigo,categoria:categoria||"outro",visibilidade:"interna"});return d.id}
 const ACOES={
   avancar:async(f,para,nota,ficheiro,excecao)=>{const doc=await documento(ficheiro,f.encomenda.codigo,"comprovativo");

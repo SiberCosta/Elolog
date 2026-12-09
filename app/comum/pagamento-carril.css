@@ -1,0 +1,32 @@
+/* Elolog — carril de pagamento, bloqueios por etapa e calendário de prestações (EloUI, v201). Só variáveis --ds-*; carregado só pela área de cliente.
+   O estado nunca é só cor: cada parte tem texto (Pago, Falta, Por pagar…) e as cumpridas levam ✓. */
+.eu-carril{display:grid;gap:var(--ds-e-2)}
+.eu-carril-barra,.eu-bloqueios-barra{position:relative;height:10px;border-radius:var(--ds-r-pilula);background:var(--ds-afundado);border:1px solid var(--ds-fio-forte)}
+.eu-carril-barra i,.eu-bloqueios-barra span{position:absolute;inset:0 auto 0 0;border-radius:var(--ds-r-pilula);background:var(--ds-verde)}
+.eu-carril-texto{display:flex;flex-wrap:wrap;gap:var(--ds-e-1) var(--ds-e-4);align-items:center;margin:0;font:var(--ds-texto-pequeno);color:var(--ds-tinta-700)}
+.eu-carril-texto b{color:var(--ds-tinta-900)}
+.eu-bloqueios{display:grid;gap:var(--ds-e-3);margin:0 0 var(--ds-e-4)}
+.eu-condicao{margin:0;font:var(--ds-rotulo);color:var(--ds-tinta-500)}
+.eu-bloqueios-barra i{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ds-tinta-900)}
+.eu-bloqueios-barra i.ok{background:var(--ds-verde)}
+.eu-bloqueios ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--ds-e-2)}
+.eu-bloqueios li{display:flex;flex-wrap:wrap;gap:var(--ds-e-1) var(--ds-e-3);align-items:baseline;font:var(--ds-texto)}
+.eu-bloqueios li b{display:block;color:var(--ds-tinta-900);font-weight:var(--ds-peso-forte)}
+.eu-bloqueios li small{display:block;color:var(--ds-tinta-500);font:var(--ds-texto-pequeno)}
+.eu-exige{flex:none;font:600 12px/1.6 var(--ds-letra);padding:0 var(--ds-e-2);border-radius:var(--ds-r-1);border:1.5px solid var(--ds-tinta-900);color:var(--ds-tinta-900)}
+.eu-bloqueios li.ok .eu-exige{border-color:var(--ds-verde);background:var(--ds-verde);color:#fff}
+.eu-calendario{display:grid;gap:var(--ds-e-2);container-type:inline-size}
+.eu-calendario-titulo{margin:0;font:var(--ds-titulo-secao);color:var(--ds-tinta-900)}
+.eu-calendario-titulo small{font:var(--ds-texto-pequeno);color:var(--ds-tinta-500);margin-left:var(--ds-e-2)}
+.eu-calendario ol{list-style:none;margin:0;padding:0;display:flex;gap:var(--ds-e-1)}
+.eu-calendario li{min-width:0;display:grid;gap:2px;font:var(--ds-texto-pequeno);color:var(--ds-tinta-700)}
+.eu-calendario li b{color:var(--ds-tinta-900);font-weight:var(--ds-peso-forte);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eu-seg{height:12px;border-radius:var(--ds-r-1);background:var(--ds-superficie);border:2px dashed var(--ds-fio-forte)}
+.eu-calendario li.paga .eu-seg{background:var(--ds-verde);border:0}
+.eu-calendario li.parcial .eu-seg{background:linear-gradient(90deg,var(--ds-verde) 50%,var(--ds-verde-suave) 50%);border:1px solid var(--ds-verde)}
+.eu-calendario li.vencida .eu-seg{background:repeating-linear-gradient(135deg,var(--ds-erro) 0 5px,var(--ds-erro-fundo) 5px 10px);border:0}
+.eu-calendario li.anulada{opacity:.6}
+@container (max-width:420px){.eu-calendario ol{flex-direction:column;gap:var(--ds-e-2)}
+  .eu-calendario li{flex:none!important;grid-template-columns:28px minmax(0,1fr) auto;column-gap:var(--ds-e-3);align-items:center}
+  .eu-seg{grid-column:1;grid-row:1/3;width:28px}.eu-calendario li b{grid-column:2;grid-row:1}.eu-calendario li small{grid-column:2;grid-row:2}
+  .eu-calendario li .ds-etiqueta{grid-column:3;grid-row:1/3}}

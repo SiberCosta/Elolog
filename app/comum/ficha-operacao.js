@@ -12,7 +12,14 @@ const linha=(t,v)=>v==null||v===""?"":`<div><dt>${esc(t)}</dt><dd>${esc(v)}</dd>
 const pessoa=p=>p&&(p.nome||p.telefone||p.email)?[p.nome,p.telefone,p.email,p.morada].filter(Boolean).map(esc).join("<br>"):"—";
 let f=null,cod="",aba="resumo";
 
-function percurso(){const{ETAPAS,RESP,ACAO}=F(),i=f.etapa_idx,fin=f.financeiro||{};const ch=f.chegou_em||{},hist=f.historico||[];
+/* v201: linha de percurso aprovada (EloUI.percurso) no topo; por baixo fica a lista detalhada de sempre, com datas e responsáveis */
+const ESTACAO={2:"aprovacao",3:"recolha",5:"armazenamento",6:"expedicao",7:"em_transito",8:"destino",9:"disponivel",10:"entregue"};
+/* Cliente: pagamento_resumo. Quem opera: encomenda_ficha.financeiro, que traz os mesmos campos (pct_pago, etapas, calendario…) quando o servidor os tiver; sem eles, como antes. */
+function pagamentoUI(){const x=f.financeiro||{};return window.EloUI?.lerPagamento(f.pagamento_resumo||(x.preco!=null||x.total!=null?{...x,total:x.total??x.preco,falta:x.falta??x.em_divida}:null))}
+function linhaPercurso(){const U=window.EloUI,e=f.encomenda||{};if(!U?.percurso)return"";const estado=e.estado||ESTACAO[f.etapa_idx];if(!estado)return"";
+  return U.percurso({estado,suspensa:!!e.suspensa,motivo:e.suspensa_motivo,pagamento:pagamentoUI(),nome:F().nomeEstado})}
+function percurso(){return linhaPercurso()+percursoDetalhe()}
+function percursoDetalhe(){const{ETAPAS,RESP,ACAO}=F(),i=f.etapa_idx,fin=f.financeiro||{};const ch=f.chegou_em||{},hist=f.historico||[];
   const quem=k=>hist.find(h=>h.para===k)?.responsavel,quando=ks=>ks.map(k=>ch[k]).filter(Boolean).sort()[0];
   const KEYS=[[],[],["aprovacao"],["agendamento","recolha"],[],["armazenamento"],["expedicao"],["em_transito"],["destino"],["disponivel"],["entregue"]];
   return`<ol class="fo-linha">${ETAPAS.map((n,k)=>{let st=k<i?"feito":k===i?"atual":"";if(k===0)st=f.simulacao||i>0?"feito":st;if(k===1)st=f.proposta||i>1?"feito":st;
@@ -42,9 +49,10 @@ function carga(){const e=f.encomenda,a=f.armazem,vol=Array.isArray(e.volumes)?e.
   <h5>Fotografias</h5>${fotos.length?`<div class="fo-fotos">${fotos.map((d,i)=>d.caminho?`<button type="button" class="fo-foto" data-foto="${esc(d.caminho)}">${esc(d.nome)}</button>`:d.src||d.dataUrl?`<img src="${esc(d.src||d.dataUrl)}" alt="Fotografia ${i+1}">`:"").join("")}</div>`:'<p class="fo-vazio">Sem fotografias.</p>'}
   <h5>Documentos</h5>${docs.length?`<ul class="fo-docs">${docs.map(d=>`<li>${d.caminho?`<button type="button" class="ed-link" data-doc="${esc(d.caminho)}" data-nome="${esc(d.nome)}"><i class="ic ic-file" aria-hidden="true"></i> ${esc(d.nome)}</button>`:`📄 ${esc(d.nome)}`} <small>${esc(d.categoria||"")}</small></li>`).join("")}</ul>`:'<p class="fo-vazio">Sem documentos.</p>'}`}
 
-function financeiro(){const x=f.financeiro||{},pg=f.pagamentos||[];return`${x.pendentes?`<p class="fo-alerta">Alerta financeiro: ${x.pendentes} pagamento(s) pendente(s).</p>`:""}
-  <div class="fo-kpis"><div><span>Preço</span><strong>${eur(x.preco)}</strong></div><div><span>Comissão Elolog</span><strong>${x.comissao==null?"—":eur(x.comissao)}</strong><small>${esc(x.comissao_regra||"sem regra ativa")}</small></div>
+function financeiro(){const x=f.financeiro||{},pg=f.pagamentos||[],U=window.EloUI,pu=pagamentoUI();return`${x.pendentes?`<p class="fo-alerta">Alerta financeiro: ${x.pendentes} pagamento(s) pendente(s).</p>`:""}
+  <div class="fo-kpis"><div><span>Preço</span><strong>${eur(x.preco)}</strong></div><div><span>Comissão Elolog</span><strong>${x.comissao==null?"Sem comissão":eur(x.comissao)}</strong><small>${esc(x.comissao_regra||"sem regra ativa")}</small></div>
     <div><span>Pago</span><strong>${eur(x.pago)}</strong></div><div class="${x.em_divida>0?"fo-divida":""}"><span>Em dívida</span><strong>${eur(x.em_divida)}</strong></div></div>
+  ${U?.bloqueiosEtapa?U.bloqueiosEtapa(pu)+U.calendarioPrestacoes(pu):""}
   ${pg.length?`<table class="fo-tab"><thead><tr><th>Pagamento</th><th>Tipo</th><th>Valor</th><th>Estado</th><th>Data</th></tr></thead><tbody>${pg.map(p=>`<tr><td>${esc(p.codigo||"—")}</td><td>${esc(p.tipo)}</td><td>${eur(p.valor)}</td>
     <td><span class="fo-chip ${p.estado==="pago"?"ok":p.estado==="pendente"||p.estado==="parcial"?"amb":""}">${esc(p.estado)}</span></td><td>${esc(dt(p.pago_em||p.em))}</td></tr>`).join("")}</tbody></table>`:'<p class="fo-vazio">Sem pagamentos registados.</p>'}`}
 
