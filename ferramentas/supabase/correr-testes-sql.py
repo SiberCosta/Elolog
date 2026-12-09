@@ -71,7 +71,9 @@ for f in sorted(glob.glob(os.path.join(PASTA, '[0-9]*.sql'))):
     erro_sem_relatorio = erros and bons == 0
     if maus or erro_sem_relatorio:
         total_falhas += 1
-        linhas.append(f'FALHA     {nome}: ' + ' | '.join((maus or erros)[:5])[:400])
+        # Mostra também as linhas do relatório e os erros (ex.: contagem diferente da esperada, ou erro antes do relatório).
+        extra = [l.strip() for l in saida.splitlines() if 'FALHA' in l or 'RELATORIO' in l or 'ERROR' in l]
+        linhas.append(f'FALHA     {nome}: ' + ' | '.join((maus + [e for e in extra if e not in maus])[:12])[:1500])
     else:
         linhas.append(f'OK        {nome}: {bons} verificações' + (f' ({len(pend)} pendente(s) de ambiente: ' + '; '.join(pend) + ')' if pend else ''))
 print('\n'.join(linhas))
