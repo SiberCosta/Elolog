@@ -10,7 +10,8 @@
 --  2. alterar_preco_encomenda: com comissão manual, o montante mantém-se num ajuste de preço; se a base nova ficar abaixo,
 --     fica limitado à base, com linha «limitado pela base» em comissao_ajustes e aviso à plataforma.
 --  3. comissao_lancar: o complemento de uma comissão manual tem origem 'comissao'. comissao_devida_lancada conta também a origem 'comissao'.
---  4. encomenda_ficha.financeiro: + moeda, ajustes, comissao_ajustes, comissao_manual. minhas_comissoes_lancamentos: + origem.
+--  4. encomenda_ficha: + pode_alterar_comissao (mesmas condições do ponto 1; pedido do Frontend);
+--     financeiro: + moeda, ajustes, comissao_ajustes, comissao_manual, comissao_base (só com comissão congelada). minhas_comissoes_lancamentos: + origem.
 
 ALTER TABLE "public"."comissao_lancamentos" DROP CONSTRAINT IF EXISTS "comissao_lancamento_sinal";
 ALTER TABLE "public"."comissao_lancamentos" ADD CONSTRAINT "comissao_lancamento_sinal" CHECK (
@@ -267,7 +268,7 @@ CREATE OR REPLACE FUNCTION "public"."encomenda_ficha"("p_codigo" "text") RETURNS
     SET "search_path" TO 'public'
     AS $$
 declare e encomendas; adm boolean := private.e_admin_plataforma(); papel papel_funcionario := private.meu_papel(); r jsonb;
-  pago numeric; comissao numeric; ve_estado boolean; regra jsonb; ordem text[] := array['aprovacao','agendamento','recolha','armazenamento','expedicao','em_transito','destino','disponivel','entregue'];
+  pago numeric; comissao numeric; ve_estado boolean; regra jsonb; manual boolean; base numeric; pode_com boolean; ordem text[] := array['aprovacao','agendamento','recolha','armazenamento','expedicao','em_transito','destino','disponivel','entregue'];
 begin
   select * into e from encomendas where codigo = upper(trim(p_codigo)) or id::text = trim(p_codigo);
   if not found then raise exception 'Encomenda não encontrada.'; end if;
@@ -280,6 +281,12 @@ begin
   comissao := (e.preco_detalhe ->> 'comissao')::numeric;
   -- O rótulo vem só da regra congelada no preço (preco_detalhe.comissao_regra), nunca da regra ativa hoje.
   regra := case when jsonb_typeof(e.preco_detalhe -> 'comissao_regra') = 'object' then e.preco_detalhe -> 'comissao_regra' end;
+  manual := coalesce((e.preco_detalhe ->> 'comissao_manual')::boolean, false);
+  base := case when regra is not null or manual then coalesce(nullif(e.preco_detalhe ->> 'comissao_base', '')::numeric, private.comissao_base(coalesce(e.preco_detalhe, '{}'::jsonb))) end;
+  -- Mesmas condições de alterar_comissao_encomenda: administrador da ELOLog, encomenda ativa, comissão congelada que exista.
+  pode_com := adm and e.estado <> 'cancelada'
+    and exists (select 1 from administradores_plataforma a where a.user_id = auth.uid() and a.ativo and a.papel = 'admin')
+    and not (regra is null or coalesce(comissao, 0) <= 0 and not manual);
   r := jsonb_build_object(
     'encomenda', to_jsonb(e) - 'pin_validacao_hash',
     'prestador', (select coalesce(nome_comercial, nome) from empresas where id = e.empresa_id),
@@ -295,7 +302,7 @@ begin
                      from documentos d where d.encomenda_id = e.id and d.verificado),
     'pagamentos', (select coalesce(jsonb_agg(jsonb_build_object('codigo', pg.codigo, 'tipo', pg.tipo, 'valor', pg.valor, 'estado', pg.estado, 'metodo', pg.metodo, 'pago_em', pg.pago_em, 'em', pg.created_at) order by pg.created_at), '[]'::jsonb)
                      from pagamentos pg where pg.encomenda_id = e.id),
-    'financeiro', case when ve_estado then private.pagamento_estado(e.id) else '{}'::jsonb end || jsonb_build_object('preco', e.preco_total, 'pago', pago, 'em_divida', greatest(e.preco_total - pago, 0), 'comissao', comissao, 'moeda', e.moeda, 'comissao_manual', coalesce((e.preco_detalhe ->> 'comissao_manual')::boolean, false),
+    'financeiro', case when ve_estado then private.pagamento_estado(e.id) else '{}'::jsonb end || jsonb_build_object('preco', e.preco_total, 'pago', pago, 'em_divida', greatest(e.preco_total - pago, 0), 'comissao', comissao, 'comissao_base', base, 'moeda', e.moeda, 'comissao_manual', manual,
                      'ajustes', coalesce(e.preco_detalhe -> 'ajustes', '[]'::jsonb), 'comissao_ajustes', coalesce(e.preco_detalhe -> 'comissao_ajustes', '[]'::jsonb),
                      'comissao_regra', case when regra is null and coalesce(comissao, 0) = 0 then 'aceite sem regra de comissão'
                        when regra is null then 'regra não registada no preço aceite'
@@ -312,6 +319,7 @@ begin
                      order by array_position(ordem, t.para::text) nulls last), '[]'::jsonb)
                      from encomenda_transicoes t where t.de = e.estado and t.para <> 'cancelada' and not (t.de = 'destino' and t.para = 'entregue')),
     'pode_cancelar', exists (select 1 from encomenda_transicoes t where t.de = e.estado and t.para = 'cancelada' and papel = any (t.papeis)),
+    'pode_alterar_comissao', pode_com,
     'papel', coalesce(papel::text, case when adm then 'administracao' end));
   return r;
 end $$;
