@@ -17,6 +17,7 @@
 --     Voltar a 100 % depois de um reembolso continua a não gerar débito novo (COM-03).
 --  4. Moeda: criar_encomenda_prestador deixa de fixar EUR (moeda do pedido, senão STN para empresas de São Tomé e Príncipe, senão EUR);
 --     os lançamentos usam sempre a moeda da encomenda.
+--     Preço abaixo do já pago (só a plataforma): reembolso pendente pelo excesso não coberto + aviso pagamento_excesso (Conselho 09/12).
 --  5. Mudar preco_total diretamente (UPDATE) deixa de ser possível: sem permissão de coluna e o gatilho exige a função.
 
 -- 1. Livro ------------------------------------------------------------------------------------------------------------------------
@@ -133,7 +134,7 @@ CREATE OR REPLACE FUNCTION "public"."alterar_preco_encomenda"("p_encomenda" "uui
     AS $$
 declare e encomendas; plat boolean := private.plataforma_admin_operador(); staff boolean; papel text; motivo text := trim(coalesce(p_motivo, ''));
         antigo numeric; novo numeric; dif numeric; det jsonb; aj jsonb; base0 numeric; base1 numeric; com0 numeric; com1 numeric; regra jsonb;
-        deb comissao_lancamentos; devida numeric; liquida numeric; v numeric;
+        deb comissao_lancamentos; devida numeric; liquida numeric; v numeric; v_exc numeric; v_rp numeric; v_pag uuid;
 begin
   if length(motivo) < 5 then raise exception 'Indique o motivo da alteração do preço (5 caracteres ou mais).'; end if;
   novo := round(p_preco, 2);
@@ -187,6 +188,27 @@ begin
     end if;
   end if;
 
+  -- Preço abaixo do já pago (só a plataforma o pode fazer): reembolso pendente pelo excesso ainda não coberto e aviso ao financeiro
+  -- e ao administrador da empresa (como servico_confirmar_pedido, 20261209100000; Conselho 09/12).
+  v_exc := coalesce((private.pagamento_estado(e.id) ->> 'excesso_pendente')::numeric, 0);
+  select coalesce(sum(valor), 0) into v_rp from pagamentos where encomenda_id = e.id and tipo = 'reembolso' and estado in ('pendente', 'parcial');
+  if v_exc - v_rp > 0.009 then
+    insert into pagamentos (empresa_id, encomenda_id, cliente_id, tipo, valor, estado, metodo, referencia)
+    values (e.empresa_id, e.id, e.cliente_id, 'reembolso', round(v_exc - v_rp, 2), 'pendente',
+      (select pg.metodo from pagamentos pg where pg.encomenda_id = e.id and pg.estado = 'pago' and pg.tipo <> 'reembolso' order by pg.pago_em desc nulls last limit 1),
+      'Excesso após alteração do preço') returning id into v_pag;
+    insert into notificacoes (user_id, empresa_id, tipo, titulo, corpo, referencia_tabela, referencia_id)
+    select f.id, e.empresa_id, 'pagamento_excesso', 'Preço abaixo do pago · ' || coalesce(e.codigo, ''),
+      'O preço da encomenda ' || coalesce(e.codigo, '') || ' passou para ' || private.valor_pt(novo) || ' ' || coalesce(e.moeda, 'EUR') || '. Ficou '
+        || private.valor_pt(v_exc) || ' ' || coalesce(e.moeda, 'EUR') || ' pago a mais, registado como reembolso pendente.', 'pagamentos', v_pag
+      from funcionarios f where f.empresa_id = e.empresa_id and f.ativo and f.papel in ('financeiro', 'admin_empresa');
+    if not found then
+      insert into notificacoes (empresa_id, tipo, titulo, corpo, referencia_tabela, referencia_id)
+      values (e.empresa_id, 'pagamento_excesso', 'Preço abaixo do pago · ' || coalesce(e.codigo, ''),
+        'Ficou ' || private.valor_pt(v_exc) || ' ' || coalesce(e.moeda, 'EUR') || ' pago a mais, registado como reembolso pendente.', 'pagamentos', v_pag);
+    end if;
+  end if;
+
   insert into auditoria (empresa_id, user_id, papel, acao, entidade, entidade_id, antes, depois, motivo)
   values (e.empresa_id, auth.uid(), papel, 'alterar_preco', 'encomendas', e.id::text,
           jsonb_build_object('preco', antigo, 'comissao', com0, 'comissao_base', coalesce(nullif(e.preco_detalhe ->> 'comissao_base', '')::numeric, base0)),
@@ -202,7 +224,7 @@ begin
             private.valor_pt(antigo) || ' → ' || private.valor_pt(novo) || ' ' || coalesce(e.moeda, 'EUR') || '. Motivo: ' || left(motivo, 300), 'encomendas', e.id);
   end if;
   return jsonb_build_object('encomenda', e.id, 'preco_antes', antigo, 'preco', novo, 'comissao', com1, 'comissao_base', base1,
-                            'liquido_prestador', det -> 'liquido_prestador', 'moeda', e.moeda);
+                            'liquido_prestador', det -> 'liquido_prestador', 'moeda', e.moeda, 'reembolso_pendente', v_pag);
 end $$;
 ALTER FUNCTION "public"."alterar_preco_encomenda"("uuid", numeric, "text") OWNER TO "postgres";
 REVOKE ALL ON FUNCTION "public"."alterar_preco_encomenda"("uuid", numeric, "text") FROM PUBLIC;

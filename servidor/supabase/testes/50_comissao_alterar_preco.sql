@@ -1,6 +1,7 @@
 -- Teste 50: alteração do preço e comissão (20261209600000_comissao_alterar_preco; CT-COM-2; Siber 09/12 15:05 «Prestador sobe, só plataforma desce»).
 -- CP-01..03 permissões e motivo; CP-04 descer antes de pagamentos; CP-05 regra ativada entretanto não conta; CP-06 depois do 1.º pagamento;
--- CP-07 correções no livro depois do débito; CP-08 reembolso e regresso a 100 % (COM-03); CP-09 moeda STN.
+-- CP-07 correções no livro depois do débito; CP-08 reembolso e regresso a 100 % (COM-03); CP-09 moeda STN;
+-- CP-10 a plataforma baixa abaixo do pago → reembolso pendente pelo excesso e aviso (Conselho 09/12).
 -- Usa os dados sintéticos (empresa aprovada com equipa e plataforma). Transação desfeita no fim.
 begin;
 create temp table t50 (n serial, passo text, ok boolean, info text) on commit drop;
@@ -122,6 +123,23 @@ begin
     and exists (select 1 from comissao_lancamentos where encomenda_id = e.id and origem = 'reembolso' and valor = -44), pg_temp.liquida(e.id)::text);
   perform pg_temp.pagar(e.id, 550);
   perform pg_temp.ok('CP-08b volta a 100 %: sem débito novo (COM-03)', pg_temp.liquida(e.id) = 44, pg_temp.liquida(e.id)::text);
+
+  -- CP-10: 120 pago, a plataforma baixa para 100 → reembolso pendente de 20 e aviso ao financeiro/admin
+  perform pg_temp.quem(op);
+  e := pg_temp.criar('T50-LOCAL-0010', 120);
+  perform pg_temp.pagar(e.id, 120);
+  perform pg_temp.quem(pa);
+  j := alterar_preco_encomenda(e.id, 100, 'Serviço prestado só em parte');
+  perform pg_temp.ok('CP-10a reembolso pendente de 20 pelo excesso',
+    (select count(*) from pagamentos where encomenda_id = e.id and tipo = 'reembolso' and estado = 'pendente' and valor = 20) = 1 and j ->> 'reembolso_pendente' is not null,
+    (select string_agg(tipo || ' ' || estado || ' ' || valor, '; ') from pagamentos where encomenda_id = e.id));
+  perform pg_temp.ok('CP-10b aviso pagamento_excesso ao financeiro e ao administrador',
+    (select count(distinct user_id) from notificacoes where tipo = 'pagamento_excesso' and referencia_id = (j ->> 'reembolso_pendente')::uuid
+      and user_id in (adm, fin)) = 2);
+  perform alterar_preco_encomenda(e.id, 90, 'Segunda correção do preço');
+  perform pg_temp.ok('CP-10c nova descida: só o excesso ainda não coberto (mais 10)',
+    (select sum(valor) from pagamentos where encomenda_id = e.id and tipo = 'reembolso' and estado = 'pendente') = 30
+    and (select count(*) from pagamentos where encomenda_id = e.id and tipo = 'reembolso') = 2);
 
   -- CP-09: moeda STN
   perform pg_temp.quem(null);
