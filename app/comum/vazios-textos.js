@@ -80,6 +80,7 @@ window.ELOLOG_VAZIOS={
 "Ainda não existem prestadores ativos. Autorize um prestador na área de Administração.":["Ainda não há prestadores ativos","Autorize uma empresa em «Pedidos de inscrição» para ela começar a receber pedidos.","Ver pedidos de inscrição","showAdminPage('adminProviderRequests')"],
 "Nenhuma empresa prestadora corresponde à pesquisa.":["Nenhuma empresa com essa pesquisa","Experimente o NIF ou parte do nome."],
 "Não há prestadores ativos disponíveis.":["Ainda não há prestadores ativos","Quando autorizar uma empresa, aparece aqui."],
+"Ainda não há pedidos de apoio nem reclamações.":["Ninguém precisa de ajuda agora","Quando um cliente ou prestador pedir apoio ou fizer uma reclamação, o pedido aparece aqui com a conversa toda."],
 "Ainda não existem pedidos de apoio.":["Ninguém precisa de ajuda agora","Quando alguém pedir apoio, o pedido aparece aqui com a conversa toda."],
 "Não existem reclamações nesta categoria.":["Nenhuma reclamação aqui","Escolha outra categoria para ver as restantes."],
 "Sem ocorrências.":["Sem ocorrências","Se algo correr mal, registe-o para que todos saibam."],
