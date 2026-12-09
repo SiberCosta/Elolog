@@ -14,7 +14,8 @@ let f=null,cod="",aba="resumo";
 
 /* v201: linha de percurso aprovada (EloUI.percurso) no topo; por baixo fica a lista detalhada de sempre, com datas e responsáveis */
 const ESTACAO={2:"aprovacao",3:"recolha",5:"armazenamento",6:"expedicao",7:"em_transito",8:"destino",9:"disponivel",10:"entregue"};
-function pagamentoUI(){const x=f.financeiro||{};return window.EloUI?.lerPagamento(f.pagamento_resumo||(x.preco!=null?{total:x.preco,pago:x.pago,falta:x.em_divida}:null))}
+/* Cliente: pagamento_resumo. Quem opera: encomenda_ficha.financeiro, que traz os mesmos campos (pct_pago, etapas, calendario…) quando o servidor os tiver; sem eles, como antes. */
+function pagamentoUI(){const x=f.financeiro||{};return window.EloUI?.lerPagamento(f.pagamento_resumo||(x.preco!=null||x.total!=null?{...x,total:x.total??x.preco,falta:x.falta??x.em_divida}:null))}
 function linhaPercurso(){const U=window.EloUI,e=f.encomenda||{};if(!U?.percurso)return"";const estado=e.estado||ESTACAO[f.etapa_idx];if(!estado)return"";
   return U.percurso({estado,suspensa:!!e.suspensa,motivo:e.suspensa_motivo,pagamento:pagamentoUI(),nome:F().nomeEstado})}
 function percurso(){return linhaPercurso()+percursoDetalhe()}

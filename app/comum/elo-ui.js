@@ -21,5 +21,7 @@ UI.etiqueta=e=>`<span class="ds-etiqueta ${UI.variante(e)}">${UI.esc(UI.nomeEsta
 UI.lerPagamento=r=>{r=r||{};const total=UI.num(r.total),pago=UI.num(r.pago)??0,falta=UI.num(r.falta)??(total===null?null:Math.max(0,total-pago));
   let pct=UI.num(r.pct_pago);if(pct===null&&total>0)pct=Math.round(Math.min(100,pago/total*100));
   return{total,pago,falta,pct:pct??0,moeda:r.moeda||"EUR",etapas:Array.isArray(r.etapas)?r.etapas:[],calendario:Array.isArray(r.calendario)?r.calendario:[],
-    excesso:UI.num(r.excesso_pendente)??0,versao:r.condicao?.versao??null}};
+    excesso:UI.num(r.excesso_pendente)??0,versao:r.condicao?.versao??null,origem:r.condicao?.origem||null}};
+/* Nome da condição aplicada: versão própria do prestador, ou «regras gerais» enquanto não houver condições por prestador. */
+UI.nomeCondicao=p=>!p?"":p.versao!=null?`Condição v${p.versao}`:p.origem==="regras_gerais"?"Regras gerais":"";
 })();

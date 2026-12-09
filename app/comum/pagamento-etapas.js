@@ -14,7 +14,7 @@ UI.bloqueiosEtapa=function(p){if(!p||!p.etapas.length)return"";const e=UI.esc,pc
     const detalhe=g.cumprida?"Cumprido":primeiro?"Falta o primeiro pagamento":falta!==null?`Faltam ${UI.dinheiro(falta,p.moeda)} para avançar`:"Por cumprir";
     return`<li class="${g.cumprida?"ok":""}"><span class="eu-exige">${g.cumprida?"✓ ":""}${e(rotulo)}</span><span><b>Antes de ${e(UI.nomeEstado(g.etapa))}</b><small>${e(detalhe)}</small></span></li>`}).join("");
   return`<div class="eu-bloqueios" role="group" aria-label="O que tem de estar pago para avançar: ${pct}% pago">
-    <div class="eu-bloqueios-barra" aria-hidden="true"><span style="width:${pct}%"></span>${marcas}</div><ul>${itens}</ul></div>`};
+    ${UI.nomeCondicao(p)?`<p class="eu-condicao">${e(UI.nomeCondicao(p))}</p>`:""}<div class="eu-bloqueios-barra" aria-hidden="true"><span style="width:${pct}%"></span>${marcas}</div><ul>${itens}</ul></div>`};
 UI.calendarioPrestacoes=function(p){if(!p||!p.calendario.length)return"";const e=UI.esc,soma=p.calendario.reduce((a,x)=>a+(UI.num(x.valor)||0),0)||1;
   const seg=p.calendario.map(x=>{const[t,v]=ESTADO[x.estado]||[x.estado||"—","neutro"],nome=UI.num(x.numero)===0?"Entrada":`${x.numero}.ª prestação`;
     return`<li class="${e(x.estado||"")}" style="flex:${(UI.num(x.valor)||0)/soma}"><span class="eu-seg" aria-hidden="true"></span><b>${e(nome)}</b>

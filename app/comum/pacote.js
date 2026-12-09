@@ -6666,7 +6666,9 @@ UI.etiqueta=e=>`<span class="ds-etiqueta ${UI.variante(e)}">${UI.esc(UI.nomeEsta
 UI.lerPagamento=r=>{r=r||{};const total=UI.num(r.total),pago=UI.num(r.pago)??0,falta=UI.num(r.falta)??(total===null?null:Math.max(0,total-pago));
   let pct=UI.num(r.pct_pago);if(pct===null&&total>0)pct=Math.round(Math.min(100,pago/total*100));
   return{total,pago,falta,pct:pct??0,moeda:r.moeda||"EUR",etapas:Array.isArray(r.etapas)?r.etapas:[],calendario:Array.isArray(r.calendario)?r.calendario:[],
-    excesso:UI.num(r.excesso_pendente)??0,versao:r.condicao?.versao??null}};
+    excesso:UI.num(r.excesso_pendente)??0,versao:r.condicao?.versao??null,origem:r.condicao?.origem||null}};
+/* Nome da condição aplicada: versão própria do prestador, ou «regras gerais» enquanto não houver condições por prestador. */
+UI.nomeCondicao=p=>!p?"":p.versao!=null?`Condição v${p.versao}`:p.origem==="regras_gerais"?"Regras gerais":"";
 })();
 
 ;
@@ -6712,7 +6714,7 @@ UI.bloqueiosEtapa=function(p){if(!p||!p.etapas.length)return"";const e=UI.esc,pc
     const detalhe=g.cumprida?"Cumprido":primeiro?"Falta o primeiro pagamento":falta!==null?`Faltam ${UI.dinheiro(falta,p.moeda)} para avançar`:"Por cumprir";
     return`<li class="${g.cumprida?"ok":""}"><span class="eu-exige">${g.cumprida?"✓ ":""}${e(rotulo)}</span><span><b>Antes de ${e(UI.nomeEstado(g.etapa))}</b><small>${e(detalhe)}</small></span></li>`}).join("");
   return`<div class="eu-bloqueios" role="group" aria-label="O que tem de estar pago para avançar: ${pct}% pago">
-    <div class="eu-bloqueios-barra" aria-hidden="true"><span style="width:${pct}%"></span>${marcas}</div><ul>${itens}</ul></div>`};
+    ${UI.nomeCondicao(p)?`<p class="eu-condicao">${e(UI.nomeCondicao(p))}</p>`:""}<div class="eu-bloqueios-barra" aria-hidden="true"><span style="width:${pct}%"></span>${marcas}</div><ul>${itens}</ul></div>`};
 UI.calendarioPrestacoes=function(p){if(!p||!p.calendario.length)return"";const e=UI.esc,soma=p.calendario.reduce((a,x)=>a+(UI.num(x.valor)||0),0)||1;
   const seg=p.calendario.map(x=>{const[t,v]=ESTADO[x.estado]||[x.estado||"—","neutro"],nome=UI.num(x.numero)===0?"Entrada":`${x.numero}.ª prestação`;
     return`<li class="${e(x.estado||"")}" style="flex:${(UI.num(x.valor)||0)/soma}"><span class="eu-seg" aria-hidden="true"></span><b>${e(nome)}</b>
@@ -6794,7 +6796,8 @@ let f=null,cod="",aba="resumo";
 
 /* v201: linha de percurso aprovada (EloUI.percurso) no topo; por baixo fica a lista detalhada de sempre, com datas e responsáveis */
 const ESTACAO={2:"aprovacao",3:"recolha",5:"armazenamento",6:"expedicao",7:"em_transito",8:"destino",9:"disponivel",10:"entregue"};
-function pagamentoUI(){const x=f.financeiro||{};return window.EloUI?.lerPagamento(f.pagamento_resumo||(x.preco!=null?{total:x.preco,pago:x.pago,falta:x.em_divida}:null))}
+/* Cliente: pagamento_resumo. Quem opera: encomenda_ficha.financeiro, que traz os mesmos campos (pct_pago, etapas, calendario…) quando o servidor os tiver; sem eles, como antes. */
+function pagamentoUI(){const x=f.financeiro||{};return window.EloUI?.lerPagamento(f.pagamento_resumo||(x.preco!=null||x.total!=null?{...x,total:x.total??x.preco,falta:x.falta??x.em_divida}:null))}
 function linhaPercurso(){const U=window.EloUI,e=f.encomenda||{};if(!U?.percurso)return"";const estado=e.estado||ESTACAO[f.etapa_idx];if(!estado)return"";
   return U.percurso({estado,suspensa:!!e.suspensa,motivo:e.suspensa_motivo,pagamento:pagamentoUI(),nome:F().nomeEstado})}
 function percurso(){return linhaPercurso()+percursoDetalhe()}
