@@ -123,6 +123,16 @@ begin
   perform pg_temp.ok('INT-32c associar a fatura uma vez; desassociar recusado', msg = 'recusado'
     and (select count(*) from comissao_lancamentos where encomenda_id = e1 and fatura_id = f1) = 3, msg);
 
+  -- COM-10: um erro na comissão (comissão congelada inválida) não impede o pagamento; fica na auditoria e a plataforma é avisada
+  set local session_replication_role = replica;
+  update encomendas set preco_detalhe = det || '{"comissao": "abc"}' where id = e5;
+  set local session_replication_role = origin;
+  insert into pagamentos (empresa_id, encomenda_id, cliente_id, tipo, valor, estado, metodo, pago_em) values (emp, e5, cli, 'total', 120, 'pago', 'transferencia', now()) returning id into f1;
+  perform pg_temp.ok('COM-10 comissão inválida: pagamento registado, sem lançamento, auditoria e aviso à plataforma',
+    exists (select 1 from pagamentos where id = f1 and estado = 'pago') and not exists (select 1 from comissao_lancamentos where encomenda_id = e5)
+    and exists (select 1 from auditoria where acao = 'comissao_falhou' and entidade_id = f1::text)
+    and exists (select 1 from notificacoes where para_plataforma and tipo = 'comissao_falhou' and referencia_id = f1));
+  select id into f1 from faturas_plataforma where empresa_id = emp and origem = 'comissao' and periodo = mes;
   -- INT-35: EUR e STN nunca se somam; fronteira do mês em Europe/Lisbon
   insert into comissao_lancamentos (empresa_id, encomenda_id, tipo, regra_id, base, percentagem, valor, moeda, mes_referencia)
     values (emp, e6, 'debito', r, 1000, 8, 80, 'STN', mes),

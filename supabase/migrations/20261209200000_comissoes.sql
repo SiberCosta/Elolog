@@ -10,6 +10,8 @@
 --  3. faturas_plataforma: origem (subscricao|comissao) e periodo (1.º dia do mês) + índice único da fatura mensal de comissão.
 --     tipo continua a ser o tipo fiscal (fatura|recibo|nota_credito). A emissão fiscal continua pela ADR-013 (fora deste ficheiro).
 --  4. Leituras: minhas_comissoes_lancamentos(p_mes, p_empresa_id) e comissoes_resumo_mensal(p_mes).
+--  Histórico oficial das regras de comissão = regras_comissao_eventos (ação, motivo, valores antes/depois, autor). O registo genérico
+--     regras_comissao_registo (private.tarifa_registo, ecrã de histórico dos tarifários) mantém-se só como vista geral de alterações.
 
 -- 1. Histórico das regras ------------------------------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS "public"."regras_comissao_eventos" (
@@ -184,7 +186,18 @@ CREATE OR REPLACE FUNCTION "private"."comissao_pagamento"() RETURNS "trigger"
     AS $$
 begin
   if new.estado = 'pago' and (tg_op = 'INSERT' or old.estado is distinct from 'pago') then
-    perform private.comissao_lancar(new.encomenda_id, new.id);
+    -- Um erro na comissão nunca impede o registo do pagamento (o dinheiro já entrou): fica na auditoria e avisa a plataforma.
+    begin
+      perform private.comissao_lancar(new.encomenda_id, new.id);
+    exception when others then
+      insert into auditoria (empresa_id, acao, entidade, entidade_id, depois, motivo)
+      values (new.empresa_id, 'comissao_falhou', 'pagamentos', new.id::text,
+              jsonb_build_object('encomenda_id', new.encomenda_id, 'sqlstate', sqlstate, 'erro', sqlerrm), left(sqlerrm, 500));
+      insert into notificacoes (para_plataforma, tipo, titulo, corpo, referencia_tabela, referencia_id)
+      values (true, 'comissao_falhou', 'Comissão não lançada',
+              'O pagamento ' || coalesce(new.codigo, new.id::text) || ' ficou registado, mas a comissão da encomenda não foi lançada: ' || left(sqlerrm, 300),
+              'pagamentos', new.id);
+    end;
   end if;
   return new;
 end $$;
