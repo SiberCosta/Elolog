@@ -61,7 +61,7 @@ insert into r select 13, (pg_temp.preco(:A, null, 0) ->> 'preco_final')::numeric
 -- prestador B: vê as gerais em vigor e a referência; não vê os veículos de A
 select pg_temp.como('66666666-6666-6666-6666-666666666666');
 insert into tarifas_gerais (nome, uso, metodo, valor, estado) values ('Referência peso', 'referencia', 'peso', 2.2, 'ativa'), ('Comercial reservada', 'comercial', 'peso', 1.9, 'ativa');
-insert into regras_comissao (nome, empresa_id, tipo_valor, valor, ativa, escopo, evento) values ('Só para A', :A, 'percentagem', 5, true, 'encomenda', 'aprovacao'), ('Geral', null, 'percentagem', 8, true, 'encomenda', 'aprovacao');
+insert into regras_comissao (nome, empresa_id, tipo_valor, valor, ativa, escopo, evento, motivo_alteracao) values ('Só para A', :A, 'percentagem', 5, true, 'encomenda', 'aprovacao', 'Teste 29 (desfeito)'), ('Geral', null, 'percentagem', 8, true, 'encomenda', 'aprovacao', 'Teste 29 (desfeito)');
 select pg_temp.como('33333333-3333-3333-3333-333333333333');
 insert into r select 14, count(*) filter (where nome = 'Referência peso') = 1 and count(*) filter (where nome = 'Comercial reservada') = 0, 'B vê a referência, não a comercial a que não está associado' from tarifas_gerais;
 insert into r select 15, count(*) filter (where empresa_id is not null) = 0 and count(*) filter (where empresa_id is null) = 1, 'B vê o veículo geral, não o de A' from tarifas_veiculos;

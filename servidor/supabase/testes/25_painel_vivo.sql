@@ -16,7 +16,7 @@ insert into encomendas (codigo, id, empresa_id, origem, destino, estado, navio, 
 insert into pagamentos (encomenda_id, empresa_id, tipo, valor, estado, pago_em) values
   ('e0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001','total',500,'pago', now()),
   ('e0000000-0000-0000-0000-000000000002','a0000000-0000-0000-0000-000000000001','total',300,'pendente', null);
-insert into regras_comissao (escopo, evento, tipo_valor, valor, ativa) values ('encomenda','pagamento','percentagem',8,true);
+insert into regras_comissao (escopo, evento, tipo_valor, valor, ativa, motivo_alteracao) values ('encomenda','pagamento','percentagem',8,true,'Teste 25 (desfeito)');
 insert into faturas_plataforma (empresa_id, tipo, estado, valor, emitida_em) values ('a0000000-0000-0000-0000-000000000001','recibo','paga',49, now());
 insert into entregas (encomenda_id, identificacao, pin_validado, entregue_em) values ('e0000000-0000-0000-0000-000000000005','João, CC', true, now() - interval '4 days');
 insert into armazens (id, empresa_id, nome, ativo) values ('b0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001','Alverca',true);

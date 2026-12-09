@@ -50,7 +50,7 @@ begin
   insert into sessoes_empresa (user_id, empresa_id, valida_ate) values (op, en.empresa_id, now() + interval '1 hour');
   perform set_config('request.jwt.claims', json_build_object('sub', op, 'role', 'authenticated')::text, true);
   -- regra de comissão ativa hoje, mas a encomenda foi aceite sem comissão congelada: a ficha não a pode mostrar
-  insert into regras_comissao (nome, escopo, evento, tipo_valor, valor, ativa) values ('Regra de teste 44', 'global', 'aprovacao', 'percentagem', 8, true);
+  insert into regras_comissao (nome, escopo, evento, tipo_valor, valor, ativa, motivo_alteracao) values ('Regra de teste 44', 'global', 'aprovacao', 'percentagem', 8, true, 'Teste 44 (desfeito)');
   f := encomenda_ficha(en.codigo) -> 'financeiro';
   o := o || E'\n5 ficha: ' || f::text;
   if (f->>'pago')::numeric = 60 and (f->>'falta')::numeric = 60 and (f->>'em_divida')::numeric = 60 and f ? 'preco' and f ? 'comissao'
