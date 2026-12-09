@@ -45,8 +45,8 @@ function abrir(tipo,id,cache,depois){const r=id?((tipo==="geral"?cache.gerais:ti
     gravar=()=>{const val=num("tfValor");if(v("tfTipo")==="percentagem"&&val>100)throw new Error("Uma percentagem não pode passar de 100 %.");
       /* v205: o servidor exige motivo (≥ 5 caracteres) ao criar, alterar ou desativar uma comissão; fica no histórico */
       /* v205: uma regra nova vem desativada; ligar a cobrança pede confirmação (segundo clique em Guardar) */
-      const liga=document.getElementById("tfAtiva").checked&&r.ativa!==true;if(!liga)confirmouAtivar=false;
-      if(liga&&!confirmouAtivar){confirmouAtivar=true;throw new Error(`Confirme a ativação: a partir de agora, as encomendas aceites pagam ${v("tfTipo")==="percentagem"?`${val??"—"} %`:`${val??"—"} € por encomenda`} de comissão. Carregue outra vez em Guardar para ativar.`)}
+      const liga=document.getElementById("tfAtiva").checked&&r.ativa!==true,chave=v("tfTipo")+"|"+val;if(!liga)confirmouAtivar=false;
+      if(liga&&confirmouAtivar!==chave){confirmouAtivar=chave;throw new Error(`Confirme a ativação: a partir de agora, as encomendas aceites pagam ${v("tfTipo")==="percentagem"?`${val??"—"} %`:`${val??"—"} € por encomenda`} de comissão. Carregue outra vez em Guardar para ativar.`)}
       if(String(v("tfMotivoAlt")||"").trim().length<5){document.getElementById("tfMotivoAlt")?.setAttribute("aria-invalid","true");throw new Error("Indique o motivo (pelo menos 5 caracteres): fica no histórico da comissão.")}
       return T().API.guardarComissao({nome:v("tfNome")||null,empresa_id:v("tfEmpresa")||null,metodo:v("tfMetodo")||null,tipo_valor:v("tfTipo"),valor:val,apresentacao:v("tfApres"),rota_origem:v("tfOrigem")||null,rota_destino:v("tfDestino")||null,
         inicio:v("tfIni")||null,fim:v("tfFim")||null,prioridade:Number(v("tfPrioridade"))||0,promocional:document.getElementById("tfPromo").checked,ativa:document.getElementById("tfAtiva").checked,motivo_alteracao:String(v("tfMotivoAlt")).trim()},id)}}
