@@ -4353,9 +4353,11 @@ if(registration.waiting)registration.waiting.postMessage({type:"SKIP_WAITING"})}
 /* v70 — atualização automática da aplicação: quando há uma versão nova publicada, a página recarrega sozinha
    (só quando não está a escrever nem com uma janela aberta, para não perder nada). Verifica a cada 5 min e ao voltar à página. */
 (function(){const atual=Number((document.querySelector('script[src*="?v="]')?.getAttribute("src")||"").match(/\?v=(\d+)/)?.[1]||0);if(!atual||!location.protocol.startsWith("http"))return;let nova=0;
+  /* v265: o «?v=» fica igual entre publicações; o pacote «?h=» muda sempre, por isso também conta como versão nova */
+  const hash=t=>(t.match(/pacote\.js\?h=([a-f0-9]+)/)||[])[1]||"",hAtual=hash(document.documentElement.innerHTML);
   const ocupado=()=>!!document.querySelector("#pmJanela,.platform-modal.open,.modal.active")||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||"");
   const aplicar=()=>{if(!nova)return;if(ocupado())return;typeof showPlatformNotice==="function"&&showPlatformNotice("Nova versão da Elolog. A atualizar…","info");setTimeout(()=>location.reload(),1500)};
-  async function verificar(){if(nova)return aplicar();try{const t=await (await fetch(location.pathname+"?verificar="+Date.now(),{cache:"no-store"})).text();const v=Number(t.match(/\?v=(\d+)/)?.[1]||0);if(v>atual){nova=v;aplicar()}}catch(e){}}
+  async function verificar(){if(nova)return aplicar();try{const t=await (await fetch(location.pathname+"?verificar="+Date.now(),{cache:"no-store"})).text();const v=Number(t.match(/\?v=(\d+)/)?.[1]||0),h=hash(t);if(v>atual||(hAtual&&h&&h!==hAtual)){nova=v||1;aplicar()}}catch(e){}}
   setInterval(()=>{if(document.visibilityState==="visible")verificar()},3e5);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")verificar()});setInterval(aplicar,2e4)})();
 
 ;
@@ -9273,7 +9275,9 @@ document.addEventListener("click",async e=>{const box=document.getElementById("a
 document.addEventListener("change",e=>{const s=e.target.closest?.("#adminTariffsContent [data-filtro]");if(!s)return;filtro[s.dataset.filtro]=s.value;desenhar()});
 let espera;document.addEventListener("input",e=>{if(e.target.id!=="tfBusca"||!e.target.closest("#adminTariffsContent"))return;busca=e.target.value;clearTimeout(espera);
   espera=setTimeout(()=>{const r=document.getElementById("tfBuscaRes");if(r)r.innerHTML=V().busca(busca,cache)},200)});
-document.addEventListener("DOMContentLoaded",()=>{garantirPagina();const ir=window.showAdminPage;if(typeof ir==="function")window.showAdminPage=function(page){const r=ir.apply(this,arguments);
+document.addEventListener("DOMContentLoaded",()=>{garantirPagina();const ir=window.showAdminPage;if(typeof ir==="function")window.showAdminPage=function(page,el){
+  /* v265: o antigo ecrã Subscrições › Comissões lia regras guardadas só no navegador (ex.: «3,5 %») que o motor não usa; abre agora as regras reais */
+  if(page==="adminCommissions"){aba="comissoes";page="adminTariffs"}const r=ir.call(this,page,el);
   if(page==="adminTariffs"){const t=document.getElementById("pageTitle");if(t)t.textContent="Regras de cobrança";carregar()}return r}});
 window.elologTarifariosAdmin={carregar,desenhar,abrirAba:k=>{aba=k;desenhar()}};
 })();
