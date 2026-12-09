@@ -26,7 +26,9 @@ function corrente(P){const pl=P?.pipeline||{},tot=ETAPAS.reduce((t,[k])=>t+(pl[k
 function atencao(P,ed){if(!P)return"";const lis=alertasVisiveis(P).map(l=>l.replace(/\s*\([^()]*€\)/g,""));
   if(ed>0)lis.unshift(`<li class="alta" tabindex="0" role="link" data-pv-ir="adminDirectOrders"><span class="ct-ic amb"><i class="ic ic-file" aria-hidden="true"></i></span><div><strong>${ed===1?"Uma encomenda direta espera a sua decisão":num(ed)+" encomendas diretas esperam a sua decisão"}</strong>
     <small>Valide ou recuse para o cliente saber o que acontece a seguir.</small></div><span class="ct-ir2">Decidir sobre as encomendas</span></li>`);
-    const corpo=lis.length?`<ul class="ct-alertas">${lis.join("")}</ul>`:'<p class="pa-vazio">Tudo em ordem. Não há nada à espera de si.</p>';
+    /* v266: sem decisões pendentes, mas com encomendas paradas, não se diz «Tudo em ordem» (o menu mostra as paradas) */
+    const par=Number(P.encomendas?.paradas_mais_7d||0);
+    const corpo=lis.length?`<ul class="ct-alertas">${lis.join("")}</ul>`:par?`<p class="pa-vazio">Nenhuma decisão espera por si. ${par===1?"Uma encomenda está parada":num(par)+" encomendas estão paradas"} há mais de uma semana: veja-as em «Encomendas a acompanhar», mais abaixo.</p>`:'<p class="pa-vazio">Tudo em ordem. Não há nada à espera de si.</p>';
   return`<section class="pv-faixa pv-atencao" aria-labelledby="pvAt"><div class="pv-faixa-cab"><div><h3 id="pvAt">Atenção necessária</h3><p>O que está à espera de si, do mais urgente para o menos urgente.</p></div></div>${corpo}</section>`}
 
 /* Negócio no período (7, 30 ou 90 dias) — painel escuro com os números do período, evolução semanal e horas dos pedidos */
