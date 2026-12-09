@@ -2,7 +2,8 @@
    Em «Encomendas» → «Ver estado do pedido», o Fluxo Vivo mantém a frase, a saúde e o botão de ação; as quatro fases dão lugar
    à linha de percurso EloUI (nove estações do estado real da encomenda) com o carril de pagamento, os bloqueios por etapa e o
    calendário, lidos de pagamento_resumo (só serve contas de cliente: procura a encomenda por cliente_id = auth.uid()).
-   Só para encomendas vindas do servidor com estado conhecido; simulações, canceladas e o modo de demonstração ficam como estavam. */
+   Só para encomendas vindas do servidor com estado conhecido; canceladas e o modo de demonstração ficam como estavam.
+   v203: pedidos de preço em aberto (simulação enviada/respondida) mostram os três passos antes da encomenda. */
 (function(){"use strict";
 const UI=()=>window.EloUI,F=()=>window.elologFluxo;
 const cache={},pedidos={},VALIDADE=60e3;
@@ -20,10 +21,22 @@ async function carregar(codigo){if(pedidos[codigo]||!ativo())return;const c=cach
     if(o&&usa(o))document.querySelectorAll(`[data-cp="${CSS.escape(codigo)}"]`).forEach(el=>{el.innerHTML=bloco(o)})}
   catch(_){cache[codigo]={em:Date.now(),dados:null}}finally{delete pedidos[codigo]}}
 
-function render(o){const f=F(),base=f?f.render(o,"cliente"):"";if(!usa(o))return base;
+/* v203: pedido de preço (simulação enviada ou respondida) = três passos antes de haver encomenda, no mesmo desenho do percurso.
+   A frase do Fluxo Vivo é corrigida: «enviada» ainda não tem propostas. */
+const PEDIDO={sim_enviada:0,sim_respondida:1},PASSOS=["Pedido enviado","Propostas","Encomenda criada"];
+const FRASE=["O seu pedido foi enviado. As transportadoras desta rota estão a preparar propostas.","Já há propostas. Compare-as e escolha a que lhe serve."];
+function pedido(i){const e=UI().esc,li=PASSOS.map((k,n)=>`<li class="${n<i?"feito":n===i?"atual":""}"${n===i?' aria-current="step"':""}><span class="eu-ponto" aria-hidden="true">${n<i?"✓":n+1}</span><span class="eu-nome">${e(k)}</span></li>`).join("");
+  return`<div class="eu-percurso eu-pedido"><p class="eu-resumo">${e(`Pedido de preço, passo ${i+1} de ${PASSOS.length}, ${PASSOS[i]}`)}</p><ol class="eu-estacoes" aria-label="Passos do pedido de preço">${li}</ol></div>`}
+const FASES=/<ol class="fv-fases">[\s\S]*?<\/ol>/;
+function trocar(base,html){return FASES.test(base)?base.replace(FASES,()=>html):base+html}
+
+function render(o){const f=F(),base=f?f.render(o,"cliente"):"";
+  if(o&&o.servidor&&UI()?.esc&&o.estadoServidor in PEDIDO){const i=PEDIDO[o.estadoServidor];
+    return trocar(base.replace(/<p class="fv-frase">[\s\S]*?<\/p>/,()=>`<p class="fv-frase">${UI().esc(FRASE[i])}</p>`),`<div class="cp-percurso">${pedido(i)}</div>`)}
+  if(!usa(o))return base;
   const html=`<div class="cp-percurso" data-cp="${UI().esc(cod(o))}">${bloco(o)}</div>`;
   if(ativo())setTimeout(()=>carregar(cod(o)),0);
-  return /<ol class="fv-fases">[\s\S]*?<\/ol>/.test(base)?base.replace(/<ol class="fv-fases">[\s\S]*?<\/ol>/,()=>html):base+html}
+  return trocar(base,html)}
 
 window.elologPercursoCliente={render,carregar,_cache:cache};
 document.addEventListener("DOMContentLoaded",()=>{
