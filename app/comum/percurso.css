@@ -27,3 +27,5 @@
 @media (prefers-reduced-motion:no-preference){.eu-estacoes li.atual .eu-ponto{transition:box-shadow var(--ds-normal) var(--ds-curva)}}
 /* v202: dentro do Fluxo Vivo do cliente, o percurso ocupa o lugar das quatro fases */
 .fv .cp-percurso{margin:14px 0 10px}
+/* v203: pedido de preço do cliente, três passos antes da encomenda */
+@container (min-width:561px){.eu-pedido .eu-estacoes{grid-template-columns:repeat(3,minmax(0,1fr));max-width:480px}.eu-pedido .eu-estacoes::before{left:16.7%;right:16.7%}}
