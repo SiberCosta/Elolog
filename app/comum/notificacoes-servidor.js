@@ -17,6 +17,7 @@ const TIPOS={
   atraso_previsto:["terreno","alta","providerFieldTeam","tracking"],
   sem_sinal:["terreno","alta","providerFieldTeam","tracking"],
   pagamento_confirmado:["financeiro","normal","providerPagamentos","payments"],
+  pagamento_excesso:["financeiro","alta","providerPagamentos","payments"],
   auto_pagamento:["financeiro","normal","providerPagamentos","payments"],
   alerta_financeiro:["financeiro","alta","providerFinanceiro","payments"],
   pedido_subscricao:["financeiro","normal","providerSubscription","dashboard"],
