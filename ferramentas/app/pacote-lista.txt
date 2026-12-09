@@ -100,6 +100,7 @@ comum/ficha-operacao-dados.js
 comum/ficha-operacao.js
 comum/ficha-operacao-acoes.js
 comum/preco-alterar.js
+comum/comissao-alterar.js
 ../partilhado/scripts/botoes-vivos.js
 administracao/painel-vivo-seccoes.js
 administracao/painel-vivo-mapa.js

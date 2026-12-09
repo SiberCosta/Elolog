@@ -19,6 +19,7 @@ const TIPOS={
   pagamento_confirmado:["financeiro","normal","providerPagamentos","payments"],
   pagamento_excesso:["financeiro","alta","providerPagamentos","payments"],
   preco_alterado:["financeiro","alta","providerOrder","payments"],
+  comissao_alterada:["financeiro","alta","providerOrder","dashboard"],
   auto_pagamento:["financeiro","normal","providerPagamentos","payments"],
   alerta_financeiro:["financeiro","alta","providerFinanceiro","payments"],
   pedido_subscricao:["financeiro","normal","providerSubscription","dashboard"],
