@@ -1,0 +1,40 @@
+/* Elolog — visual da proposta v19 na área autenticada (v267): barra lateral azul da marca, painéis com linha fina e sem sombra,
+   faixa de indicadores com divisórias, títulos na escala do sistema. Só app/ (o site público não muda, ADR-015). Só no computador (≥ 1024 px);
+   o telemóvel mantém o seu desenho. Valores só dos tokens --ds-* de partilhado/estilos/sistema/tokens.css. */
+@media (min-width:1024px){
+  /* barra lateral da administração: azul da marca como na proposta v19 (antes branca, consola-admin.css v200); o prestador e o cliente
+     já têm o menu azul-marinho. O quinto #sidebar ganha às regras de consola-admin.css. */
+  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar{background:linear-gradient(180deg,var(--ds-marca-forte) 0%,var(--ds-marca) 100%)!important;color:#fff!important;border-right:0!important}
+  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar .ct-logo img{filter:brightness(0) invert(1)!important}
+  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar .user-box{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:10px!important}
+  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar .user-box :is(#userName,#userRole){color:#fff!important}
+  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar .field-sidebar-avatar{background:#fff!important;color:var(--ds-marca-forte)!important}
+  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar .nv-proximo{border-radius:10px!important}
+  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar .pwa-install-button{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.18)!important}
+  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar .pwa-install-button :is(strong,small,div,span){color:#fff!important}
+  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu :is(button,a){color:rgba(255,255,255,.88)!important;border-radius:8px!important}
+  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu svg,html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu svg *,html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu i.ic{color:rgba(255,255,255,.75)!important}
+  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu :is(button,a):hover{background:rgba(255,255,255,.1)!important;color:#fff!important}
+  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu .provider-menu-group:has(.provider-submenu.open)>.provider-menu-main,html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu .provider-menu-main.secao-ativa{color:#fff!important}
+  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu .provider-menu-main.secao-ativa::before{background:#fff!important}
+  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu :is(button,a):is(.active,[aria-current="page"]){background:rgba(255,255,255,.18)!important;color:#fff!important}
+  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar nav.menu :is(button,a):is(.active,[aria-current="page"]) :is(*,svg *){color:#fff!important}
+  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar .provider-submenu{border-left:1px solid rgba(255,255,255,.22)!important}
+  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar .logout{color:#fff!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.2)!important}
+  html body.modo-admin #sidebar#sidebar#sidebar#sidebar#sidebar :focus-visible{outline:2px solid #fff!important;outline-offset:2px}
+  /* topo: título na escala do sistema, linha fina por baixo */
+  html body #app .topbar{border-bottom:1px solid var(--ds-fio)!important;box-shadow:none!important}
+  html body #app .topbar #pageTitle{font:var(--ds-titulo-pagina)!important;letter-spacing:-.01em;color:var(--ds-tinta-900)}
+  /* painéis: cantos de 10 px, linha de 1 px, sem sombra (sombra só em menus e gavetas) */
+  html body #app main :is(.card,.pv-faixa,.client-dashboard-section,.provider-recent-panel,.tf-cartao,.admin-record-row-group){border-radius:10px!important;border:1px solid var(--ds-fio)!important;box-shadow:none!important}
+  html body #app main :is(.page,.provider-page)>.card{padding:var(--ds-e-6)!important}
+  /* faixa de indicadores: uma só caixa com divisórias (KpiStrip) */
+  html body #app main .admin-module-grid{gap:0!important;border:1px solid var(--ds-fio);border-radius:10px;overflow:hidden;background:var(--ds-superficie)}
+  html body #app main .admin-module-grid>div{border:0!important;border-left:1px solid var(--ds-fio)!important;border-radius:0!important;background:var(--ds-superficie)!important;box-shadow:none!important;padding:var(--ds-e-4) var(--ds-e-5)!important}
+  html body #app main .admin-module-grid>div:first-child{border-left:0!important}
+  html body #app main .admin-module-grid>div small{font:var(--ds-rotulo);color:var(--ds-tinta-500)}
+  html body #app main .admin-module-grid>div strong{font:var(--ds-numero);font-size:var(--ds-t-22);font-variant-numeric:tabular-nums;color:var(--ds-tinta-900)}
+  /* títulos de secção e números alinhados */
+  html body #app main :is(.admin-section-heading,.pv-faixa-cab) h3{font:var(--ds-titulo-secao)!important;font-size:var(--ds-t-18)!important;color:var(--ds-tinta-900)}
+  html body #app main :is(table,.tf-linha,.admin-record-row){font-variant-numeric:tabular-nums}
+}
