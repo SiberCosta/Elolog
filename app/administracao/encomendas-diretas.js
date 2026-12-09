@@ -39,7 +39,7 @@ function pagina(){const id=papel()==="admin"?"adminDirectOrders":"providerDirect
 function mostrar(){const s=pagina(),F=FILTROS[papel()==="admin"?"admin":"prestador"];if(!s)return;const f=F.find(x=>x[0]===filtro)||F[0];
   const vis=f[2]?lista.filter(e=>f[2].includes(e.estado)):lista,conta=k=>{const x=F.find(y=>y[0]===k);return x[2]?lista.filter(e=>x[2].includes(e.estado)).length:lista.length};
   s.querySelector(".ed-filtros").innerHTML=F.map(([k,t])=>`<button type="button" class="pa-periodo ${k===f[0]?"ativo":""}" data-filtro="${k}">${t} <b>${conta(k)}</b></button>`).join("");
-  s.querySelector(".ed-lista").innerHTML=vis.length?vis.map(e=>D().cartao(e,acoes(e))).join(""):'<p class="ed-vazio">Sem encomendas diretas neste filtro.</p>'}
+  s.querySelector(".ed-lista").innerHTML=vis.length?vis.map(e=>D().cartao(e,acoes(e))).join(""):`<p class="ed-vazio">${lista.length?"Sem encomendas diretas neste filtro.":"Ainda não há encomendas diretas."}</p>`}
 async function desenhar(){const s=pagina();if(!s)return;const adm=papel()==="admin";
   s.innerHTML=`<div class="ed-topo"><div><h2>Encomendas diretas</h2><p>${adm?"Negociadas pelo cliente com um prestador: valide o comprovativo e encaminhe ao prestador escolhido.":"Pedidos validados pela Elolog: aceite, recuse (com motivo) ou coloque em análise."}</p></div></div>
     <div class="ed-filtros" role="group" aria-label="Filtrar"></div><div class="ed-lista"><p class="ed-vazio">A carregar…</p></div>`;

@@ -68,3 +68,7 @@ html body #app .v19-top :is(th,td).n{text-align:right!important}
 html body #app .v19-vazio{margin:0;padding:var(--ds-e-3);border-radius:8px;background:var(--ds-fundo);font:var(--ds-texto-pequeno);color:var(--ds-tinta-500)}
 @media (max-width:1023px){html body #app .v19-grelha{grid-template-columns:1fr}}
 
+/* Operações › Encomendas diretas e Prestadores › Classificações (v19) */
+html body #app #adminDirectOrders.active{background:#fff;border:1px solid var(--ds-fio);border-radius:10px;padding:var(--ds-e-6)}
+html body #app #adminDirectOrders .ed-topo h2{font:var(--ds-titulo-secao);margin:0}
+html body #app #adminClassif .sp-sub{margin-top:var(--ds-e-6)}
