@@ -35,3 +35,8 @@
 .fo-abrir{margin-left:6px}
 @media(max-width:640px){.fo-painel{width:100vw}.fo-abas{padding:0 6px;gap:0;justify-content:space-between}.fo-abas button{padding:11px 6px;font-size:13px}.fo-dl,.fo-3{grid-template-columns:1fr}.fo-kpis{grid-template-columns:1fr 1fr}}
 body.fo-aberta .elo-assistant{display:none}
+/* v259: alterar o preço (preco-alterar.js, CT-COM-2) */
+.pa-bloco{margin:0 0 10px}.pa-info{margin:6px 0 0;padding:8px 10px;border-radius:10px;background:#eef4f9;color:#13293D;font-size:13px}
+.pa-erro{margin:6px 0 0;padding:8px 10px;border-radius:10px;background:#fbefec;color:#b0412e;font-size:13px}
+.pa-hist{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}.pa-hist li{border:1px solid #e3eaf0;border-radius:10px;padding:8px 10px}
+.pa-hist strong{color:#13293D;font-size:14px}.pa-hist small{display:block;font-size:11px;color:#5c6e7b}.pa-hist p{margin:4px 0 0;font-size:13px;color:#2b3d4d}

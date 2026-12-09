@@ -52,6 +52,7 @@ function carga(){const e=f.encomenda,a=f.armazem,vol=Array.isArray(e.volumes)?e.
 function financeiro(){const x=f.financeiro||{},pg=f.pagamentos||[],U=window.EloUI,pu=pagamentoUI();return`${x.pendentes?`<p class="fo-alerta">Alerta financeiro: ${x.pendentes} pagamento(s) pendente(s).</p>`:""}
   <div class="fo-kpis"><div><span>Preço</span><strong>${eur(x.preco)}</strong></div><div><span>Comissão Elolog</span><strong>${x.comissao==null?"Sem comissão":eur(x.comissao)}</strong><small>${esc(x.comissao_regra||"aceite sem regra de comissão")}</small></div>
     <div><span>Pago</span><strong>${eur(x.pago)}</strong></div><div class="${x.em_divida>0?"fo-divida":""}"><span>Em dívida</span><strong>${eur(x.em_divida)}</strong></div></div>
+  ${window.elologPrecoAlterar?.botao(f)||""}
   ${U?.bloqueiosEtapa?U.bloqueiosEtapa(pu)+U.calendarioPrestacoes(pu):""}
   ${pg.length?`<table class="fo-tab"><thead><tr><th>Pagamento</th><th>Tipo</th><th>Valor</th><th>Estado</th><th>Data</th></tr></thead><tbody>${pg.map(p=>`<tr><td>${esc(p.codigo||"—")}</td><td>${esc(p.tipo)}</td><td>${eur(p.valor)}</td>
     <td><span class="fo-chip ${p.estado==="pago"?"ok":p.estado==="pendente"||p.estado==="parcial"?"amb":""}">${esc(p.estado)}</span></td><td>${esc(dt(p.pago_em||p.em))}</td></tr>`).join("")}</tbody></table>`:'<p class="fo-vazio">Sem pagamentos registados.</p>'}`}
