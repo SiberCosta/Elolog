@@ -1,6 +1,8 @@
 -- Teste 48: comissão recalculada quando o prestador aceita sem mudar o preço (20261209400000_comissao_aceitacao; Siber 09/12 10:33).
 -- COM-12: simulado antes de ativar a regra e aceite depois → tem comissão; o preço ao cliente não muda, o líquido desce.
 -- COM-13: simulado com a regra ativa e aceite depois de a desativar → sem comissão; o líquido sobe.
+-- COM-14: proposta do prestador sem regra ativa, regra ativada, o CLIENTE aceita → tem comissão (aceitar_proposta).
+-- COM-15: proposta sem preco_detalhe → base = preço da proposta.
 -- Usa os dados sintéticos (empresa aprovada, tarifa Lisboa → São Tomé). Transação desfeita no fim.
 begin;
 create temp table t48 (n serial, passo text, ok boolean, info text) on commit drop;
@@ -11,7 +13,7 @@ create function pg_temp.quem(u uuid) returns void language sql as
 do $$
 declare emp constant uuid := 'b0000000-0000-4000-8000-000000000001'; cli constant uuid := 'c0000000-0000-4000-8000-000000000001';
   op constant uuid := 'e0000000-0000-4000-8000-000000000002';
-  r uuid; s simulacoes; e encomendas; d0 jsonb; d jsonb;
+  r uuid; s simulacoes; e encomendas; d0 jsonb; d jsonb; pid uuid; sid uuid := gen_random_uuid();
 begin
   if not exists (select 1 from empresas where id = emp) then raise exception 'RELATORIO sem dados de teste'; end if;
   insert into sessoes_empresa (user_id, empresa_id, valida_ate) values (op, emp, now() + interval '1 hour');
@@ -55,6 +57,32 @@ begin
   perform pg_temp.quem(op);
   perform pg_temp.ok('COM-13d a ficha mostra «aceite sem regra de comissão»', encomenda_ficha(e.codigo) -> 'financeiro' ->> 'comissao_regra' = 'aceite sem regra de comissão',
     encomenda_ficha(e.codigo) -> 'financeiro' ->> 'comissao_regra');
+
+  -- COM-14: o prestador propõe outro preço sem regra ativa; o administrador reativa a regra; o cliente aceita a proposta
+  perform pg_temp.quem(cli);
+  insert into simulacoes (cliente_id, origem, destino, tipo_carga, quantidade, peso_kg, volume_m3) values (cli, 'Lisboa', 'São Tomé', 'Comercial', 2, 120, 0.4) returning * into s;
+  s := public.enviar_simulacao(s.id, emp);
+  perform pg_temp.quem(op);
+  perform public.aceitar_simulacao(s.id, s.preco_estimado + 100);
+  select id, preco_detalhe into pid, d0 from propostas where simulacao_id = s.id and estado = 'enviada';
+  update regras_comissao set ativa = true, motivo_alteracao = 'Teste 48: reativar (desfeito)' where id = r;
+  perform pg_temp.quem(cli);
+  e := public.aceitar_proposta(pid);
+  d := e.preco_detalhe;
+  perform pg_temp.ok('COM-14 proposta sem regra, aceite pelo cliente com a regra ativa: 8 % do preço proposto; preço igual',
+    coalesce((d0 ->> 'comissao')::numeric, 0) = 0 and (d ->> 'comissao')::numeric = round((s.preco_estimado + 100) * 0.08, 2)
+    and (d -> 'comissao_regra' ->> 'id')::uuid = r and e.preco_total = s.preco_estimado + 100,
+    format('proposta=%s com=%s total=%s', d0 ->> 'comissao', d ->> 'comissao', e.preco_total));
+  -- COM-15: proposta sem preco_detalhe (dados antigos): a base é o preço da proposta
+  set local session_replication_role = replica;
+  insert into simulacoes (id, cliente_id, origem, destino, estado, empresa_destinatario_id, enviada_em) values (sid, cli, 'Lisboa', 'São Tomé', 'respondida', emp, now());
+  insert into propostas (simulacao_id, empresa_id, preco, moeda, estado) values (sid, emp, 250, 'EUR', 'enviada') returning id into pid;
+  set local session_replication_role = origin;
+  e := public.aceitar_proposta(pid);
+  d := e.preco_detalhe;
+  perform pg_temp.ok('COM-15 proposta sem detalhe: base 250, comissão 20, líquido 230',
+    (d ->> 'comissao_base')::numeric = 250 and (d ->> 'comissao')::numeric = 20 and (d ->> 'liquido_prestador')::numeric = 230 and e.preco_total = 250,
+    format('base=%s com=%s liq=%s', d ->> 'comissao_base', d ->> 'comissao', d ->> 'liquido_prestador'));
 end $$;
 do $$ begin
   raise exception E'RELATORIO ok=% falhas=%\n%', (select count(*) from t48 where ok), (select count(*) from t48 where not ok),

@@ -5,7 +5,11 @@
 -- e cotações sem método), aplica-a à base congelada (comissao_base) e grava comissao, comissao_regra e comissao_base. O preço ao
 -- cliente (preco_final) fica igual; o líquido do prestador acerta a diferença: líquido novo = líquido + comissão antiga − comissão nova.
 -- Guarda a comissão da simulação em comissao_simulacao. Sem regra ativa na aceitação: comissão 0 e sem regra.
--- Só aceitar_simulacao; o preço indicado pelo prestador (proposta) já era calculado no momento.
+-- Usada nos dois momentos de aceitação que criam encomendas a partir de um preço:
+--   aceitar_simulacao (o prestador aceita sem mudar o preço) e aceitar_proposta (o cliente aceita a proposta; Conselho 09/12).
+--   Proposta sem preco_detalhe: a base é o preço da proposta (preco_prestador = preço, suplementos 0), como numa cotação.
+-- Fora: criar_encomenda_prestador (encomenda criada pelo prestador ou no terreno) NÃO calcula comissão: estas encomendas não
+--   pagam comissão até o Siber decidir o contrário (pergunta enviada ao Arquiteto a 09/12).
 
 CREATE OR REPLACE FUNCTION "private"."comissao_na_aceitacao"("p_det" "jsonb", "p_empresa" "uuid", "p_origem" "text", "p_destino" "text") RETURNS "jsonb"
     LANGUAGE "plpgsql" STABLE SECURITY DEFINER
@@ -92,3 +96,39 @@ begin
   return v_enc;
 end $$;
 ALTER FUNCTION "public"."aceitar_simulacao"("p_simulacao" "uuid", "p_preco" numeric) OWNER TO "postgres";
+
+CREATE OR REPLACE FUNCTION "public"."aceitar_proposta"("p_proposta" "uuid") RETURNS "public"."encomendas"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'public'
+    AS $$
+declare v_prop propostas; v_sim simulacoes; v_enc encomendas; v_det jsonb;
+begin
+  select * into v_prop from propostas where id = p_proposta for update;
+  if not found then raise exception 'Proposta inexistente.'; end if;
+  select * into v_sim from simulacoes where id = v_prop.simulacao_id for update;
+  if v_sim.cliente_id is distinct from auth.uid() then raise exception 'Sem permissão.'; end if;
+  if v_prop.estado <> 'enviada' then raise exception 'A proposta já não está disponível (%).', v_prop.estado; end if;
+  if v_prop.validade is not null and v_prop.validade < current_date then raise exception 'A proposta expirou.'; end if;
+  v_det := coalesce(v_prop.preco_detalhe, case when v_sim.preco_estimado = v_prop.preco then v_sim.preco_detalhe end,
+    -- proposta sem detalhe: a base é o preço da proposta, como numa cotação
+    jsonb_build_object('disponivel', true, 'origem_tarifa', 'cotacao', 'moeda', coalesce(v_prop.moeda, 'EUR'), 'preco_prestador', v_prop.preco,
+      'suplementos', '[]'::jsonb, 'suplementos_total', 0, 'comissao', 0, 'comissao_regra', null, 'apresentacao', 'incluida',
+      'preco_final', v_prop.preco, 'liquido_prestador', v_prop.preco));
+  -- A comissão é a da regra ativa quando o cliente aceita (decisão do Siber, 09/12 10:33); o preço da proposta não muda.
+  v_det := private.comissao_na_aceitacao(v_det, v_prop.empresa_id, v_sim.origem, v_sim.destino);
+  v_det := private.preco_congelado(v_det, v_prop.preco, v_prop.moeda, v_prop.tarifa_id);
+  update propostas set estado = 'aceite', respondida_em = now(), preco_detalhe = v_det where id = v_prop.id;
+  update propostas set estado = 'recusada', respondida_em = now() where simulacao_id = v_prop.simulacao_id and id <> v_prop.id and estado = 'enviada';
+  update simulacoes set estado = 'convertida' where id = v_sim.id;
+  insert into encomendas (empresa_id, cliente_id, simulacao_id, proposta_id, origem, destino, tipo_carga, descricao, quantidade, peso_kg, volume_m3, volumes, preco_total, moeda, estado, criado_por, preco_detalhe)
+  values (v_prop.empresa_id, v_sim.cliente_id, v_sim.id, v_prop.id, v_sim.origem, v_sim.destino, v_sim.tipo_carga, v_sim.descricao, v_sim.quantidade, v_sim.peso_kg, v_sim.volume_m3, v_sim.volumes,
+          v_prop.preco, v_prop.moeda, 'aprovacao', auth.uid(), v_det) returning * into v_enc;
+  insert into encomenda_historico (encomenda_id, empresa_id, de, para, nota, user_id) values (v_enc.id, v_enc.empresa_id, null, 'aprovacao', 'Proposta aceite pelo cliente', auth.uid());
+  insert into notificacoes (empresa_id, tipo, titulo, corpo, referencia_tabela, referencia_id)
+    values (v_enc.empresa_id, 'proposta_aceite', 'O cliente aceitou o preço: nova encomenda ' || v_enc.codigo,
+            v_enc.origem || ' → ' || v_enc.destino || ' · ' || private.valor_pt(v_prop.preco) || ' ' || coalesce(v_prop.moeda, 'EUR') || '. Aprove em «Aprovar pedidos».', 'encomendas', v_enc.id);
+  insert into auditoria (empresa_id, user_id, papel, acao, entidade, entidade_id, depois)
+    values (v_enc.empresa_id, auth.uid(), 'cliente', 'aceitar_proposta', 'propostas', v_prop.id::text, jsonb_build_object('encomenda', v_enc.codigo));
+  return v_enc;
+end $$;
+ALTER FUNCTION "public"."aceitar_proposta"("p_proposta" "uuid") OWNER TO "postgres";
