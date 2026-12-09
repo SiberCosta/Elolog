@@ -58,7 +58,10 @@ begin
   select count(*), sum(valor) into n, v from comissao_lancamentos where encomenda_id = e1 and tipo = 'estorno' and estorna_id = deb;
   perform pg_temp.ok('INT-29b reembolso de 30 → estorno de -2,40', n = 1 and v = -2.40, format('n=%s soma=%s', n, v));
   insert into pagamentos (empresa_id, encomenda_id, cliente_id, tipo, valor, estado, metodo, pago_em) values (emp, e1, cli, 'prestacao', 30, 'pago', 'transferencia', now());
-  perform pg_temp.ok('INT-29c volta a 100 %: sem segundo débito', (select count(*) from comissao_lancamentos where encomenda_id = e1 and tipo = 'debito') = 1);
+  select coalesce(sum(valor), 0) into v from comissao_lancamentos where encomenda_id = e1;
+  perform pg_temp.ok('INT-29c volta a 100 %: sem segundo débito nem estorno positivo; comissão líquida continua 7,20 (COM-03)',
+    (select count(*) from comissao_lancamentos where encomenda_id = e1 and tipo = 'debito') = 1
+    and (select count(*) from comissao_lancamentos where encomenda_id = e1) = 2 and v = 7.20, 'líquido=' || v);
   insert into pagamentos (empresa_id, encomenda_id, cliente_id, tipo, valor, estado, metodo, pago_em) values (emp, e1, cli, 'reembolso', 500, 'pago', 'transferencia', now());
   select coalesce(sum(valor), 0) into v from comissao_lancamentos where encomenda_id = e1;
   perform pg_temp.ok('INT-29d reembolso total: líquido 0, nunca abaixo', v = 0, 'líquido=' || v);
