@@ -22,9 +22,9 @@ async function carregar(codigo){if(pedidos[codigo]||!ativo())return;const c=cach
   catch(_){cache[codigo]={em:Date.now(),dados:null}}finally{delete pedidos[codigo]}}
 
 /* v203: pedido de preço (simulação enviada ou respondida) = três passos antes de haver encomenda, no mesmo desenho do percurso.
-   A frase do Fluxo Vivo é corrigida: «enviada» ainda não tem propostas. */
+   Frase neutra para «enviada»: recusar_proposta pode voltar a pôr «enviada» com outra proposta ainda em aberto. */
 const PEDIDO={sim_enviada:0,sim_respondida:1},PASSOS=["Pedido enviado","Propostas","Encomenda criada"];
-const FRASE=["O seu pedido foi enviado. As transportadoras desta rota estão a preparar propostas.","Já há propostas. Compare-as e escolha a que lhe serve."];
+const FRASE=["O seu pedido foi enviado. As propostas aparecem aqui assim que chegarem.","Já há propostas. Compare-as e escolha a que lhe serve."];
 function pedido(i){const e=UI().esc,li=PASSOS.map((k,n)=>`<li class="${n<i?"feito":n===i?"atual":""}"${n===i?' aria-current="step"':""}><span class="eu-ponto" aria-hidden="true">${n<i?"✓":n+1}</span><span class="eu-nome">${e(k)}</span></li>`).join("");
   return`<div class="eu-percurso eu-pedido"><p class="eu-resumo">${e(`Pedido de preço, passo ${i+1} de ${PASSOS.length}, ${PASSOS[i]}`)}</p><ol class="eu-estacoes" aria-label="Passos do pedido de preço">${li}</ol></div>`}
 const FASES=/<ol class="fv-fases">[\s\S]*?<\/ol>/;
