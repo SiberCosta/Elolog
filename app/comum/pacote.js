@@ -7907,6 +7907,8 @@ function abrir(tipo,id,cache,depois){const r=id?((tipo==="geral"?cache.gerais:ti
       const liga=document.getElementById("tfAtiva").checked&&r.ativa!==true,chave=v("tfTipo")+"|"+val;if(!liga)confirmouAtivar=false;
       if(liga&&confirmouAtivar!==chave){confirmouAtivar=chave;throw new Error(`Confirme a ativação: a partir de agora, as encomendas aceites pagam ${v("tfTipo")==="percentagem"?`${val??"—"} %`:`${val??"—"} € por encomenda`} de comissão. Carregue outra vez em Guardar para ativar.`)}
       if(String(v("tfMotivoAlt")||"").trim().length<5){document.getElementById("tfMotivoAlt")?.setAttribute("aria-invalid","true");throw new Error("Indique o motivo (pelo menos 5 caracteres): fica no histórico da comissão.")}
+      /* v264: o servidor só aceita um motivo NOVO (o da gravação anterior não conta) */
+      if(id&&String(v("tfMotivoAlt")).trim()===String(r.motivo_alteracao||"").trim()){document.getElementById("tfMotivoAlt")?.setAttribute("aria-invalid","true");throw new Error("Escreva um motivo novo: o motivo da alteração anterior não pode ser repetido.")}
       return T().API.guardarComissao({nome:v("tfNome")||null,empresa_id:v("tfEmpresa")||null,metodo:v("tfMetodo")||null,tipo_valor:v("tfTipo"),valor:val,apresentacao:v("tfApres"),rota_origem:v("tfOrigem")||null,rota_destino:v("tfDestino")||null,
         inicio:v("tfIni")||null,fim:v("tfFim")||null,prioridade:Number(v("tfPrioridade"))||0,promocional:document.getElementById("tfPromo").checked,ativa:document.getElementById("tfAtiva").checked,motivo_alteracao:String(v("tfMotivoAlt")).trim()},id)}}
   else if(tipo==="veiculo"){const prest=typeof currentUser!=="undefined"&&currentUser?.role==="prestador";titulo=id?"Alterar tarifa de veículo":prest?"Nova tarifa de veículo":"Nova tarifa geral de veículo";
@@ -7924,10 +7926,10 @@ function abrir(tipo,id,cache,depois){const r=id?((tipo==="geral"?cache.gerais:ti
       <label class="tf-check"><input type="checkbox" id="tfAuto" ${r.automatico!==false?"checked":""}> Aplica-se sempre (senão, só quando pedido)</label></div>${motivo}`;
     gravar=()=>T().API.guardarSuplemento({nome:v("tfNome"),chave:v("tfChave"),tipo:v("tfTipo"),valor:num("tfValor"),servico:v("tfServico")||null,tipo_carga:v("tfCarga")||null,validade_inicio:v("tfIni")||null,validade_fim:v("tfFim")||null,
       automatico:document.getElementById("tfAuto").checked,...(id?{motivo_alteracao:v("tfMotivoAlt")||null}:{})},id)}
-  const j=J({eyebrow:"Regras de cobrança",titulo});
-  j.mostrar(html,[{texto:"Cancelar",acao:j.fechar},{texto:id?"Guardar alterações":"Criar",principal:true,acao:async()=>{if(!v("tfNome")&&tipo!=="comissao"){document.getElementById("tfNome")?.focus();return aviso("Dê um nome para o reconhecer nas listas.","warning")}
+  const j=J({eyebrow:"Regras de cobrança",titulo});const falha=m=>{const e=document.getElementById("tfErro");if(e){e.textContent=m;e.hidden=false;e.scrollIntoView?.({block:"nearest"})}aviso(m,"error")};
+  j.mostrar(html+'<p id="tfErro" class="pa-erro" role="alert" hidden></p>',[{texto:"Cancelar",acao:j.fechar},{texto:id?"Guardar alterações":"Criar",principal:true,acao:async()=>{if(!v("tfNome")&&tipo!=="comissao"){document.getElementById("tfNome")?.focus();return aviso("Dê um nome para o reconhecer nas listas.","warning")}
     if(num("tfValor")==null||!(num("tfValor")>=0)){document.getElementById("tfValor")?.setAttribute("aria-invalid","true");document.getElementById("tfValor")?.focus();return aviso("Indique um valor válido (0 ou mais).","warning")}
-    try{await gravar();j.fechar();aviso(id?"Alteração guardada. Ficou no histórico.":"Criado. Ficou no histórico.","success");depois?.()}catch(e){aviso(e.message,"error")}}}])}
+    try{await gravar();j.fechar();aviso(id?"Alteração guardada. Ficou no histórico.":"Criado. Ficou no histórico.","success");depois?.()}catch(e){falha(e.message)}}}])}
 
 /* testar o motor com todos os passos (só a administração) */
 function testarHtml(emp,opc={}){return`<div class="tf-topo"><p>${opc.prestador?"Simule um pedido como se fosse um cliente e veja como o preço se forma com as suas tarifas aprovadas: tarifa escolhida, suplementos, comissão Elolog e o que recebe.":"Simule um pedido e veja o caminho completo do motor: tarifa escolhida, suplementos, veículo, comissão e o preço que o cliente vê."} Nada fica gravado.</p></div>
