@@ -31,7 +31,14 @@ if (!REF.test(pagina)) { console.error("pagina-3.js não tem a referência ao pa
 const novaPagina = pagina.replace(REF, `comum/pacote.js?h=${hash}`);
 /* area-cliente.html pede o pacote logo no início (<link rel="preload">, ver ferramentas/site/precarregar.py): mesmo endereço. */
 const HTML = "app/area-cliente.html", html = fs.readFileSync(HTML, "utf8");
-const novoHtml = html.replace(new RegExp(REF.source, "g"), `comum/pacote.js?h=${hash}`);
+/* v268: cada estilo e script da área (app/…?v=N) leva também «&h=» com o resumo do seu conteúdo. O «?v=» fica igual entre
+   publicações (a auditoria exige uma só versão em todo o site), por isso sem o «&h=» o service worker e a cache do navegador
+   (1 hora, ver _headers) mostravam a versão anterior. Assim só os ficheiros que mudaram são pedidos de novo. */
+const resumo = t => crypto.createHash("sha256").update(t).digest("hex").slice(0, 10);
+const carimbar = t => t.replace(/"((?:comum|cliente|prestador|administracao)\/[\w./-]+\.(?:js|css))\?v=(\d+)(?:&h=[0-9a-f]+)?"/g, (_, f, v) => {
+  const c = f === "comum/pagina-3.js" ? novaPagina : fs.existsSync("app/" + f) ? fs.readFileSync("app/" + f, "utf8") : null;
+  return c === null ? `"${f}?v=${v}"` : `"${f}?v=${v}&h=${resumo(c)}"` });
+const novoHtml = carimbar(html.replace(new RegExp(REF.source, "g"), `comum/pacote.js?h=${hash}`));
 
 if (process.argv.includes("--verificar")) {
   const atual = fs.existsSync(PACOTE) ? fs.readFileSync(PACOTE, "utf8") : "";
