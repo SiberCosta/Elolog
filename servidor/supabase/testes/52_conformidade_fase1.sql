@@ -4,7 +4,7 @@
 -- empresa, anon, tarefa) e as duas funções de estado.
 begin;
 create temp table t52 (n serial, passo text, ok boolean, info text) on commit drop;
-create function pg_temp.ok(p text, c boolean, i text default null) returns void language sql as
+create function pg_temp.ok(p text, c boolean, i text default null) returns void language sql security definer as
   $$ insert into t52 (passo, ok, info) values (p, coalesce(c, false), i) $$;
 create function pg_temp.quem(u uuid, papel text default 'authenticated') returns void language sql as
   $$ select set_config('request.jwt.claims', case when u is null then '' else json_build_object('sub', u, 'role', papel, 'aal', 'aal2')::text end, true) $$;
