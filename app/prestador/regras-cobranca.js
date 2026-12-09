@@ -37,7 +37,7 @@ const R={
     <h4 class="tf-sub">Os seus veículos</h4>${meus.length?V().tabela(meus.map(v=>V().linhaVeiculo(v,podeEditar()&&!/inativo|rejeitado/.test(v.estado)?b("Alterar",`data-editar-vei="${v.id}"`)+(v.estado!=="inativo"?b("Desativar",`data-desativar-vei="${v.id}"`):""):"")+(podeEditar()?b("Eliminar",`data-eliminar-vei="${v.id}"`,"btn-secondary tf-perigo"):"")).join("")):V().vazio("Ainda não tem tarifas de veículos","Crie uma por tipo de veículo (ex.: carrinha até 1 200 kg, camião até 7 500 kg). Entra logo nas simulações.","truck")}
     ${gerais.length?`<h4 class="tf-sub">Gerais da Elolog</h4>${V().tabela(gerais.map(v=>V().linhaVeiculo(v)).join(""))}`:""}`},
   comissoes(){const l=cache.comissoes||[];return`<div class="tf-topo"><p>As comissões Elolog que se aplicam à sua empresa. «Incluída»: é retida ao seu preço. «À parte»: o cliente paga uma taxa de serviço e o seu preço não muda.</p></div>
-    ${l.length?V().tabela(l.map(c=>V().linhaComissao(c)).join("")):V().vazio("Sem comissões ativas","Neste momento a Elolog não aplica comissão às suas tarifas.","wallet")}`},
+    ${l.length?V().tabela(l.map(c=>V().linhaComissao(c)).join("")):V().vazio("Sem comissões ativas","Neste momento a Elolog não aplica comissão às suas tarifas.","wallet")}${window.elologComissoes?.secao("prestador",l.length>0)||""}`},
   simulador(){return F()?.testarHtml?.([],{prestador:true})||""},
   viaturas(){return window.elologTarifasViaturas?.html("prestador")||""},
   historico(){return V().historico(cache.historico||[])}};
