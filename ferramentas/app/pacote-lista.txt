@@ -104,6 +104,7 @@ comum/comissao-alterar.js
 ../partilhado/scripts/botoes-vivos.js
 administracao/painel-vivo-seccoes.js
 administracao/painel-vivo-mapa.js
+administracao/painel-vivo-v19.js
 administracao/painel-vivo.js
 administracao/painel-vivo-abas.js
 comum/fluxo-vivo.js
