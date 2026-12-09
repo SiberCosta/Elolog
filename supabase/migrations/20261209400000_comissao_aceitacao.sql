@@ -8,8 +8,8 @@
 -- Usada nos dois momentos de aceitação que criam encomendas a partir de um preço:
 --   aceitar_simulacao (o prestador aceita sem mudar o preço) e aceitar_proposta (o cliente aceita a proposta; Conselho 09/12).
 --   Proposta sem preco_detalhe: a base é o preço da proposta (preco_prestador = preço, suplementos 0), como numa cotação.
--- Fora: criar_encomenda_prestador (encomenda criada pelo prestador ou no terreno) NÃO calcula comissão: estas encomendas não
---   pagam comissão até o Siber decidir o contrário (pergunta enviada ao Arquiteto a 09/12).
+-- criar_encomenda_prestador (encomenda criada pelo prestador ou no terreno) não é tratada aqui: o Siber decidiu a 09/12 10:40 que estas
+--   encomendas pagam comissão, calculada na criação (ver 20261209500000_comissao_encomenda_prestador).
 
 CREATE OR REPLACE FUNCTION "private"."comissao_na_aceitacao"("p_det" "jsonb", "p_empresa" "uuid", "p_origem" "text", "p_destino" "text") RETURNS "jsonb"
     LANGUAGE "plpgsql" STABLE SECURITY DEFINER
