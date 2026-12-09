@@ -85,6 +85,7 @@ function html(){const d=dados,k=d.kpis||{},p=P(),hora=new Date(d.gerado_em||Date
   <section class="pv-cartao pv-tab-c" aria-labelledby="pvEnc"><div class="pv-cab"><div><h3 id="pvEnc">Encomendas a acompanhar</h3><p class="pv-cab-p">Com atraso, pagamento pendente ou suspensas, entre as atualizadas mais recentemente</p></div>
       <button type="button" class="pv-lig" data-pv-ir="adminOperations">Ver todas as operações</button></div>
       <div class="pv-tab-w">${exc().length?tabela(exc()):'<p class="pv-vazio pv-vazio-ok">Nenhuma encomenda com atraso, pagamento pendente ou suspensão.</p>'}</div></section>
+  ${window.elologPV19?.html(p,DIAS())||""}
   ${S().corrente(p)}
   ${S().negocio(p,PA(),DIAS())}`}
 

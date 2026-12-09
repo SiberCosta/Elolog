@@ -48,3 +48,23 @@ html body #app .pv-kpi span{font:var(--ds-rotulo);color:var(--ds-tinta-500)}
 html body #app .pv-kpi strong{font:var(--ds-numero);font-size:var(--ds-t-22);font-variant-numeric:tabular-nums;white-space:nowrap}
 html body #app .pv-kpi small{font:var(--ds-texto-pequeno);color:var(--ds-tinta-500)}
 @media (max-width:1023px){html body #app .pv-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}html body #app .pv-kpi:nth-child(odd){border-left:0}html body #app .pv-kpi:nth-child(n+3){border-top:1px solid var(--ds-fio)}html body #app .pv-kpi:last-child{grid-column:1/-1}}
+/* Centro de comando: funil, rotas e prestadores com mais encomendas (v19) */
+html body #app .v19-grelha{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-e-4);margin:0 0 var(--ds-e-4)}
+html body #app .v19-painel{min-width:0;padding:var(--ds-e-5);border:1px solid var(--ds-fio);border-radius:10px;background:var(--ds-superficie)}
+html body #app .v19-largo{grid-column:1/-1}
+html body #app .v19-painel>header{display:flex;align-items:baseline;justify-content:space-between;gap:var(--ds-e-3);margin:0 0 var(--ds-e-3)}
+html body #app .v19-painel h3{margin:0;font:var(--ds-titulo-secao);color:var(--ds-tinta-900)}
+html body #app .v19-painel header small{font:var(--ds-rotulo);color:var(--ds-tinta-500)}
+html body #app .v19-barras{display:grid;gap:var(--ds-e-2);margin:0;padding:0;list-style:none}
+html body #app .v19-barras li{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;align-items:center;gap:var(--ds-e-3);font:var(--ds-texto-pequeno);color:var(--ds-tinta-700)}
+html body #app .v19-b-r{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+html body #app .v19-b-t{height:10px;border-radius:999px;background:var(--ds-afundado);overflow:hidden}
+html body #app .v19-b-t i{display:block;height:100%;border-radius:999px;background:var(--ds-marca)}
+html body #app .v19-barras b{min-width:3ch;text-align:right;font-variant-numeric:tabular-nums;color:var(--ds-tinta-900)}
+html body #app .v19-top{width:100%;border-collapse:collapse;font:var(--ds-texto);font-variant-numeric:tabular-nums}
+html body #app .v19-top th{padding:8px 12px;text-align:left;font:var(--ds-rotulo);color:var(--ds-tinta-500);background:var(--ds-fundo);border-bottom:1px solid var(--ds-fio)}
+html body #app .v19-top td{padding:10px 12px;border-bottom:1px solid var(--ds-fio);color:var(--ds-tinta-900)}
+html body #app .v19-top .n{text-align:right}
+html body #app .v19-vazio{margin:0;padding:var(--ds-e-3);border-radius:8px;background:var(--ds-fundo);font:var(--ds-texto-pequeno);color:var(--ds-tinta-500)}
+@media (max-width:1023px){html body #app .v19-grelha{grid-template-columns:1fr}}
+
