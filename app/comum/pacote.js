@@ -2849,7 +2849,7 @@ const{error}=await sb.rpc("seguimento_simulacao",{p_simulacao:id,p_aceito:true})
     linhas.forEach(l=>{let o=operations.find(x=>x.id===l.codigo)||(l.antigo&&operations.find(x=>x.id===l.antigo));
       if(!o){o={id:l.codigo,client:currentUser.name,createdAt:l.criado};operations.unshift(o)}
       Object.assign(o,{id:l.codigo,client:o.client||currentUser.name,origin:l.origem,destination:l.destino,cargo:o.cargo||l.carga||"",weight:l.peso!=null?`${Number(l.peso)} kg`:o.weight,
-        volume:l.volume!=null?Number(l.volume):o.volume,date:l.data||o.date,total:l.total,stage:l.etapa,status:l.status,suspended:!!l.suspensa,servidor:true,updatedAt:l.atualizada||o.updatedAt,arrivalDate:l.chegada||null,departureDate:l.partida||null,vessel:l.navio||""});
+        volume:l.volume!=null?Number(l.volume):o.volume,date:l.data||o.date,total:l.total,stage:l.etapa,status:l.status,suspended:!!l.suspensa,estadoServidor:l.estado,servidor:true,updatedAt:l.atualizada||o.updatedAt,arrivalDate:l.chegada||null,departureDate:l.partida||null,vessel:l.navio||""});
       /* v112: a última mudança de etapa registada no servidor (quem, quando, de onde para onde) alimenta o Fluxo Vivo */
       /* v155: a simulação aceite passa a ser esta encomenda: sai o registo antigo, fica o número anterior */
       if(l.antigo){o.simulationId=l.antigo;for(let i=operations.length-1;i>=0;i--){if(operations[i]!==o&&String(operations[i].id)===l.antigo)operations.splice(i,1)}
@@ -6705,7 +6705,7 @@ UI.percurso=function(o){o=o||{};const e=UI.esc,nome=typeof o.nome==="function"?x
 (function(){"use strict";
 const UI=window.EloUI=window.EloUI||{};
 const ESTADO={por_pagar:["Por pagar","neutro"],parcial:["Parcial","aviso"],paga:["Paga","ok"],vencida:["Vencida","erro"],anulada:["Anulada","neutro"]};
-UI.bloqueiosEtapa=function(p){if(!p||!p.etapas.length)return"";const e=UI.esc,pct=Math.max(0,Math.min(100,p.pct));
+UI.bloqueiosEtapa=function(p,o){/* o.semBarra: quando o carril de pagamento já está por cima (vista do cliente) */if(!p||!p.etapas.length)return"";const e=UI.esc,pct=Math.max(0,Math.min(100,p.pct));
   const marcas=p.etapas.filter(g=>g.exigencia!=="primeiro_pagamento"&&UI.num(g.percentagem_acumulada)!==null)
     .map(g=>`<i class="${g.cumprida?"ok":""}" style="left:${Math.min(100,UI.num(g.percentagem_acumulada))}%"></i>`).join("");
   const itens=p.etapas.map(g=>{const primeiro=g.exigencia==="primeiro_pagamento",alvo=UI.num(g.percentagem_acumulada);
@@ -6714,7 +6714,7 @@ UI.bloqueiosEtapa=function(p){if(!p||!p.etapas.length)return"";const e=UI.esc,pc
     const detalhe=g.cumprida?"Cumprido":primeiro?"Falta o primeiro pagamento":falta!==null?`Faltam ${UI.dinheiro(falta,p.moeda)} para avançar`:"Por cumprir";
     return`<li class="${g.cumprida?"ok":""}"><span class="eu-exige">${g.cumprida?"✓ ":""}${e(rotulo)}</span><span><b>Antes de ${e(UI.nomeEstado(g.etapa))}</b><small>${e(detalhe)}</small></span></li>`}).join("");
   return`<div class="eu-bloqueios" role="group" aria-label="O que tem de estar pago para avançar: ${pct}% pago">
-    ${UI.nomeCondicao(p)?`<p class="eu-condicao">${e(UI.nomeCondicao(p))}</p>`:""}<div class="eu-bloqueios-barra" aria-hidden="true"><span style="width:${pct}%"></span>${marcas}</div><ul>${itens}</ul></div>`};
+    ${UI.nomeCondicao(p)?`<p class="eu-condicao">${e(UI.nomeCondicao(p))}</p>`:""}${o&&o.semBarra?"":`<div class="eu-bloqueios-barra" aria-hidden="true"><span style="width:${pct}%"></span>${marcas}</div>`}<ul>${itens}</ul></div>`};
 UI.calendarioPrestacoes=function(p){if(!p||!p.calendario.length)return"";const e=UI.esc,soma=p.calendario.reduce((a,x)=>a+(UI.num(x.valor)||0),0)||1;
   const seg=p.calendario.map(x=>{const[t,v]=ESTADO[x.estado]||[x.estado||"—","neutro"],nome=UI.num(x.numero)===0?"Entrada":`${x.numero}.ª prestação`;
     return`<li class="${e(x.estado||"")}" style="flex:${(UI.num(x.valor)||0)/soma}"><span class="eu-seg" aria-hidden="true"></span><b>${e(nome)}</b>
@@ -7318,6 +7318,40 @@ document.addEventListener("DOMContentLoaded",()=>{window.renderProviderOrderProg
   const rastrear=window.loadTracking;if(typeof rastrear==="function")window.loadTracking=function(){const r=rastrear.apply(this,arguments);try{
     const cod=(document.getElementById("trackingCode")?.value||"").trim().toUpperCase(),o=(typeof operations!=="undefined"?operations:[]).find(x=>String(x.id).toUpperCase()===cod),t=document.querySelector("#trackingResult .tracking-timeline");
     if(o&&t)t.outerHTML=render(o,eu()?.role==="prestador"?"prestador":"cliente")}catch(_){}return r}})})();
+
+;
+/* ===== cliente/percurso-cliente.js ===== */
+/* Elolog — percurso na vista do cliente (v202, interface v19, fase 2).
+   Em «Encomendas» → «Ver estado do pedido», o Fluxo Vivo mantém a frase, a saúde e o botão de ação; as quatro fases dão lugar
+   à linha de percurso EloUI (nove estações do estado real da encomenda) com o carril de pagamento, os bloqueios por etapa e o
+   calendário, lidos de pagamento_resumo (só serve contas de cliente: procura a encomenda por cliente_id = auth.uid()).
+   Só para encomendas vindas do servidor com estado conhecido; simulações, canceladas e o modo de demonstração ficam como estavam. */
+(function(){"use strict";
+const UI=()=>window.EloUI,F=()=>window.elologFluxo;
+const cache={},pedidos={},VALIDADE=60e3;
+const ativo=()=>{try{return currentUser?.role==="cliente"&&currentUser?.authenticatedBy!=="local-demo"&&!!window.ELOLogServidor?.ativo?.()}catch(_){return false}};
+const usa=o=>!!(o&&o.servidor&&UI()?.percurso&&UI().ESTACOES.includes(o.estadoServidor));
+const cod=o=>String(o?.id||"");
+
+function bloco(o){const u=UI(),c=cache[cod(o)],p=c&&c.dados?u.lerPagamento(c.dados):null;
+  return u.percurso({estado:o.estadoServidor,suspensa:!!o.suspended,pagamento:p})+(p?u.bloqueiosEtapa(p,{semBarra:true})+u.calendarioPrestacoes(p):"")}
+
+async function carregar(codigo){if(pedidos[codigo]||!ativo())return;const c=cache[codigo];if(c&&Date.now()-c.em<VALIDADE)return;
+  pedidos[codigo]=true;try{const s=await window.ELOLogServidor.cliente(),{data,error}=await s.rpc("pagamento_resumo",{p_encomenda:codigo});
+    cache[codigo]={em:Date.now(),dados:error?null:data};
+    const o=(typeof operations!=="undefined"?operations:[]).find(x=>cod(x)===codigo);
+    if(o&&usa(o))document.querySelectorAll(`[data-cp="${CSS.escape(codigo)}"]`).forEach(el=>{el.innerHTML=bloco(o)})}
+  catch(_){cache[codigo]={em:Date.now(),dados:null}}finally{delete pedidos[codigo]}}
+
+function render(o){const f=F(),base=f?f.render(o,"cliente"):"";if(!usa(o))return base;
+  const html=`<div class="cp-percurso" data-cp="${UI().esc(cod(o))}">${bloco(o)}</div>`;
+  if(ativo())setTimeout(()=>carregar(cod(o)),0);
+  return /<ol class="fv-fases">[\s\S]*?<\/ol>/.test(base)?base.replace(/<ol class="fv-fases">[\s\S]*?<\/ol>/,()=>html):base+html}
+
+window.elologPercursoCliente={render,carregar,_cache:cache};
+document.addEventListener("DOMContentLoaded",()=>{
+  Object.defineProperty(window,"renderClientOrderProgress",{configurable:true,get:()=>render,set:()=>{}})});
+})();
 
 ;
 /* ===== comum/navegacao-viva.js ===== */
