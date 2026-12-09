@@ -7157,7 +7157,14 @@ function frases(k,P,d,ed){const pl=(n,um,varios)=>`${num(n)} ${Number(n)===1?um:
 const alertasVisiveis=P=>((I().alertas?.(P)||"").match(/<li[\s\S]*?<\/li>/g)||[]).filter(l=>!/Encomendas paradas há mais/.test(l));
 function contarAtencao(P,ed){if(!P)return ed||0;return alertasVisiveis(P).length+(ed>0?1:0)}
 
-window.elologPVS={corrente,atencao,negocio,frases,tend};
+/* v268: faixa de indicadores da proposta v19 («A plataforma num ecrã»), a partir de painel_administracao(p_dias) */
+function kpis(P){if(!P)return"";const s=P.subscricoes||{},e=P.encomendas||{},pr=P.prestadores||{},a=P.apoio||{},pl=(n,um,v)=>`${num(n)} ${Number(n)===1?um:v}`;
+  const K=[["Receita recorrente (MRR)",eur(s.mrr),pl(s.ativas,"subscrição ativa","subscrições ativas"),"adminBilling"],["Valor em curso",eur(e.valor_em_curso),pl(e.em_curso,"encomenda","encomendas"),"adminOperations"],
+    ["Pagamentos por confirmar",num(s.pagamentos_por_confirmar),eur(s.valor_por_confirmar),"adminBilling"],["Prestadores ativos",num(pr.ativos),pl(pr.pendentes,"pendente","pendentes"),"adminProviderRequests"],
+    ["Apoio escalado",num(a.escalados),pl(a.abertos,"aberto","abertos"),"adminSupport"]];
+  return`<section class="pv-kpis" aria-label="Indicadores da plataforma">${K.map(k=>`<button type="button" class="pv-kpi" data-pv-ir="${k[3]}"><span>${k[0]}</span><strong>${k[1]}</strong><small>${k[2]}</small></button>`).join("")}</section>`}
+
+window.elologPVS={corrente,atencao,negocio,frases,tend,kpis};
 })();
 
 ;
@@ -7294,6 +7301,7 @@ function html(){const d=dados,k=d.kpis||{},p=P(),hora=new Date(d.gerado_em||Date
         <div class="pv-legenda" aria-hidden="true"><span><i style="background:#1F5F8B"></i>Em rota</span><span><i style="background:#1F7A5C"></i>Chega em breve</span><span><i style="background:#C27A12"></i>Atrasado</span></div>
         <span class="pv-mapa-t">${zoom>1?`Aproximado ${zoom.toFixed(1).replace(".",",")}×`:"Corredor atlântico"}</span></div>
       <div class="pv-acomp"><div class="pv-acomp-c"><strong>Navios com carga Elolog</strong><span>Toque noutro navio para o ver</span></div><div class="pv-acomp-l">${viagens(d.viagens||[])}</div></div></div>`}</section>
+  ${S().kpis?.(p)||""}
   ${S().atencao(p,ed)}
   <section class="pv-cartao pv-tab-c" aria-labelledby="pvEnc"><div class="pv-cab"><div><h3 id="pvEnc">Encomendas a acompanhar</h3><p class="pv-cab-p">Com atraso, pagamento pendente ou suspensas, entre as atualizadas mais recentemente</p></div>
       <button type="button" class="pv-lig" data-pv-ir="adminOperations">Ver todas as operações</button></div>
