@@ -1,0 +1,23 @@
+/* Elolog — simulação com o preço sempre à vista (proposta v19 §07). Só área de cliente; nada em partilhado/. */
+/* computador: o resumo acompanha o formulário e o preço é o número maior do ecrã */
+/* sim-barra.js põe .sb-fixo só quando o resumo cabe no ecrã e está ao lado do formulário (paineis.css força static: precisa de mais especificidade) */
+@media (min-width:900px){
+  html body #clientSimulation .client-sim-results.ss-resumo.sb-fixo{position:sticky!important;top:88px;align-self:start}
+}
+#clientSimulation .ss-resumo .sim-result-header{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+#clientSimulation .ss-resumo .sim-total{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px}
+#clientSimulation .ss-resumo .sim-total strong{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.01em;color:var(--ds-marca);font-variant-numeric:tabular-nums}
+/* «A aguardar proposta» não é um preço: texto normal, para não parecer um valor */
+#clientSimulation .ss-resumo .sim-total strong#clientResTotal.sb-sem-valor{font-size:17px;color:var(--ds-verde)}
+/* telemóvel: barra fixa em baixo */
+.sb-barra{position:fixed;left:0;right:0;bottom:0;z-index:900;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--ds-superficie);border-top:1px solid var(--ds-fio);box-shadow:0 -6px 18px rgba(16,42,67,.08)}
+.sb-barra[hidden]{display:none}
+.sb-info{display:flex;flex-direction:column;min-width:0}
+.sb-rotulo{font-size:12px;color:var(--ds-tinta-500)}
+.sb-preco{font-size:22px;line-height:1.15;font-weight:700;color:var(--ds-marca);font-variant-numeric:tabular-nums}
+.sb-preco.sb-espera{font-size:16px;color:var(--ds-verde)}
+.sb-carga{font-size:12px;color:var(--ds-tinta-500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-continuar{flex:none;min-height:44px;padding:0 20px}
+body.sb-com-barra .elo-assistant{bottom:92px!important}
+body.sb-com-barra #clientSimulation{padding-bottom:84px}
