@@ -184,4 +184,5 @@ comum/tabelas-movel.js
 prestador/rececao-armazem.js
 comum/acessivel.js
 comum/telefone-pais.js
+comum/locais-sugestoes.js
 comum/dados-frescos.js
