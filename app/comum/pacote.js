@@ -3888,7 +3888,9 @@ document.addEventListener("click",e=>{const b=e.target.closest?.("#sidebar butto
 
 /* área atual: a subpágina marcada no menu ou, se se chegou por outro caminho, a que corresponde à página aberta */
 const paginaAtiva=()=>document.querySelector("#app main :is(.page,.provider-page).active");
-const daPagina=(b,pg)=>!!pg&&(b.dataset.pagina===pg||(b.getAttribute("onclick")||"").includes(`'${pg}'`));
+/* com data-pagina (prestador) só conta esse; sem ele (cliente) olha para o onclick. Antes, «Painel do terreno»
+   (showProviderFieldPage('dashboard')) passava por ser o Painel e a Equipa ficava marcada no início */
+const daPagina=(b,pg)=>!!pg&&(b.hasAttribute("data-pagina")?b.dataset.pagina===pg:(b.getAttribute("onclick")||"").includes(`'${pg}'`));
 function grupoAtual(){if(ultima?.s.isConnected){const pg=paginaAtiva()?.id;if(Date.now()-ultima.t<1500)ultima.pg=pg;/* algumas subpáginas abrem a página com atraso */
     if(ultima.pg===pg||itens(ultima.s).some(b=>daPagina(b,pg)))return ultima.s}ultima=null;const subs=[...document.querySelectorAll(SUB)],pg=paginaAtiva()?.id;
   return subs.find(x=>itens(x).some(b=>daPagina(b,pg)&&eAtivo(b)))||subs.find(x=>itens(x).some(b=>daPagina(b,pg)))||subs.find(x=>itens(x).some(eAtivo))||null}

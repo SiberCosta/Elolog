@@ -23,7 +23,7 @@
   html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar .logout{color:#fff!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.2)!important}
   html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar :focus-visible{outline:2px solid #fff!important;outline-offset:2px}
   /* prestador e cliente: sem a capa do porto e sem a aba clara com cantos côncavos (menu-movel.css v103); a opção ativa fica como na administração */
-  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar::before{content:none!important;display:none!important}
+  /* v278: a capa do porto volta (pedido do Siber 10/12: «não retirar a imagem»); continua sem a aba clara */
   html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar :is(.menu,.provider-menu-structure)>button:is(.active,.client-menu-active,[aria-current="page"]):not(.client-group){background:rgba(255,255,255,.18)!important;color:#fff!important;margin-right:0!important;width:100%!important;border-radius:8px!important}
   html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar :is(.menu,.provider-menu-structure)>button:is(.active,.client-menu-active,[aria-current="page"]):not(.client-group)::before{content:none!important;display:none!important}
   html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar :is(.menu,.provider-menu-structure)>button:is(.active,.client-menu-active,[aria-current="page"]):not(.client-group)::after{content:none!important;display:none!important}
@@ -46,6 +46,13 @@
   /* títulos de secção e números alinhados */
   html body #app main :is(.admin-section-heading,.pv-faixa-cab) h3{font:var(--ds-titulo-secao)!important;font-size:var(--ds-t-18)!important;color:var(--ds-tinta-900)}
   html body #app main :is(table,.tf-linha,.admin-record-row){font-variant-numeric:tabular-nums}
+}
+/* v279: no telemóvel e tablet a opção ativa fica igual à do computador (sem a aba clara que saía do menu) */
+@media (max-width:1023px){
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar :is(.menu,.provider-menu-structure)>button:is(.active,.client-menu-active,[aria-current="page"]):not(.client-group){background:rgba(255,255,255,.18)!important;color:#fff!important;margin-right:0!important;width:100%!important;border-radius:8px!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar :is(.menu,.provider-menu-structure)>button:is(.active,.client-menu-active,[aria-current="page"]):not(.client-group)::before{content:none!important;display:none!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar :is(.menu,.provider-menu-structure)>button:is(.active,.client-menu-active,[aria-current="page"]):not(.client-group)::after{content:none!important;display:none!important}
+  html body.modo-lat #sidebar#sidebar#sidebar#sidebar#sidebar :is(.provider-submenu,.client-submenu) button:is(.active,.client-menu-active,[aria-current="page"]){background:rgba(255,255,255,.18)!important;color:#fff!important}
 }
 /* faixa de indicadores do Centro de comando (v19): uma caixa, cinco números, cada um leva ao seu ecrã */
 html body #app .pv-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0 0 var(--ds-e-4);border:1px solid var(--ds-fio);border-radius:10px;background:var(--ds-superficie);overflow:hidden}
