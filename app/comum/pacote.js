@@ -10551,7 +10551,8 @@ function ligar(){const sp=window.showPage;if(typeof sp!=="function"||sp.__criarE
 /* os passos são redesenhados por menu.js a cada mudança; só reponho o texto quando muda o modo ou o DOM do passo */
 function vigiar(){const passos=$("clientSimSteps");if(!passos||passos.__vigiado)return;passos.__vigiado=1;
   new MutationObserver(()=>{const t=TEXTOS[modo];const atual=[...passos.children].map(li=>li.textContent.replace(/^\d+/,"").trim());
-    if(atual.some((x,i)=>x!==t.passos[i]))aplicar()}).observe(passos,{childList:true,subtree:true,characterData:true})}
+    const tr=window.elologIdioma&&elologIdioma.tr;/* em inglês o passo traduzido conta como certo (sem isto, tradutor e aplicar() lutavam ~60×/s) */
+    if(atual.some((x,i)=>x!==t.passos[i]&&!(tr&&tr(t.passos[i])===x)))aplicar()}).observe(passos,{childList:true,subtree:true,characterData:true})}
 
 window.elologCriarEncomenda={abrir,aplicar,modo:()=>modo};
 function arrancar(){ligar();vigiar()}
