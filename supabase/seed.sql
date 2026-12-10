@@ -2,7 +2,7 @@
 -- transições permitidas da encomenda, planos e a regra de 2 passos da administração (desligada, como na produção a 05/12/2026).
 insert into public.encomenda_transicoes (de, para, papeis) values
   ('aprovacao','agendamento','{admin_empresa,operador}'), ('agendamento','recolha','{admin_empresa,operador,operador_terreno}'),
-  ('recolha','armazenamento','{admin_empresa,operador,operador_terreno}'), ('armazenamento','expedicao','{admin_empresa,operador,armazem}'),
+  ('recolha','armazenamento','{admin_empresa,operador,operador_terreno,armazem}'), ('armazenamento','expedicao','{admin_empresa,operador,armazem}'),
   ('expedicao','em_transito','{admin_empresa,operador,armazem}'), ('em_transito','destino','{admin_empresa,operador,armazem}'),
   ('aprovacao','cancelada','{admin_empresa,operador}'), ('agendamento','cancelada','{admin_empresa,operador}'),
   ('recolha','cancelada','{admin_empresa,operador}'), ('armazenamento','cancelada','{admin_empresa}'),
