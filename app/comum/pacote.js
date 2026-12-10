@@ -3430,7 +3430,7 @@ const original=window[nome];if(typeof original!=="function")return;window[nome]=
 ;
 /* ===== comum/painel-motor.js ===== */
 /* Motor de dashboards: cada perfil regista os seus widgets; cada utilizador escolhe os que vê e a ordem (guardado por perfil e utilizador). */
-window.Painel=(function(){const R={};const chave=p=>`elolog_painel:${p}:${currentUser?.email||currentUser?.name||"anon"}`;function estado(p){const ws=R[p].widgets(),ids=ws.map(w=>w.id),pad=R[p].padrao().filter(i=>ids.includes(i));let g=null;try{
+window.Painel=(function(){const R={};const chave=p=>`elolog_painel2:${p}:${currentUser?.email||currentUser?.name||"anon"}`;function estado(p){const ws=R[p].widgets(),ids=ws.map(w=>w.id),pad=R[p].padrao().filter(i=>ids.includes(i));let g=null;try{
 g=JSON.parse(localStorage.getItem(chave(p)))}catch(_){}const velho=g?.ordem||[],ordem=[...velho.filter(i=>ids.includes(i)),...ids.filter(i=>!velho.includes(i))];const vis=new Set(g?[...(g.visiveis||[]).filter(i=>ids.includes(i)),
 ...ids.filter(i=>!velho.includes(i)&&pad.includes(i))]:pad);return{ws,ordem,vis}}const gravar=(p,ordem,vis)=>{localStorage.setItem(chave(p),JSON.stringify({ordem,visiveis:[...vis]}));R[p].desenhar()};function grelha(p){const{ws,ordem,vis}=estado(p),
 por=Object.fromEntries(ws.map(w=>[w.id,w]));const cx=ordem.filter(i=>vis.has(i)).map(i=>{const w=por[i];
@@ -3888,6 +3888,68 @@ const s=document.createElement("section");s.id="providerBoard";s.className="page
 const r=pagina.apply(this,arguments);if(p==="providerBoard"){desenharQuadro();document.getElementById("pageTitle").textContent="Encomendas"}return r}})();
 
 ;
+/* ===== cliente/painel-encomendas.js ===== */
+/* Elolog — painel do cliente como na proposta v19 («As minhas encomendas, sem jargão»): aviso de encomenda suspensa,
+   encomendas com a linha de percurso e o carril de pagamento (EloUI), bloco «A pagar» e documentos recentes.
+   Só dados da conta: encomendas e pagamentos já carregados, pagamento_resumo e documentos_emitidos (o RLS decide o que se vê).
+   Regista blocos no painel do cliente (app/cliente/painel.js); os blocos antigos continuam disponíveis. */
+(function(){"use strict";
+const UI=()=>window.EloUI,PC=()=>window.elologPercursoCliente,esc=v=>escapeHtml(String(v??""));
+const eur=v=>Number(v||0).toLocaleString("pt-PT",{style:"currency",currency:"EUR"});
+const FINAIS=/levantad|entregue|conclu|disponível/i,CANCEL=/cancel/i;
+const minhas=()=>{try{return operations.filter(o=>!o.client||o.client===currentUser.name)}catch(_){return[]}};
+const quando=o=>String(o.created||o.createdAt||o.date||"");
+const GRUPOS={curso:["Em curso",o=>!FINAIS.test(o.status||"")&&!CANCEL.test(o.status||"")],levantadas:["Levantadas",o=>FINAIS.test(o.status||"")],canceladas:["Canceladas",o=>CANCEL.test(o.status||"")]};
+let filtro="curso";const pedidos=new Set();
+const lista=()=>minhas().filter(GRUPOS[filtro][1]).sort((a,b)=>quando(b).localeCompare(quando(a)));
+const porPagar=()=>{try{const ids=new Set(minhas().map(o=>o.id));return payments.filter(p=>ids.has(p.operationId)&&p.status!=="Pago")}catch(_){return[]}};
+const atualizar=()=>{try{renderClientDashboard()}catch(_){}};
+
+/* percurso de cada encomenda: EloUI (nove estações reais) quando a encomenda vem do servidor; senão o Fluxo Vivo compacto */
+function percurso(o){const u=UI();if(o.servidor&&u?.percurso&&u.ESTACOES?.includes(o.estadoServidor)){
+    const k=String(o.id),c=PC()?._cache?.[k];if(!c&&!pedidos.has(k)&&PC()?.carregar){pedidos.add(k);PC().carregar(k).then(()=>{if(PC()._cache?.[k])atualizar()})}
+    return u.percurso({estado:o.estadoServidor,suspensa:!!o.suspended,compacto:true,pagamento:c?.dados||null})}
+  return window.elologFluxo?.compacto?window.elologFluxo.compacto(o,"cliente"):""}
+function cartao(o){const susp=!!o.suspended||/suspens/i.test(o.status||"");
+  return`<article class="v19-enc"><header><span><b>${esc(o.id||"—")}</b> · ${esc(o.origin||"—")} → ${esc(o.destination||"—")}</span><span class="v19-enc-et">${susp?'<span class="v19-tag">Suspensa</span>':""}<span class="v19-estado">${esc(o.status||"Recebido")}</span></span></header>
+    ${percurso(o)}${o.date?`<small class="v19-enc-nota">Previsão ${esc(o.date)}</small>`:""}
+    <button type="button" class="v19-enc-ver" onclick="openClientOrderSection('status')">Ver estado do pedido</button></article>`}
+function encomendas(){const l=lista(),fil=Object.entries(GRUPOS).map(([k,[t]])=>`<button type="button" class="pa-periodo ${k===filtro?"ativo":""}" aria-pressed="${k===filtro}" onclick="elologPainelEncomendas.filtrar('${k}')">${t}</button>`).join("");
+  return`<div class="v19-enc-filtros" role="group" aria-label="Mostrar encomendas">${fil}</div>${l.length?`<div class="v19-enc-lista">${l.slice(0,5).map(cartao).join("")}</div>`
+    :`<p class="v19-vazio">${filtro==="curso"?"Não tem encomendas a caminho. Faça uma simulação e escolha a proposta que lhe serve.":"Nada aqui por agora."}</p>${filtro==="curso"?'<button type="button" class="btn-secondary" onclick="showPage(\'clientSimulation\')">Fazer uma simulação</button>':""}`}`}
+
+/* aviso: a primeira encomenda suspensa, com o motivo quando existe */
+function aviso(){const o=minhas().find(x=>!FINAIS.test(x.status||"")&&(x.suspended||/suspens/i.test(x.status||"")));if(!o)return"";
+  return`<div class="v19-aviso" role="status"><b>${esc(o.id)} está suspensa.</b> ${esc(o.suspensionReason||o.motivo||"Veja o que falta no estado do pedido.")} <button type="button" onclick="openClientOrderSection('status')">Ver o que falta</button></div>`}
+
+/* documentos recentes: lê documentos_emitidos (cliente vê os seus pelo RLS); demonstração usa a lista de exemplo */
+const NOMES={guia:"Guia",rececao:"Receção",pagamento:"Pagamento",comprovativo:"Pagamento",entrega:"Entrega"};
+let docs=null,lidoEm=0,aLer=false;
+async function lerDocs(){if(aLer||Date.now()-lidoEm<60e3)return;aLer=true;
+  try{const S=window.ELOLogServidor;if(S?.ativo?.()&&currentUser?.authenticatedBy!=="local-demo"){const sb=await S.cliente();
+      const{data,error}=await sb.from("documentos_emitidos").select("id,tipo,numero,estado,emitido_em").order("emitido_em",{ascending:false}).limit(3);docs=error?[]:data||[]}
+    else docs=(window.elologDocDemo?.lista?.()||[]).slice(0,3)}catch(_){docs=[]}finally{lidoEm=Date.now();aLer=false;atualizar()}}
+function lado(){const pp=porPagar(),p=pp[0],total=pp.reduce((s,x)=>s+Number(x.amount||0),0);if(docs===null)lerDocs();
+  const pagar=p?`<p class="v19-valor">${eur(total)}</p><small>${pp.length===1?`Encomenda ${esc(p.operationId)}`:`${pp.length} pagamentos por fazer`}</small>
+      <div class="v19-pagar-bt ds-varias-acoes"><button type="button" class="btn-primary" onclick="showPage('payments')">Multibanco</button><button type="button" class="btn-secondary" onclick="showPage('payments')">MB WAY</button></div>`
+    :'<p class="v19-vazio">Não tem pagamentos por fazer.</p>';
+  const d=docs||[],lst=d.length?`<ul class="v19-docs">${d.map(x=>`<li><span>${esc(NOMES[x.tipo]||x.tipo||"Documento")} <small>${esc(x.numero||"")}</small></span><span class="v19-estado ${x.estado==="valido"?"ok":""}">${x.estado==="valido"?"Válido":x.estado==="anulado"?"Anulado":"Substituído"}</span></li>`).join("")}</ul>`
+    :`<p class="v19-vazio">${docs===null?"A carregar…":"Ainda não há documentos. A guia aparece quando a encomenda for aprovada."}</p>`;
+  return`<section class="pa-cartao v19-lado"><div class="pa-titulo"><h4>A pagar</h4></div>${pagar}</section>
+    <section class="pa-cartao v19-lado"><div class="pa-titulo"><h4>Documentos recentes</h4><button type="button" class="v19-mais" onclick="showPage('documents')">Todos</button></div>${lst}</section>`}
+
+/* frase do cabeçalho: quantas a caminho e quantos pagamentos por fazer */
+function frase(){const n=minhas().filter(GRUPOS.curso[1]).length,p=porPagar().length;
+  if(!n&&!p)return"Não tem encomendas a caminho.";
+  return`Tem ${n} ${n===1?"encomenda":"encomendas"} a caminho${p?` e ${p===1?"um pagamento":p+" pagamentos"} por fazer`:""}.`}
+
+window.elologPainelEncomendas={frase,filtrar(k){filtro=k;atualizar()},widgets:()=>[
+  {id:"v19aviso",titulo:"Encomenda suspensa",span:12,cru:true,render:aviso},
+  {id:"v19encomendas",titulo:"As minhas encomendas",sub:"o percurso e o pagamento de cada uma",span:8,render:encomendas},
+  {id:"v19lado",titulo:"A pagar e documentos",span:4,cru:true,render:lado}]};
+})();
+
+;
 /* ===== cliente/painel.js ===== */
 /* Dashboard do cliente: próximo passo (com ilustração de rotas), indicadores com ícones de cor, encomendas ativas com
    percurso por etapas, ações rápidas em mosaico, pagamentos, pesquisa e histórico. Só mostra dados reais da conta. */
@@ -3929,7 +3991,7 @@ i)=>`<li class="${i<n?"feito":""}${i===n?" atual":""}"><i></i><span>${e}</span><
 const vazio=`<div class="ca-vazio"><span>${SVG(IC.box)}</span><div><b>Sem encomendas ativas</b></div><button type="button" class="btn-secondary" onclick="showPage('clientSimulation')">Fazer uma simulação</button></div>`;
 const tile=(i,t,s,ir)=>`<button type="button" class="cr-tile" onclick="${ir}"><span class="cr-ic">${SVG(IC[i])}</span><span class="cr-txt"><b>${t}</b><small>${s}</small></span>${SVG('<path d="m9 6 6 6-6 6"/>',"cr-seta")}</button>`;
 const tabela=l=>l.length?`<div class="pf-tabela"><table><thead><tr><th scope="col">Encomenda</th><th scope="col">Rota</th><th scope="col">Previsão</th><th scope="col">Estado</th></tr></thead><tbody>${l.map(o=>`<tr><td><b>${escapeHtml(o.id||"—")}</b></td><td>${rota(o)}</td><td>${escapeHtml(o.date||o.created||"—")}</td><td><span class="pf-pill">${escapeHtml(o.status||"Recebido")}</span></td></tr>`).join("")}</tbody></table></div>`:'<p class="pf-vazio">Ainda não existem encomendas registadas.</p>';
-const widgets=()=>[{id:"proximo",titulo:"Próximo passo",span:12,cru:true,render:proximo},{id:"kpis",titulo:"Indicadores",span:12,cru:true,render:kpis},{id:"ativas",titulo:"Encomendas ativas",sub:"o percurso de cada uma",span:8,
+const widgets=()=>[...(window.elologPainelEncomendas?.widgets()||[]),{id:"proximo",titulo:"Próximo passo",span:12,cru:true,render:proximo},{id:"kpis",titulo:"Indicadores",span:12,cru:true,render:kpis},{id:"ativas",titulo:"Encomendas ativas",sub:"o percurso de cada uma",span:8,
 render:()=>ativas().length?`<div class="ca-lista">${ativas().slice(0,4).map(linha).join("")}</div>`:vazio},{id:"atalhos",titulo:"Ações rápidas",span:4,render:()=>`<div class="cr-lista">${tile("plus","Nova simulação","Calcular um novo envio",
 "showPage('clientSimulation')")}${tile("box","Registar encomenda direta","Já negociou com um prestador","elologEncDireta.nova()")}${tile("doc","Documentos","Faturas e comprovativos","showPage('documents')")}${tile("apoio","Apoio ao cliente","Falar com a equipa",
 "showPage('clientSupport')")}</div>`},...porPagar().length?[{id:"pagamentos",titulo:"Pagamentos pendentes",span:12,render:()=>porPagar().slice(0,
@@ -3937,10 +3999,71 @@ render:()=>ativas().length?`<div class="ca-lista">${ativas().slice(0,4).map(linh
 titulo:"Histórico recente",sub:"pesquise pelo código",span:12,
 render:()=>`<div class="pw-pesquisa ch-pesquisa"><label class="pw-oculto" for="cdashPesquisa">Código da encomenda</label><input id="cdashPesquisa" type="search" placeholder="Pesquisar encomenda, ex.: ELO_TRAN-000184" onkeydown="if(event.key==='Enter')searchClientHomeOrder()"><button type="button" class="btn-secondary" onclick="searchClientHomeOrder()">Pesquisar</button></div><div id="cdashResultado" aria-live="polite"></div>${tabela(minhas().slice(0,
 5))}`}];function desenhar(){const a=$("cdash");if(!a||currentUser?.role!=="cliente")return;
-a.innerHTML=`<section class="painel-admin pa-centro"><header class="pa-cabecalho"><div><h3>Olá, ${escapeHtml(currentUser.name||"")}</h3><p>${new Date().toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",
-month:"long",year:"numeric"})}</p></div><div class="pa-acoes">${Painel.botao("cliente")}</div></header>${Painel.corpo("cliente")}</section>`}const casa=$("clientDashboardHome");if(casa){casa.classList.add("pnovo");const d=document.createElement("div");
-d.id="cdash";casa.prepend(d)}Painel.registar("cliente",{alvo:()=>$("cdash"),widgets,padrao:()=>widgets().map(w=>w.id).filter(i=>i!=="pagamentos")/* v185: «Pagamentos pendentes» repetia o indicador «Por pagar» e o «Próximo passo»; fica em Personalizar */,desenhar});const original=renderClientDashboard;renderClientDashboard=function(){const r=original.apply(this,arguments);desenhar();return r};
+a.innerHTML=`<section class="painel-admin pa-centro"><header class="pa-cabecalho"><div><h3>Olá, ${escapeHtml(String(currentUser.name||"").split(" ")[0])}</h3><p>${escapeHtml(window.elologPainelEncomendas?.frase?.()||"")}</p></div><div class="pa-acoes"><button type="button" class="btn-primary" onclick="showPage('clientSimulation')">Nova simulação</button>${Painel.botao("cliente")}</div></header>${Painel.corpo("cliente")}</section>`}const casa=$("clientDashboardHome");if(casa){casa.classList.add("pnovo");const d=document.createElement("div");
+d.id="cdash";casa.prepend(d)}Painel.registar("cliente",{alvo:()=>$("cdash"),widgets,padrao:()=>["v19aviso","v19encomendas","v19lado"]/* v19 (10/12, Siber autorizou mudar a estrutura): painel como na proposta; os blocos antigos ficam em Personalizar *//* v185: «Pagamentos pendentes» repetia o indicador «Por pagar» e o «Próximo passo»; fica em Personalizar */,desenhar});const original=renderClientDashboard;renderClientDashboard=function(){const r=original.apply(this,arguments);desenhar();return r};
 Painel.vigiar("cliente",3e4)})();
+
+;
+/* ===== prestador/painel-quadro.js ===== */
+/* Elolog — painel do prestador como na proposta v19 («Operação ao vivo»): indicadores do dia, quadro de encomendas por etapa,
+   viagens em curso e terreno de hoje. Só dados da empresa já carregados na aplicação (encomendas, pagamentos, trabalhos de terreno).
+   Regista blocos no painel do prestador (app/prestador/painel.js); os blocos antigos continuam em «Opções › Personalizar o painel». */
+(function(){"use strict";
+const E=()=>window.EtapasPrestador,F=()=>window.FilaPrestador,P=()=>window.elologPrevisao;
+const esc=v=>escapeHtml(String(v??"")),eur=v=>Number(v||0).toLocaleString("pt-PT",{style:"currency",currency:"EUR"});
+const ops=()=>{try{return providerCompanyOperations()}catch(_){return[]}};
+const FECHADA=/levantad|entregue|conclu|cancel|rejeit|anulad/i,aberta=o=>!FECHADA.test(o.status||o.stage||"");
+const hoje=()=>new Date().toISOString().slice(0,10),dia=d=>{const x=new Date(d);return isNaN(x)?"":x.toISOString().slice(0,10)};
+const curto=d=>{const x=new Date(d);return isNaN(x)?"—":x.toLocaleDateString("pt-PT",{day:"2-digit",month:"short"})};
+const jobs=()=>{try{const eu=currentUser?.providerCompany?.name;return(getFieldJobs()||[]).filter(j=>!eu||!j.company||j.company===eu)}catch(_){return[]}};
+const etapa=o=>E()?.etapa(o)||o.stage||"";
+const rota=o=>F()?.rota?F().rota(o):`${o.origin||"—"} → ${o.destination||"—"}`;
+const abrir=id=>F()?.abrir?F().abrir(esc(id)):"";
+const pagos=()=>{try{return payments}catch(_){return[]}};
+
+/* indicadores do dia (proposta v19): serviços, trânsito, atrasos, pagamentos pendentes, recebido hoje */
+function kpis(){const o=ops(),ids=new Set(o.map(x=>x.id)),h=hoje();
+  const j=jobs().filter(x=>dia(x.scheduledAt)===h),porFazer=j.filter(x=>!/Conclu|Cancel/.test(x.status||"")).length;
+  const tr=o.filter(x=>etapa(x)==="Em trânsito"),navios=new Set(tr.map(x=>P()?.chegada?.(x)?.navio).filter(Boolean)).size;
+  const atr=o.filter(x=>aberta(x)&&(()=>{const c=P()?.chegada?.(x)?.data;return c&&c<h})()).length;
+  const pend=pagos().filter(p=>ids.has(p.operationId)&&p.status!=="Pago"),rec=pagos().filter(p=>ids.has(p.operationId)&&p.status==="Pago"&&dia(p.confirmedAt||p.pago_em||p.date)===h);
+  const k=(t,v,s,ir,c="")=>`<button type="button" class="pw-kpi ck ${c}" onclick="${ir}"><span class="ck-txt"><small>${t}</small><strong>${v}</strong><em>${s}</em></span></button>`;
+  return`<div class="pw-kpis ck-grelha v19-k5">${k("Serviços hoje",j.length,`${porFazer} por fazer`,"showProviderPage('providerRecolha')")}
+    ${k("Em trânsito",tr.length,navios?`${navios} ${navios===1?"navio":"navios"}`:"a caminho do destino","showProviderPage('providerTransito')")}
+    ${k("Atrasadas",atr,atr?"chegada prevista já passou":"nenhuma fora do prazo","abrirQuadro()",atr?"v19-mau":"")}
+    ${k("Pagamento pendente",pend.length,`${eur(pend.reduce((s,p)=>s+Number(p.amount||0),0))} por receber`,"showProviderFinanceTab('receipts')")}
+    ${k("Recebido hoje",eur(rec.reduce((s,p)=>s+Number(p.amount||0),0)),`${rec.length} ${rec.length===1?"pagamento":"pagamentos"}`,"showProviderFinanceTab('receipts')")}</div>`}
+
+/* quadro por etapa: só etapas em aberto; mostra as que têm encomendas (ou as cinco primeiras, se não houver nenhuma) */
+const ABERTAS=["Aprovação","Agendamento","Recolha","Armazém","Expedição","Em trânsito","No destino","Disponível"];
+function quadro(){const o=ops().filter(aberta),por=e=>o.filter(x=>etapa(x)===e);
+  let cols=ABERTAS.filter(e=>por(e).length);if(!cols.length)cols=ABERTAS.slice(0,5);
+  const cartao=x=>{const susp=/suspens/i.test(x.status||"")||x.suspensa;
+    return`<button type="button" class="v19-cq${susp?" susp":""}" onclick="${abrir(x.id||"")}"><b>${esc(x.id||"—")}</b>${susp?'<span class="v19-tag">Suspensa</span>':""}<small>${esc(x.client||"Cliente")} · ${esc(rota(x))}</small></button>`};
+  return`<div class="v19-quadro" style="--n:${cols.length}">${cols.map(e=>{const l=por(e);
+    return`<section class="v19-col" aria-label="${esc(e)}"><header><button type="button" class="v19-pill" onclick="abrirQuadro('${esc(e)}')">${esc(e)}</button><b>${l.length}</b></header>
+      ${l.length?l.slice(0,4).map(cartao).join("")+(l.length>4?`<button type="button" class="v19-mais" onclick="abrirQuadro('${esc(e)}')">+ ${l.length-4} nesta etapa</button>`:""):'<p class="v19-col-vazio">Nenhuma encomenda</p>'}</section>`}).join("")}</div>`}
+
+/* viagens: encomendas em expedição ou em trânsito, agrupadas por navio e viagem */
+function viagens(){const g=new Map();ops().filter(x=>["Expedição","Em trânsito"].includes(etapa(x))).forEach(x=>{const c=P()?.chegada?.(x)||{};
+  const k=(c.navio||"Sem navio")+"|"+(c.viagem||x.voyageNumber||"");const v=g.get(k)||{navio:c.navio||"Navio por indicar",viagem:c.viagem||x.voyageNumber||"",partida:c.partida,eta:c.data,n:0};v.n++;g.set(k,v)});
+  const l=[...g.values()].sort((a,b)=>String(a.eta||"9").localeCompare(String(b.eta||"9")));
+  if(!l.length)return'<p class="v19-vazio">Sem viagens em curso. Aparecem aqui quando uma encomenda passa a Expedição.</p>';
+  return`<table class="v19-top"><thead><tr><th>Navio · viagem</th><th>Partida</th><th>ETA</th><th class="n">Encomendas</th></tr></thead><tbody>${l.map(v=>`<tr><td>${esc(v.navio)}${v.viagem?` · ${esc(v.viagem)}`:""}</td><td>${curto(v.partida)}</td><td>${curto(v.eta)}</td><td class="n">${v.n}</td></tr>`).join("")}</tbody></table>`}
+
+/* terreno de hoje: recolhas e entregas agendadas para hoje, com o estado */
+function terreno(){const h=hoje(),l=jobs().filter(j=>dia(j.scheduledAt)===h).sort((a,b)=>String(a.scheduledAt).localeCompare(String(b.scheduledAt)));
+  if(!l.length)return`<p class="v19-vazio">Nada agendado para hoje.</p><button type="button" class="btn-secondary v19-terreno-btn" onclick="showProviderPage('providerRecolha')">Programar recolhas</button>`;
+  return`<ul class="v19-terreno">${l.slice(0,6).map(j=>{let op=null;try{op=fieldJobOperation(j)}catch(_){}
+    const onde=op?.pickupAddress||op?.origin||j.address||"—",st=j.status||"Planeada",cl=/Conclu/.test(st)?"ok":/ausente|ocorr/i.test(st)?"mau":/curso|caminho/i.test(st)?"vivo":"";
+    return`<li><span><b>${esc(j.type||"Serviço")}</b> · ${esc(onde)}</span><span class="v19-estado ${cl}">${esc(st)}</span></li>`}).join("")}</ul>`}
+
+window.elologPainelQuadro={widgets:()=>[
+  {id:"v19kpis",titulo:"Indicadores do dia",span:12,cru:true,render:kpis},
+  {id:"quadro",titulo:"Encomendas por etapa",sub:"clique numa encomenda para a abrir",span:12,render:quadro},
+  {id:"viagens",titulo:"Viagens",sub:"expedição e trânsito",span:7,render:viagens},
+  {id:"terreno",titulo:"Terreno hoje",sub:"recolhas e entregas",span:5,render:terreno}]};
+})();
 
 ;
 /* ===== prestador/painel.js ===== */
@@ -3950,8 +4073,9 @@ Painel.vigiar("cliente",3e4)})();
    atualizados sozinhos (Painel.vigiar). Só mostra dados reais da empresa. */
 (function(){const{ETAPAS,etapa}=EtapasPrestador,{pendentes,idade,abrir,botao,linhas,rota}=FilaPrestador,$=id=>document.getElementById(id);
 /* v185: por omissão menos blocos: «Alertas» e «Pagamentos por receber» repetiam «Precisa da sua ação» e o indicador «Por receber» (continuam em Personalizar) */
-const PADRAO={admin:["proximo","kpis","curso","atalhos","fila","historico"],operador:["proximo","kpis","curso","atalhos","fila","etapas"],
-  field_operator:["recolhas","fila"],armazem:["proximo","etapas","curso","historico"],financeiro:["kpis","pagamentos","alertas","historico"]};
+/* v19 (10/12, Siber autorizou mudar a estrutura): painel como na proposta «Operação ao vivo» — indicadores do dia, quadro por etapa, viagens e terreno */
+const PADRAO={admin:["v19kpis","quadro","viagens","terreno","fila"],operador:["v19kpis","quadro","viagens","terreno","fila"],
+  field_operator:["terreno","recolhas","fila"],armazem:["quadro","terreno","historico"],financeiro:["v19kpis","pagamentos","alertas","historico"]};
 const FUNCOES={admin:"Administrador",operador:"Operador",field_operator:"Operador de terreno",armazem:"Armazém",financeiro:"Financeiro"};
 const eur=v=>Number(v||0).toLocaleString("pt-PT",{style:"currency",currency:"EUR"}),esc=v=>escapeHtml(String(v??""));
 const ops=()=>providerCompanyOperations(),funcao=()=>currentUser?.providerFunction||"admin";
@@ -4017,7 +4141,7 @@ function procurar(){const i=$("pdashPesquisa"),q=String(i?.value||"").trim().toL
   out.innerHTML=l.length?l.map(o=>`<div class="pw-linha"><div><b>${esc(o.id)}</b><small>${esc(o.client||"—")}, ${esc(rota(o))}</small></div><span class="pf-pill">${esc(etapa(o))}</span>${botao("Abrir",abrir(esc(o.id||"")))}</div>`).join(""):`<p class="pf-vazio">Nenhuma encomenda encontrada para «${esc(q)}».</p>`}
 const tabela=()=>{const l=[...ops()].sort((a,b)=>quando(b)-quando(a)).slice(0,5);return l.length?linhas(["Encomenda","Cliente","Rota","Etapa",""],l.map(o=>`<tr><td><b>${esc(o.id||"—")}</b></td><td>${esc(o.client||"—")}</td><td>${esc(rota(o))}</td><td><span class="pf-pill">${esc(etapa(o))}</span></td><td>${botao("Abrir",abrir(esc(o.id||"")))}</td></tr>`).join("")):'<p class="pf-vazio">Ainda não existem encomendas.</p>'};
 
-const widgets=()=>[{id:"proximo",titulo:"Próximo passo",span:12,cru:true,render:proximo},{id:"kpis",titulo:"Indicadores",span:12,cru:true,render:kpis},
+const widgets=()=>[...(window.elologPainelQuadro?.widgets()||[]),{id:"proximo",titulo:"Próximo passo",span:12,cru:true,render:proximo},{id:"kpis",titulo:"Indicadores",span:12,cru:true,render:kpis},
   {id:"curso",titulo:"Encomendas em curso",sub:"as que precisam de atenção primeiro",span:8,render:curso},{id:"atalhos",titulo:"Ações rápidas",span:4,render:atalhos},
   {id:"recolhas",titulo:"As minhas recolhas de hoje",sub:"atribuídas a si",span:12,render:recolhas},
   {id:"fila",titulo:"Precisa da sua ação",sub:"mais antigos primeiro",span:12,render:()=>{const q=pendentes();return q.length?linhas(["Tipo","Encomenda / pedido","Rota","Cliente","Desde",""],q.slice(0,8).map(x=>`<tr><td><span class="pf-pill">${x.tipo}</span></td><td><b>${esc(x.ref)}</b></td><td>${esc(x.rota)}</td><td>${esc(x.cli)}</td><td>${idade(x.data)}</td><td>${x.btn}</td></tr>`).join("")):'<p class="pf-vazio">Nada à sua espera. Quando algo precisar de si, aparece aqui.</p>'}},
@@ -4026,7 +4150,7 @@ const widgets=()=>[{id:"proximo",titulo:"Próximo passo",span:12,cru:true,render
   {id:"historico",titulo:"Encomendas recentes",sub:"pesquise por código, cliente ou destino",span:12,render:()=>`<div class="pw-pesquisa ch-pesquisa"><label class="pw-oculto" for="pdashPesquisa">Pesquisar encomenda</label><input id="pdashPesquisa" type="search" placeholder="Pesquisar, ex.: ELO_SOIM-000001 ou São Tomé" oninput="elologPainelPrestador.procurar()"><button type="button" class="btn-secondary" onclick="elologPainelPrestador.procurar()">Pesquisar</button></div><div id="pdashResultado" aria-live="polite"></div>${tabela()}`}];
 
 function desenhar(){const a=$("pdash");if(!a||currentUser?.role!=="prestador")return;const h=new Date().getHours(),q=$("pdashPesquisa")?.value||"";
-  a.innerHTML=`<section class="painel-admin pa-centro"><header class="pa-cabecalho"><div><h3>${h<12?"Bom dia":h<19?"Boa tarde":"Boa noite"}, ${esc(String(currentUser.name||"").split(" ")[0])}</h3><p>${esc(currentProviderCompanyName()||"Empresa prestadora")}, ${FUNCOES[funcao()]||"Operador"}, ${new Date().toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long"})}</p></div><div class="pa-acoes">${Painel.botao("prestador")}</div></header>${Painel.corpo("prestador")}</section>`;
+  a.innerHTML=`<section class="painel-admin pa-centro"><header class="pa-cabecalho"><div><h3>${h<12?"Bom dia":h<19?"Boa tarde":"Boa noite"}, ${esc(String(currentUser.name||"").split(" ")[0])}</h3><p>${esc(currentProviderCompanyName()||"Empresa prestadora")}, ${FUNCOES[funcao()]||"Operador"}, ${new Date().toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long"})}</p></div><div class="pa-acoes">${pode("create_order")?`<button type="button" class="btn-primary" onclick="openProviderDirectMode('order')">Nova encomenda</button>`:""}${Painel.botao("prestador")}</div></header>${Painel.corpo("prestador")}</section>`;
   if(q&&$("pdashPesquisa")){$("pdashPesquisa").value=q;procurar()}}
 window.elologPainelPrestador={criar,procurar,desenhar};
 const casa=$("providerDashboardHome");if(casa){casa.classList.add("pnovo");const d=document.createElement("div");d.id="pdash";casa.prepend(d)}

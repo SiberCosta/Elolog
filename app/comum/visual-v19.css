@@ -101,3 +101,51 @@ html:not(#v19) body #app :is(#pdash,#cdash) .pa-cabecalho h1,html:not(#v19) body
 /* títulos de secção do prestador: linha fina em vez do traço escuro de 2 px */
 html:not(#v19) body #app main :is(.card-title,.finance-heading,.provider-section-top,.maritime-calendar-head,.manifest-page-head){border-bottom:1px solid var(--ds-fio)!important}
 html:not(#v19) body #app main .provider-section-top :is(h2,h3){font:var(--ds-titulo-secao)!important;color:var(--ds-tinta-900)}
+/* Painel do prestador v19: cinco indicadores, quadro por etapa, viagens e terreno */
+html:not(#v19) body #app #pdash .ck-grelha.v19-k5{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+html:not(#v19) body #app #pdash .ck-grelha.v19-k5>.ck+.ck{border-left:1px solid var(--ds-fio)!important}
+html:not(#v19) body #app #pdash .v19-mau strong{color:var(--ds-erro)!important}
+html body #app .v19-quadro{display:grid;grid-template-columns:repeat(var(--n),minmax(170px,1fr));gap:var(--ds-e-3);overflow-x:auto;padding-bottom:4px}
+html body #app .v19-col{display:flex;flex-direction:column;gap:var(--ds-e-2);min-width:0;padding:var(--ds-e-3);border-radius:8px;background:var(--ds-fundo)}
+html body #app .v19-col>header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+html body #app .v19-col>header b{font:var(--ds-rotulo);color:var(--ds-tinta-900);font-variant-numeric:tabular-nums}
+html body #app .v19-pill{border:0!important;border-radius:999px!important;padding:3px 10px!important;min-height:0!important;height:auto!important;box-shadow:none!important;background:var(--ds-superficie);font:var(--ds-rotulo);color:var(--ds-marca-forte);cursor:pointer}
+html body #app .v19-cq{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:8px 10px;border:1px solid var(--ds-fio);border-radius:8px;background:var(--ds-superficie);text-align:left;cursor:pointer;font:inherit}
+html body #app .v19-cq:hover{border-color:var(--ds-marca)}
+html body #app .v19-cq b{font:var(--ds-texto-pequeno);font-weight:700;font-family:var(--ds-fonte-mono,ui-monospace,monospace);color:var(--ds-tinta-900)}
+html body #app .v19-cq small{font:var(--ds-texto-pequeno);color:var(--ds-tinta-500);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+html body #app .v19-cq.susp{border:2px solid var(--ds-tinta-900)}
+html body #app .v19-tag{display:inline-block;border-radius:4px;padding:0 6px;background:var(--ds-tinta-900);color:#fff;font:var(--ds-rotulo);font-size:11px}
+html body #app .v19-mais{border:0;background:none;padding:2px;font:var(--ds-texto-pequeno);color:var(--ds-marca);cursor:pointer;text-align:left}
+html body #app .v19-col-vazio{margin:0;padding:10px 4px;font:var(--ds-texto-pequeno);color:var(--ds-tinta-500)}
+html body #app .v19-terreno{list-style:none;margin:0;padding:0;display:grid}
+html body #app .v19-terreno li{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-e-3);padding:10px 0;border-bottom:1px solid var(--ds-fio);font:var(--ds-texto-pequeno);color:var(--ds-tinta-700)}
+html body #app .v19-terreno li:last-child{border-bottom:0}
+html body #app .v19-estado{flex:0 0 auto;border-radius:999px;padding:2px 10px;background:var(--ds-fundo);font:var(--ds-rotulo);color:var(--ds-tinta-700)}
+html body #app .v19-estado.vivo{background:var(--ds-marca);color:#fff}
+html body #app .v19-estado.ok{background:#E7F3EE;color:#1F7A5C}
+html body #app .v19-estado.mau{background:var(--ds-tinta-900);color:#fff}
+html body #app .v19-terreno-btn{margin-top:var(--ds-e-3)}
+@media (max-width:1023px){html:not(#v19) body #app #pdash .ck-grelha.v19-k5{grid-template-columns:repeat(2,minmax(0,1fr))!important}html body #app .v19-quadro{grid-template-columns:repeat(var(--n),minmax(200px,80%))}}
+/* Painel do cliente v19: encomendas com percurso, aviso de suspensão, «A pagar» e documentos */
+html body #app .v19-aviso{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:12px 16px;border-radius:10px;background:var(--ds-tinta-900);color:#fff;font:var(--ds-texto-pequeno)}
+html body #app .v19-aviso button{border:0;background:none;padding:0;color:#fff;text-decoration:underline;font:inherit;cursor:pointer;min-height:0}
+html body #app .v19-enc-filtros{display:flex;gap:6px;margin:0 0 var(--ds-e-3)}
+html body #app .v19-enc-lista{display:grid;gap:var(--ds-e-3)}
+html body #app .v19-enc{padding:var(--ds-e-4);border:1px solid var(--ds-fio);border-radius:10px;background:var(--ds-superficie)}
+html body #app .v19-enc>header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 0 var(--ds-e-2);font:var(--ds-texto-pequeno);color:var(--ds-tinta-700)}
+html body #app .v19-enc>header b{font-family:var(--ds-fonte-mono,ui-monospace,monospace);color:var(--ds-tinta-900)}
+html body #app .v19-enc-et{display:flex;gap:6px;align-items:center}
+html body #app .v19-enc-nota{display:block;margin-top:6px;font:var(--ds-texto-pequeno);color:var(--ds-tinta-500)}
+html body #app .v19-enc-ver{margin-top:var(--ds-e-2);border:0;background:none;padding:0;min-height:0;color:var(--ds-marca);font:var(--ds-texto-pequeno);font-weight:600;cursor:pointer}
+html body #app .v19-lado+.v19-lado{margin-top:var(--ds-e-4)}
+html body #app .v19-lado .pa-titulo{display:flex;justify-content:space-between;align-items:baseline}
+html body #app .v19-valor{margin:0;font:var(--ds-numero);font-size:var(--ds-t-28);font-variant-numeric:tabular-nums;color:var(--ds-tinta-900)}
+html body #app .v19-lado>small{display:block;font:var(--ds-texto-pequeno);color:var(--ds-tinta-500)}
+html body #app .v19-pagar-bt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:var(--ds-e-3)}
+html body #app .v19-docs{list-style:none;margin:0;padding:0}
+html body #app .v19-docs li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--ds-fio);font:var(--ds-texto-pequeno);color:var(--ds-tinta-900)}
+html body #app .v19-docs li:last-child{border-bottom:0}
+html body #app .v19-docs small{color:var(--ds-tinta-500);font-family:var(--ds-fonte-mono,ui-monospace,monospace)}
+html body #app .v19-enc-filtros .pa-periodo{min-height:0!important;padding:5px 12px!important;border:1px solid var(--ds-fio)!important;border-radius:999px!important;background:var(--ds-superficie)!important;color:var(--ds-tinta-700)!important;font:var(--ds-rotulo)!important}
+html body #app .v19-enc-filtros .pa-periodo.ativo{background:var(--ds-tinta-900)!important;border-color:var(--ds-tinta-900)!important;color:#fff!important}
