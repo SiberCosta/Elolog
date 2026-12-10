@@ -1,7 +1,7 @@
 /* Elolog — módulo 15/15: Alteração/eliminação de dados, registo de perfis e validação de prestadores
    Script clássico: partilha o âmbito global com os restantes módulos. Carregar pela ordem numérica. */
 function openClientDeleteModal(){document.getElementById("clientDeleteModal").classList.add("open")}function closeClientDeleteModal(){document.getElementById("clientDeleteModal").classList.remove("open")}function confirmClientAccountDeletion(){
-const name=typeof currentUser!=="undefined"&&currentUser&&currentUser.name?currentUser.name:"João Silva";const deletionRequests=JSON.parse(localStorage.getItem("elolog_client_deletion_requests")||"[]");deletionRequests.push({id:"DEL-"+Date.now(),client:name,
+const name=typeof currentUser!=="undefined"&&currentUser&&currentUser.name?currentUser.name:"";const deletionRequests=JSON.parse(localStorage.getItem("elolog_client_deletion_requests")||"[]");deletionRequests.push({id:"DEL-"+Date.now(),client:name,
 status:"Solicitada",createdAt:new Date().toISOString()});localStorage.setItem("elolog_client_deletion_requests",JSON.stringify(deletionRequests));if(typeof addAdminRequestNotification==="function")addAdminRequestNotification({
 title:"Pedido de eliminação de conta",message:`${name} solicitou a eliminação da conta.`,targetPage:"adminClients",reference:deletionRequests.at(-1)?.id,actor:name});closeClientDeleteModal();
 alert("Pedido de eliminação da conta registado. O acesso será encerrado após a validação do pedido.")}document.addEventListener("click",function(event){if(event.target.classList.contains("client-modal"))event.target.classList.remove("open")});
