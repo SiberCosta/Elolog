@@ -43,7 +43,7 @@ async function documento(ficheiro,codigo,categoria){if(!ficheiro)return null;con
 const ACOES={
   avancar:async(f,para,nota,ficheiro,excecao)=>{const doc=await documento(ficheiro,f.encomenda.codigo,"comprovativo");
     return rpc("avancar_encomenda",{p_encomenda:f.encomenda.id,p_para:para,p_nota:nota||null,p_documentos:doc?[doc]:null,p_excecao:excecao||null})},
-  rececao:(f,d)=>rpc("encomenda_rececao_armazem",{p_encomenda:f.encomenda.id,p_quantidade:d.quantidade,p_conferida:!!d.conferida,p_ocorrencias:d.ocorrencias||null,p_localizacao:d.localizacao||null,p_armazem:null}),
+  rececao:(f,d)=>rpc("encomenda_rececao_armazem",{p_encomenda:f.encomenda.id,p_quantidade:d.quantidade,p_conferida:!!d.conferida,p_ocorrencias:d.ocorrencias||null,p_localizacao:d.localizacao||null,p_armazem:d.armazem||null}),
   expedicao:(f,d)=>rpc("encomenda_expedicao",{p_encomenda:f.encomenda.id,p_navio:d.navio,p_viagem:d.viagem,p_partida:d.partida,p_chegada:d.chegada||null}),
   processamento:(f,nota)=>rpc("encomenda_processamento_destino",{p_encomenda:f.encomenda.id,p_nota:nota||null}),
   levantamento:async(f,ident,ficheiro)=>{if(!ficheiro)throw new Error("Anexe o comprovativo de entrega assinado.");const doc=await documento(ficheiro,f.encomenda.codigo,"entrega");

@@ -45,11 +45,7 @@ function clique(ev,f,depois){const b=ev.target.closest("[data-fa]");if(!b||b.dis
       canc?"Cancelar encomenda":"Avançar",async()=>{if(exc&&v("faExc").length<5)throw new Error("Indique o motivo de exceção.");if(canc&&v("faNota").length<5)throw new Error("Indique o motivo do cancelamento.");
         await F().avancar(f,para,v("faNota"),document.getElementById("faDoc").files[0],exc?v("faExc"):null);ok(`Encomenda em ${N(para)}.`)});return}
   if(k==="atribuir"){atribuir(f,ok);return}
-  if(k==="rececao"){const q=e.quantidade;janela("Confirmar receção no armazém",f,`<div class="pc-grelha">${campo("faQt","Quantidade recebida *","number",`min="0" step="1" value="${q??""}"`)}${campo("faLoc","Localização no armazém")}
-      <div class="pc-campo ed-largo"><label><input id="faConf" type="checkbox"> Carga conferida (estado, etiquetas e volumes)</label></div>
-      <div class="pc-campo ed-largo"><label for="faOc">Ocorrências ${q!=null?`<small>(obrigatório se não forem ${q} volumes)</small>`:""}</label><textarea id="faOc" rows="2" maxlength="500"></textarea></div></div>`,
-      "Confirmar receção",async()=>{const n=v("faQt");if(n==="")throw new Error("Indique a quantidade recebida.");
-        await F().rececao(f,{quantidade:Math.round(Number(n)),conferida:document.getElementById("faConf").checked,ocorrencias:v("faOc"),localizacao:v("faLoc")});ok("Receção registada.")});return}
+  if(k==="rececao"){rececao(f,ok);return}
   if(k==="expedicao"){janela("Navio, viagem e datas",f,`<div class="pc-grelha">${campo("faNavio","Navio *","text",`value="${esc(e.navio||"")}" maxlength="80"`)}${campo("faViagem","Viagem *","text",`value="${esc(e.viagem||"")}" maxlength="40"`)}
       ${campo("faPart","Partida prevista *","date",`value="${esc(e.partida_prevista||"")}"`)}${campo("faCheg","Chegada prevista","date",`value="${esc(e.chegada_prevista||"")}"`)}</div>`,
       "Guardar",async()=>{await F().expedicao(f,{navio:v("faNavio"),viagem:v("faViagem"),partida:v("faPart")||null,chegada:v("faCheg")||null});ok("Expedição associada.")});return}
@@ -58,6 +54,15 @@ function clique(ev,f,depois){const b=ev.target.closest("[data-fa]");if(!b||b.dis
   if(k==="levantamento"){janela("Confirmar levantamento",f,`<div class="pc-campo"><label for="faId">Identificação de quem levanta * <small>(nome e documento)</small></label><input id="faId" maxlength="120"></div>
       <div class="pc-campo"><label for="faDoc">Comprovativo de entrega assinado *</label><input id="faDoc" type="file" accept=".pdf,.jpg,.jpeg,.png"></div>`,
       "Confirmar",async()=>{await F().levantamento(f,v("faId"),document.getElementById("faDoc").files[0]);ok("Levantamento confirmado. Pode avançar para Levantado.")})}}
+/* v290: a receção diz em que armazém fica a carga (antes gravava sempre sem armazém); escolhido sozinho quando a empresa só tem um */
+async function rececao(f,ok){const e=f.encomenda,q=e.quantidade,sb=await P().sb(),emp=await P().minhaEmpresa();
+  const{data:arms}=await sb.from("armazens").select("id,nome").eq("empresa_id",emp?.empresa_id).eq("ativo",true).order("nome");const lista=arms||[],atual=f.armazem?.armazem_id||(lista.length===1?lista[0].id:"");
+  const escolha=lista.length?`<div class="pc-campo"><label for="faArm">Armazém *</label><select id="faArm"><option value="">Escolher…</option>${lista.map(a=>`<option value="${esc(a.id)}"${a.id===atual?" selected":""}>${esc(a.nome)}</option>`).join("")}</select></div>`:"";
+  janela("Confirmar receção no armazém",f,`<div class="pc-grelha">${escolha}${campo("faQt","Quantidade recebida *","number",`min="0" step="1" value="${q??""}"`)}${campo("faLoc","Localização no armazém")}
+      <div class="pc-campo ed-largo"><label><input id="faConf" type="checkbox"> Carga conferida (estado, etiquetas e volumes)</label></div>
+      <div class="pc-campo ed-largo"><label for="faOc">Ocorrências ${q!=null?`<small>(obrigatório se não forem ${q} volumes)</small>`:""}</label><textarea id="faOc" rows="2" maxlength="500"></textarea></div></div>`,
+      "Confirmar receção",async()=>{const n=v("faQt");if(lista.length&&!v("faArm"))throw new Error("Escolha o armazém.");if(n==="")throw new Error("Indique a quantidade recebida.");
+        await F().rececao(f,{quantidade:Math.round(Number(n)),conferida:document.getElementById("faConf").checked,ocorrencias:v("faOc"),localizacao:v("faLoc"),armazem:v("faArm")||null});ok("Receção registada.")})}
 /* v144: atribuir a recolha a um operador de terreno (trabalhos_terreno) e passar a encomenda para «Recolha» */
 async function atribuir(f,ok){const e=f.encomenda,sb=await P().sb(),emp=await P().minhaEmpresa();
   const{data:ops}=await sb.from("funcionarios").select("id,nome,papel,ativo").eq("empresa_id",emp?.empresa_id).eq("ativo",true).in("papel",["operador_terreno","operador","admin_empresa"]).order("nome");
