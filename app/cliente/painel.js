@@ -1,7 +1,7 @@
 /* Dashboard do cliente: próximo passo (com ilustração de rotas), indicadores com ícones de cor, encomendas ativas com
    percurso por etapas, ações rápidas em mosaico, pagamentos, pesquisa e histórico. Só mostra dados reais da conta. */
 (function(){const FINAIS=["Disponível","Levantado","Concluída","Concluído","Entregue","Cancelada","Cancelado"],$=id=>document.getElementById(id);const quando=o=>String(o.created||o.createdAt||o.date||"");
-const minhas=()=>operations.filter(o=>!o.client||o.client===currentUser.name||o.client==="João Silva").sort((a,b)=>quando(b).localeCompare(quando(a)));const ativas=()=>minhas().filter(o=>!FINAIS.includes(String(o.status||"Recebido")));
+const minhas=()=>operations.filter(o=>!o.client||o.client===currentUser.name).sort((a,b)=>quando(b).localeCompare(quando(a)));const ativas=()=>minhas().filter(o=>!FINAIS.includes(String(o.status||"Recebido")));
 const meusPag=()=>payments.filter(p=>minhas().some(o=>o.id===p.operationId));const porPagar=()=>meusPag().filter(p=>p.status!=="Pago");const eur=v=>Number(v||0).toLocaleString("pt-PT",{style:"currency",currency:"EUR"});
 const rota=o=>`${escapeHtml(o.origin||"—")} → ${escapeHtml(o.destination||"—")}`;const SVG=(d,
 c="")=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;const IC={
