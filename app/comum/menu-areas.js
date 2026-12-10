@@ -5,7 +5,11 @@
 (function(){"use strict";
 const ativo=()=>document.body.classList.contains("modo-lat")&&!document.body.classList.contains("modo-admin");
 /* só as áreas do próprio perfil: o menu da administração também está no DOM (escondido) e não pode dar separadores */
-const FORA=":not(#adminMenuStructure *)",SUB=`#sidebar :is(.provider-submenu,.client-submenu)${FORA}`,MAIN=`#sidebar :is(.provider-menu-main,button.client-group)${FORA}`;
+const FORA=":not(#adminMenuStructure *)",SUB_P=`#sidebar .provider-submenu${FORA}`,SUB_C=`#sidebar .client-submenu${FORA}`,MAIN=`#sidebar :is(.provider-menu-main,button.client-group)${FORA}`;
+/* v284: o cliente só vê grupos do cliente. O grupo do terreno do prestador (providerFieldGroup) também está no DOM do cliente e o seu
+   «Painel» (showProviderFieldPage('dashboard')) coincidia com o Início do cliente: apareciam Planeamento, Recolhas, Entregas… */
+const eCliente=()=>{try{return currentUser?.role==="cliente"}catch(_){return document.body.classList.contains("client-dashboard-mode")}};
+const subSel=()=>eCliente()?SUB_C:SUB_P;
 const vis=b=>!b.hidden&&b.style.display!=="none"&&!b.closest("[hidden]");
 const eAtivo=b=>b.matches(".active,.client-menu-active,[aria-current=page]");
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -17,7 +21,7 @@ const itens=s=>s?[...s.querySelectorAll("button")].filter(vis):[];
 document.addEventListener("click",e=>{const m=e.target.closest?.(MAIN);if(!m||!ativo())return;const s=subDe(m),l=itens(s);if(!l.length)return;
   e.preventDefault();e.stopImmediatePropagation();const b=l.find(eAtivo)||l[0];ultima={s,i:l.indexOf(b),t:Date.now()};b.click()},true);
 /* um clique noutra entrada do menu (fora das áreas) esquece a área lembrada */
-document.addEventListener("click",e=>{const b=e.target.closest?.("#sidebar button");if(b&&!b.closest(SUB)&&!b.matches(MAIN))ultima=null},true);
+document.addEventListener("click",e=>{const b=e.target.closest?.("#sidebar button");if(b&&!b.closest(`${SUB_P},${SUB_C}`)&&!b.matches(MAIN))ultima=null},true);
 
 /* área atual: a subpágina marcada no menu ou, se se chegou por outro caminho, a que corresponde à página aberta */
 const paginaAtiva=()=>document.querySelector("#app main :is(.page,.provider-page).active");
@@ -25,7 +29,7 @@ const paginaAtiva=()=>document.querySelector("#app main :is(.page,.provider-page
    (showProviderFieldPage('dashboard')) passava por ser o Painel e a Equipa ficava marcada no início */
 const daPagina=(b,pg)=>!!pg&&(b.hasAttribute("data-pagina")?b.dataset.pagina===pg:(b.getAttribute("onclick")||"").includes(`'${pg}'`));
 function grupoAtual(){if(ultima?.s.isConnected){const pg=paginaAtiva()?.id;if(Date.now()-ultima.t<1500)ultima.pg=pg;/* algumas subpáginas abrem a página com atraso */
-    if(ultima.pg===pg||itens(ultima.s).some(b=>daPagina(b,pg)))return ultima.s}ultima=null;const subs=[...document.querySelectorAll(SUB)],pg=paginaAtiva()?.id;
+    if(ultima.pg===pg||itens(ultima.s).some(b=>daPagina(b,pg)))return ultima.s}ultima=null;const subs=[...document.querySelectorAll(subSel())],pg=paginaAtiva()?.id;
   return subs.find(x=>itens(x).some(b=>daPagina(b,pg)&&eAtivo(b)))||subs.find(x=>itens(x).some(b=>daPagina(b,pg)))||subs.find(x=>itens(x).some(eAtivo))||null}
 function indiceAtual(l,pg){const c=l.map((b,n)=>[b,n]).filter(([b])=>daPagina(b,pg));return(c.find(([b])=>eAtivo(b))||c[0]||[null,l.findIndex(eAtivo)])[1]}
 function marcarArea(s){document.querySelectorAll("#sidebar .v19-area-ativa").forEach(x=>{if(!s||subDe(x)!==s)x.classList.remove("v19-area-ativa")});
