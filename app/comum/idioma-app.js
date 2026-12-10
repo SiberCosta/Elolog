@@ -48,6 +48,7 @@ const R=[[/^(\S+) por fazer$/,"$1 to do"],[/^(\S+) em execução$/,"$1 in progre
   [/^A seguir: (.+)$/,(m,e)=>"Next: "+(ETAPA[e]||e)],[/^Concluídos \((\d+)\)$/,"Completed ($1)"],[/^Todos \((\d+)\)$/,"All ($1)"],[/^Todas \((\d+)\)$/,"All ($1)"],[/^Cliente: (.+)$/,"Customer: $1"],[/^NIF: (.+), Sem contacto$/,"VAT no.: $1, No contact"],
   [/^Simulação: (.+), Proposta aceite: A confirmar$/,"Simulation: $1, Accepted quote: to be confirmed"],[/^Atualizado às (.+)$/,"Updated at $1"],[/^Sem ligação · dados de (.+)$/,"Offline · data from $1"],[/^Sem ligação$/,"Offline"],
   [/^(.+)\. Priorize atrasos, distribua serviços e acompanhe a execução\.$/,"$1. Prioritise delays, assign jobs and follow progress."]];
+R.push(...(window.ELOLOG_EN_R||[]));/* v290: frases com números da administração (administracao/idioma-admin.js) */
 /* frase do dia da receção no armazém (rececao-armazem.js): traduz frase a frase */
 const DIA=[[/^Chegam? hoje (\d+) encomendas?\.$/,(m,n)=>`${n} order${n==="1"?"":"s"} arriving today.`],[/^Mais (\d+) a caminho do armazém\.$/,"$1 more on the way to the warehouse."],
   [/^(\d+) encomendas? a caminho do armazém\.$/,(m,n)=>`${n} order${n==="1"?"":"s"} on the way to the warehouse.`],[/^Nada a caminho do armazém\.$/,"Nothing on the way to the warehouse."],
@@ -57,8 +58,11 @@ const orig=new WeakMap,en=()=>document.documentElement.lang==="en";
 function tr(n){const v=n.nodeValue,t=v.trim();if(!t||t.length>200)return;for(const[re,rep]of R){if(re.test(t)){const o=t.replace(re,rep);if(o!==t){orig.set(n,v);n.nodeValue=v.replace(t,o)}return}}
   /* texto do HTML partido em várias linhas: o dicionário só o encontra com espaços simples */
   if(/\s\s/.test(t)&&window.elologIdioma){const o=elologIdioma.tr(t.replace(/\s+/g," "));if(o){orig.set(n,v);n.nodeValue=v.replace(t,o)}}}
-function passar(r){if(!en())return;const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentElement;if(p&&!/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)&&!p.closest('[translate="no"]'))tr(n)}}
-function repor(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const o=orig.get(n);if(o!==undefined){n.nodeValue=o;orig.delete(n)}}}
+/* v290: rótulos com números em aria-label e title (ex.: «Frase 1 de 4», «Aprovação: 9») */
+const origA=new Map;function trA(e){["aria-label","title"].forEach(a=>{const v=e.getAttribute(a),t=v&&v.trim();if(!t||t.length>200)return;
+  for(const[re,rep]of R){if(re.test(t)){const o=t.replace(re,rep);if(o!==t){if(!origA.has(e))origA.set(e,{});origA.get(e)[a]=v;e.setAttribute(a,o)}return}}})}
+function passar(r){if(!en())return;if(r.querySelectorAll){if(r.matches?.("[aria-label],[title]"))trA(r);r.querySelectorAll("[aria-label],[title]").forEach(trA)}const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentElement;if(p&&!/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)&&!p.closest('[translate="no"]'))tr(n)}}
+function repor(){origA.forEach((o,e)=>{for(const a in o)e.setAttribute(a,o[a])});origA.clear();const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const o=orig.get(n);if(o!==undefined){n.nodeValue=o;orig.delete(n)}}}
 function iniciar(){let fila=new Set,raf=0;
   new MutationObserver(ms=>{if(!en())return;ms.forEach(m=>fila.add(m.type==="characterData"?m.target.parentNode||m.target:m.target));
     if(!raf)raf=requestAnimationFrame(()=>{raf=0;const l=[...fila];fila=new Set;l.forEach(x=>x&&x.isConnected&&passar(x))})})
