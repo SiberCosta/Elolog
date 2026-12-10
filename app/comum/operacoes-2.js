@@ -1,5 +1,5 @@
 function renderOperations(){const container=document.getElementById("operationsList");if(operations.length===0){container.innerHTML="<p>Nenhuma operação encontrada.</p>";return}let visible=operations;if(currentUser.role==="cliente"){
-visible=operations.filter(o=>o.client===currentUser.name||o.client==="João Silva")}
+visible=operations.filter(o=>o.client===currentUser.name)}
 container.innerHTML=visible.map(operation=>`
 
         <div class="operation">
