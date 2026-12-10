@@ -5036,6 +5036,15 @@ html body #app .v19-quadro-vazio{display:none}
 .tp-pais select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;font-size:16px}
 .tp-pais:focus-within{outline:2px solid var(--ds-foco,#1F5F8B);outline-offset:1px}
 
+/* ===== comum/chat-encomenda.css ===== */
+/* Elolog — botão «Falar com a equipa» na ficha da operação (v292) */
+html body .fo-topo:has(.chE-falar){grid-template-columns:1fr auto auto auto}
+.fo-topo .chE-falar{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid #cfdbe4;border-radius:10px;background:#fff;color:#13293D;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.fo-topo .chE-falar:hover{background:#f2f6f9}
+.fo-topo .chE-falar:focus-visible{outline:2px solid var(--ds-foco,#1F5F8B);outline-offset:2px}
+.chE-dica{margin:0 0 10px;padding:10px 12px;border-radius:8px;background:#eef4f9;color:#20354d;font-size:13px;line-height:1.4}
+@media (max-width:600px){.fo-topo .chE-falar{padding:0 10px}.fo-topo .chE-falar .chE-t{display:none}}
+
 /* ===== comum/visual-v19.css ===== */
 /* Elolog — visual da proposta v19 na área autenticada (v267): barra lateral azul da marca, painéis com linha fina e sem sombra,
    faixa de indicadores com divisórias, títulos na escala do sistema. Só app/ (o site público não muda, ADR-015). Só no computador (≥ 1024 px);
