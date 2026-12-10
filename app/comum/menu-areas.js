@@ -4,7 +4,8 @@
    só os clicam, por isso nada deixa de funcionar. A administração mantém os grupos. */
 (function(){"use strict";
 const ativo=()=>document.body.classList.contains("modo-lat")&&!document.body.classList.contains("modo-admin");
-const SUB="#sidebar :is(.provider-submenu,.client-submenu)",MAIN="#sidebar :is(.provider-menu-main,button.client-group)";
+/* só as áreas do próprio perfil: o menu da administração também está no DOM (escondido) e não pode dar separadores */
+const FORA=":not(#adminMenuStructure *)",SUB=`#sidebar :is(.provider-submenu,.client-submenu)${FORA}`,MAIN=`#sidebar :is(.provider-menu-main,button.client-group)${FORA}`;
 const vis=b=>!b.hidden&&b.style.display!=="none"&&!b.closest("[hidden]");
 const eAtivo=b=>b.matches(".active,.client-menu-active,[aria-current=page]");
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
