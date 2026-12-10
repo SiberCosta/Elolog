@@ -3996,7 +3996,7 @@ document.readyState==="loading"?document.addEventListener("DOMContentLoaded",ini
 /* ===== prestador/fila.js ===== */
 /* Prestador: «Fila de trabalho» no dashboard (o que precisa de ação) e quadro de encomendas por etapa. Reutiliza os dados e as regras do dashboard. */
 (function(){const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();const ETAPAS=[["aprova","Aprovação"],["agend","Agendamento"],["recol","Recolha"],["armaz","Armazém"],["exped","Expedição"],["transito","Em trânsito"],
-["destino","No destino"],["dispon","Disponível"],["levant","Levantada"],["entreg","Entregue"]];const pedido=o=>/^ELO_SM-/i.test(String(o.id||o.registro||""))||/cotac|enviada ao prestador|simulac/.test(norm(o.status||o.stage));const etapa=o=>{if(pedido(o))return"Pedido recebido";const s=norm(o.status||o.stage),e=ETAPAS.find(([k])=>s.includes(k));return e?e[1]:"Outras"};const idade=d=>{
+["destino","No destino"],["dispon","Disponível"],["levant","Levantada"]];/* v288: «Entregue» e «Levantada» são o mesmo estado (entregue); um só quadro */const pedido=o=>/^ELO_SM-/i.test(String(o.id||o.registro||""))||/cotac|enviada ao prestador|simulac/.test(norm(o.status||o.stage));const etapa=o=>{if(pedido(o))return"Pedido recebido";const s=norm(o.status||o.stage).replace("entreg","levant"),e=ETAPAS.find(([k])=>s.includes(k));return e?e[1]:"Outras"};const idade=d=>{
 const n=Math.floor((Date.now()-new Date(d))/864e5);return isNaN(n)?"":n<=0?"hoje":`há ${n} ${n===1?"dia":"dias"}`};
 const abrir=id=>/^ELO_SM-/i.test(id)?`showProviderProposalTab('new')`:`showProviderPage('providerOrder');setTimeout(()=>{const i=operations.findIndex(x=>x.id==='${id}');if(i>=0)openProviderOrderDetail(i)},80)`;const rota=o=>`${o.origin||o.origem||"—"} → ${o.destination||o.destino||"—"}`;const linhas=(cab,
 corpo)=>`<div class="pf-tabela"><table><thead><tr>${cab.map(c=>`<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${corpo}</tbody></table></div>`;const botao=(t,ir)=>`<button type="button" class="pf-acao" onclick="${ir}">${t}</button>`;
@@ -4143,7 +4143,7 @@ const esc=v=>escapeHtml(String(v??"")),eur=v=>Number(v||0).toLocaleString("pt-PT
 const ops=()=>{try{return providerCompanyOperations()}catch(_){return[]}};
 const FECHADA=/levantad|entregue|conclu|cancel|rejeit|anulad/i,aberta=o=>!FECHADA.test(o.status||o.stage||"");
 const hoje=()=>new Date().toISOString().slice(0,10),dia=d=>{const x=new Date(d);return isNaN(x)?"":x.toISOString().slice(0,10)};
-const curto=d=>{const x=new Date(d);return isNaN(x)?"—":x.toLocaleDateString("pt-PT",{day:"2-digit",month:"short"})};
+const curto=d=>{if(!d)return"—";const x=new Date(d);return isNaN(x)?"—":x.toLocaleDateString("pt-PT",{day:"2-digit",month:"short"})};
 const jobs=()=>{try{const eu=currentUser?.providerCompany?.name;return(getFieldJobs()||[]).filter(j=>!eu||!j.company||j.company===eu)}catch(_){return[]}};
 const etapa=o=>E()?.etapa(o)||o.stage||"";
 const rota=o=>F()?.rota?F().rota(o):`${o.origin||"—"} → ${o.destination||"—"}`;
@@ -4169,8 +4169,9 @@ function quadro(){const o=ops().filter(aberta),por=e=>o.filter(x=>etapa(x)===e);
   let cols=ABERTAS.filter(e=>por(e).length);if(!cols.length)cols=ABERTAS.slice(0,5);
   const cartao=x=>{const susp=/suspens/i.test(x.status||"")||x.suspensa;
     return`<button type="button" class="v19-cq${susp?" susp":""}" onclick="${abrir(x.id||"")}"><b>${esc(x.id||"—")}</b>${susp?'<span class="v19-tag">Suspensa</span>':""}<small>${esc(x.client||"Cliente")} · ${esc(rota(x))}</small></button>`};
-  return`<div class="v19-quadro" style="--n:${cols.length}">${cols.map(e=>{const l=por(e);
-    return`<section class="v19-col" aria-label="${esc(e)}"><header><button type="button" class="v19-pill" onclick="abrirQuadro('${esc(e)}')">${esc(e)}</button><b>${l.length}</b></header>
+  const vazio=!o.length;
+  return`<div class="v19-quadro${vazio?" v19-tudo-vazio":""}" style="--n:${cols.length}">${vazio?'<p class="v19-quadro-vazio">Sem encomendas em aberto. Aparecem aqui por etapa quando aceitar um pedido.</p>':""}${cols.map(e=>{const l=por(e);
+    return`<section class="v19-col${l.length?"":" v19-col-zero"}" aria-label="${esc(e)}"><header><button type="button" class="v19-pill" onclick="abrirQuadro('${esc(e)}')">${esc(e)}</button><b>${l.length}</b></header>
       ${l.length?l.slice(0,4).map(cartao).join("")+(l.length>4?`<button type="button" class="v19-mais" onclick="abrirQuadro('${esc(e)}')">+ ${l.length-4} nesta etapa</button>`:""):'<p class="v19-col-vazio">Nenhuma encomenda</p>'}</section>`}).join("")}</div>`}
 
 /* viagens: encomendas em expedição ou em trânsito, agrupadas por navio e viagem */
@@ -4263,8 +4264,8 @@ const prev=x=>{const c=window.elologPrevisao?.chegada?.(x);return c?.data?"Chega
 const dia=d=>{const x=new Date(d);return isNaN(x)?"":x.toISOString().slice(0,10)};
 function recolhas(){const eu=typeof fieldCurrentOperator==="function"?fieldCurrentOperator():null,hoje=dia(Date.now());const r=eu?getFieldJobs().filter(j=>j.type==="Recolha"&&j.operatorId===eu.id&&dia(j.scheduledAt)===hoje&&!["Concluída","Concluída com ocorrência","Cancelada"].includes(j.status)):[];
   return r.length?linhas(["Hora","Operação","Recolher em","Cliente","Estado",""],r.map(j=>{const od=fieldJobOperation(j);return`<tr><td><b>${j.scheduledAt?new Date(j.scheduledAt).toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"}):"—"}</b></td><td>${esc(j.code||j.operationId||"—")}</td><td>${esc(od?.pickupAddress||od?.origin||"—")}</td><td>${esc(od?.client||"—")}</td><td><span class="pf-pill">${esc(j.status||"Por iniciar")}</span></td><td>${botao("Abrir",`openFieldTask('${esc(j.id)}')`)}</td></tr>`}).join("")):'<p class="pf-vazio">Sem recolhas atribuídas para hoje.</p>'}
-const ICE={"Aprovação":"clipboard","Agendamento":"calendar","Recolha":"truck","Armazém":"warehouse","Expedição":"box","Em trânsito":"ship","No destino":"pin","Disponível":"bell","Levantada":"user","Entregue":"check"};
-function etapas(){const o=ops(),pl=ETAPAS.map(([,e])=>o.filter(x=>etapa(x)===e).length),max=Math.max(1,...pl);return`<ol class="ct-fluxo ct-fluxo10">${ETAPAS.map(([,e],i)=>`<li class="ct-etapa ${e==="Entregue"?"fim":""} ${pl[i]?"":"pa-zero"}" style="--i:${i}" role="link" tabindex="0" title="${e}: ${pl[i]}, abrir o quadro" onclick="abrirQuadro('${e}')" onkeydown="if(event.key==='Enter')abrirQuadro('${e}')"><span class="ct-bola"><i class="ic ic-${ICE[e]||"box"}" aria-hidden="true"></i></span><b>${e}</b><strong class="pa-etapa-n">${pl[i]}</strong><span class="ct-barra"><i style="width:${pl[i]?Math.max(8,Math.round(pl[i]*100/max)):0}%"></i></span></li>`).join("")}</ol>`}
+const ICE={"Aprovação":"clipboard","Agendamento":"calendar","Recolha":"truck","Armazém":"warehouse","Expedição":"box","Em trânsito":"ship","No destino":"pin","Disponível":"bell","Levantada":"check"};
+function etapas(){const o=ops(),pl=ETAPAS.map(([,e])=>o.filter(x=>etapa(x)===e).length),max=Math.max(1,...pl);return`<ol class="ct-fluxo ct-fluxo10">${ETAPAS.map(([,e],i)=>`<li class="ct-etapa ${e==="Levantada"?"fim":""} ${pl[i]?"":"pa-zero"}" style="--i:${i}" role="link" tabindex="0" title="${e}: ${pl[i]}, abrir o quadro" onclick="abrirQuadro('${e}')" onkeydown="if(event.key==='Enter')abrirQuadro('${e}')"><span class="ct-bola"><i class="ic ic-${ICE[e]||"box"}" aria-hidden="true"></i></span><b>${e}</b><strong class="pa-etapa-n">${pl[i]}</strong><span class="ct-barra"><i style="width:${pl[i]?Math.max(8,Math.round(pl[i]*100/max)):0}%"></i></span></li>`).join("")}</ol>`}
 function procurar(){const i=$("pdashPesquisa"),q=String(i?.value||"").trim().toLowerCase(),out=$("pdashResultado");if(!out)return;if(!q){out.innerHTML="";return}
   const l=ops().filter(o=>[o.id,o.client,o.origin,o.destination].some(v=>String(v||"").toLowerCase().includes(q))).slice(0,6);
   out.innerHTML=l.length?l.map(o=>`<div class="pw-linha"><div><b>${esc(o.id)}</b><small>${esc(o.client||"—")}, ${esc(rota(o))}</small></div><span class="pf-pill">${esc(etapa(o))}</span>${botao("Abrir",abrir(esc(o.id||"")))}</div>`).join(""):`<p class="pf-vazio">Nenhuma encomenda encontrada para «${esc(q)}».</p>`}

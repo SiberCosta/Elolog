@@ -21,3 +21,12 @@
   html body #app:not(#a11y) .v19-enc-filtros .pa-periodo,html body #app:not(#a11y) .v19-pill,html body #app:not(#a11y) .rc-chip,html body #app:not(#a11y):not(#a11y-2) .client-payment-tabs button,html body #app:not(#a11y) .po-barra button{min-height:40px!important}
   html body #app:not(#a11y) .v19-pill{padding:8px 12px!important}
 }
+/* v288: painel do prestador no telemóvel — etapas umas por baixo das outras, só as que têm encomendas; 5.º número a toda a largura */
+html body #app .v19-quadro-vazio{display:none}
+@media (max-width:600px){
+  html:not(#q) body #app #pdash .v19-quadro{grid-template-columns:1fr!important;overflow:visible}
+  html:not(#q) body #app #pdash .v19-col-zero{display:none}
+  html:not(#q) body #app #pdash .v19-quadro-vazio{display:block;margin:0;padding:12px;border-radius:8px;background:var(--ds-fundo);font:var(--ds-texto-pequeno);color:var(--ds-tinta-500)}
+  html:not(#q) body #app #pdash .ck-grelha.v19-k5>:last-child:nth-child(odd){grid-column:1/-1}
+  html:not(#q) body #app #pdash table.v19-top td::before{margin-right:12px}
+}
