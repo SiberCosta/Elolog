@@ -3864,6 +3864,61 @@ attributeFilter:["hidden"]});atualizar()})();
 (function(){const correr=window.runClientSimulation;if(typeof correr!=="function")return;window.runClientSimulation=function(){window.eloValidar&&eloValidar(["clientSimOrigin","clientSimDestination","clientSimCargo","clientSimDate","destinatario-nome","destinatario-telefone","destinatario-morada"]);return correr.apply(this,arguments)}})();
 
 ;
+/* ===== comum/menu-areas.js ===== */
+/* Elolog — menu em lista simples (proposta v19; Siber escolheu 10/12): no prestador e no cliente, cada área do menu é uma só
+   entrada. Clicar numa área abre a primeira subpágina a que a pessoa tem acesso; as subpáginas aparecem em separadores no topo
+   do conteúdo. Os botões das subpáginas continuam no menu (escondidos), com os mesmos onclick e permissões: os separadores
+   só os clicam, por isso nada deixa de funcionar. A administração mantém os grupos. */
+(function(){"use strict";
+const ativo=()=>document.body.classList.contains("modo-lat")&&!document.body.classList.contains("modo-admin");
+const SUB="#sidebar :is(.provider-submenu,.client-submenu)",MAIN="#sidebar :is(.provider-menu-main,button.client-group)";
+const vis=b=>!b.hidden&&b.style.display!=="none"&&!b.closest("[hidden]");
+const eAtivo=b=>b.matches(".active,.client-menu-active,[aria-current=page]");
+const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function subDe(main){if(main.matches(".provider-menu-main"))return main.nextElementSibling;const m=(main.getAttribute("onclick")||"").match(/'([^']+)'/);return m?document.getElementById(m[1]):null}
+let ultima=null;/* área (e separador) escolhidos por último: há subpáginas que abrem janelas ou secções de outra página */
+const itens=s=>s?[...s.querySelectorAll("button")].filter(vis):[];
+
+/* clicar numa área: vai para a primeira subpágina (em vez de abrir a lista por baixo) */
+document.addEventListener("click",e=>{const m=e.target.closest?.(MAIN);if(!m||!ativo())return;const s=subDe(m),l=itens(s);if(!l.length)return;
+  e.preventDefault();e.stopImmediatePropagation();const b=l.find(eAtivo)||l[0];ultima={s,i:l.indexOf(b),t:Date.now()};b.click()},true);
+/* um clique noutra entrada do menu (fora das áreas) esquece a área lembrada */
+document.addEventListener("click",e=>{const b=e.target.closest?.("#sidebar button");if(b&&!b.closest(SUB)&&!b.matches(MAIN))ultima=null},true);
+
+/* área atual: a subpágina marcada no menu ou, se se chegou por outro caminho, a que corresponde à página aberta */
+const paginaAtiva=()=>document.querySelector("#app main :is(.page,.provider-page).active");
+const daPagina=(b,pg)=>!!pg&&(b.dataset.pagina===pg||(b.getAttribute("onclick")||"").includes(`'${pg}'`));
+function grupoAtual(){if(ultima?.s.isConnected){const pg=paginaAtiva()?.id;if(Date.now()-ultima.t<1500)ultima.pg=pg;/* algumas subpáginas abrem a página com atraso */
+    if(ultima.pg===pg||itens(ultima.s).some(b=>daPagina(b,pg)))return ultima.s}ultima=null;const subs=[...document.querySelectorAll(SUB)],pg=paginaAtiva()?.id;
+  return subs.find(x=>itens(x).some(b=>daPagina(b,pg)&&eAtivo(b)))||subs.find(x=>itens(x).some(b=>daPagina(b,pg)))||subs.find(x=>itens(x).some(eAtivo))||null}
+function indiceAtual(l,pg){const c=l.map((b,n)=>[b,n]).filter(([b])=>daPagina(b,pg));return(c.find(([b])=>eAtivo(b))||c[0]||[null,l.findIndex(eAtivo)])[1]}
+function marcarArea(s){document.querySelectorAll("#sidebar .v19-area-ativa").forEach(x=>{if(!s||subDe(x)!==s)x.classList.remove("v19-area-ativa")});
+  if(!s)return;const m=[...document.querySelectorAll(MAIN)].find(x=>subDe(x)===s);m?.classList.add("v19-area-ativa")}
+
+function desenhar(){let bar=document.getElementById("v19Abas");const s=ativo()?grupoAtual():null,l=itens(s);
+  marcarArea(l.length>1?s:null);
+  if(!s||l.length<2){if(bar)bar.remove();return}
+  const pg=paginaAtiva();if(!pg)return;
+  let i=indiceAtual(l,pg.id);if(ultima?.s===s&&(i<0||!daPagina(l[i],pg.id)||!eAtivo(l[i])))i=ultima.i;
+  /* a página já tem separadores próprios com os mesmos nomes (ex.: Financeiro): não repetir */
+  const prop=[...pg.querySelectorAll(":is([role=tablist],[class*=tabs],[class*=abas]) :is(button,a)")].map(x=>x.textContent.trim());
+  if(l.filter(x=>prop.includes(x.textContent.trim())).length*2>=l.length){if(bar)bar.remove();return}
+  const k=s.id+"|"+l.map(x=>x.textContent.trim()).join("|")+"|"+i;
+  if(!bar){bar=document.createElement("nav");bar.id="v19Abas";bar.className="v19-abas";bar.setAttribute("aria-label","Secções desta área")}
+  if(bar.parentElement!==pg.parentElement||bar.nextElementSibling===null)pg.parentElement.insertBefore(bar,pg.parentElement.firstElementChild);
+  if(bar.dataset.k===k)return;bar.dataset.k=k;bar.dataset.g=s.id||"";
+  bar.innerHTML=l.map((x,n)=>`<button type="button" data-i="${n}"${n===i?' class="ativo" aria-current="page"':""}>${esc(x.textContent.trim())}</button>`).join("")}
+document.addEventListener("click",e=>{const t=e.target.closest?.("#v19Abas [data-i]");if(!t)return;const s=grupoAtual(),l=itens(s),i=+t.dataset.i;if(!l[i])return;ultima={s,i,t:Date.now()};l[i].click();agendar()});
+
+let pedido=0;const agendar=()=>{if(pedido)return;pedido=requestAnimationFrame(()=>{pedido=0;try{desenhar()}catch(_){}})};
+function vigiar(){const sb=document.getElementById("sidebar"),mn=document.querySelector("#app main");if(!sb||!mn)return setTimeout(vigiar,500);
+  const o=new MutationObserver(ms=>{if(ms.some(m=>!m.target.closest?.("#v19Abas")))agendar()});
+  o.observe(sb,{subtree:true,childList:true,attributes:true,attributeFilter:["class","aria-current"]});
+  o.observe(mn,{subtree:true,attributes:true,attributeFilter:["class"]});agendar()}
+document.readyState==="loading"?document.addEventListener("DOMContentLoaded",vigiar):vigiar();
+})();
+
+;
 /* ===== prestador/fila.js ===== */
 /* Prestador: «Fila de trabalho» no dashboard (o que precisa de ação) e quadro de encomendas por etapa. Reutiliza os dados e as regras do dashboard. */
 (function(){const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();const ETAPAS=[["aprova","Aprovação"],["agend","Agendamento"],["recol","Recolha"],["armaz","Armazém"],["exped","Expedição"],["transito","Em trânsito"],

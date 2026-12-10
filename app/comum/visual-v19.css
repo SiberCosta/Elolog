@@ -149,3 +149,13 @@ html body #app .v19-docs li:last-child{border-bottom:0}
 html body #app .v19-docs small{color:var(--ds-tinta-500);font-family:var(--ds-fonte-mono,ui-monospace,monospace)}
 html body #app .v19-enc-filtros .pa-periodo{min-height:0!important;padding:5px 12px!important;border:1px solid var(--ds-fio)!important;border-radius:999px!important;background:var(--ds-superficie)!important;color:var(--ds-tinta-700)!important;font:var(--ds-rotulo)!important}
 html body #app .v19-enc-filtros .pa-periodo.ativo{background:var(--ds-tinta-900)!important;border-color:var(--ds-tinta-900)!important;color:#fff!important}
+/* menu em lista simples (prestador e cliente): subpáginas escondidas no menu, aparecem como separadores (app/comum/menu-areas.js) */
+html body.modo-lat:not(.modo-admin) #sidebar#sidebar#sidebar#sidebar#sidebar#sidebar :is(.provider-submenu,.client-submenu){display:none!important}
+html body.modo-lat:not(.modo-admin) #sidebar#sidebar#sidebar#sidebar#sidebar#sidebar .provider-menu-main>span:last-child:not(:first-child),html body.modo-lat:not(.modo-admin) #sidebar#sidebar#sidebar#sidebar#sidebar#sidebar button.client-group::after{display:none!important}
+html body.modo-lat:not(.modo-admin) #sidebar#sidebar#sidebar#sidebar#sidebar#sidebar :is(.provider-menu-main,button.client-group){box-shadow:none!important;background:transparent!important}
+html body.modo-lat:not(.modo-admin) #sidebar#sidebar#sidebar#sidebar#sidebar#sidebar :is(.provider-menu-main,button.client-group).v19-area-ativa{background:rgba(255,255,255,.18)!important;color:#fff!important}
+html body #app .v19-abas{display:flex;gap:4px;overflow-x:auto;margin:0 0 var(--ds-e-5,16px);border-bottom:1px solid var(--ds-fio);scrollbar-width:none}
+html body #app .v19-abas button{flex:none;min-height:40px;padding:8px 14px;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;box-shadow:none!important;margin-bottom:-1px;background:none!important;color:var(--ds-tinta-500);font:var(--ds-rotulo);cursor:pointer;white-space:nowrap}
+html body #app .v19-abas button:hover{color:var(--ds-tinta-900)}
+html body #app .v19-abas button.ativo{color:var(--ds-marca);border-bottom-color:var(--ds-marca)!important}
+html body #app .v19-abas button:focus-visible{outline:2px solid var(--ds-marca);outline-offset:-2px}
