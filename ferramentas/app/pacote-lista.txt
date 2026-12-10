@@ -185,4 +185,5 @@ prestador/rececao-armazem.js
 comum/acessivel.js
 comum/telefone-pais.js
 comum/locais-sugestoes.js
+comum/so-servidor-leituras.js
 comum/dados-frescos.js
