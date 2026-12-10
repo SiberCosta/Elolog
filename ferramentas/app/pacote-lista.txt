@@ -179,4 +179,5 @@ comum/so-servidor.js
 comum/menus-esquema.js
 comum/guarda-paginas.js
 comum/tabelas-movel.js
+prestador/rececao-armazem.js
 comum/dados-frescos.js
