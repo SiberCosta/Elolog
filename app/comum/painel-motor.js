@@ -1,5 +1,5 @@
 /* Motor de dashboards: cada perfil regista os seus widgets; cada utilizador escolhe os que vê e a ordem (guardado por perfil e utilizador). */
-window.Painel=(function(){const R={};const chave=p=>`elolog_painel:${p}:${currentUser?.email||currentUser?.name||"anon"}`;function estado(p){const ws=R[p].widgets(),ids=ws.map(w=>w.id),pad=R[p].padrao().filter(i=>ids.includes(i));let g=null;try{
+window.Painel=(function(){const R={};const chave=p=>`elolog_painel2:${p}:${currentUser?.email||currentUser?.name||"anon"}`;function estado(p){const ws=R[p].widgets(),ids=ws.map(w=>w.id),pad=R[p].padrao().filter(i=>ids.includes(i));let g=null;try{
 g=JSON.parse(localStorage.getItem(chave(p)))}catch(_){}const velho=g?.ordem||[],ordem=[...velho.filter(i=>ids.includes(i)),...ids.filter(i=>!velho.includes(i))];const vis=new Set(g?[...(g.visiveis||[]).filter(i=>ids.includes(i)),
 ...ids.filter(i=>!velho.includes(i)&&pad.includes(i))]:pad);return{ws,ordem,vis}}const gravar=(p,ordem,vis)=>{localStorage.setItem(chave(p),JSON.stringify({ordem,visiveis:[...vis]}));R[p].desenhar()};function grelha(p){const{ws,ordem,vis}=estado(p),
 por=Object.fromEntries(ws.map(w=>[w.id,w]));const cx=ordem.filter(i=>vis.has(i)).map(i=>{const w=por[i];

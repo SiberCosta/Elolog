@@ -49,8 +49,11 @@ comum/simulacao-site.js
 administracao/equipa.js
 administracao/pedido-contacto.js
 cliente/menu.js
+comum/menu-areas.js
 prestador/fila.js
+cliente/painel-encomendas.js
 cliente/painel.js
+prestador/painel-quadro.js
 prestador/painel.js
 comum/plataforma.js
 prestador/financeiro.js
