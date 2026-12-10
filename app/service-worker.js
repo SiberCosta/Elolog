@@ -1,4 +1,4 @@
-const CACHE="elolog-operator-pwa-v285";const APP="area-cliente.html";const OFFLINE="offline.html";const SHELL=[APP,OFFLINE,"manifest.webmanifest","comum/estilos.css","../partilhado/scripts/dados-demo.js","comum/idioma-app.js","comum/pagina-1.js","comum/pagina-2.js","comum/pagina-3.js","comum/pagina-4.js","comum/pagina-5.js","../partilhado/fontes/WorkSans-Regular.woff","../partilhado/fontes/WorkSans-Bold.woff",
+const CACHE="elolog-operator-pwa-v286";const APP="area-cliente.html";const OFFLINE="offline.html";const SHELL=[APP,OFFLINE,"manifest.webmanifest","comum/estilos.css","../partilhado/scripts/dados-demo.js","comum/idioma-app.js","comum/pagina-1.js","comum/pagina-2.js","comum/pagina-3.js","comum/pagina-4.js","comum/pagina-5.js","../partilhado/fontes/WorkSans-Regular.woff","../partilhado/fontes/WorkSans-Bold.woff",
 "comum/avisos.js",
 
 "comum/estado.js","comum/login.js","prestador/encomendas.js",

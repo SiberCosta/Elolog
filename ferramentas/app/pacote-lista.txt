@@ -181,4 +181,5 @@ comum/menus-esquema.js
 comum/guarda-paginas.js
 comum/tabelas-movel.js
 prestador/rececao-armazem.js
+comum/acessivel.js
 comum/dados-frescos.js
