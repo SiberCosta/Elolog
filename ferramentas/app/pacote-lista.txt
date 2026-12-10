@@ -50,6 +50,7 @@ administracao/equipa.js
 administracao/pedido-contacto.js
 cliente/menu.js
 comum/menu-areas.js
+comum/acoes-cartao.js
 prestador/fila.js
 cliente/painel-encomendas.js
 cliente/painel.js
@@ -177,3 +178,4 @@ comum/so-servidor.js
 comum/menus-esquema.js
 comum/guarda-paginas.js
 comum/tabelas-movel.js
+comum/dados-frescos.js

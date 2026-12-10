@@ -27,7 +27,7 @@ function grupoAtual(){if(ultima?.s.isConnected){const pg=paginaAtiva()?.id;if(Da
   return subs.find(x=>itens(x).some(b=>daPagina(b,pg)&&eAtivo(b)))||subs.find(x=>itens(x).some(b=>daPagina(b,pg)))||subs.find(x=>itens(x).some(eAtivo))||null}
 function indiceAtual(l,pg){const c=l.map((b,n)=>[b,n]).filter(([b])=>daPagina(b,pg));return(c.find(([b])=>eAtivo(b))||c[0]||[null,l.findIndex(eAtivo)])[1]}
 function marcarArea(s){document.querySelectorAll("#sidebar .v19-area-ativa").forEach(x=>{if(!s||subDe(x)!==s)x.classList.remove("v19-area-ativa")});
-  if(!s)return;const m=[...document.querySelectorAll(MAIN)].find(x=>subDe(x)===s);m?.classList.add("v19-area-ativa")}
+  if(!s)return;const m=[...document.querySelectorAll(MAIN)].find(x=>subDe(x)===s);if(m&&!m.classList.contains("v19-area-ativa"))m.classList.add("v19-area-ativa")}/* v277: só mexe se mudar (classList.add repete a mutação e o observador entrava em ciclo) */
 
 function desenhar(){let bar=document.getElementById("v19Abas");const s=ativo()?grupoAtual():null,l=itens(s);
   marcarArea(l.length>1?s:null);
