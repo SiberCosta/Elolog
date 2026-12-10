@@ -38,11 +38,13 @@ function ecra(m){modo=m;const reg=m==="registar";$("mfaRegisto").hidden=!reg;err
   $("mfaCodigo").value="";if(!esc)setTimeout(()=>$("mfaCodigo").focus(),60)}
 
 /** Pede ao servidor que envie o código pelo canal escolhido (email pessoal ou SMS para o telemóvel registado). v118 */
-async function enviarEmail(){const b=$("mfaReenviar"),wa=canal==="sms";b.disabled=true;info("A enviar o código…");erro("");
+async function enviarEmail(auto){const b=$("mfaReenviar"),wa=canal==="sms";b.disabled=true;info("A enviar o código…");erro("");
   try{const r=await S().chamarFuncao("recuperar-acesso",{acao:"codigo_entrada",canal});try{localStorage.setItem("elolog_mfa_canal",canal)}catch(_){}
     $("mfaTexto").textContent=`Enviámos um código de 6 dígitos ${wa?"por SMS para":"para"} ${r?.para||(wa?"o seu telemóvel":"o seu email")}. Vale 10 minutos e só funciona neste aparelho.`;
     info(wa?"A mensagem chega ao telemóvel em poucos segundos, enviada por «Elolog».":"Pode demorar 1 a 2 minutos. Se não o vir, procure na pasta de spam ou de promoções.")}
-  catch(e){info("");$("mfaTexto").textContent=wa?"Não conseguimos enviar o SMS. Receba o código por email ou tente daqui a pouco.":"Não conseguimos enviar o código por email. Tente «Enviar outro código» daqui a pouco ou use a aplicação de autenticação.";erro(msg(e));if(temApp)ecra("app");else ecra("email")}
+  catch(e){/* v277: o 1.º envio automático tenta mais uma vez sozinho antes de pedir à pessoa que carregue no botão */
+    if(auto===true&&!/limite|aguarde|sess/i.test(msg(e))){await new Promise(r=>setTimeout(r,3000));return enviarEmail(false)}
+    info("");$("mfaTexto").textContent=wa?"Não conseguimos enviar o SMS. Receba o código por email ou tente daqui a pouco.":"Não conseguimos enviar o código por email. Tente «Enviar outro código» daqui a pouco ou use a aplicação de autenticação.";erro(msg(e));if(temApp)ecra("app");else ecra("email")}
   finally{clearTimeout(espera);espera=setTimeout(()=>{b.disabled=false},30000)}}
 
 /** Prepara a aplicação de autenticação (só quando o administrador a escolhe). */
@@ -57,7 +59,8 @@ window.elologMfaEmpresa=async function(c){cred=c;erro("");info("");
   ["authPage1","providerCompanyPage","providerEmployeePage","providerFuncPage"].forEach(id=>{const el=$(id);if(el)el.style.display="none"});pag.style.display="block";
   temApp=false;fator=null;
   /* v153: dispositivo de confiança (30 dias) — entra sem pedir código */
-  if(await window.elologDispositivo?.reconhecer?.()){$("mfaTexto").textContent="Dispositivo reconhecido. A entrar…";try{await concluir();return}catch(e){erro(msg(e))}}
+  /* v277: se o servidor não aceitar o dispositivo, segue para o código (antes parava em «Peça outro código» sem enviar nada) */
+  if(await window.elologDispositivo?.reconhecer?.()){$("mfaTexto").textContent="Dispositivo reconhecido. A entrar…";try{if(await concluir())return}catch(_){}erro("")}
   try{const sb=await S().cliente(),{data:f}=await sb.auth.mfa.listFactors(),v=(f?.totp||[]).find(x=>x.status==="verified");if(v){temApp=true;fator=v.id}}catch(_){}
   canais=null;try{canais=await S().chamarFuncao("recuperar-acesso",{acao:"canais_codigo"})}catch(_){}
   if(temApp)return ecra("app");   // quem já usa a aplicação continua a usá-la (e pode pedir o código por email ou SMS)
@@ -66,7 +69,7 @@ window.elologMfaEmpresa=async function(c){cred=c;erro("");info("");
      o que parecia «o primeiro email não chega». Quem preferir o outro canal tem o botão «Receber por SMS/email» no mesmo ecrã. */
   let ult="email";try{ult=localStorage.getItem("elolog_mfa_canal")||"email"}catch(_){}
   canal=ult==="sms"&&canais?.smsDisponivel?"sms":"email";ecra("email");
-  $("mfaTexto").textContent=canal==="sms"?"A enviar um código de 6 dígitos por SMS…":"A enviar um código de 6 dígitos para o seu email…";enviarEmail()};
+  $("mfaTexto").textContent=canal==="sms"?"A enviar um código de 6 dígitos por SMS…":"A enviar um código de 6 dígitos para o seu email…";enviarEmail(true)};
 
 async function verificar(){const codigo=$("mfaCodigo").value.trim(),b=$("mfaVerificar");if(!/^\d{6}$/.test(codigo))return erro("Escreva os 6 dígitos do código.");b.disabled=true;erro("");
   try{const sb=await S().cliente();
@@ -81,12 +84,12 @@ async function verificar(){const codigo=$("mfaCodigo").value.trim(),b=$("mfaVeri
 /** Abre a sessão da empresa depois do 2.º passo (código por email, da aplicação OU de reserva). */
 async function concluir(){const sb=await S().cliente();if(!cred)throw new Error("Recomece a entrada da empresa.");
     const{data,error:e3}=await sb.rpc("abrir_sessao_empresa",{p_nome:cred.nome,p_nif:cred.nif,p_senha:cred.senha});if(e3)throw e3;const r=Array.isArray(data)?data[0]:data;
-    if(!r?.ok)return erro(r?.mensagem==="MFA_NECESSARIO"?"A verificação não ficou registada. Peça outro código e tente de novo.":(r?.mensagem||"Não foi possível abrir a sessão da empresa."));
+    if(!r?.ok){erro(r?.mensagem==="MFA_NECESSARIO"?"A verificação não ficou registada. Peça outro código e tente de novo.":(r?.mensagem||"Não foi possível abrir a sessão da empresa."));return false}
     currentUser={email:r.email,role:"prestador",name:r.funcionario_nome,providerFunction:FUNCAO[r.papel]||"operador",providerCompany:{id:r.empresa_id,name:r.empresa_nome,nif:cred.nif||"",server:true}};
-    cred=null;sessionStorage.setItem("th_user",JSON.stringify(currentUser));localStorage.removeItem("th_user");startApp()}
+    cred=null;sessionStorage.setItem("th_user",JSON.stringify(currentUser));localStorage.removeItem("th_user");startApp();return true}
 window.elologMfaEmpresaConcluir=async()=>{try{await concluir()}catch(e){erro(msg(e))}};
 $("mfaVerificar").onclick=verificar;$("mfaCodigo").addEventListener("keydown",e=>{if(e.key==="Enter")verificar()});
-$("mfaReenviar").onclick=enviarEmail;
+$("mfaReenviar").onclick=()=>enviarEmail(false);
 $("mfaPorEmail").onclick=()=>{canal="email";ecra("email");enviarEmail()};
 $("mfaPorSms").onclick=()=>{canal="sms";ecra("email");enviarEmail()};
 $("mfaEscolha").addEventListener("click",ev=>{const b=ev.target.closest("[data-canal]");if(!b)return;canal=b.dataset.canal;ecra("email");$("mfaTexto").textContent=canal==="sms"?"A enviar o código por SMS…":"A enviar o código para o seu email…";enviarEmail()});

@@ -3894,7 +3894,7 @@ function grupoAtual(){if(ultima?.s.isConnected){const pg=paginaAtiva()?.id;if(Da
   return subs.find(x=>itens(x).some(b=>daPagina(b,pg)&&eAtivo(b)))||subs.find(x=>itens(x).some(b=>daPagina(b,pg)))||subs.find(x=>itens(x).some(eAtivo))||null}
 function indiceAtual(l,pg){const c=l.map((b,n)=>[b,n]).filter(([b])=>daPagina(b,pg));return(c.find(([b])=>eAtivo(b))||c[0]||[null,l.findIndex(eAtivo)])[1]}
 function marcarArea(s){document.querySelectorAll("#sidebar .v19-area-ativa").forEach(x=>{if(!s||subDe(x)!==s)x.classList.remove("v19-area-ativa")});
-  if(!s)return;const m=[...document.querySelectorAll(MAIN)].find(x=>subDe(x)===s);m?.classList.add("v19-area-ativa")}
+  if(!s)return;const m=[...document.querySelectorAll(MAIN)].find(x=>subDe(x)===s);if(m&&!m.classList.contains("v19-area-ativa"))m.classList.add("v19-area-ativa")}/* v277: só mexe se mudar (classList.add repete a mutação e o observador entrava em ciclo) */
 
 function desenhar(){let bar=document.getElementById("v19Abas");const s=ativo()?grupoAtual():null,l=itens(s);
   marcarArea(l.length>1?s:null);
@@ -3917,6 +3917,65 @@ function vigiar(){const sb=document.getElementById("sidebar"),mn=document.queryS
   o.observe(sb,{subtree:true,childList:true,attributes:true,attributeFilter:["class","aria-current"]});
   o.observe(mn,{subtree:true,attributes:true,attributeFilter:["class"]});agendar()}
 document.readyState==="loading"?document.addEventListener("DOMContentLoaded",vigiar):vigiar();
+})();
+
+;
+/* ===== comum/acoes-cartao.js ===== */
+/* Elolog — ações dos cartões à vista (v277, pedido do Siber 10/12; substitui na aplicação a regra «uma ação por cartão»,
+   partilhado/scripts/uma-acao.js, que escondia as outras ações em «Mais ações»). O ficheiro partilhado não muda (ADR-015).
+   Agora, num cartão com várias ações:
+   - a ação principal fica cheia, as outras ficam à vista como botões discretos ao lado, e as de risco (eliminar, cancelar,
+     recusar) passam para o fim em texto vermelho, separadas;
+   - só quando há mais de 4 ações é que as que sobram (nunca a principal) vão para um botão «⋯» no fim.
+   Os botões não são copiados: continuam com os mesmos onclick, ids e permissões. Não mexe em formulários, janelas,
+   separadores, filtros, menus de navegação, mosaicos de atalhos e botões só com ícone. Excluir: classe «ds-varias-acoes». */
+(function(){"use strict";
+const CARTAO='[class*="card"],[class*="cartao"],[class*="-row"],[class*="-item"],.pw,article,li';
+const FORA='nav,#sidebar,.sidebar,header,footer,form,dialog,[role=dialog],.pm-fundo,.modal,.modal-content,.pm-rodape,[role=tablist],[role=toolbar],'+
+  '.pv-abas,.pv-pers,.fs-filtros,.client-payment-tabs,.provider-history-tabs,.paginacao,.pagination,.acoes-mais,.pr-mais,.ds-varias-acoes,'+
+  '.client-sim-section,.field-dashboard-actions,.atalhos,.quick-actions,[class*="quick-action"],.vz,.employee-empty,.v19-abas';
+const PRINC=/(^|\s)(btn-primary|btn-success|primary-btn|primary|principal|bt-urgente|btn-client|btn-simulate)(\s|$)/;
+const PERIGO=/elimin|apagar|remov|cancel|rejeit|recus|delete/i,MAX=4;
+const txt=e=>(e.textContent||"").replace(/\s+/g," ").trim();
+const visivel=b=>!!(b.offsetWidth||b.offsetHeight||b.getClientRects().length)&&getComputedStyle(b).visibility!=="hidden";
+const mosaico=b=>/tile|atalho|mosaico/.test(b.className)||!!b.querySelector("div,p,h2,h3,h4,small");
+function acao(b){if(!(b.tagName==="BUTTON"||(b.tagName==="A"&&/btn|acao|action/.test(b.className))))return false;
+  if(b.getAttribute("role")==="tab"||b.hasAttribute("aria-pressed")||b.closest("summary"))return false;
+  const t=txt(b);if(t.length<2||/^[×✕+−\-⋯]$/.test(t))return false;return !mosaico(b)}
+const risco=b=>PERIGO.test(txt(b)+" "+(b.getAttribute("onclick")||""));
+
+/* um cartão que a versão anterior já tinha arrumado em «Mais ações» volta a ter os botões à vista */
+function desfazer(g){const d=g.querySelector(":scope>details.ds-mais");if(!d)return;
+  [...d.querySelectorAll("[role=menuitem]")].forEach(b=>{b.removeAttribute("role");g.insertBefore(b,d)});d.remove()}
+
+function grupo(g){if(g.dataset.acoesVista||g.closest(FORA)||!g.closest(CARTAO))return;
+  const filhos=[...g.children];if(filhos.some(x=>/^(INPUT|SELECT|TEXTAREA)$/.test(x.tagName)))return;
+  if(filhos.some(x=>x.tagName==="BUTTON"&&mosaico(x)))return;
+  const bs=filhos.filter(acao),vis=bs.filter(visivel);if(vis.length<2)return;
+  g.dataset.acoesVista="1";desfazer(g);g.classList.add("ac-grupo");
+  const principal=vis.find(b=>PRINC.test(b.className))||vis.find(b=>!risco(b))||vis[0];
+  principal.classList.add("ac-principal");
+  const sec=vis.filter(b=>b!==principal&&!risco(b)),perigo=vis.filter(b=>b!==principal&&risco(b));
+  sec.forEach(b=>b.classList.add("ac-sec"));perigo.forEach(b=>b.classList.add("ac-perigo"));
+  perigo.forEach(b=>g.appendChild(b));   // as de risco passam para o fim; as outras mantêm a ordem
+  if(vis.length<=MAX)return;
+  const sobra=[...sec.slice(MAX-2),...perigo];if(!sobra.length)return;   // ficam à vista a principal e mais 2
+  const mais=document.createElement("details");mais.className="acoes-mais ds-mais ac-mais";
+  mais.innerHTML='<summary aria-label="Outras ações" title="Outras ações">⋯</summary><div role="menu"></div>';
+  mais.addEventListener("click",e=>{if(e.target.closest("[role=menuitem]"))mais.open=false});
+  const menu=mais.lastElementChild;sobra.forEach(b=>{b.setAttribute("role","menuitem");menu.appendChild(b)});g.appendChild(mais)}
+
+function rever(r){const base=r&&r.querySelectorAll?r:document,vistos=new Set();
+  base.querySelectorAll("button,a[class*=btn]").forEach(b=>{const g=b.parentElement;if(g&&!vistos.has(g)){vistos.add(g);try{grupo(g)}catch(_){}}})}
+document.addEventListener("click",e=>document.querySelectorAll("details.ac-mais[open]").forEach(d=>{if(!d.contains(e.target))d.open=false}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll("details.ac-mais[open]").forEach(d=>{d.open=false;d.querySelector("summary").focus()})});
+function iniciar(){rever(document);let fila=[],t,tp;
+  new MutationObserver(rs=>{rs.forEach(x=>{if(x.type==="attributes"){clearTimeout(tp);tp=setTimeout(()=>rever(document),120);return}
+    x.addedNodes.forEach(n=>{if(n.nodeType===1)fila.push(n)})});
+    clearTimeout(t);t=setTimeout(()=>{const f=fila;fila=[];f.forEach(n=>{if(n.isConnected)rever(n.parentElement||n)})},60)})
+  .observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden"]})}
+window.elologUmaAcao=rever;window.elologAcoesCartao=rever;
+document.readyState==="loading"?document.addEventListener("DOMContentLoaded",iniciar):iniciar();
 })();
 
 ;
@@ -4540,7 +4599,7 @@ if(registration.waiting)registration.waiting.postMessage({type:"SKIP_WAITING"})}
   const ocupado=()=>!!document.querySelector("#pmJanela,.platform-modal.open,.modal.active")||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||"");
   const aplicar=()=>{if(!nova)return;if(ocupado())return;typeof showPlatformNotice==="function"&&showPlatformNotice("Nova versão da Elolog. A atualizar…","info");setTimeout(()=>location.reload(),1500)};
   async function verificar(){if(nova)return aplicar();try{const t=await (await fetch(location.pathname+"?verificar="+Date.now(),{cache:"no-store"})).text();const v=Number(t.match(/\?v=(\d+)/)?.[1]||0),h=hash(t);if(v>atual||(hAtual&&h&&h!==hAtual)){nova=v||1;aplicar()}}catch(e){}}
-  setInterval(()=>{if(document.visibilityState==="visible")verificar()},3e5);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")verificar()});setInterval(aplicar,2e4)})();
+  window.elologVerificarVersao=verificar;/* v277: verifica a cada minuto (antes 5) para a versão nova chegar depressa */setInterval(()=>{if(document.visibilityState==="visible")verificar()},6e4);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")verificar()});setInterval(aplicar,2e4)})();
 
 ;
 /* ===== comum/painel-transicao.js ===== */
@@ -5391,11 +5450,13 @@ function ecra(m){modo=m;const reg=m==="registar";$("mfaRegisto").hidden=!reg;err
   $("mfaCodigo").value="";if(!esc)setTimeout(()=>$("mfaCodigo").focus(),60)}
 
 /** Pede ao servidor que envie o código pelo canal escolhido (email pessoal ou SMS para o telemóvel registado). v118 */
-async function enviarEmail(){const b=$("mfaReenviar"),wa=canal==="sms";b.disabled=true;info("A enviar o código…");erro("");
+async function enviarEmail(auto){const b=$("mfaReenviar"),wa=canal==="sms";b.disabled=true;info("A enviar o código…");erro("");
   try{const r=await S().chamarFuncao("recuperar-acesso",{acao:"codigo_entrada",canal});try{localStorage.setItem("elolog_mfa_canal",canal)}catch(_){}
     $("mfaTexto").textContent=`Enviámos um código de 6 dígitos ${wa?"por SMS para":"para"} ${r?.para||(wa?"o seu telemóvel":"o seu email")}. Vale 10 minutos e só funciona neste aparelho.`;
     info(wa?"A mensagem chega ao telemóvel em poucos segundos, enviada por «Elolog».":"Pode demorar 1 a 2 minutos. Se não o vir, procure na pasta de spam ou de promoções.")}
-  catch(e){info("");$("mfaTexto").textContent=wa?"Não conseguimos enviar o SMS. Receba o código por email ou tente daqui a pouco.":"Não conseguimos enviar o código por email. Tente «Enviar outro código» daqui a pouco ou use a aplicação de autenticação.";erro(msg(e));if(temApp)ecra("app");else ecra("email")}
+  catch(e){/* v277: o 1.º envio automático tenta mais uma vez sozinho antes de pedir à pessoa que carregue no botão */
+    if(auto===true&&!/limite|aguarde|sess/i.test(msg(e))){await new Promise(r=>setTimeout(r,3000));return enviarEmail(false)}
+    info("");$("mfaTexto").textContent=wa?"Não conseguimos enviar o SMS. Receba o código por email ou tente daqui a pouco.":"Não conseguimos enviar o código por email. Tente «Enviar outro código» daqui a pouco ou use a aplicação de autenticação.";erro(msg(e));if(temApp)ecra("app");else ecra("email")}
   finally{clearTimeout(espera);espera=setTimeout(()=>{b.disabled=false},30000)}}
 
 /** Prepara a aplicação de autenticação (só quando o administrador a escolhe). */
@@ -5410,7 +5471,8 @@ window.elologMfaEmpresa=async function(c){cred=c;erro("");info("");
   ["authPage1","providerCompanyPage","providerEmployeePage","providerFuncPage"].forEach(id=>{const el=$(id);if(el)el.style.display="none"});pag.style.display="block";
   temApp=false;fator=null;
   /* v153: dispositivo de confiança (30 dias) — entra sem pedir código */
-  if(await window.elologDispositivo?.reconhecer?.()){$("mfaTexto").textContent="Dispositivo reconhecido. A entrar…";try{await concluir();return}catch(e){erro(msg(e))}}
+  /* v277: se o servidor não aceitar o dispositivo, segue para o código (antes parava em «Peça outro código» sem enviar nada) */
+  if(await window.elologDispositivo?.reconhecer?.()){$("mfaTexto").textContent="Dispositivo reconhecido. A entrar…";try{if(await concluir())return}catch(_){}erro("")}
   try{const sb=await S().cliente(),{data:f}=await sb.auth.mfa.listFactors(),v=(f?.totp||[]).find(x=>x.status==="verified");if(v){temApp=true;fator=v.id}}catch(_){}
   canais=null;try{canais=await S().chamarFuncao("recuperar-acesso",{acao:"canais_codigo"})}catch(_){}
   if(temApp)return ecra("app");   // quem já usa a aplicação continua a usá-la (e pode pedir o código por email ou SMS)
@@ -5419,7 +5481,7 @@ window.elologMfaEmpresa=async function(c){cred=c;erro("");info("");
      o que parecia «o primeiro email não chega». Quem preferir o outro canal tem o botão «Receber por SMS/email» no mesmo ecrã. */
   let ult="email";try{ult=localStorage.getItem("elolog_mfa_canal")||"email"}catch(_){}
   canal=ult==="sms"&&canais?.smsDisponivel?"sms":"email";ecra("email");
-  $("mfaTexto").textContent=canal==="sms"?"A enviar um código de 6 dígitos por SMS…":"A enviar um código de 6 dígitos para o seu email…";enviarEmail()};
+  $("mfaTexto").textContent=canal==="sms"?"A enviar um código de 6 dígitos por SMS…":"A enviar um código de 6 dígitos para o seu email…";enviarEmail(true)};
 
 async function verificar(){const codigo=$("mfaCodigo").value.trim(),b=$("mfaVerificar");if(!/^\d{6}$/.test(codigo))return erro("Escreva os 6 dígitos do código.");b.disabled=true;erro("");
   try{const sb=await S().cliente();
@@ -5434,12 +5496,12 @@ async function verificar(){const codigo=$("mfaCodigo").value.trim(),b=$("mfaVeri
 /** Abre a sessão da empresa depois do 2.º passo (código por email, da aplicação OU de reserva). */
 async function concluir(){const sb=await S().cliente();if(!cred)throw new Error("Recomece a entrada da empresa.");
     const{data,error:e3}=await sb.rpc("abrir_sessao_empresa",{p_nome:cred.nome,p_nif:cred.nif,p_senha:cred.senha});if(e3)throw e3;const r=Array.isArray(data)?data[0]:data;
-    if(!r?.ok)return erro(r?.mensagem==="MFA_NECESSARIO"?"A verificação não ficou registada. Peça outro código e tente de novo.":(r?.mensagem||"Não foi possível abrir a sessão da empresa."));
+    if(!r?.ok){erro(r?.mensagem==="MFA_NECESSARIO"?"A verificação não ficou registada. Peça outro código e tente de novo.":(r?.mensagem||"Não foi possível abrir a sessão da empresa."));return false}
     currentUser={email:r.email,role:"prestador",name:r.funcionario_nome,providerFunction:FUNCAO[r.papel]||"operador",providerCompany:{id:r.empresa_id,name:r.empresa_nome,nif:cred.nif||"",server:true}};
-    cred=null;sessionStorage.setItem("th_user",JSON.stringify(currentUser));localStorage.removeItem("th_user");startApp()}
+    cred=null;sessionStorage.setItem("th_user",JSON.stringify(currentUser));localStorage.removeItem("th_user");startApp();return true}
 window.elologMfaEmpresaConcluir=async()=>{try{await concluir()}catch(e){erro(msg(e))}};
 $("mfaVerificar").onclick=verificar;$("mfaCodigo").addEventListener("keydown",e=>{if(e.key==="Enter")verificar()});
-$("mfaReenviar").onclick=enviarEmail;
+$("mfaReenviar").onclick=()=>enviarEmail(false);
 $("mfaPorEmail").onclick=()=>{canal="email";ecra("email");enviarEmail()};
 $("mfaPorSms").onclick=()=>{canal="sms";ecra("email");enviarEmail()};
 $("mfaEscolha").addEventListener("click",ev=>{const b=ev.target.closest("[data-canal]");if(!b)return;canal=b.dataset.canal;ecra("email");$("mfaTexto").textContent=canal==="sms"?"A enviar o código por SMS…":"A enviar o código para o seu email…";enviarEmail()});
@@ -11647,6 +11709,43 @@ function varrer(){document.querySelectorAll("table:not([data-cartoes])").forEach
   document.querySelectorAll('table[data-cartoes="sim"]').forEach(t=>{const cab=t.tHead?.rows[t.tHead.rows.length-1];if(cab)linhas(t,[...cab.cells].map(texto))})}
 let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(varrer,120)}).observe(document.documentElement,{childList:true,subtree:true});
 document.addEventListener("DOMContentLoaded",varrer);window.elologTabelasMovel={varrer,marcar};
+})();
+
+;
+/* ===== comum/dados-frescos.js ===== */
+/* Elolog — dados sempre atuais (v277, pedido do Siber 10/12: «a plataforma sempre atualizada com informações credíveis,
+   sem se basear na cache»).
+   - Mostra no topo «Atualizado às HH:MM» (hora da última leitura ao servidor) e um botão para atualizar já.
+   - Atualiza sozinho a cada 60 s, ao voltar ao separador e ao recuperar a ligação: dispara o mesmo sinal que os módulos
+     de sincronização já ouvem (cliente/sincronizar.js, prestador/encomendas-sincronizar.js, notificações, tempo real).
+   - Sem ligação, avisa «Sem ligação · a mostrar dados de HH:MM», para ninguém tomar dados antigos por atuais.
+   - Só com servidor ativo; no modo de demonstração não aparece. A versão da aplicação é verificada em pwa.js. */
+(function(){"use strict";
+const S=()=>window.ELOLogServidor;let ultima=0,chip=null,emCurso=false;
+const ativo=()=>{try{return !!S()?.ativo?.()&&typeof currentUser!=="undefined"&&!!currentUser}catch(_){return false}};
+const hora=t=>new Date(t).toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"});
+function desenhar(){if(!ativo()){chip?.remove();chip=null;return}
+  const zona=document.querySelector("header.topbar .notification-center");if(!zona)return;
+  if(!chip||!chip.isConnected){chip=document.createElement("button");chip.type="button";chip.className="df-chip";chip.id="dadosFrescos";
+    chip.addEventListener("click",()=>atualizar(true));zona.parentElement.insertBefore(chip,zona)}
+  const off=navigator.onLine===false;chip.classList.toggle("df-off",off);chip.classList.toggle("df-a-ler",emCurso);
+  const t=off?`Sem ligação${ultima?" · dados de "+hora(ultima):""}`:emCurso?"A atualizar…":ultima?`Atualizado às ${hora(ultima)}`:"Atualizar dados";
+  chip.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg><span>${t}</span>`;
+  chip.title=off?"Os dados podem estar desatualizados até voltar a ligação.":"Carregue para ler já os dados mais recentes do servidor.";
+  chip.setAttribute("aria-label",t)}
+async function atualizar(manual){if(!ativo()||emCurso)return;if(navigator.onLine===false)return desenhar();
+  emCurso=true;desenhar();
+  try{document.dispatchEvent(new Event("visibilitychange"));                 // os módulos de sincronização leem de novo
+    window.dispatchEvent(new Event("elolog:atualizar"));
+    if(manual)await window.elologVerificarVersao?.()}catch(_){}
+  setTimeout(()=>{emCurso=false;ultima=Date.now();desenhar()},manual?900:300)}
+setInterval(()=>{if(document.visibilityState==="visible")atualizar(false)},60000);
+window.addEventListener("focus",()=>{if(Date.now()-ultima>15000)atualizar(false)});
+window.addEventListener("online",()=>atualizar(false));window.addEventListener("offline",desenhar);
+/* a primeira leitura acontece ao entrar; depois disso o chip passa a mostrar a hora */
+const st=window.startApp;if(typeof st==="function")window.startApp=function(){const r=st.apply(this,arguments);setTimeout(()=>{ultima=Date.now();desenhar()},1500);return r};
+window.elologDadosFrescos={atualizar,desenhar};
+document.addEventListener("DOMContentLoaded",()=>setTimeout(desenhar,1500));
 })();
 
 ;

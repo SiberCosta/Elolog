@@ -159,3 +159,18 @@ html body #app .v19-abas button{flex:none;min-height:40px;padding:8px 14px;borde
 html body #app .v19-abas button:hover{color:var(--ds-tinta-900)}
 html body #app .v19-abas button.ativo{color:var(--ds-marca);border-bottom-color:var(--ds-marca)!important}
 html body #app .v19-abas button:focus-visible{outline:2px solid var(--ds-marca);outline-offset:-2px}
+/* ações dos cartões à vista (app/comum/acoes-cartao.js): principal cheia, outras discretas, risco em texto vermelho no fim */
+html body #app .ac-grupo{flex-wrap:wrap;gap:8px}
+html:not(#ac) body #app .ac-grupo>.ac-sec{min-height:36px!important;padding:0 12px!important;border:1px solid var(--ds-fio-forte)!important;border-radius:8px!important;background:var(--ds-superficie)!important;color:var(--ds-tinta-900)!important;font:500 13px/1.2 var(--ds-letra)!important;box-shadow:none!important;width:auto!important}
+html:not(#ac) body #app .ac-grupo>.ac-sec:hover{border-color:var(--ds-marca)!important;color:var(--ds-marca)!important}
+html:not(#ac) body #app .ac-grupo>.ac-perigo{min-height:36px!important;padding:0 8px!important;border:0!important;background:none!important;color:var(--ds-erro)!important;font:500 13px/1.2 var(--ds-letra)!important;box-shadow:none!important;width:auto!important}
+html:not(#ac) body #app .ac-grupo>.ac-perigo:hover{text-decoration:underline!important}
+html:not(#ac) body #app .ac-grupo>.ac-mais>summary{min-height:36px!important;width:36px;padding:0!important;justify-content:center;font-size:18px;letter-spacing:0}
+/* «Atualizado às HH:MM» no topo (app/comum/dados-frescos.js) */
+html body #app .df-chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;margin-right:8px;border:1px solid var(--ds-fio);border-radius:999px;background:var(--ds-superficie);color:var(--ds-tinta-500);font:500 12px/1 var(--ds-letra);cursor:pointer;white-space:nowrap}
+html body #app .df-chip:hover{border-color:var(--ds-marca);color:var(--ds-marca)}
+html body #app .df-chip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html body #app .df-chip.df-a-ler svg{animation:df-roda 1s linear infinite}
+html body #app .df-chip.df-off{border-color:var(--ds-aviso-borda);background:var(--ds-aviso-fundo);color:var(--ds-aviso)}
+@keyframes df-roda{to{transform:rotate(360deg)}}
+@media (max-width:600px){html body #app .df-chip span{display:none}html body #app .df-chip{padding:0;width:34px;justify-content:center;margin-right:4px}}
