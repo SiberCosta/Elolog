@@ -38,8 +38,8 @@ async function lerDocs(){if(aLer||Date.now()-lidoEm<60e3)return;aLer=true;
   try{const S=window.ELOLogServidor;if(S?.ativo?.()&&currentUser?.authenticatedBy!=="local-demo"){const sb=await S.cliente();
       const{data,error}=await sb.from("documentos_emitidos").select("id,tipo,numero,estado,emitido_em").order("emitido_em",{ascending:false}).limit(3);docs=error?[]:data||[]}
     else docs=(window.elologDocDemo?.lista?.()||[]).slice(0,3)}catch(_){docs=[]}finally{lidoEm=Date.now();aLer=false;atualizar()}}
-function lado(){const pp=porPagar(),p=pp[0],total=pp.reduce((s,x)=>s+Number(x.amount||0),0);if(docs===null)lerDocs();
-  const pagar=p?`<p class="v19-valor">${eur(total)}</p><small>${pp.length===1?`Encomenda ${esc(p.operationId)}`:`${pp.length} pagamentos por fazer`}</small>
+function lado(){const pp=porPagar(),p=pp[0],total=window.elologMoeda.total(pp,x=>x.amount);if(docs===null)lerDocs();
+  const pagar=p?`<p class="v19-valor">${total}</p><small>${pp.length===1?`Encomenda ${esc(p.operationId)}`:`${pp.length} pagamentos por fazer`}</small>
       <div class="v19-pagar-bt ds-varias-acoes"><button type="button" class="btn-primary" onclick="showPage('payments')">Multibanco</button><button type="button" class="btn-secondary" onclick="showPage('payments')">MB WAY</button></div>`
     :'<p class="v19-vazio">Não tem pagamentos por fazer.</p>';
   const d=docs||[],lst=d.length?`<ul class="v19-docs">${d.map(x=>`<li><span>${esc(NOMES[x.tipo]||x.tipo||"Documento")} <small>${esc(x.numero||"")}</small></span><span class="v19-estado ${x.estado==="valido"?"ok":""}">${x.estado==="valido"?"Válido":x.estado==="anulado"?"Anulado":"Substituído"}</span></li>`).join("")}</ul>`

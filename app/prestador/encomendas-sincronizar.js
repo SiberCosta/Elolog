@@ -33,20 +33,20 @@ function ligarDecisao(){const f=window.submitProviderApprovalDecision;if(typeof 
 let aSincronizar=false;
 async function sincronizar(){if(aSincronizar||!P()?.online?.()||typeof operations==="undefined")return;aSincronizar=true;
   try{const emp=await P().minhaEmpresa?.().catch(()=>null);if(!emp?.empresa_id)return;const sb=await P().sb();
-    const{data,error}=await sb.from("encomendas").select("id,codigo,estado,simulacao_id,simulacoes(codigo),cliente_nome,clientes(nome),origem,destino,tipo_carga,descricao,quantidade,peso_kg,volume_m3,preco_total,data_prevista,created_at,morada_recolha,remetente,destinatario,chegada_prevista,partida_prevista,navio")
+    const{data,error}=await sb.from("encomendas").select("id,codigo,estado,simulacao_id,simulacoes(codigo),cliente_nome,clientes(nome),origem,destino,tipo_carga,descricao,quantidade,peso_kg,volume_m3,preco_total,moeda,data_prevista,created_at,morada_recolha,remetente,destinatario,chegada_prevista,partida_prevista,navio")
       .eq("empresa_id",emp.empresa_id).order("created_at",{ascending:false}).limit(200);if(error||!data)return;
     const empresa=typeof currentProviderCompanyName==="function"?currentProviderCompanyName():"";let mudou=false;
     for(const r of data){const etapa=ETAPA[r.estado]||r.estado,anterior=r.simulacoes?.codigo||"";
       /* v155: a encomenda nascida de uma simulação substitui o registo da simulação (fica o número anterior guardado) */
       if(anterior){for(let i=operations.length-1;i>=0;i--){if(String(operations[i].id)===anterior){operations.splice(i,1);mudou=true}}}
       const o=operations.find(x=>x.servidor?.id===r.id||String(x.id)===String(r.codigo));
-      if(o){o.servidor=o.servidor||{id:r.id,codigo:r.codigo};if(anterior&&o.simulationId!==anterior){o.simulationId=anterior;mudou=true}
+      if(o){o.servidor=o.servidor||{id:r.id,codigo:r.codigo};if(r.moeda&&o.currency!==window.elologMoeda.norm(r.moeda)){o.currency=window.elologMoeda.norm(r.moeda);mudou=true}if(anterior&&o.simulationId!==anterior){o.simulationId=anterior;mudou=true}
         if(r.estado==="cancelada"&&!FECHADA.test(String(o.status||""))){o.status=o.stage="Cancelada";o.updatedAt=new Date().toISOString();mudou=true}
         else if((o.doServidor||o.servidor?.id===r.id)&&o.status!==etapa){o.status=o.stage=etapa;o.arrivalDate=r.chegada_prevista||o.arrivalDate;mudou=true}
         if(r.chegada_prevista&&o.arrivalDate!==r.chegada_prevista){o.arrivalDate=r.chegada_prevista;o.departureDate=r.partida_prevista;o.vessel=r.navio;mudou=true}continue}
       const rem=r.remetente||{},dest=r.destinatario||{};
       operations.push({id:r.codigo,simulationId:anterior||undefined,servidor:{id:r.id,codigo:r.codigo},doServidor:true,client:r.clientes?.nome||r.cliente_nome||rem.nome||"Cliente",origin:r.origem,destination:r.destino,
-        cargo:r.tipo_carga,goods:r.descricao,quantity:r.quantidade,weight:Number(r.peso_kg||0),volume:Number(r.volume_m3||0),estimatedPrice:Number(r.preco_total||0),date:r.data_prevista,
+        cargo:r.tipo_carga,goods:r.descricao,quantity:r.quantidade,weight:Number(r.peso_kg||0),volume:Number(r.volume_m3||0),estimatedPrice:Number(r.preco_total||0),currency:window.elologMoeda.norm(r.moeda),date:r.data_prevista,
         createdAt:r.created_at,status:etapa,stage:etapa,pickupAddress:r.morada_recolha||"",senderName:rem.nome||"",senderPhone:rem.telefone||"",recipientName:dest.nome||"",
         recipientPhone:dest.telefone||"",deliveryAddress:dest.morada||"",provider:empresa,history:[],arrivalDate:r.chegada_prevista||null,departureDate:r.partida_prevista||null,vessel:r.navio||""});mudou=true}
     if(pagamentosServidor(data,await lerPagos(sb,emp.empresa_id)))mudou=true;
@@ -60,7 +60,7 @@ async function lerPagos(sb,emp){try{const{data}=await sb.from("pagamentos").sele
 function pagamentosServidor(linhas,pagos){if(typeof payments==="undefined")return false;let mudou=false;
   for(const r of linhas){if(["cancelada"].includes(r.estado)||!(Number(r.preco_total)>0))continue;const o=operations.find(x=>x.servidor?.id===r.id||String(x.id)===String(r.codigo));if(!o)continue;
     const pago=pagos.get(r.id)||0,falta=Math.max(0,Math.round((Number(r.preco_total)-pago)*100)/100),meu=payments.find(p=>String(p.operationId)===String(o.id));
-    if(!meu){payments.push({id:"PAY-"+r.codigo,operationId:o.id,client:o.client,provider:o.provider,amount:Number(r.preco_total),status:falta>0?"Pendente":"Pago",createdAt:r.created_at,servidor:true});mudou=true}
+    if(!meu){payments.push({id:"PAY-"+r.codigo,operationId:o.id,client:o.client,provider:o.provider,amount:Number(r.preco_total),currency:window.elologMoeda.norm(r.moeda),status:falta>0?"Pendente":"Pago",createdAt:r.created_at,servidor:true});mudou=true}
     else if(falta===0&&meu.status!=="Pago"){meu.status="Pago";mudou=true}}
   return mudou}
 function arrancar(){ligarDecisao();if(arquivarPagamentos())redesenhar()}
