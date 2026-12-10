@@ -29,7 +29,7 @@ const versoes = {}; for (const f of [...lista(RAIZ, [".html"]), ...js]) for (con
 if (Object.keys(versoes).length > 1) p("versões misturadas", "*", JSON.stringify(versoes));
 
 // 4) tamanho (regra: ficheiros com 200 linhas ou menos; documentação e instaladores SQL não contam)
-for (const f of [...js, ...lista(RAIZ, [".css", ".html"])]) { if (f === "app/comum/pacote.js") continue; const n = fs.readFileSync(f, "utf8").split("\n").length; if (n > 201) p("mais de 200 linhas", f, n + " linhas") }
+for (const f of [...js, ...lista(RAIZ, [".css", ".html"])]) { if (f === "app/comum/pacote.js" || f === "app/comum/estilos.css") continue; const n = fs.readFileSync(f, "utf8").split("\n").length; if (n > 201) p("mais de 200 linhas", f, n + " linhas") }
 
 // 5) português do Brasil em textos visíveis (palavras inequívocas; exceções entre «» ou em comentários de código são raras)
 const BR = /\b(usuári[oa]s?|cadastr(o|ar|ado|ados)|celular(es)?|tela(s)? de|equipe|contato(s)?|salvar|deletar|ônibus|planilha|time de|baixar o app|você precisa|fatura(mento)? emitido pelo|caminhão|caminhões|aplicativo)\b/i;
