@@ -4,7 +4,7 @@
    2) traduz frases com números ou nomes («3 por fazer», «A seguir: Expedição»), que o dicionário não apanha.
    Ao voltar a português, as frases do ponto 2 regressam ao original. */
 (function(){"use strict";
-const EN=`A aguardar verificação => Awaiting verification ¦ Abrir perfil => Open profile ¦ Acesso rápido => Quick access ¦ Agenda de hoje => Today's schedule
+const EN=`Falar com a equipa => Talk to the team ¦ Falar com a equipa sobre esta encomenda => Talk to the team about this order ¦ Abrir o Chat da equipa com esta encomenda => Open the team chat about this order ¦ A aguardar verificação => Awaiting verification ¦ Abrir perfil => Open profile ¦ Acesso rápido => Quick access ¦ Agenda de hoje => Today's schedule
 Aguardam resolução => Awaiting resolution ¦ Ainda não chegou nenhuma simulação => No simulations have arrived yet ¦ Ainda não há documentos => No documents yet
 Antes de aceitar, confirme que a carga corresponde ao que o cliente declarou. Comece por gerar o ficheiro de análise. => Before accepting, check that the cargo matches what the customer declared. Start by generating the review file.
 Armazéns e moradas => Warehouses and addresses ¦ As faturas e os comprovativos das suas encomendas ficam aqui. Também pode enviar os seus. => Your orders' invoices and receipts are kept here. You can also upload your own.
@@ -46,7 +46,7 @@ window.ELOLOG_EN=String(window.ELOLOG_EN||"")+" ¦ "+EN.replace(/\n/g," ¦ ");
 const ETAPA={Aprovação:"Approval",Agendamento:"Scheduling",Recolha:"Pickup",Pagamento:"Payment",Armazenamento:"Storage",Armazém:"Warehouse",Expedição:"Dispatch","Em trânsito":"In transit",Destino:"Destination",Disponível:"Available",Levantado:"Collected"};
 const R=[[/^(\S+) por fazer$/,"$1 to do"],[/^(\S+) em execução$/,"$1 in progress"],[/^(\S+) por resolver$/,"$1 open"],[/^(.+) por receber$/,"$1 to collect"],[/^(\S+) pagamentos?$/,"$1 payment(s)"],
   [/^A seguir: (.+)$/,(m,e)=>"Next: "+(ETAPA[e]||e)],[/^Concluídos \((\d+)\)$/,"Completed ($1)"],[/^Todos \((\d+)\)$/,"All ($1)"],[/^Todas \((\d+)\)$/,"All ($1)"],[/^Cliente: (.+)$/,"Customer: $1"],[/^NIF: (.+), Sem contacto$/,"VAT no.: $1, No contact"],
-  [/^Simulação: (.+), Proposta aceite: A confirmar$/,"Simulation: $1, Accepted quote: to be confirmed"],[/^Atualizado às (.+)$/,"Updated at $1"],[/^Sem ligação · dados de (.+)$/,"Offline · data from $1"],[/^Sem ligação$/,"Offline"],
+  [/^Simulação: (.+), Proposta aceite: A confirmar$/,"Simulation: $1, Accepted quote: to be confirmed"],[/^Atualizado às (.+)$/,"Updated at $1"],[/^Escolha um colega ou um grupo: a mensagem já começa com (.+)\.$/,"Choose a colleague or a group: the message already starts with $1."],[/^Sem ligação · dados de (.+)$/,"Offline · data from $1"],[/^Sem ligação$/,"Offline"],
   [/^(.+)\. Priorize atrasos, distribua serviços e acompanhe a execução\.$/,"$1. Prioritise delays, assign jobs and follow progress."]];
 R.push(...(window.ELOLOG_EN_R||[]));/* v290: frases com números da administração (administracao/idioma-admin.js) */
 /* frase do dia da receção no armazém (rececao-armazem.js): traduz frase a frase */

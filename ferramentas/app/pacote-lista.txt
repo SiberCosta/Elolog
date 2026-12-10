@@ -186,4 +186,5 @@ comum/acessivel.js
 comum/telefone-pais.js
 comum/locais-sugestoes.js
 comum/so-servidor-leituras.js
+comum/chat-encomenda.js
 comum/dados-frescos.js
