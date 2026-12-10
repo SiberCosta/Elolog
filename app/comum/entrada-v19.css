@@ -1,0 +1,71 @@
+/* Elolog — página de entrada (v19, pedido do Siber 10/12): painel da marca azul com o percurso da encomenda, formulário
+   limpo com botão principal cheio, alternativas por baixo de um divisor. Só aspeto: os ids, os campos e os fluxos ficam iguais.
+   Prefixo html:not(#ent) para ganhar às regras antigas (base-4.css, menu-movel.css, consola.css). Nada em partilhado/. */
+html:not(#ent) body #loginScreen.login-screen{background:linear-gradient(180deg,var(--ds-marca-suave) 0,var(--ds-fundo) 420px)!important;padding:48px 24px!important}
+html:not(#ent) body #loginScreen .auth-shell{max-width:1040px!important;width:100%!important;display:grid!important;grid-template-columns:1fr 1fr!important;border:1px solid var(--ds-fio)!important;border-radius:16px!important;overflow:hidden!important;box-shadow:0 1px 2px rgba(14,31,45,.04),0 18px 48px rgba(14,31,45,.08)!important;background:var(--ds-superficie)!important;min-height:0!important}
+
+/* painel da marca */
+html:not(#ent) body #loginScreen .auth-brand-panel{display:flex!important;position:relative!important;min-height:600px!important;background:linear-gradient(160deg,var(--ds-marca) 0%,var(--ds-marca-forte) 55%,var(--ds-mar) 100%)!important;color:#fff!important;isolation:isolate}
+html:not(#ent) body #loginScreen .auth-brand-panel::before,html:not(#ent) body #loginScreen .auth-brand-panel::after{content:none!important;display:none!important}
+html:not(#ent) body #loginScreen .auth-brand-overlay{display:block!important;position:absolute!important;inset:0!important;z-index:-1!important;opacity:1!important;
+  background:radial-gradient(circle at 85% 12%,rgba(255,255,255,.12) 0 90px,transparent 91px),radial-gradient(circle at 85% 12%,transparent 0 150px,rgba(255,255,255,.06) 151px 152px,transparent 153px),radial-gradient(circle at 10% 110%,rgba(31,122,92,.35),transparent 55%)!important}
+html:not(#ent) body #loginScreen .auth-brand-content{display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:40px!important;padding:44px!important;width:100%!important}
+html:not(#ent) body #loginScreen .auth-brand-logo{width:150px!important;height:auto!important}
+html:not(#ent) body #loginScreen .auth-brand-copy{margin-top:auto!important}
+html:not(#ent) body #loginScreen .auth-brand-copy h2{color:#fff!important;font:700 34px/1.12 var(--ds-letra)!important;letter-spacing:-.02em!important;margin:0!important;max-width:380px}
+html:not(#ent) body #loginScreen .auth-brand-trust{display:none!important}
+
+/* percurso: cinco paragens ligadas, a última em verde (como o componente de percurso das encomendas) */
+html:not(#ent) body #loginScreen .ent-rota{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);position:relative}
+html:not(#ent) body #loginScreen .ent-rota::before{content:"";position:absolute;left:10%;right:10%;top:6px;height:2px;background:linear-gradient(90deg,rgba(255,255,255,.85) 0 62%,rgba(255,255,255,.28) 62%)}
+html:not(#ent) body #loginScreen .ent-rota li{position:relative;padding-top:24px;text-align:center;color:rgba(255,255,255,.82);font:500 12px/1.3 var(--ds-letra)}
+html:not(#ent) body #loginScreen .ent-rota li::before{content:"";position:absolute;top:0;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.16)}
+html:not(#ent) body #loginScreen .ent-rota li:nth-child(4)::before{background:var(--ds-marca-forte);border:2px solid #fff;animation:ent-pulso 2.4s ease-out infinite}
+html:not(#ent) body #loginScreen .ent-rota li:last-child::before{background:var(--ds-verde);border:2px solid rgba(255,255,255,.5)}
+@keyframes ent-pulso{0%{box-shadow:0 0 0 0 rgba(255,255,255,.45)}70%,100%{box-shadow:0 0 0 10px rgba(255,255,255,0)}}
+@media (prefers-reduced-motion:reduce){html:not(#ent) body #loginScreen .ent-rota li::before{animation:none!important}}
+
+/* formulário */
+html:not(#ent) body #loginScreen .login-card{max-width:none!important;width:100%!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:56px 56px 44px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;background:var(--ds-superficie)!important}
+html:not(#ent) body #loginScreen .login-card>div{max-width:380px;width:100%;margin-left:auto;margin-right:auto}
+html:not(#ent) body #loginScreen .login-card h1{font:700 30px/1.15 var(--ds-letra)!important;color:var(--ds-tinta-900)!important;letter-spacing:-.02em!important;margin:0 0 24px!important}
+html:not(#ent) body #loginScreen .login-card h1::after{content:"";display:block;width:32px;height:3px;border-radius:2px;background:var(--ds-verde);margin-top:12px}
+html:not(#ent) body #loginScreen .login-card :is(input[type=text],input[type=email],input[type=password],input[type=tel],input[type=number],select){height:48px!important;padding:0 14px!important;border:1px solid var(--ds-fio-forte)!important;border-radius:10px!important;background:var(--ds-superficie)!important;color:var(--ds-tinta-900)!important;font:400 15px/1 var(--ds-letra)!important;box-shadow:none!important;width:100%!important}
+html:not(#ent) body #loginScreen .login-card :is(input,select):focus{outline:none!important;border-color:var(--ds-marca)!important;box-shadow:0 0 0 3px var(--ds-marca-suave)!important}
+html:not(#ent) body #loginScreen .login-card input::placeholder{color:var(--ds-tinta-400)!important}
+html:not(#ent) body #loginScreen .auth-password-wrap{position:relative!important;margin-top:12px!important}
+html:not(#ent) body #loginScreen .auth-password-wrap input{padding-right:48px!important;margin:0!important}
+html:not(#ent) body #loginScreen .auth-password-toggle{position:absolute!important;right:4px!important;top:4px!important;bottom:4px!important;width:40px!important;height:auto!important;min-height:0!important;transform:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:8px!important;background:transparent!important;color:var(--ds-tinta-500)!important;box-shadow:none!important;display:grid!important;place-items:center!important}
+html:not(#ent) body #loginScreen .auth-password-toggle:hover{background:var(--ds-hover)!important;color:var(--ds-tinta-900)!important}
+html:not(#ent) body #loginScreen #directLoginGroup:not([hidden]){display:flex;flex-direction:column;margin:0!important}
+html:not(#ent) body #loginScreen .login-card .btn-primary{min-height:48px!important;margin-top:16px!important;border:0!important;border-radius:10px!important;background:var(--ds-marca)!important;color:#fff!important;font:600 15px/1 var(--ds-letra)!important;box-shadow:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important}
+html:not(#ent) body #loginScreen .login-card .btn-primary:hover{background:var(--ds-marca-forte)!important}
+html:not(#ent) body #loginScreen .login-card .btn-primary *{color:#fff!important}
+html:not(#ent) body #loginScreen .login-card .btn-secondary{min-height:48px!important;border:1px solid var(--ds-fio-forte)!important;border-radius:10px!important;background:var(--ds-superficie)!important;color:var(--ds-tinta-900)!important;font:600 15px/1 var(--ds-letra)!important;box-shadow:none!important}
+/* «Esqueceu-se» sobe para junto da palavra-passe, à direita; a entrada por NIF fica abaixo de um divisor «ou» */
+html:not(#ent) body #loginScreen #forgotClientPasswordButton{order:-1;align-self:flex-end;margin:10px 0 0!important;padding:0!important;min-height:0!important;border:0!important;background:none!important;color:var(--ds-marca)!important;font:500 13px/1.3 var(--ds-letra)!important;box-shadow:none!important}
+html:not(#ent) body #loginScreen #directLoginGroup>:is(#directLoginTitle,#directLoginEmail,.auth-password-wrap){order:-2}
+html:not(#ent) body #loginScreen .entrada-alt{margin-top:28px!important;position:relative;min-height:46px!important;width:100%!important;border:1px solid var(--ds-fio-forte)!important;border-radius:10px!important;background:var(--ds-superficie)!important;color:var(--ds-tinta-900)!important;font:500 14px/1.2 var(--ds-letra)!important;box-shadow:none!important;text-decoration:none!important}
+html:not(#ent) body #loginScreen .entrada-alt:hover{background:var(--ds-hover)!important;border-color:var(--ds-tinta-400)!important}
+html:not(#ent) body #loginScreen .entrada-alt::before{content:"ou";position:absolute;left:50%;top:-22px;transform:translateX(-50%);padding:0 10px;background:var(--ds-superficie);color:var(--ds-tinta-400);font:500 12px/1 var(--ds-letra);z-index:1}
+html:not(#ent) body #loginScreen .entrada-alt::after{content:"";position:absolute;left:-1px;right:-1px;top:-16px;height:1px;background:var(--ds-fio)}
+/* criar conta: uma linha simples com fio por cima */
+html:not(#ent) body #loginScreen .auth-register-actions{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;margin-top:28px!important;padding:20px 0 0!important;border:0!important;border-top:1px solid var(--ds-fio)!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html:not(#ent) body #loginScreen .auth-register-actions strong{color:var(--ds-tinta-500)!important;font:400 14px/1.3 var(--ds-letra)!important}
+html:not(#ent) body #loginScreen .btn-register-profile{min-height:0!important;padding:4px 2px!important;border:0!important;background:none!important;color:var(--ds-marca)!important;font:600 14px/1.3 var(--ds-letra)!important;box-shadow:none!important;width:auto!important}
+html:not(#ent) body #loginScreen .btn-register-profile *{color:var(--ds-marca)!important}
+
+/* telemóvel e tablet: o painel da marca vira uma faixa no topo do cartão, com o título e o percurso */
+@media (max-width:900px){
+  html:not(#ent) body #loginScreen.login-screen{padding:20px 16px 32px!important;align-items:flex-start!important}
+  html:not(#ent) body #loginScreen .auth-shell{grid-template-columns:1fr!important;max-width:480px!important;margin:0 auto!important}
+  html:not(#ent) body #loginScreen .auth-brand-panel{display:flex!important;min-height:0!important}
+  html:not(#ent) body #loginScreen .auth-brand-content{padding:24px 20px 20px!important;gap:22px!important}
+  html:not(#ent) body #loginScreen .auth-brand-logo{display:none!important}
+  html:not(#ent) body #loginScreen .auth-brand-copy h2{font-size:22px!important;max-width:300px}
+  html:not(#ent) body #loginScreen .ent-rota li{font-size:10.5px;padding-top:20px}
+  html:not(#ent) body #loginScreen .ent-rota li::before{width:12px;height:12px;margin-left:-6px}
+  html:not(#ent) body #loginScreen .ent-rota::before{top:5px}
+  html:not(#ent) body #loginScreen .login-card{padding:28px 20px 24px!important}
+  html:not(#ent) body #loginScreen .login-card h1{font-size:26px!important;margin-bottom:20px!important}
+}
