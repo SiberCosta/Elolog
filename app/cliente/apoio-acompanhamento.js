@@ -11,7 +11,7 @@ if(typeof addAdminRequestNotification==="function")addAdminRequestNotification({
 feedback.style.display="block";feedback.style.padding="12px 14px";feedback.style.borderRadius="10px";feedback.style.background="#f0fdf4";feedback.style.color="#166534";
 feedback.textContent="Pedido enviado. A equipa de Apoio Cliente irá analisar a sua solicitação."}message.value="";if(subsubject)subsubject.value="";updateSupportSubsubject()}document.addEventListener("DOMContentLoaded",()=>{
 const subject=document.getElementById("supportSubject");if(subject){subject.addEventListener("change",updateSupportSubsubject);updateSupportSubsubject()}});function renderClientProfile(){if(!currentUser||currentUser.role!=="cliente")return;
-document.getElementById("clientProfileName").textContent=currentUser.name||"João Silva";document.getElementById("clientProfileEmail").textContent=currentUser.email||"—";const profile=currentUser.profile||{};
+document.getElementById("clientProfileName").textContent=currentUser.name||"";document.getElementById("clientProfileEmail").textContent=currentUser.email||"—";const profile=currentUser.profile||{};
 document.getElementById("clientProfileNif").textContent=profile.nif||"—";document.getElementById("clientProfilePhone").textContent=profile.phone||"—";document.getElementById("clientProfileAddress").textContent=profile.address||"—"}
 function renderClientTracking(){if(!currentUser||currentUser.role!=="cliente")return;window.toggleClientOrderDetails=function(target){const card=target?.classList?.contains("client-order-card")?target:target?.closest?.(".client-order-card");if(!card)return;
 card.classList.toggle("expanded");const expanded=card.classList.contains("expanded");const button=card.querySelector(".client-order-toggle");if(button){button.textContent=expanded?"Fechar":"Ver estado do pedido";button.setAttribute("aria-expanded",
@@ -21,7 +21,7 @@ const raw=String(order?.stage||order?.status||"Simulação").trim().toLowerCase(
 "concluído":"Levantado"};const normalized=aliases[raw]||order?.stage||order?.status||"Simulação";const idx=stages.findIndex(x=>x.toLowerCase()===String(normalized).toLowerCase());return idx<0?0:idx};window.renderClientOrderProgress=function(order){
 const stages=["Simulação","Cotação","Aprovação","Recolha","Pagamento","Armazenamento","Expedição","Em trânsito","Destino","Disponível","Levantado"];const current=clientOrderStageIndex(order);return stages.map((stage,i)=>{
 const state=i<current?"done":i===current?"current":"";return`<div class="client-order-stage ${state}"><span class="client-order-stage-dot">${i+1}</span><span class="client-order-stage-label">${stage}</span></div>`}).join("")};
-const clientOps=operations.filter(o=>!o.client||o.client===currentUser.name||o.client==="João Silva").sort((a,b)=>String(b.createdAt||b.created||b.date||"").localeCompare(String(a.createdAt||a.created||a.date||"")));const estadosFinais=["levantado",
+const clientOps=operations.filter(o=>!o.client||o.client===currentUser.name).sort((a,b)=>String(b.createdAt||b.created||b.date||"").localeCompare(String(a.createdAt||a.created||a.date||"")));const estadosFinais=["levantado",
 "concluída","concluido","concluído","entregue","cancelada","cancelado"];const activeOps=clientOps.filter(o=>!estadosFinais.includes(String(o.status||o.stage||"").trim().toLowerCase()));const orders=document.getElementById("clientOrdersList");
 const history=document.getElementById("clientHistoryList");if(orders){orders.innerHTML=activeOps.length?activeOps.map((o,
 index)=>`

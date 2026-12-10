@@ -2,7 +2,7 @@ function renderClientDashboard(){if(!currentUser||currentUser.role!=="cliente")r
 const stats=document.getElementById("dashboardStats");const welcome=document.getElementById("dashboardWelcome");const name=document.getElementById("clientHomeName");const list=document.getElementById("clientHomeHistoryList");
 const activeList=document.getElementById("clientHomeActiveList");const activeCount=document.getElementById("clientActiveCount");const transitCount=document.getElementById("clientTransitCount");
 const completedCount=document.getElementById("clientCompletedCount");if(home)home.hidden=false;if(defaultSearch)defaultSearch.style.display="none";if(stats)stats.style.display="none";if(welcome)welcome.style.display="none";
-if(name)name.textContent=currentUser.name||"João Silva";const clientOps=operations.filter(o=>!o.client||o.client===currentUser.name||o.client==="João Silva").sort((a,b)=>String(b.created||b.date||"").localeCompare(String(a.created||a.date||"")));
+if(name)name.textContent=currentUser.name||"";const clientOps=operations.filter(o=>!o.client||o.client===currentUser.name).sort((a,b)=>String(b.created||b.date||"").localeCompare(String(a.created||a.date||"")));
 const finalStatuses=["Disponível","Levantado","Concluída","Concluído","Entregue","Cancelada","Cancelado"];const activeOps=clientOps.filter(o=>!finalStatuses.includes(String(o.status||"Recebido")));
 const transitOps=clientOps.filter(o=>String(o.status||"").toLowerCase().includes("trânsito"));const completedOps=clientOps.filter(o=>finalStatuses.includes(String(o.status||"")));if(activeCount)activeCount.textContent=activeOps.length;
 if(transitCount)transitCount.textContent=transitOps.length;if(completedCount)completedCount.textContent=completedOps.length;if(activeList){activeList.innerHTML=activeOps.length?activeOps.slice(0,4).map(o=>{const pct=clientDashboardProgress(o.status);
@@ -19,7 +19,7 @@ return`<div class="client-active-card">
             <div><span class="status ${statusClass(o.status)}">${o.status||"Recebido"}</span></div>
         </div>`).join(""):'<div class="client-home-empty">Ainda não existem encomendas registadas.</div>'}
 }function searchClientHomeOrder(){/* v119: o painel novo (cdash) tem campos próprios; o bloco antigo fica como alternativa */const input=document.getElementById("cdashPesquisa")||document.getElementById("clientHomeTrackingSearch");const result=document.getElementById("cdashResultado")||document.getElementById("clientHomeSearchResult");const code=input?.value.trim().toUpperCase();if(!result)return;if(!code){
-result.innerHTML='<div class="client-home-result-error">Indique o código da encomenda para pesquisar.</div>';input?.focus();return}const operation=operations.find(o=>String(o.id||"").toUpperCase()===code&&(!o.client||o.client===currentUser?.name||o.client==="João Silva"));
+result.innerHTML='<div class="client-home-result-error">Indique o código da encomenda para pesquisar.</div>';input?.focus();return}const operation=operations.find(o=>String(o.id||"").toUpperCase()===code&&(!o.client||o.client===currentUser?.name));
 if(!operation){result.innerHTML='<div class="client-home-result-error">Encomenda não encontrada no seu histórico.</div>';return}result.innerHTML=`
         <div class="client-home-result client-home-result-card">
             <div>
