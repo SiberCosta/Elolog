@@ -1,0 +1,8 @@
+/* Elolog — seletor do indicativo junto aos campos de telefone (v287) */
+.tp-grupo{display:flex;align-items:stretch;width:100%;gap:0}
+.tp-grupo>input[type="tel"]{flex:1 1 auto;min-width:0;border-top-left-radius:0!important;border-bottom-left-radius:0!important;margin:0}
+.tp-pais{position:relative;flex:0 0 auto;display:flex;align-items:center;min-height:40px;padding:0 10px;border:1px solid var(--ds-fio-forte,#cfd8e3);border-right:0;
+  border-radius:8px 0 0 8px;background:var(--ds-afundado,#f4f7fa);color:inherit;font-size:.92rem;white-space:nowrap}
+.tp-pais::after{content:"";margin-left:6px;border:4px solid transparent;border-top-color:currentColor;transform:translateY(2px)}
+.tp-pais select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;font-size:16px}
+.tp-pais:focus-within{outline:2px solid var(--ds-foco,#1F5F8B);outline-offset:1px}

@@ -24,8 +24,8 @@ function kpis(){const o=ops(),ids=new Set(o.map(x=>x.id)),h=hoje();
   return`<div class="pw-kpis ck-grelha v19-k5">${k("Serviços hoje",j.length,`${porFazer} por fazer`,"showProviderPage('providerRecolha')")}
     ${k("Em trânsito",tr.length,navios?`${navios} ${navios===1?"navio":"navios"}`:"a caminho do destino","showProviderPage('providerTransito')")}
     ${k("Atrasadas",atr,atr?"chegada prevista já passou":"nenhuma fora do prazo","abrirQuadro()",atr?"v19-mau":"")}
-    ${k("Pagamento pendente",pend.length,`${eur(pend.reduce((s,p)=>s+Number(p.amount||0),0))} por receber`,"showProviderFinanceTab('receipts')")}
-    ${k("Recebido hoje",eur(rec.reduce((s,p)=>s+Number(p.amount||0),0)),`${rec.length} ${rec.length===1?"pagamento":"pagamentos"}`,"showProviderFinanceTab('receipts')")}</div>`}
+    ${k("Pagamento pendente",pend.length,`${window.elologMoeda.total(pend,p=>p.amount)} por receber`,"showProviderFinanceTab('receipts')")}
+    ${k("Recebido hoje",window.elologMoeda.total(rec,p=>p.amount),`${rec.length} ${rec.length===1?"pagamento":"pagamentos"}`,"showProviderFinanceTab('receipts')")}</div>`}
 
 /* quadro por etapa: só etapas em aberto; mostra as que têm encomendas (ou as cinco primeiras, se não houver nenhuma) */
 const ABERTAS=["Aprovação","Agendamento","Recolha","Armazém","Expedição","Em trânsito","No destino","Disponível"];

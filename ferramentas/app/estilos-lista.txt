@@ -76,5 +76,6 @@ comum/tarifas-viaturas.css
 ../partilhado/estilos/sistema/dados.css
 ../partilhado/estilos/sistema/retorno.css
 comum/acabamento-movel.css
+comum/telefone-pais.css
 comum/visual-v19.css
 comum/entrada-v19.css
