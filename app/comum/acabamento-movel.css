@@ -16,3 +16,8 @@
   /* títulos de secção na mesma escala do resto da página */
   .provider-declarations-head h3{font-size:22px;line-height:1.2}
 }
+/* v286 acessibilidade: filtros em pílula com área de toque mínima de 40 px no telemóvel (antes 22–34 px) */
+@media (max-width:1023px){
+  html body #app:not(#a11y) .v19-enc-filtros .pa-periodo,html body #app:not(#a11y) .v19-pill,html body #app:not(#a11y) .rc-chip,html body #app:not(#a11y):not(#a11y-2) .client-payment-tabs button,html body #app:not(#a11y) .po-barra button{min-height:40px!important}
+  html body #app:not(#a11y) .v19-pill{padding:8px 12px!important}
+}
