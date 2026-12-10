@@ -114,6 +114,7 @@ administracao/painel-vivo.js
 administracao/painel-vivo-abas.js
 comum/fluxo-vivo.js
 cliente/percurso-cliente.js
+cliente/pagamentos-servidor.js
 comum/navegacao-viva.js
 comum/titulos-pagina.js
 administracao/modo-suporte.js
