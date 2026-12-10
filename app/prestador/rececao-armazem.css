@@ -1,0 +1,27 @@
+/* Elolog — Receção no armazém (proposta v19 §05). Só área do prestador; nada em partilhado/. */
+#providerArmazenamento .rc-lista-antiga{display:none}
+.rc-quadro{margin-top:16px;border:1px solid var(--ds-fio);border-radius:10px;background:var(--ds-superficie);overflow:hidden}
+.rc-topo{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--ds-fio)}
+.rc-topo h4{margin:0;font-size:18px;color:var(--ds-tinta-900)}
+.rc-topo p{margin:4px 0 0;font-size:13px;color:var(--ds-tinta-500)}
+.rc-chips{display:flex;flex-wrap:wrap;gap:6px}
+.rc-chip{border:1px solid var(--ds-fio-forte);background:var(--ds-superficie);color:var(--ds-tinta-700);border-radius:999px;padding:6px 12px;font:500 13px var(--ds-letra);cursor:pointer;min-height:34px}
+.rc-chip b{font-variant-numeric:tabular-nums;margin-left:2px}
+.rc-chip[aria-pressed="true"]{background:var(--ds-marca);border-color:var(--ds-marca);color:#fff}
+.rc-tabela-env{overflow-x:auto}
+.rc-tabela{width:100%;border-collapse:collapse;font-size:13px}
+.rc-tabela th{text-align:left;font-weight:600;font-size:12px;color:var(--ds-tinta-500);padding:10px 14px;background:var(--ds-afundado);white-space:nowrap}
+.rc-tabela td{padding:12px 14px;border-top:1px solid var(--ds-fio);color:var(--ds-tinta-700);vertical-align:middle}
+.rc-tabela .rc-n{text-align:right;font-variant-numeric:tabular-nums}
+.rc-cod{font-weight:600;color:var(--ds-tinta-900);white-space:nowrap}
+.rc-acoes{text-align:right;white-space:nowrap}
+.rc-acoes button{min-height:34px;padding:0 12px;font-size:13px;margin-left:6px}
+.rc-pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.rc-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.rc-info{background:var(--ds-info-fundo);color:var(--ds-info)}
+.rc-ok{background:var(--ds-ok-fundo);color:var(--ds-ok)}
+.rc-mau{background:var(--ds-erro-fundo);color:var(--ds-erro)}
+.rc-vazio{margin:0;padding:22px 18px;color:var(--ds-tinta-500);font-size:14px}
+@media (max-width:600px){.rc-acoes{text-align:left}.rc-acoes button{margin:0 6px 6px 0}}
+@media (max-width:600px){html body table.ds-cartoes.rc-tabela tbody td.rc-cod::before,html body table.ds-cartoes.rc-tabela tbody td.rc-acoes::before{display:none}
+  html body table.ds-cartoes.rc-tabela tbody td.rc-cod{font-size:15px}}
