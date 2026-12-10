@@ -31,7 +31,7 @@ function cartao(l,euros){const nome=esc(l.prestador_nome||""),id=esc(l.prestador
   const preco=pend?`<div class="sim-provider-proposal-price">Por cotação</div>`
     :`<div class="sim-provider-proposal-price">${euros(l.preco_final)}</div>${l.taxa_servico!=null?`<div class="sim-provider-proposal-taxa">Inclui ${euros(l.taxa_servico)} de taxa de serviço Elolog</div>`:""}`
      +(Number(l.recolha_km)>0?`<div class="sim-provider-proposal-taxa">Inclui a recolha (${Number(l.recolha_km).toLocaleString("pt-PT")} km do armazém mais próximo)</div>`:"");
-  return`<article class="sim-provider-proposal pc-cartao${pend?" is-quote":""}${l.recomendado?" pc-recomendada":""}" data-provider="${nome}" data-empresa-id="${id}" data-price="${pend?"0":Number(l.preco_final).toFixed(2)}"${pend?' data-cotacao="1"':""} tabindex="0" role="button" aria-pressed="false">
+  return`<article class="sim-provider-proposal pc-cartao${pend?" is-quote":""}${l.recomendado?" pc-recomendada":""}" data-provider="${nome}" data-empresa-id="${id}" data-price="${pend?"0":Number(l.preco_final).toFixed(2)}" data-prazo="${esc(l.prazo_dias??"")}" data-fiab="${Number(l.avaliacoes)>=3?esc(l.fiabilidade):""}" data-rec="${l.recomendado?1:0}"${pend?' data-cotacao="1"':""} tabindex="0" role="button" aria-pressed="false">
     ${l.recomendado?'<span class="pc-selo"><i class="ic ic-circle-check" aria-hidden="true"></i> Recomendado pela ELOLog</span>':""}${pend?'<span class="pc-selo pc-pendente">Pendente de confirmação</span>':""}
     <div class="sim-provider-proposal-name">${nome}</div>${preco}
     <div class="pc-meta">${prazo}${mod}${fiab(l)}</div>

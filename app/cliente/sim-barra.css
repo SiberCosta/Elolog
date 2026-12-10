@@ -21,3 +21,8 @@
 .sb-continuar{flex:none;min-height:44px;padding:0 20px}
 body.sb-com-barra .elo-assistant{bottom:92px!important}
 body.sb-com-barra #clientSimulation{padding-bottom:84px}
+/* ordenar propostas (propostas-ordenar.js) */
+.po-barra{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.po-barra[hidden]{display:none}
+.po-barra button{border:1px solid var(--ds-fio-forte);background:var(--ds-superficie);color:var(--ds-tinta-700);border-radius:999px;padding:6px 14px;min-height:34px;font:500 13px var(--ds-letra);cursor:pointer}
+.po-barra button[aria-pressed="true"]{background:var(--ds-tinta-900);border-color:var(--ds-tinta-900);color:#fff}

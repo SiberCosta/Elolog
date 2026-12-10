@@ -168,6 +168,7 @@ administracao/extras-servidor.js
 cliente/simulacao-site.js
 cliente/simulacao-fluxo.js
 cliente/sim-barra.js
+cliente/propostas-ordenar.js
 ../partilhado/scripts/cartoes.js
 comum/sem-saltos.js
 comum/tempo-real.js
