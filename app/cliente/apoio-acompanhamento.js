@@ -129,7 +129,7 @@ index)=>`
                         ${o.anomalyPhotos?.length?`<div class="client-order-goods"><div class="client-order-goods-title"><i class="ic ic-camera" aria-hidden="true"></i> Provas de anomalia</div><div class="client-anomaly-preview">${o.anomalyPhotos.map(f=>`<figure class="client-anomaly-photo"><img src="${f.data}" alt="Prova fotográfica de anomalia"></figure>`).join("")}</div></div>`:""}
                     </div>
                 </article>
-            `).join(""):'<p style="color:#64748b">Não existem envios ativos neste momento.</p>'}
+            `).join(""):'<p class="client-active-empty" style="color:#64748b">Não existem envios ativos neste momento.</p>'}
 if(history){history.className="client-history-table";
 history.innerHTML=clientOps.length?`<div class="client-history-table-head"><span>Código</span><span>Rota</span><span>Data</span><span>Estado</span></div>`+clientOps.map(o=>`
                 <div class="client-history-row">

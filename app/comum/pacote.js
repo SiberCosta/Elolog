@@ -1430,7 +1430,7 @@ index)=>`
                         ${o.anomalyPhotos?.length?`<div class="client-order-goods"><div class="client-order-goods-title"><i class="ic ic-camera" aria-hidden="true"></i> Provas de anomalia</div><div class="client-anomaly-preview">${o.anomalyPhotos.map(f=>`<figure class="client-anomaly-photo"><img src="${f.data}" alt="Prova fotográfica de anomalia"></figure>`).join("")}</div></div>`:""}
                     </div>
                 </article>
-            `).join(""):'<p style="color:#64748b">Não existem envios ativos neste momento.</p>'}
+            `).join(""):'<p class="client-active-empty" style="color:#64748b">Não existem envios ativos neste momento.</p>'}
 if(history){history.className="client-history-table";
 history.innerHTML=clientOps.length?`<div class="client-history-table-head"><span>Código</span><span>Rota</span><span>Data</span><span>Estado</span></div>`+clientOps.map(o=>`
                 <div class="client-history-row">
@@ -2534,6 +2534,7 @@ window.ELOLOG_VAZIOS={
 "Sem encomendas.":["Ainda não há encomendas","Aparecem aqui assim que a primeira for aprovada."],
 "Ainda sem operações.":["Ainda não há operações","Aparecem aqui assim que a primeira encomenda for aprovada."],
 "Sem operações recentes.":["Sem movimento recente","As últimas operações aparecem aqui assim que houver novidades."],
+"Não existem envios ativos neste momento.":["Não tem envios a caminho","Quando aprovar uma proposta, a encomenda aparece aqui com o percurso e o pagamento.","Simular um envio","showPage('clientSimulation')"],
 "Não existem encomendas ativas neste momento.":["Não tem encomendas a caminho","Quando aprovar uma proposta, acompanha aqui cada etapa da viagem.","Simular um envio","showPage('clientSimulation')"],
 "Nenhuma encomenda corresponde à procura.":["Nada com essa procura","Experimente o código da encomenda ou o nome do cliente."],
 "Ainda não há encomendas em curso. As etapas enchem-se quando a primeira encomenda for aprovada.":["Ainda não há encomendas em curso","As etapas enchem-se quando a primeira encomenda for aprovada."],
@@ -4334,9 +4335,9 @@ t.currency)}</td><td>${escapeHtml(String(t.minimumQuantity||0))}, mín. ${money(
 t.currency)}</td><td>${escapeHtml(t.startDate||"—")} – ${escapeHtml(t.endDate||"Sem termo")}</td><td><span class="finance-status ${t.status==="Ativa"?"":"inactive"}">${escapeHtml(t.status)}</span></td><td><div class="finance-actions"><button class="btn-secondary" onclick="openFinanceTariff('${t.id}')">${canEdit()?"Nova versão":"Ver"}</button>${canEdit()?`<button class="btn-secondary" onclick="toggleFinanceTariff('${t.id}')">${t.status==="Ativa"?"Inativar":"Ativar"}</button><button class="btn-danger" onclick="deleteFinanceTariff('${t.id}')">Apagar</button>`:""}</div></td></tr>`).join("")}
 function renderOverview(data){setAction("Configurar preços");const companyPayments=payments.filter(p=>!p.provider||norm(p.provider)===norm(data.company)),month=new Date().toISOString().slice(0,7),
 monthly=companyPayments.filter(p=>String(p.createdAt||"").slice(0,7)===month),billed=monthly.reduce((s,p)=>s+Number(p.amount||0),0),received=monthly.filter(p=>norm(p.status).includes("pago")||norm(p.status).includes("conclu")).reduce((s,
-p)=>s+Number(p.amount||0),0),pending=companyPayments.filter(p=>norm(p.status).includes("pendent")).reduce((s,p)=>s+Number(p.amount||0)-Number(p.paidAmount||0),0);return`<div class="finance-kpis">${[["Faturado no mês",money(billed)],["Recebido",
-money(received)],["Pendente",money(pending)],["Propostas",proposals.length],["Preços ativos",
-data.tariffs.filter(t=>t.status==="Ativa").length]].map(x=>`<div class="finance-kpi"><small>${x[0]}</small><strong>${x[1]}</strong><span>${data.company}</span></div>`).join("")}</div><div class="finance-section-head"><h4>Acesso rápido</h4></div><div class="finance-quick-grid"><button onclick="showProviderFinanceTab('prices')"><strong>Preços</strong><small>Unidade, volume, peso ou preço fixo.</small></button><button onclick="showProviderFinanceTab('proposals')"><strong>Propostas</strong><small>Confirmar ou ajustar valores antes do envio.</small></button><button onclick="showProviderFinanceTab('receipts')"><strong>Recebimentos</strong><small>Pagamentos, saldos e comprovativos.</small></button></div>`}
+p)=>s+Number(p.amount||0),0),pending=companyPayments.filter(p=>norm(p.status).includes("pendent")).reduce((s,p)=>s+Number(p.amount||0)-Number(p.paidAmount||0),0);return`<div class="finance-kpis">${[["Faturado no mês",money(billed),"emitido este mês"],["Recebido",
+money(received),"pagamentos confirmados"],["Pendente",money(pending),"por receber dos clientes"],["Propostas",proposals.length,"enviadas aos clientes"],["Preços ativos",
+data.tariffs.filter(t=>t.status==="Ativa").length,"usados nas simulações"]].map(x=>`<div class="finance-kpi"><small>${x[0]}</small><strong>${x[1]}</strong><span>${x[2]}</span></div>`).join("")}</div>`}
 function renderPrices(data){setAction("Nova regra de cobrança");return window.elologRegrasCobranca?window.elologRegrasCobranca.html(data,()=>renderPricesBase(data)):renderPricesBase(data)}function renderPricesBase(data){const cards=[["1. PESO","Maior peso × tarifa/kg","Compara o peso real com o peso volumétrico.","Por peso"],["2. VOLUME","m³ × tarifa/m³","Para carga volumétrica e marítimo LCL.","Por volume"],
 ["3. QUANTIDADE","Unidades × preço","Paletes, contentores, caixas ou outras unidades.","Por quantidade"],["4. PREÇO FIXO","Valor definido","Despacho, BL, recolha e serviços complementares.","Preço fixo"]];
 return`<div class="finance-section-head"><div><h4>Nova tarifa por fórmula</h4><small>Escolha a fórmula para criar uma ou várias tarifas.</small></div><span>${data.tariffs.filter(t=>t.status==="Ativa").length} ativas</span></div><div class="finance-rule-grid">${cards.map(c=>`<article><span>${c[0]}</span><strong>${c[1]}</strong><small>${c[2]}</small><button type="button" class="btn-secondary" onclick="openFinanceTariff('','${c[3]}')">Configurar tarifa</button></article>`).join("")}</div>${table(["Regra",
@@ -12023,6 +12024,21 @@ function botao(){const topo=document.querySelector(".fo-topo");if(!topo||topo.qu
   b.setAttribute("aria-label","Falar com a equipa sobre esta encomenda");b.innerHTML='<i class="ic ic-users" aria-hidden="true"></i><span class="chE-t">Falar com a equipa</span>';b.addEventListener("click",()=>sobre(cod));topo.insertBefore(b,topo.querySelector(".fo-fechar"))}
 let pend=false;new MutationObserver(()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;botao();mostrarDica();preencher()})}).observe(document.documentElement,{childList:true,subtree:true});
 window.elologChatEncomenda={sobre};
+})();
+
+;
+/* ===== prestador/simplificar.js ===== */
+/* Elolog — ecrãs mais simples (v293, pedido do Siber 10/12: «simplificar as informações»).
+   Lista de clientes do prestador: sem nenhum cliente, a pesquisa e o filtro não servem para nada e ficam escondidos
+   (voltam assim que houver clientes ou se já houver texto na pesquisa). */
+(function(){"use strict";
+const SEM=/Não existem clientes associados exclusivamente a esta empresa\.|Ainda sem clientes próprios/;
+function rever(){const box=document.getElementById("providerClientListContent"),f=document.querySelector("#providerClientList .provider-work-filters");if(!box||!f)return;
+  const q=document.getElementById("providerClientSearch")?.value||"",a=document.getElementById("providerClientActivity")?.value||"";
+  if(!q&&!a&&SEM.test(box.textContent||""))f.style.setProperty("display","none","important");else f.style.removeProperty("display")}
+let pend=false;function vigiar(){new MutationObserver(()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;rever()})}).observe(document.body,{childList:true,subtree:true})}
+document.addEventListener("input",e=>{if(e.target?.id==="providerClientSearch")rever()});
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",vigiar);else vigiar();
 })();
 
 ;
