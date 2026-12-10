@@ -4,7 +4,7 @@
    2) traduz frases com números ou nomes («3 por fazer», «A seguir: Expedição»), que o dicionário não apanha.
    Ao voltar a português, as frases do ponto 2 regressam ao original. */
 (function(){"use strict";
-const EN=`A aguardar verificação => Awaiting verification ¦ Abrir perfil => Open profile ¦ Acesso rápido => Quick access ¦ Agenda de hoje => Today's schedule
+const EN=`emitido este mês => issued this month ¦ pagamentos confirmados => confirmed payments ¦ por receber dos clientes => to collect from customers ¦ enviadas aos clientes => sent to customers ¦ usados nas simulações => used in simulations ¦ Não tem envios a caminho => You have no shipments on the way ¦ Quando aprovar uma proposta, a encomenda aparece aqui com o percurso e o pagamento. => When you approve a quote, the order appears here with its route and payment. ¦ Simular um envio => Simulate a shipment ¦ Falar com a equipa => Talk to the team ¦ Falar com a equipa sobre esta encomenda => Talk to the team about this order ¦ Abrir o Chat da equipa com esta encomenda => Open the team chat about this order ¦ A aguardar verificação => Awaiting verification ¦ Abrir perfil => Open profile ¦ Acesso rápido => Quick access ¦ Agenda de hoje => Today's schedule
 Aguardam resolução => Awaiting resolution ¦ Ainda não chegou nenhuma simulação => No simulations have arrived yet ¦ Ainda não há documentos => No documents yet
 Antes de aceitar, confirme que a carga corresponde ao que o cliente declarou. Comece por gerar o ficheiro de análise. => Before accepting, check that the cargo matches what the customer declared. Start by generating the review file.
 Armazéns e moradas => Warehouses and addresses ¦ As faturas e os comprovativos das suas encomendas ficam aqui. Também pode enviar os seus. => Your orders' invoices and receipts are kept here. You can also upload your own.
@@ -46,8 +46,9 @@ window.ELOLOG_EN=String(window.ELOLOG_EN||"")+" ¦ "+EN.replace(/\n/g," ¦ ");
 const ETAPA={Aprovação:"Approval",Agendamento:"Scheduling",Recolha:"Pickup",Pagamento:"Payment",Armazenamento:"Storage",Armazém:"Warehouse",Expedição:"Dispatch","Em trânsito":"In transit",Destino:"Destination",Disponível:"Available",Levantado:"Collected"};
 const R=[[/^(\S+) por fazer$/,"$1 to do"],[/^(\S+) em execução$/,"$1 in progress"],[/^(\S+) por resolver$/,"$1 open"],[/^(.+) por receber$/,"$1 to collect"],[/^(\S+) pagamentos?$/,"$1 payment(s)"],
   [/^A seguir: (.+)$/,(m,e)=>"Next: "+(ETAPA[e]||e)],[/^Concluídos \((\d+)\)$/,"Completed ($1)"],[/^Todos \((\d+)\)$/,"All ($1)"],[/^Todas \((\d+)\)$/,"All ($1)"],[/^Cliente: (.+)$/,"Customer: $1"],[/^NIF: (.+), Sem contacto$/,"VAT no.: $1, No contact"],
-  [/^Simulação: (.+), Proposta aceite: A confirmar$/,"Simulation: $1, Accepted quote: to be confirmed"],[/^Atualizado às (.+)$/,"Updated at $1"],[/^Sem ligação · dados de (.+)$/,"Offline · data from $1"],[/^Sem ligação$/,"Offline"],
+  [/^Simulação: (.+), Proposta aceite: A confirmar$/,"Simulation: $1, Accepted quote: to be confirmed"],[/^Atualizado às (.+)$/,"Updated at $1"],[/^Escolha um colega ou um grupo: a mensagem já começa com (.+)\.$/,"Choose a colleague or a group: the message already starts with $1."],[/^Sem ligação · dados de (.+)$/,"Offline · data from $1"],[/^Sem ligação$/,"Offline"],
   [/^(.+)\. Priorize atrasos, distribua serviços e acompanhe a execução\.$/,"$1. Prioritise delays, assign jobs and follow progress."]];
+R.push(...(window.ELOLOG_EN_R||[]));/* v290: frases com números da administração (administracao/idioma-admin.js) */
 /* frase do dia da receção no armazém (rececao-armazem.js): traduz frase a frase */
 const DIA=[[/^Chegam? hoje (\d+) encomendas?\.$/,(m,n)=>`${n} order${n==="1"?"":"s"} arriving today.`],[/^Mais (\d+) a caminho do armazém\.$/,"$1 more on the way to the warehouse."],
   [/^(\d+) encomendas? a caminho do armazém\.$/,(m,n)=>`${n} order${n==="1"?"":"s"} on the way to the warehouse.`],[/^Nada a caminho do armazém\.$/,"Nothing on the way to the warehouse."],
@@ -57,8 +58,11 @@ const orig=new WeakMap,en=()=>document.documentElement.lang==="en";
 function tr(n){const v=n.nodeValue,t=v.trim();if(!t||t.length>200)return;for(const[re,rep]of R){if(re.test(t)){const o=t.replace(re,rep);if(o!==t){orig.set(n,v);n.nodeValue=v.replace(t,o)}return}}
   /* texto do HTML partido em várias linhas: o dicionário só o encontra com espaços simples */
   if(/\s\s/.test(t)&&window.elologIdioma){const o=elologIdioma.tr(t.replace(/\s+/g," "));if(o){orig.set(n,v);n.nodeValue=v.replace(t,o)}}}
-function passar(r){if(!en())return;const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentElement;if(p&&!/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)&&!p.closest('[translate="no"]'))tr(n)}}
-function repor(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const o=orig.get(n);if(o!==undefined){n.nodeValue=o;orig.delete(n)}}}
+/* v290: rótulos com números em aria-label e title (ex.: «Frase 1 de 4», «Aprovação: 9») */
+const origA=new Map;function trA(e){["aria-label","title"].forEach(a=>{const v=e.getAttribute(a),t=v&&v.trim();if(!t||t.length>200)return;
+  for(const[re,rep]of R){if(re.test(t)){const o=t.replace(re,rep);if(o!==t){if(!origA.has(e))origA.set(e,{});origA.get(e)[a]=v;e.setAttribute(a,o)}return}}})}
+function passar(r){if(!en())return;if(r.querySelectorAll){if(r.matches?.("[aria-label],[title]"))trA(r);r.querySelectorAll("[aria-label],[title]").forEach(trA)}const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentElement;if(p&&!/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)&&!p.closest('[translate="no"]'))tr(n)}}
+function repor(){origA.forEach((o,e)=>{for(const a in o)e.setAttribute(a,o[a])});origA.clear();const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const o=orig.get(n);if(o!==undefined){n.nodeValue=o;orig.delete(n)}}}
 function iniciar(){let fila=new Set,raf=0;
   new MutationObserver(ms=>{if(!en())return;ms.forEach(m=>fila.add(m.type==="characterData"?m.target.parentNode||m.target:m.target));
     if(!raf)raf=requestAnimationFrame(()=>{raf=0;const l=[...fila];fila=new Set;l.forEach(x=>x&&x.isConnected&&passar(x))})})

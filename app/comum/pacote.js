@@ -1430,7 +1430,7 @@ index)=>`
                         ${o.anomalyPhotos?.length?`<div class="client-order-goods"><div class="client-order-goods-title"><i class="ic ic-camera" aria-hidden="true"></i> Provas de anomalia</div><div class="client-anomaly-preview">${o.anomalyPhotos.map(f=>`<figure class="client-anomaly-photo"><img src="${f.data}" alt="Prova fotográfica de anomalia"></figure>`).join("")}</div></div>`:""}
                     </div>
                 </article>
-            `).join(""):'<p style="color:#64748b">Não existem envios ativos neste momento.</p>'}
+            `).join(""):'<p class="client-active-empty" style="color:#64748b">Não existem envios ativos neste momento.</p>'}
 if(history){history.className="client-history-table";
 history.innerHTML=clientOps.length?`<div class="client-history-table-head"><span>Código</span><span>Rota</span><span>Data</span><span>Estado</span></div>`+clientOps.map(o=>`
                 <div class="client-history-row">
@@ -2534,6 +2534,7 @@ window.ELOLOG_VAZIOS={
 "Sem encomendas.":["Ainda não há encomendas","Aparecem aqui assim que a primeira for aprovada."],
 "Ainda sem operações.":["Ainda não há operações","Aparecem aqui assim que a primeira encomenda for aprovada."],
 "Sem operações recentes.":["Sem movimento recente","As últimas operações aparecem aqui assim que houver novidades."],
+"Não existem envios ativos neste momento.":["Não tem envios a caminho","Quando aprovar uma proposta, a encomenda aparece aqui com o percurso e o pagamento.","Simular um envio","showPage('clientSimulation')"],
 "Não existem encomendas ativas neste momento.":["Não tem encomendas a caminho","Quando aprovar uma proposta, acompanha aqui cada etapa da viagem.","Simular um envio","showPage('clientSimulation')"],
 "Nenhuma encomenda corresponde à procura.":["Nada com essa procura","Experimente o código da encomenda ou o nome do cliente."],
 "Ainda não há encomendas em curso. As etapas enchem-se quando a primeira encomenda for aprovada.":["Ainda não há encomendas em curso","As etapas enchem-se quando a primeira encomenda for aprovada."],
@@ -3996,7 +3997,7 @@ document.readyState==="loading"?document.addEventListener("DOMContentLoaded",ini
 /* ===== prestador/fila.js ===== */
 /* Prestador: «Fila de trabalho» no dashboard (o que precisa de ação) e quadro de encomendas por etapa. Reutiliza os dados e as regras do dashboard. */
 (function(){const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();const ETAPAS=[["aprova","Aprovação"],["agend","Agendamento"],["recol","Recolha"],["armaz","Armazém"],["exped","Expedição"],["transito","Em trânsito"],
-["destino","No destino"],["dispon","Disponível"],["levant","Levantada"],["entreg","Entregue"]];const pedido=o=>/^ELO_SM-/i.test(String(o.id||o.registro||""))||/cotac|enviada ao prestador|simulac/.test(norm(o.status||o.stage));const etapa=o=>{if(pedido(o))return"Pedido recebido";const s=norm(o.status||o.stage),e=ETAPAS.find(([k])=>s.includes(k));return e?e[1]:"Outras"};const idade=d=>{
+["destino","No destino"],["dispon","Disponível"],["levant","Levantada"]];/* v288: «Entregue» e «Levantada» são o mesmo estado (entregue); um só quadro */const pedido=o=>/^ELO_SM-/i.test(String(o.id||o.registro||""))||/cotac|enviada ao prestador|simulac/.test(norm(o.status||o.stage));const etapa=o=>{if(pedido(o))return"Pedido recebido";const s=norm(o.status||o.stage).replace("entreg","levant"),e=ETAPAS.find(([k])=>s.includes(k));return e?e[1]:"Outras"};const idade=d=>{
 const n=Math.floor((Date.now()-new Date(d))/864e5);return isNaN(n)?"":n<=0?"hoje":`há ${n} ${n===1?"dia":"dias"}`};
 const abrir=id=>/^ELO_SM-/i.test(id)?`showProviderProposalTab('new')`:`showProviderPage('providerOrder');setTimeout(()=>{const i=operations.findIndex(x=>x.id==='${id}');if(i>=0)openProviderOrderDetail(i)},80)`;const rota=o=>`${o.origin||o.origem||"—"} → ${o.destination||o.destino||"—"}`;const linhas=(cab,
 corpo)=>`<div class="pf-tabela"><table><thead><tr>${cab.map(c=>`<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${corpo}</tbody></table></div>`;const botao=(t,ir)=>`<button type="button" class="pf-acao" onclick="${ir}">${t}</button>`;
@@ -4143,7 +4144,7 @@ const esc=v=>escapeHtml(String(v??"")),eur=v=>Number(v||0).toLocaleString("pt-PT
 const ops=()=>{try{return providerCompanyOperations()}catch(_){return[]}};
 const FECHADA=/levantad|entregue|conclu|cancel|rejeit|anulad/i,aberta=o=>!FECHADA.test(o.status||o.stage||"");
 const hoje=()=>new Date().toISOString().slice(0,10),dia=d=>{const x=new Date(d);return isNaN(x)?"":x.toISOString().slice(0,10)};
-const curto=d=>{const x=new Date(d);return isNaN(x)?"—":x.toLocaleDateString("pt-PT",{day:"2-digit",month:"short"})};
+const curto=d=>{if(!d)return"—";const x=new Date(d);return isNaN(x)?"—":x.toLocaleDateString("pt-PT",{day:"2-digit",month:"short"})};
 const jobs=()=>{try{const eu=currentUser?.providerCompany?.name;return(getFieldJobs()||[]).filter(j=>!eu||!j.company||j.company===eu)}catch(_){return[]}};
 const etapa=o=>E()?.etapa(o)||o.stage||"";
 const rota=o=>F()?.rota?F().rota(o):`${o.origin||"—"} → ${o.destination||"—"}`;
@@ -4169,8 +4170,9 @@ function quadro(){const o=ops().filter(aberta),por=e=>o.filter(x=>etapa(x)===e);
   let cols=ABERTAS.filter(e=>por(e).length);if(!cols.length)cols=ABERTAS.slice(0,5);
   const cartao=x=>{const susp=/suspens/i.test(x.status||"")||x.suspensa;
     return`<button type="button" class="v19-cq${susp?" susp":""}" onclick="${abrir(x.id||"")}"><b>${esc(x.id||"—")}</b>${susp?'<span class="v19-tag">Suspensa</span>':""}<small>${esc(x.client||"Cliente")} · ${esc(rota(x))}</small></button>`};
-  return`<div class="v19-quadro" style="--n:${cols.length}">${cols.map(e=>{const l=por(e);
-    return`<section class="v19-col" aria-label="${esc(e)}"><header><button type="button" class="v19-pill" onclick="abrirQuadro('${esc(e)}')">${esc(e)}</button><b>${l.length}</b></header>
+  const vazio=!o.length;
+  return`<div class="v19-quadro${vazio?" v19-tudo-vazio":""}" style="--n:${cols.length}">${vazio?'<p class="v19-quadro-vazio">Sem encomendas em aberto. Aparecem aqui por etapa quando aceitar um pedido.</p>':""}${cols.map(e=>{const l=por(e);
+    return`<section class="v19-col${l.length?"":" v19-col-zero"}" aria-label="${esc(e)}"><header><button type="button" class="v19-pill" onclick="abrirQuadro('${esc(e)}')">${esc(e)}</button><b>${l.length}</b></header>
       ${l.length?l.slice(0,4).map(cartao).join("")+(l.length>4?`<button type="button" class="v19-mais" onclick="abrirQuadro('${esc(e)}')">+ ${l.length-4} nesta etapa</button>`:""):'<p class="v19-col-vazio">Nenhuma encomenda</p>'}</section>`}).join("")}</div>`}
 
 /* viagens: encomendas em expedição ou em trânsito, agrupadas por navio e viagem */
@@ -4263,8 +4265,8 @@ const prev=x=>{const c=window.elologPrevisao?.chegada?.(x);return c?.data?"Chega
 const dia=d=>{const x=new Date(d);return isNaN(x)?"":x.toISOString().slice(0,10)};
 function recolhas(){const eu=typeof fieldCurrentOperator==="function"?fieldCurrentOperator():null,hoje=dia(Date.now());const r=eu?getFieldJobs().filter(j=>j.type==="Recolha"&&j.operatorId===eu.id&&dia(j.scheduledAt)===hoje&&!["Concluída","Concluída com ocorrência","Cancelada"].includes(j.status)):[];
   return r.length?linhas(["Hora","Operação","Recolher em","Cliente","Estado",""],r.map(j=>{const od=fieldJobOperation(j);return`<tr><td><b>${j.scheduledAt?new Date(j.scheduledAt).toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"}):"—"}</b></td><td>${esc(j.code||j.operationId||"—")}</td><td>${esc(od?.pickupAddress||od?.origin||"—")}</td><td>${esc(od?.client||"—")}</td><td><span class="pf-pill">${esc(j.status||"Por iniciar")}</span></td><td>${botao("Abrir",`openFieldTask('${esc(j.id)}')`)}</td></tr>`}).join("")):'<p class="pf-vazio">Sem recolhas atribuídas para hoje.</p>'}
-const ICE={"Aprovação":"clipboard","Agendamento":"calendar","Recolha":"truck","Armazém":"warehouse","Expedição":"box","Em trânsito":"ship","No destino":"pin","Disponível":"bell","Levantada":"user","Entregue":"check"};
-function etapas(){const o=ops(),pl=ETAPAS.map(([,e])=>o.filter(x=>etapa(x)===e).length),max=Math.max(1,...pl);return`<ol class="ct-fluxo ct-fluxo10">${ETAPAS.map(([,e],i)=>`<li class="ct-etapa ${e==="Entregue"?"fim":""} ${pl[i]?"":"pa-zero"}" style="--i:${i}" role="link" tabindex="0" title="${e}: ${pl[i]}, abrir o quadro" onclick="abrirQuadro('${e}')" onkeydown="if(event.key==='Enter')abrirQuadro('${e}')"><span class="ct-bola"><i class="ic ic-${ICE[e]||"box"}" aria-hidden="true"></i></span><b>${e}</b><strong class="pa-etapa-n">${pl[i]}</strong><span class="ct-barra"><i style="width:${pl[i]?Math.max(8,Math.round(pl[i]*100/max)):0}%"></i></span></li>`).join("")}</ol>`}
+const ICE={"Aprovação":"clipboard","Agendamento":"calendar","Recolha":"truck","Armazém":"warehouse","Expedição":"box","Em trânsito":"ship","No destino":"pin","Disponível":"bell","Levantada":"check"};
+function etapas(){const o=ops(),pl=ETAPAS.map(([,e])=>o.filter(x=>etapa(x)===e).length),max=Math.max(1,...pl);return`<ol class="ct-fluxo ct-fluxo10">${ETAPAS.map(([,e],i)=>`<li class="ct-etapa ${e==="Levantada"?"fim":""} ${pl[i]?"":"pa-zero"}" style="--i:${i}" role="link" tabindex="0" title="${e}: ${pl[i]}, abrir o quadro" onclick="abrirQuadro('${e}')" onkeydown="if(event.key==='Enter')abrirQuadro('${e}')"><span class="ct-bola"><i class="ic ic-${ICE[e]||"box"}" aria-hidden="true"></i></span><b>${e}</b><strong class="pa-etapa-n">${pl[i]}</strong><span class="ct-barra"><i style="width:${pl[i]?Math.max(8,Math.round(pl[i]*100/max)):0}%"></i></span></li>`).join("")}</ol>`}
 function procurar(){const i=$("pdashPesquisa"),q=String(i?.value||"").trim().toLowerCase(),out=$("pdashResultado");if(!out)return;if(!q){out.innerHTML="";return}
   const l=ops().filter(o=>[o.id,o.client,o.origin,o.destination].some(v=>String(v||"").toLowerCase().includes(q))).slice(0,6);
   out.innerHTML=l.length?l.map(o=>`<div class="pw-linha"><div><b>${esc(o.id)}</b><small>${esc(o.client||"—")}, ${esc(rota(o))}</small></div><span class="pf-pill">${esc(etapa(o))}</span>${botao("Abrir",abrir(esc(o.id||"")))}</div>`).join(""):`<p class="pf-vazio">Nenhuma encomenda encontrada para «${esc(q)}».</p>`}
@@ -4333,9 +4335,9 @@ t.currency)}</td><td>${escapeHtml(String(t.minimumQuantity||0))}, mín. ${money(
 t.currency)}</td><td>${escapeHtml(t.startDate||"—")} – ${escapeHtml(t.endDate||"Sem termo")}</td><td><span class="finance-status ${t.status==="Ativa"?"":"inactive"}">${escapeHtml(t.status)}</span></td><td><div class="finance-actions"><button class="btn-secondary" onclick="openFinanceTariff('${t.id}')">${canEdit()?"Nova versão":"Ver"}</button>${canEdit()?`<button class="btn-secondary" onclick="toggleFinanceTariff('${t.id}')">${t.status==="Ativa"?"Inativar":"Ativar"}</button><button class="btn-danger" onclick="deleteFinanceTariff('${t.id}')">Apagar</button>`:""}</div></td></tr>`).join("")}
 function renderOverview(data){setAction("Configurar preços");const companyPayments=payments.filter(p=>!p.provider||norm(p.provider)===norm(data.company)),month=new Date().toISOString().slice(0,7),
 monthly=companyPayments.filter(p=>String(p.createdAt||"").slice(0,7)===month),billed=monthly.reduce((s,p)=>s+Number(p.amount||0),0),received=monthly.filter(p=>norm(p.status).includes("pago")||norm(p.status).includes("conclu")).reduce((s,
-p)=>s+Number(p.amount||0),0),pending=companyPayments.filter(p=>norm(p.status).includes("pendent")).reduce((s,p)=>s+Number(p.amount||0)-Number(p.paidAmount||0),0);return`<div class="finance-kpis">${[["Faturado no mês",money(billed)],["Recebido",
-money(received)],["Pendente",money(pending)],["Propostas",proposals.length],["Preços ativos",
-data.tariffs.filter(t=>t.status==="Ativa").length]].map(x=>`<div class="finance-kpi"><small>${x[0]}</small><strong>${x[1]}</strong><span>${data.company}</span></div>`).join("")}</div><div class="finance-section-head"><h4>Acesso rápido</h4></div><div class="finance-quick-grid"><button onclick="showProviderFinanceTab('prices')"><strong>Preços</strong><small>Unidade, volume, peso ou preço fixo.</small></button><button onclick="showProviderFinanceTab('proposals')"><strong>Propostas</strong><small>Confirmar ou ajustar valores antes do envio.</small></button><button onclick="showProviderFinanceTab('receipts')"><strong>Recebimentos</strong><small>Pagamentos, saldos e comprovativos.</small></button></div>`}
+p)=>s+Number(p.amount||0),0),pending=companyPayments.filter(p=>norm(p.status).includes("pendent")).reduce((s,p)=>s+Number(p.amount||0)-Number(p.paidAmount||0),0);return`<div class="finance-kpis">${[["Faturado no mês",money(billed),"emitido este mês"],["Recebido",
+money(received),"pagamentos confirmados"],["Pendente",money(pending),"por receber dos clientes"],["Propostas",proposals.length,"enviadas aos clientes"],["Preços ativos",
+data.tariffs.filter(t=>t.status==="Ativa").length,"usados nas simulações"]].map(x=>`<div class="finance-kpi"><small>${x[0]}</small><strong>${x[1]}</strong><span>${x[2]}</span></div>`).join("")}</div>`}
 function renderPrices(data){setAction("Nova regra de cobrança");return window.elologRegrasCobranca?window.elologRegrasCobranca.html(data,()=>renderPricesBase(data)):renderPricesBase(data)}function renderPricesBase(data){const cards=[["1. PESO","Maior peso × tarifa/kg","Compara o peso real com o peso volumétrico.","Por peso"],["2. VOLUME","m³ × tarifa/m³","Para carga volumétrica e marítimo LCL.","Por volume"],
 ["3. QUANTIDADE","Unidades × preço","Paletes, contentores, caixas ou outras unidades.","Por quantidade"],["4. PREÇO FIXO","Valor definido","Despacho, BL, recolha e serviços complementares.","Preço fixo"]];
 return`<div class="finance-section-head"><div><h4>Nova tarifa por fórmula</h4><small>Escolha a fórmula para criar uma ou várias tarifas.</small></div><span>${data.tariffs.filter(t=>t.status==="Ativa").length} ativas</span></div><div class="finance-rule-grid">${cards.map(c=>`<article><span>${c[0]}</span><strong>${c[1]}</strong><small>${c[2]}</small><button type="button" class="btn-secondary" onclick="openFinanceTariff('','${c[3]}')">Configurar tarifa</button></article>`).join("")}</div>${table(["Regra",
@@ -6324,10 +6326,12 @@ const calmo=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 const NUM=".pw-kpi strong,.ck-txt strong,.pv-kpi strong,[data-contar]";
 const vistos=new Map(),entrou=new Set();
 /* «900,00 €», «1 234», «94,8 %» → {n, casas, antes, depois}; null se não for um número simples */
-function ler(t){const m=String(t).trim().match(/^([^\d\p{L}-]*)(-?[\d \u00a0\u202f.]*\d(?:,\d+)?)(.*)$/u);if(!m)return null;
-  const limpo=m[2].replace(/[ \u00a0\u202f.]/g,"").replace(",","."),n=Number(limpo);if(!isFinite(n))return null;
-  return{n,casas:(m[2].split(",")[1]||"").length,antes:m[1],depois:m[3]}}
-const fmt=(v,c)=>v.toLocaleString("pt-PT",{minimumFractionDigits:c,maximumFractionDigits:c});
+/* v290: em inglês os números vêm como «69,632.74»: vírgula de milhares e ponto decimal */
+const EN=()=>document.documentElement.lang==="en";
+function ler(t){const en=EN(),m=String(t).trim().match(en?/^([^\d\p{L}-]*)(-?[\d,]*\d(?:\.\d+)?)(.*)$/u:/^([^\d\p{L}-]*)(-?[\d \u00a0\u202f.]*\d(?:,\d+)?)(.*)$/u);if(!m)return null;
+  const limpo=en?m[2].replace(/,/g,""):m[2].replace(/[ \u00a0\u202f.]/g,"").replace(",","."),n=Number(limpo);if(!isFinite(n))return null;
+  return{n,casas:(m[2].split(en?".":",")[1]||"").length,antes:m[1],depois:m[3]}}
+const fmt=(v,c)=>v.toLocaleString(EN()?"en-GB":"pt-PT",{minimumFractionDigits:c,maximumFractionDigits:c});
 function contar(el){const txt=el.textContent,l=ler(txt);if(!l)return;
   const chave=(el.closest("[id]")?.id||"")+"|"+(el.parentElement?.querySelector("small")?.textContent||el.previousElementSibling?.textContent||"");
   const ant=vistos.get(chave);vistos.set(chave,l.n);
@@ -11928,6 +11932,113 @@ let pend=false;const mo=new MutationObserver(()=>{if(pend)return;pend=true;reque
 function arrancar(){varrer(document);mo.observe(document.body,{childList:true,subtree:true})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",arrancar);else arrancar();
 window.elologTelefonePais={paises:PAISES,ligar};
+})();
+
+;
+/* ===== comum/locais-sugestoes.js ===== */
+/* Elolog — sugestões de origem e destino (v289).
+   Os campos de origem/destino aceitam texto livre, por isso o mesmo sítio aparecia escrito de várias formas
+   («São Tomé», «SÃO TOMÉ», «Sao Tome»). Aqui cada campo ganha uma lista de sugestões (<datalist>, funciona no telemóvel)
+   com as principais localidades de Portugal e de São Tomé e Príncipe, mais os locais que este utilizador já usou.
+   Ao sair do campo, se o texto corresponder a uma sugestão (sem contar maiúsculas nem acentos), passa à forma oficial.
+   Não há tabela de localidades no servidor (CAOP/INE pendente, GEO-001/002): esta lista é só de nomes, sem códigos. */
+(function(){
+const PT=["Lisboa","Porto","Braga","Coimbra","Aveiro","Leiria","Setúbal","Faro","Évora","Beja","Santarém","Viseu","Guarda","Castelo Branco","Portalegre","Bragança","Vila Real","Viana do Castelo",
+  "Funchal","Ponta Delgada","Angra do Heroísmo","Horta","Almada","Amadora","Sintra","Cascais","Oeiras","Loures","Odivelas","Seixal","Barreiro","Montijo","Vila Franca de Xira",
+  "Matosinhos","Vila Nova de Gaia","Maia","Gondomar","Guimarães","Famalicão","Sines","Figueira da Foz","Torres Vedras","Caldas da Rainha","Portimão","Albufeira","Covilhã"].map(c=>c+", Portugal");
+const ST=["São Tomé","Água Grande","Mé-Zóchi","Trindade","Cantagalo","Santana","Caué","São João dos Angolares","Lembá","Neves","Lobata","Guadalupe","Príncipe","Santo António"].map(c=>c+", São Tomé e Príncipe");
+const BASE=[...PT,...ST];
+const CAMPOS=["clientSimOrigin","clientSimDestination","operationOrigin","operationDestination","providerDirectOrigin","providerDirectDestination","proposalSimOrigin","proposalSimDestination",
+  "providerApprovalEditOrigin","providerApprovalEditDestination","manifestOrigin","manifestDestination","maritimeOrigin","maritimeDestination","finTariffOrigin","finTariffDestination"];
+const norm=v=>String(v||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").replace(/\s*,\s*/g,", ").trim();
+const cidade=v=>norm(v).split(",")[0].trim();
+
+function usados(){const v=[];try{(operations||[]).forEach(o=>{v.push(o.origin||o.origem,o.destination||o.destino)})}catch(_){}return v.filter(Boolean).map(s=>String(s).trim()).filter(s=>s.length>1&&s.length<80)}
+function lista(){const vistos=new Set(),r=[];[...BASE,...usados()].forEach(s=>{const k=norm(s),c=cidade(s);
+  if(vistos.has(k)||(!s.includes(",")&&BASE.some(b=>cidade(b)===c)))return;vistos.add(k);r.push(s)});return r}
+/* forma oficial: igual a uma sugestão, ou a mesma cidade/localidade de uma só sugestão da lista base */
+function oficial(v){const k=norm(v);if(!k)return null;const igual=BASE.find(b=>norm(b)===k);if(igual)return igual;
+  const c=cidade(v),pais=k.includes(",")?k.split(",").slice(1).join(",").trim():"",m=BASE.filter(b=>cidade(b)===c);
+  if(m.length!==1)return null;const p=norm(m[0]).split(",").slice(1).join(",").trim();
+  return!pais||p.includes(pais)||pais.includes("sao tome")&&p.includes("sao tome")||pais==="pt"&&p==="portugal"||pais==="stp"&&p.includes("principe")?m[0]:null}
+
+let dl=null;function datalist(){if(!dl){dl=document.createElement("datalist");dl.id="elologLocais";document.body.appendChild(dl)}
+  const l=lista(),h=l.map(s=>`<option value="${s.replace(/&/g,"&amp;").replace(/"/g,"&quot;")}"></option>`).join("");if(dl.innerHTML!==h)dl.innerHTML=h;return dl}
+function ligar(i){if(i.dataset.locais)return;i.dataset.locais="1";i.setAttribute("list","elologLocais");i.setAttribute("autocomplete","off");
+  i.addEventListener("focus",datalist);
+  i.addEventListener("change",()=>{const o=oficial(i.value);if(o&&o!==i.value.trim()){i.value=o;i.dispatchEvent(new Event("input",{bubbles:true}))}})}
+function varrer(){CAMPOS.forEach(id=>{const i=document.getElementById(id);if(i&&i.tagName==="INPUT")ligar(i)})}
+let pend=false;const mo=new MutationObserver(()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;varrer()})});
+function arrancar(){datalist();varrer();mo.observe(document.body,{childList:true,subtree:true})}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",arrancar);else arrancar();
+window.elologLocais={oficial,lista,norm};
+})();
+
+;
+/* ===== comum/so-servidor-leituras.js ===== */
+/* Elolog — só informação do servidor (v291, pedido do Siber 10/12: «só deve apresentar as informações credíveis no servidor»).
+   Com sessão real, três listas antigas da administração ainda liam o que ficou guardado neste navegador
+   (histórico de recibos gerados aqui, histórico antigo de comissões, clientes bloqueados aqui). Passam a vir vazias:
+   o que conta está no servidor (faturas_plataforma, regras_comissao_eventos, Operações › Clientes).
+   O pedido de mudança de plano do prestador deixa de ficar no navegador: vai para a Elolog como pedido de apoio (tickets). */
+(function(){"use strict";
+const real=()=>!!window.elologSoServidor?.real?.();
+const SO_LOCAL=new Set(["elolog_admin_receipt_history","elolog_admin_commission_history","elolog_admin_blocked_clients","elolog_provider_plan_requests"]);
+const ler=Storage.prototype.getItem;
+Storage.prototype.getItem=function(k){if(this===window.localStorage&&SO_LOCAL.has(k)&&real())return null;return ler.call(this,k)};
+
+const aviso=(t,k)=>typeof showPlatformNotice==="function"?showPlatformNotice(t,k):alert(t);
+function ligar(){const f=window.submitProviderPlanRequest;if(typeof f!=="function"||f.__srv)return;
+  const n=async function(ev){if(!real()||currentUser?.role!=="prestador"||!window.elologApoio?.criar)return f.apply(this,arguments);ev?.preventDefault?.();
+    const v=id=>document.getElementById(id)?.value?.trim()||"",acao=v("providerPlanAction"),plano=v("providerRequestedPlan");
+    const corpo=[`Pedido: ${acao}`,`Plano: ${plano}`,`Faturação: ${v("providerPlanBilling")}`,v("providerPlanStartDate")?`Início pretendido: ${v("providerPlanStartDate")}`:"",v("providerPlanRequestNotes")?`Notas: ${v("providerPlanRequestNotes")}`:""].filter(Boolean).join("\n");
+    const b=document.querySelector("#providerPlanRequestForm [type=submit]");if(b)b.disabled=true;
+    try{await window.elologApoio.criar({origem:"prestador",assunto:`Plano: ${acao}, ${plano}`.slice(0,200),corpo});
+      if(typeof closeProviderDrawer==="function")closeProviderDrawer("providerPlanRequestDrawer");
+      aviso("Pedido enviado à Elolog. Acompanhe a resposta em Clientes e apoio › Apoio.","success")}
+    catch(e){aviso("Não foi possível enviar o pedido: "+String(e?.message||e).replace(/^.*?ERROR:\s*/,""),"warning")}
+    finally{if(b)b.disabled=false}};
+  n.__srv=1;window.submitProviderPlanRequest=n}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ligar);else ligar();
+window.addEventListener("load",()=>setTimeout(ligar,700));
+})();
+
+;
+/* ===== comum/chat-encomenda.js ===== */
+/* Elolog — «Falar sobre esta encomenda» (v292, pedido do Siber 10/12: a equipa trocar informações).
+   Na ficha da operação (só equipa: administração e prestador) aparece um botão que abre o Chat da equipa
+   com a mensagem já começada pela referência da encomenda. Escolhe-se o colega ou o grupo e envia-se.
+   Usa o chat que já existe no servidor (chat_enviar / chat_grupo_enviar); não grava nada no navegador. */
+(function(){"use strict";
+let pendente="",limite=0,dica="";
+function sobre(cod){if(!window.elologChat?.abrir)return;pendente=`Sobre a encomenda ${cod}: `;limite=Date.now()+5*60e3;window.elologChat.abrir();
+  dica=cod}
+function mostrarDica(){if(!dica)return;const l=document.querySelector("#pmJanela .ch-janela .em-lado");if(!l)return;if(!document.querySelector("#pmJanela .ch-janela")){dica="";return}
+  if(!l.querySelector(".chE-dica")){const d=document.createElement("p");d.className="chE-dica";d.textContent=`Escolha um colega ou um grupo: a mensagem já começa com ${dica}.`;l.prepend(d)}}
+function preencher(){if(!pendente)return;if(Date.now()>limite){pendente="";return}const t=document.getElementById("chTexto");
+  if(t&&!t.value){t.value=pendente;pendente="";dica="";try{t.focus();t.setSelectionRange(t.value.length,t.value.length)}catch(_){}}}
+function botao(){const topo=document.querySelector(".fo-topo");if(!topo||topo.querySelector(".chE-falar"))return;
+  const papel=typeof currentUser!=="undefined"?currentUser?.role:"";if(!["admin","prestador"].includes(papel))return;
+  const cod=topo.querySelector("h3")?.textContent?.trim();if(!cod||!topo.querySelector(".fo-fechar")||!topo.querySelector(".fo-chip"))return;
+  const b=document.createElement("button");b.type="button";b.className="chE-falar";b.title="Abrir o Chat da equipa com esta encomenda";
+  b.setAttribute("aria-label","Falar com a equipa sobre esta encomenda");b.innerHTML='<i class="ic ic-users" aria-hidden="true"></i><span class="chE-t">Falar com a equipa</span>';b.addEventListener("click",()=>sobre(cod));topo.insertBefore(b,topo.querySelector(".fo-fechar"))}
+let pend=false;new MutationObserver(()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;botao();mostrarDica();preencher()})}).observe(document.documentElement,{childList:true,subtree:true});
+window.elologChatEncomenda={sobre};
+})();
+
+;
+/* ===== prestador/simplificar.js ===== */
+/* Elolog — ecrãs mais simples (v293, pedido do Siber 10/12: «simplificar as informações»).
+   Lista de clientes do prestador: sem nenhum cliente, a pesquisa e o filtro não servem para nada e ficam escondidos
+   (voltam assim que houver clientes ou se já houver texto na pesquisa). */
+(function(){"use strict";
+const SEM=/Não existem clientes associados exclusivamente a esta empresa\.|Ainda sem clientes próprios/;
+function rever(){const box=document.getElementById("providerClientListContent"),f=document.querySelector("#providerClientList .provider-work-filters");if(!box||!f)return;
+  const q=document.getElementById("providerClientSearch")?.value||"",a=document.getElementById("providerClientActivity")?.value||"";
+  if(!q&&!a&&SEM.test(box.textContent||""))f.style.setProperty("display","none","important");else f.style.removeProperty("display")}
+let pend=false;function vigiar(){new MutationObserver(()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;rever()})}).observe(document.body,{childList:true,subtree:true})}
+document.addEventListener("input",e=>{if(e.target?.id==="providerClientSearch")rever()});
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",vigiar);else vigiar();
 })();
 
 ;

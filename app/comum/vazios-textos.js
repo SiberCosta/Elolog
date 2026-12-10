@@ -27,6 +27,7 @@ window.ELOLOG_VAZIOS={
 "Sem encomendas.":["Ainda não há encomendas","Aparecem aqui assim que a primeira for aprovada."],
 "Ainda sem operações.":["Ainda não há operações","Aparecem aqui assim que a primeira encomenda for aprovada."],
 "Sem operações recentes.":["Sem movimento recente","As últimas operações aparecem aqui assim que houver novidades."],
+"Não existem envios ativos neste momento.":["Não tem envios a caminho","Quando aprovar uma proposta, a encomenda aparece aqui com o percurso e o pagamento.","Simular um envio","showPage('clientSimulation')"],
 "Não existem encomendas ativas neste momento.":["Não tem encomendas a caminho","Quando aprovar uma proposta, acompanha aqui cada etapa da viagem.","Simular um envio","showPage('clientSimulation')"],
 "Nenhuma encomenda corresponde à procura.":["Nada com essa procura","Experimente o código da encomenda ou o nome do cliente."],
 "Ainda não há encomendas em curso. As etapas enchem-se quando a primeira encomenda for aprovada.":["Ainda não há encomendas em curso","As etapas enchem-se quando a primeira encomenda for aprovada."],

@@ -11,10 +11,12 @@ const calmo=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 const NUM=".pw-kpi strong,.ck-txt strong,.pv-kpi strong,[data-contar]";
 const vistos=new Map(),entrou=new Set();
 /* «900,00 €», «1 234», «94,8 %» → {n, casas, antes, depois}; null se não for um número simples */
-function ler(t){const m=String(t).trim().match(/^([^\d\p{L}-]*)(-?[\d \u00a0\u202f.]*\d(?:,\d+)?)(.*)$/u);if(!m)return null;
-  const limpo=m[2].replace(/[ \u00a0\u202f.]/g,"").replace(",","."),n=Number(limpo);if(!isFinite(n))return null;
-  return{n,casas:(m[2].split(",")[1]||"").length,antes:m[1],depois:m[3]}}
-const fmt=(v,c)=>v.toLocaleString("pt-PT",{minimumFractionDigits:c,maximumFractionDigits:c});
+/* v290: em inglês os números vêm como «69,632.74»: vírgula de milhares e ponto decimal */
+const EN=()=>document.documentElement.lang==="en";
+function ler(t){const en=EN(),m=String(t).trim().match(en?/^([^\d\p{L}-]*)(-?[\d,]*\d(?:\.\d+)?)(.*)$/u:/^([^\d\p{L}-]*)(-?[\d \u00a0\u202f.]*\d(?:,\d+)?)(.*)$/u);if(!m)return null;
+  const limpo=en?m[2].replace(/,/g,""):m[2].replace(/[ \u00a0\u202f.]/g,"").replace(",","."),n=Number(limpo);if(!isFinite(n))return null;
+  return{n,casas:(m[2].split(en?".":",")[1]||"").length,antes:m[1],depois:m[3]}}
+const fmt=(v,c)=>v.toLocaleString(EN()?"en-GB":"pt-PT",{minimumFractionDigits:c,maximumFractionDigits:c});
 function contar(el){const txt=el.textContent,l=ler(txt);if(!l)return;
   const chave=(el.closest("[id]")?.id||"")+"|"+(el.parentElement?.querySelector("small")?.textContent||el.previousElementSibling?.textContent||"");
   const ant=vistos.get(chave);vistos.set(chave,l.n);
