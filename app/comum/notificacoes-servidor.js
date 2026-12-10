@@ -31,8 +31,12 @@ const TIPOS={
 let lista=[],uid="",aLer=null,ultima=0;
 const ids=new Set();
 function empresa(){try{return typeof currentProviderCompanyName==="function"?currentProviderCompanyName():eu()?.providerCompany?.name||""}catch(e){return""}}
+/* v290: o servidor escreve no corpo o código do estado («em_transito»); o cliente vê o nome da etapa (como no email) */
+const ESTADO={aprovacao:"Em aprovação pelo prestador",agendamento:"Recolha a agendar",recolha:"Em recolha",armazenamento:"No armazém",expedicao:"Em expedição",em_transito:"Em trânsito",
+  destino:"Chegou ao destino",disponivel:"Disponível para levantamento",entregue:"Levantado",cancelada:"Cancelada"};
+const corpo=n=>n.tipo==="estado_encomenda"&&ESTADO[String(n.corpo||"").trim()]?"Nova etapa: "+ESTADO[String(n.corpo).trim()]+".":n.corpo||"";
 function converter(n){const u=eu(),t=TIPOS[n.tipo]||["operacional","normal","providerOrder","dashboard"],prest=u?.role==="prestador";
-  return{id:n.id,servidor:true,tipo:n.tipo,title:n.titulo||"Notificação",message:n.corpo||"",type:t[1]==="alta"?"warning":"info",
+  return{id:n.id,servidor:true,tipo:n.tipo,title:n.titulo||"Notificação",message:corpo(n),type:t[1]==="alta"?"warning":"info",
     audience:prest?"provider":"client",company:prest?empresa():"",to:n.user_id&&n.user_id===uid?u?.email:undefined,
     categoria:t[0],prioridade:t[1],pagina:prest?t[2]:t[3],actor:"Elolog",at:n.created_at,read:!!n.lida_em}}
 async function ler(){if(!ativo()){if(lista.length){lista=[];ids.clear();desenhar()}return}
