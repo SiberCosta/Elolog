@@ -125,7 +125,7 @@ if(p.registado&&!configurada)return`<article class="sim-provider-proposal is-una
 const tarifa=Number(configurada?.value??p.tarifa);const metodo=normalizarTexto(configurada?.method||"Por volume");const unidades=obterDadosVolumesCliente().reduce((total,item)=>total+Number(item.qtd||0),0);
 const pesoReal=obterDadosVolumesCliente().reduce((total,item)=>total+Number(item.peso||0)*Number(item.qtd||0),0);const pesoVolumetrico=volume*Number(configurada?.rules?.volumetricFactor||167);
 let preco=metodo.includes("fixo")?tarifa:metodo.includes("peso")?Math.max(pesoReal,pesoVolumetrico)*tarifa:metodo.includes("unidade")||metodo.includes("quantidade")?unidades*tarifa:volume*tarifa;preco=Math.max(preco,Number(configurada?.minimumPrice||0));
-return`<article class="sim-provider-proposal" data-provider="${p.nome}" data-price="${preco.toFixed(2)}" tabindex="0" role="button" aria-pressed="false" onclick="selecionarPropostaPrestadorCliente('${p.nome}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selecionarPropostaPrestadorCliente('${p.nome}')}">
+return`<article class="sim-provider-proposal" data-provider="${p.nome}" data-price="${preco.toFixed(2)}" tabindex="0" role="button" aria-pressed="false" onclick="selecionarPropostaPrestadorCliente(${jsArg(p.nome)})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selecionarPropostaPrestadorCliente(${jsArg(p.nome)})}">
             <div class="sim-provider-proposal-name">${escapeHtml(p.displayName||p.nome)}</div>
             <div class="sim-provider-proposal-price">${preco.toFixed(2).replace(".",
 ",")} €</div>

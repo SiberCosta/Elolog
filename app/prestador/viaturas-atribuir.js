@@ -7,7 +7,7 @@ const noServidor=()=>{const u=typeof currentUser!=="undefined"?currentUser:null;
 const equipa=()=>typeof getProviderEmployees==="function"?getProviderEmployees().filter(e=>e.active!==false):[];
 window.atribuirViatura=function(matricula){if(typeof requireProviderPermission==="function"&&!requireProviderPermission("manage_employees"))return;
   const l=equipa().sort((a,b)=>(a.role==="field_operator"?0:1)-(b.role==="field_operator"?0:1)||String(a.name).localeCompare(String(b.name),"pt")),atual=l.find(e=>e.usualVehicle===matricula);
-  openPlatformRecordDrawer(`Viatura ${matricula}`,"ATRIBUIR A FUNCIONÁRIO",`<form class="admin-provider-form" onsubmit="event.preventDefault();guardarAtribuicaoViatura('${esc(matricula)}')">
+  openPlatformRecordDrawer(`Viatura ${matricula}`,"ATRIBUIR A FUNCIONÁRIO",`<form class="admin-provider-form" onsubmit="event.preventDefault();guardarAtribuicaoViatura(${jsArg(matricula)})">
     <section class="admin-provider-form-section"><label>Funcionário<select id="viaturaFuncionario">
       <option value="">Sem funcionário (viatura livre)</option>${l.map(e=>`<option value="${esc(e.id)}" ${atual?.id===e.id?"selected":""}>${esc(e.name)}, ${esc(typeof providerRoleLabel==="function"?providerRoleLabel(e.role):e.role)}${e.usualVehicle&&e.usualVehicle!==matricula?` (tem ${esc(e.usualVehicle)})`:""}</option>`).join("")}</select></label>
     <p class="provider-modal-note">A viatura passa a ser a viatura habitual desta pessoa e aparece já escolhida nos serviços que lhe forem atribuídos. Fica registado na auditoria.</p>

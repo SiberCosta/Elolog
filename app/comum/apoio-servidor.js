@@ -31,7 +31,7 @@ async function criar({origem,assunto,corpo,codigo}){const sb=await P().sb(),u=aw
 
 function linhaHtml(t){const quem=papel()==="cliente"?(t.empresa?.nome_comercial||t.empresa?.nome||"Elolog"):(t.cliente?.nome||t.cliente?.email||t.empresa?.nome_comercial||t.empresa?.nome||"—");
   return`<article class="ap-linha ap-${esc(t.estado)}"><div><strong>${esc(t.codigo||"Pedido")}, ${esc(t.assunto)}</strong><small>${esc(quem)}${t.encomenda?.codigo?`, encomenda ${esc(t.encomenda.codigo)}`:""}, atualizado ${esc(quando(t.updated_at))}</small></div>
-    <span class="ap-estado">${esc(ESTADO[t.estado]||t.estado)}</span><button type="button" class="btn-secondary" onclick="elologApoio.abrir('${esc(t.id)}')">Abrir</button></article>`}
+    <span class="ap-estado">${esc(ESTADO[t.estado]||t.estado)}</span><button type="button" class="btn-secondary" onclick="elologApoio.abrir(${jsArg(t.id)})">Abrir</button></article>`}
 const vazio=t=>`<div class="provider-order-empty">${t}</div>`;
 
 function desenhar(){if(!real())return;const p=papel();

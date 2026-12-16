@@ -37,7 +37,7 @@ function desenharClientes(){const box=document.getElementById("adminClientsList"
   box.innerHTML=`<p class="ac-conta">${cs.length} ${cs.length===1?"cliente registado":"clientes registados"} na plataforma</p>`+cs.map(c=>{const os=dados.encomendas.filter(o=>o.cliente_id===c.id),pres=[...new Set(os.map(o=>emp(o.empresa_id)).filter(Boolean))];
     return`<div class="admin-record-row"><div><strong>${esc(c.nome||c.email||"Cliente")}</strong><small>${esc([c.email,c.telefone,c.nif?"NIF "+c.nif:""].filter(Boolean).join(", "))}</small>
       <small>Registado a ${new Date(c.created_at).toLocaleDateString("pt-PT")}, ${os.length} ${os.length===1?"encomenda":"encomendas"}${c.estado&&c.estado!=="ativo"?`, ${esc(c.estado)}`:""}</small></div>
-      <span>${esc(pres.join(", ")||"Sem encomendas")}</span><div class="admin-action-menu"><button class="btn-secondary" onclick="adminClientHistory('${esc(c.nome||c.email||"")}')">Histórico</button></div></div>`}).join("")}
+      <span>${esc(pres.join(", ")||"Sem encomendas")}</span><div class="admin-action-menu"><button class="btn-secondary" onclick="adminClientHistory(${jsArg(c.nome||c.email||"")})">Histórico</button></div></div>`}).join("")}
 
 async function atualizar(forcar){if(!ativo())return;await ler(forcar);ligarCartao();
   const pag=document.querySelector(".page.active")?.id;if(pag==="adminProviderDocuments"&&typeof renderAdminPlatformPages==="function")try{renderAdminPlatformPages()}catch(_){}
