@@ -16,11 +16,24 @@ async function emDivida(sb,enc){const[{data:e},{data:p}]=await Promise.all([sb.f
     sb.from("pagamentos").select("valor,estado,tipo").eq("encomenda_id",enc)]);
   const pago=(p||[]).filter(x=>x.estado==="pago").reduce((t,x)=>t+(x.tipo==="reembolso"?-1:1)*Number(x.valor||0),0);return{total:Number(e?.preco_total||0),pago,falta:Math.max(0,Number(e?.preco_total||0)-pago)}}
 
-async function confirmar(pag,o){const sb=await P().sb(),emp=await P().minhaEmpresa(),u=await P().utilizador();
+/* R7 (Conselho 16/12): numerário declarado no terreno fica pendente até o financeiro confirmar que o recebeu; enquanto estiver
+   pendente, não se regista outro pagamento por cima do mesmo valor (o servidor também o recusa) */
+function confirmarTerreno(sb,o,pend,seguir){const r=pend[0],j=P().janela({eyebrow:"PAGAMENTO "+o.id,titulo:"Numerário do terreno por confirmar"});
+  j.mostrar(`<p class="ed-intro">${pend.length>1?`Há ${pend.length} pagamentos do terreno por confirmar. O mais antigo:`:"Há um pagamento do terreno por confirmar:"} <b>${esc(eur(r.valor))}</b> (${esc(r.metodo||"Numerário")}${r.referencia?`, ${esc(r.referencia)}`:""}).
+    Confirme-o quando o dinheiro chegar ao escritório.</p><div class="pc-campo ed-largo"><label for="ntRef">Referência do depósito ou recibo</label><input id="ntRef" maxlength="80"></div><p class="campo-erro" id="ntErro" role="alert"></p>`,
+    [{texto:"Registar outro pagamento",acao:()=>{j.fechar();seguir()}},{texto:"Confirmar recebimento",principal:true,acao:async()=>{
+      const{error}=await sb.rpc("confirmar_numerario_terreno",{p_pagamento:r.id,p_referencia:document.getElementById("ntRef").value.trim()||null});
+      if(error)return document.getElementById("ntErro").textContent=erro(error);j.fechar();["renderProviderPagamentos","renderProviderDashboardForCompany"].forEach(f=>{try{window[f]?.()}catch(_){}});
+      aviso(`Numerário de ${eur(r.valor)} confirmado no servidor.`,"success")}}])}
+
+async function confirmar(pag,o,semPend){const sb=await P().sb(),emp=await P().minhaEmpresa(),u=await P().utilizador();
   if(!["admin_empresa","financeiro"].includes(emp?.papel))return aviso("Só o administrador da empresa ou o financeiro registam pagamentos.","warning");
-  const d=await emDivida(sb,o.servidor.id);if(d.falta<=0){pag.status="Pago";window.saveAll?.();return aviso(`A encomenda ${o.id} já está paga no servidor.`,"info")}
+  const{data:pend}=await sb.rpc("numerario_terreno_pendente",{p_encomenda:o.servidor.id});
+  if(pend?.length&&!semPend)return confirmarTerreno(sb,o,pend,()=>confirmar(pag,o,true).catch(e=>aviso(erro(e),"error")));
+  const pendente=(pend||[]).reduce((t,x)=>t+Number(x.valor||0),0),d=await emDivida(sb,o.servidor.id);d.falta=Math.max(0,Math.round((d.falta-pendente)*100)/100);
+  if(d.falta<=0){if(!pendente){pag.status="Pago";window.saveAll?.()}return aviso(pendente?`Falta só confirmar ${eur(pendente)} em numerário do terreno.`:`A encomenda ${o.id} já está paga no servidor.`,"info")}
   const j=P().janela({eyebrow:"PAGAMENTO "+o.id,titulo:"Registar recebimento"}),chave=novaChave();
-  j.mostrar(`<p class="ed-intro">Total ${esc(eur(d.total))}, já pago ${esc(eur(d.pago))}. Em dívida: <b>${esc(eur(d.falta))}</b>.</p><div class="pc-grelha">
+  j.mostrar(`<p class="ed-intro">Total ${esc(eur(d.total))}, já pago ${esc(eur(d.pago))}${pendente?`, numerário do terreno por confirmar ${esc(eur(pendente))}`:""}. Pode registar até <b>${esc(eur(d.falta))}</b>.</p><div class="pc-grelha">
     <div class="pc-campo"><label for="pgValor">Valor recebido (€) *</label><input id="pgValor" type="number" min="0.01" step="0.01" max="${d.falta}" value="${d.falta.toFixed(2)}"></div>
     <div class="pc-campo"><label for="pgMetodo">Método *</label><select id="pgMetodo">${METODOS.map(m=>`<option>${m}</option>`).join("")}</select></div>
     <div class="pc-campo ed-largo"><label for="pgRef">Referência ou comprovativo</label><input id="pgRef" maxlength="80" placeholder="Ex.: n.º da transferência"></div></div><p class="campo-erro" id="pgErro" role="alert"></p>`,

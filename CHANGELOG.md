@@ -2,6 +2,11 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 16/12/2026 · Notas R7 e N5 do Conselho ao PR 106
+- **R7 · Numerário de terreno por confirmar**: o máximo que se pode registar passa a ser «em falta − numerário de terreno pendente» (`registar_pagamento` e `registar_pagamento_terreno`), com a frase «Há X em numerário de terreno por confirmar…». Novas funções `numerario_terreno_pendente` e `confirmar_numerario_terreno` (admin da empresa e financeiro): o ecrã «Registar recebimento» propõe primeiro confirmar o numerário do terreno, como já faz com os reembolsos pendentes. Migração `20261216930000_numerario_terreno_confirmar`.
+- **N5 · Preço 0 € no ecrã do cliente**: ao aceitar uma proposta sem preço, o cliente lê «Esta proposta não tem preço e não pode ser aceite. Peça ao prestador que indique o valor.»
+- Testes: novo `63_numerario_terreno_confirmar.sql` (12); `62` passa a esperar 100 € no total registado pelo escritório (120 − 20 pendentes).
+
 ## [Por publicar] — 16/12/2026 · Notas N1–N4 do Conselho ao PR 105 e preço 0 €
 - **N3 · AUD-005 (fim) · Pagamentos só por funções do servidor**: o numerário de terreno passa a `registar_pagamento_terreno` (mesmas regras das políticas que saem: escritório → pago, operador de terreno com a permissão `confirm_field_prepayment` → pendente; e ainda valor ≤ em falta, referência obrigatória fora do numerário, `FOR UPDATE`, chave de idempotência). Saem as políticas `pag_financeiro_criar` e `pag_terreno_criar` e o `INSERT` de `anon`/`authenticated` em `pagamentos`. Migração `20261216900000_pagamentos_so_por_funcoes`.
 - **N2 · AUD-026 parte 2**: 13 funções de administração que escrevem seguem os papéis (só admin: preços abaixo do custo, subscrições, aprovação de empresas, espaço, pesos, tarifas, suplementos, veículos, viaturas; admin e operador: encomendas diretas e pedidos em nome do cliente). Só muda a verificação de quem pode. Migração `20261216910000_rpcs_admin_papeis`.

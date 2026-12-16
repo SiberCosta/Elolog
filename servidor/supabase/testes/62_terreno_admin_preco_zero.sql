@@ -47,10 +47,10 @@ begin
     (pg_temp.t('2 o mesmo pedido repetido não duplica', ta,
        format($$select x from registar_pagamento_terreno(%L, 20, 'Numerário', null, %L) x where x->>'repetido' = 'true'$$, en.id, k1), 'linhas=1')),
     (pg_temp.t('3 MB WAY sem referência é recusado', ta, format($$select registar_pagamento_terreno(%L, 10, 'MB WAY')$$, en.id), 'erro:referência')),
-    (pg_temp.t('4 valor acima do que falta é recusado', ta, format($$select registar_pagamento_terreno(%L, 500, 'Numerário')$$, en.id), 'erro:o que falta pagar')),
+    (pg_temp.t('4 valor acima do que falta é recusado', ta, format($$select registar_pagamento_terreno(%L, 500, 'Numerário')$$, en.id), 'erro:numerário de terreno por confirmar')),  -- desde 20261216930000 a frase indica o pendente
     (pg_temp.t('5 operador da empresa sem o papel não regista', oa, format($$select registar_pagamento_terreno(%L, 10, 'Numerário')$$, en.id), 'erro:Sem permissão')),
-    (pg_temp.t('6 financeiro regista o total em falta (fica pago)', fa,
-       format($$select x from registar_pagamento_terreno(%L, null, 'Numerário') x where x->>'estado' = 'pago' and (x->>'valor')::numeric = 120$$, en.id), 'linhas=1')),
+    (pg_temp.t('6 financeiro regista o total em falta (fica pago; desde 20261216930000 descontado o numerário pendente: 100)', fa,
+       format($$select x from registar_pagamento_terreno(%L, null, 'Numerário') x where x->>'estado' = 'pago' and (x->>'valor')::numeric = 100$$, en.id), 'linhas=1')),
     (pg_temp.t('7 financeiro já não cria pagamentos por INSERT direto', fa,
        format($$insert into pagamentos (empresa_id, encomenda_id, tipo, valor, estado, metodo, registado_por) values (%L, %L, 'prestacao', 1, 'pago', 'Numerário', %L)$$, ea, en.id, fa),
        'erro:permission denied')),
@@ -86,7 +86,7 @@ begin
   -- 20–22: efeitos
   select count(*) into n from pagamentos where encomenda_id = en.id and numerario_terreno and estado = 'pendente' and valor = 20 and registado_por = ta;
   o := o || E'\n20 pagamento de terreno pendente e só um: ' || n; if n = 1 then ok := ok + 1; else falhas := falhas + 1; o := o || ' FALHA'; end if;
-  select count(*) into n from pagamentos where encomenda_id = en.id and numerario_terreno and estado = 'pago' and valor = 120 and pago_em is not null;
+  select count(*) into n from pagamentos where encomenda_id = en.id and numerario_terreno and estado = 'pago' and valor = 100 and pago_em is not null;
   o := o || E'\n21 pagamento do escritório pago: ' || n; if n = 1 then ok := ok + 1; else falhas := falhas + 1; o := o || ' FALHA'; end if;
   select preco_total into r from encomendas where id = ez.id;
   o := o || E'\n22 preço final da encomenda T62-PRECO: ' || r.preco_total; if r.preco_total = 0 then ok := ok + 1; else falhas := falhas + 1; o := o || ' FALHA'; end if;
