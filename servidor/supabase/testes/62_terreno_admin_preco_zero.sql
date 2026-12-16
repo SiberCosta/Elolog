@@ -47,7 +47,7 @@ begin
     (pg_temp.t('2 o mesmo pedido repetido não duplica', ta,
        format($$select x from registar_pagamento_terreno(%L, 20, 'Numerário', null, %L) x where x->>'repetido' = 'true'$$, en.id, k1), 'linhas=1')),
     (pg_temp.t('3 MB WAY sem referência é recusado', ta, format($$select registar_pagamento_terreno(%L, 10, 'MB WAY')$$, en.id), 'erro:referência')),
-    (pg_temp.t('4 valor acima do que falta é recusado', ta, format($$select registar_pagamento_terreno(%L, 500, 'Numerário')$$, en.id), 'erro:o que falta pagar')),
+    (pg_temp.t('4 valor acima do que falta é recusado', ta, format($$select registar_pagamento_terreno(%L, 500, 'Numerário')$$, en.id), 'erro:numerário de terreno por confirmar')),  -- desde 20261216930000 a frase indica o pendente
     (pg_temp.t('5 operador da empresa sem o papel não regista', oa, format($$select registar_pagamento_terreno(%L, 10, 'Numerário')$$, en.id), 'erro:Sem permissão')),
     (pg_temp.t('6 financeiro regista o total em falta (fica pago; desde 20261216930000 descontado o numerário pendente: 100)', fa,
        format($$select x from registar_pagamento_terreno(%L, null, 'Numerário') x where x->>'estado' = 'pago' and (x->>'valor')::numeric = 100$$, en.id), 'linhas=1')),
