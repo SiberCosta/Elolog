@@ -104,6 +104,7 @@ if(error)throw error;return um(data)}window.__ELOLOG_INTERNO=window.__ELOLOG_INT
 aviso,mensagem,promessaCliente,carregarScript,carregarBiblioteca,cliente,garantirCliente,loginCliente,registarCliente,sair,calcularPropostas,enviarSimulacao,FUNCAO,um,validarEmpresa,loginFuncionario,sessaoEmpresaAtiva,listarCotacoes,listarEncomendas,
 aceitarSimulacao,recusarSimulacao,registarSimulacao})})();(function(){"use strict";if(!(window.__ELOLOG_INTERNO&&window.__ELOLOG_INTERNO["servidor-adaptador@comum"]))return;const{registarSimulacao,cliente,um,aviso,mensagem,ativo,loginCliente,registarCliente,sair,calcularPropostas,
 enviarSimulacao,validarEmpresa,loginFuncionario,sessaoEmpresaAtiva,listarCotacoes,listarEncomendas,aceitarSimulacao,recusarSimulacao}=window.__ELOLOG_INTERNO["servidor-adaptador@comum"];async function transitarEncomenda(id,para,nota){const sb=await cliente();
+if(para==="cancelada"){const{error}=await sb.rpc("cancelar_encomenda",{p_encomenda:id,p_motivo:nota&&nota.trim().length>=5?nota:"Rejeitada pelo prestador.",p_retido:0});if(error)throw error;return null}/* AUD-015: cancelar só por cancelar_encomenda */
 const{data,error}=await sb.rpc("transitar_encomenda",{p_encomenda:id,p_para:para,p_nota:nota||null});if(error)throw error;return um(data)}async function chamarFuncao(nome,corpo){const sb=await cliente();const{data,error}=await sb.functions.invoke(nome,{
 body:corpo});if(!error){if(data&&data.ok===false){const e=new Error(data.erro?.mensagem||"Erro inesperado no servidor.");e.codigo=data.erro?.codigo;throw e}return data}let detalhe=null;try{
 if(error.context&&typeof error.context.json==="function")detalhe=await error.context.json()}catch(_){}if(detalhe&&detalhe.erro&&detalhe.erro.mensagem){const e=new Error(detalhe.erro.mensagem);e.codigo=detalhe.erro.codigo;throw e}
@@ -7034,6 +7035,9 @@ async function documento(ficheiro,codigo,categoria){if(!ficheiro)return null;con
 const ACOES={
   avancar:async(f,para,nota,ficheiro,excecao)=>{const doc=await documento(ficheiro,f.encomenda.codigo,"comprovativo");
     return rpc("avancar_encomenda",{p_encomenda:f.encomenda.id,p_para:para,p_nota:nota||null,p_documentos:doc?[doc]:null,p_excecao:excecao||null})},
+  /* AUD-015 (Siber 16/12): cancelar só por cancelar_encomenda, com motivo e valor retido; o resto fica como reembolso pendente */
+  cancelar:async(f,motivo,retido,ficheiro)=>{const doc=await documento(ficheiro,f.encomenda.codigo,"comprovativo");
+    return rpc("cancelar_encomenda",{p_encomenda:f.encomenda.id,p_motivo:motivo,p_retido:retido||0,p_documentos:doc?[doc]:null})},
   rececao:(f,d)=>rpc("encomenda_rececao_armazem",{p_encomenda:f.encomenda.id,p_quantidade:d.quantidade,p_conferida:!!d.conferida,p_ocorrencias:d.ocorrencias||null,p_localizacao:d.localizacao||null,p_armazem:d.armazem||null}),
   expedicao:(f,d)=>rpc("encomenda_expedicao",{p_encomenda:f.encomenda.id,p_navio:d.navio,p_viagem:d.viagem,p_partida:d.partida,p_chegada:d.chegada||null}),
   processamento:(f,nota)=>rpc("encomenda_processamento_destino",{p_encomenda:f.encomenda.id,p_nota:nota||null}),
@@ -7144,11 +7148,12 @@ window.elologFicha={abrir,fechar,recarregar,dados:()=>f};
 /* ===== comum/ficha-operacao-acoes.js ===== */
 /* Elolog — Ficha da operação (v100): próximo passo e ações de etapa.
    Mostra o que falta para avançar (calculado no servidor) e só ativa «Avançar» quando os requisitos estão cumpridos.
-   Dispensar a aprovação (entrada direta no armazém) exige motivo de exceção; o cancelamento exige observação. */
+   Dispensar a aprovação (entrada direta no armazém) exige motivo de exceção; o cancelamento exige motivo e, se houver pagamentos, o valor retido. */
 (function(){"use strict";
 const F=()=>window.elologFichaDados,P=()=>window.elologProducao;
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const aviso=(t,k)=>window.showPlatformNotice?.(t,k||"info");
+const moeda=(v,m)=>{m=String(m||"EUR").toUpperCase();try{return Number(v).toLocaleString("pt-PT",{style:"currency",currency:m})}catch(_){return Number(v).toFixed(2)+" "+m}};
 const B=(k,t,extra,p)=>`<button type="button" class="${p?"btn-primary":"btn-secondary"}" data-fa="${k}" ${extra||""}>${t}</button>`;
 
 function passo(f){if(f.demo)return`<div class="fo-passo-in"><p class="fo-nota">Demonstração: a ficha mostra os dados guardados neste navegador. As ações de etapa ficam disponíveis com o servidor.</p></div>`;
@@ -7180,13 +7185,16 @@ const campo=(id,rot,tipo,x)=>`<div class="pc-campo"><label for="${id}">${rot}</l
 
 function clique(ev,f,depois){const b=ev.target.closest("[data-fa]");if(!b||b.disabled||!f)return;const k=b.dataset.fa,e=f.encomenda,N=F().nomeEstado;
   const ok=t=>{aviso(t,"success");depois()};
-  if(k==="avancar"){const para=b.dataset.para,exc=!!b.dataset.exc,canc=para==="cancelada";
+  if(k==="avancar"){const para=b.dataset.para,exc=!!b.dataset.exc,canc=para==="cancelada",pago=Number(f.financeiro?.pago)||0;
     janela(canc?"Cancelar encomenda":exc?(b.dataset.exc==="pag"?"Expedir sem pagamento total":"Entrada direta no armazém"):`Avançar para ${N(para)}`,f,
       `<p class="ed-intro">${N(e.estado)} <b>${N(para)}</b>. Fica no histórico com data, hora, responsável e prestador.</p>
       ${exc?`<div class="pc-campo"><label for="faExc">Motivo de exceção * <small>(${b.dataset.exc==="pag"?"expedir sem o pagamento total, ex.: crédito acordado ou pagamento no destino":"dispensa a aprovação"})</small></label><textarea id="faExc" rows="2" maxlength="300"></textarea></div>`:""}
-      <div class="pc-campo"><label for="faNota">Observações${canc?" *":""}</label><textarea id="faNota" rows="2" maxlength="500"></textarea></div>
+      <div class="pc-campo"><label for="faNota">${canc?"Motivo do cancelamento *":"Observações"}</label><textarea id="faNota" rows="2" maxlength="500"></textarea></div>
+      ${canc&&pago>0?`<div class="pc-campo"><label for="faRet">Valor retido <small>(pago: ${moeda(pago,e.moeda)}; o resto fica como reembolso pendente)</small></label><input id="faRet" type="number" min="0" max="${pago}" step="0.01" value="0"></div>`:""}
       <div class="pc-campo"><label for="faDoc">Documento ou comprovativo <small>(opcional)</small></label><input id="faDoc" type="file" accept=".pdf,.jpg,.jpeg,.png"></div>`,
       canc?"Cancelar encomenda":"Avançar",async()=>{if(exc&&v("faExc").length<5)throw new Error("Indique o motivo de exceção.");if(canc&&v("faNota").length<5)throw new Error("Indique o motivo do cancelamento.");
+        if(canc){const ret=pago>0?Number(v("faRet")||0):0;if(!(ret>=0&&ret<=pago+0.005))throw new Error("O valor retido tem de estar entre 0 e o que o cliente pagou.");
+          const r=await F().cancelar(f,v("faNota"),ret,document.getElementById("faDoc").files[0]);ok(Number(r?.a_devolver)>0?`Encomenda cancelada. Ficou ${moeda(r.a_devolver,e.moeda)} como reembolso pendente.`:"Encomenda cancelada.");return}
         await F().avancar(f,para,v("faNota"),document.getElementById("faDoc").files[0],exc?v("faExc"):null);ok(`Encomenda em ${N(para)}.`)});return}
   if(k==="atribuir"){atribuir(f,ok);return}
   if(k==="rececao"){rececao(f,ok);return}
@@ -8721,7 +8729,7 @@ function arquivarPagamentos(){if(typeof payments==="undefined"||typeof operation
   if(typeof saveAll==="function")saveAll();return sair.length}
 
 async function cancelarNoServidor(o,nota){if(!o?.servidor?.id||!P()?.online?.())return;
-  try{const sb=await P().sb();const{error}=await sb.rpc("transitar_encomenda",{p_encomenda:o.servidor.id,p_para:"cancelada",p_nota:nota||"Rejeitada pelo prestador."});if(error)throw error}
+  try{const sb=await P().sb();const{error}=await sb.rpc("cancelar_encomenda",{p_encomenda:o.servidor.id,p_motivo:nota&&nota.trim().length>=5?nota:"Rejeitada pelo prestador.",p_retido:0});if(error)throw error}
   catch(e){window.showPlatformNotice?.(`A encomenda ${o.id} foi rejeitada aqui, mas o servidor não aceitou: ${String(e?.message||e).replace(/^.*?ERROR:\s*/,"")}`,"warning")}}
 
 function ligarDecisao(){const f=window.submitProviderApprovalDecision;if(typeof f!=="function"||f.__fecho)return;
@@ -10508,9 +10516,11 @@ async function mudarNoServidor(index){const o=operations[index],sel=$("providerN
   if(para==="agendamento"&&String(estadoAtual??"")==="recolha"&&txt.length<5){aviso("Indique porque falhou a recolha e o que fica combinado. O cliente vê esta observação.","warning");nota?.focus();return}
   if(para==="cancelada"&&txt.length<5){aviso("Indique o motivo do cancelamento. O cliente vê esta observação.","warning");nota?.focus();return}
   const botao=$("providerOrderDetail")?.querySelector(".provider-order-change-grid button");if(botao){botao.disabled=true;botao.textContent="A gravar…"}
-  try{const sb=await P().sb();const{error}=await sb.rpc("transitar_encomenda",{p_encomenda:o.servidor.id,p_para:para,p_nota:txt||null});if(error)throw error;
+  try{const sb=await P().sb();let r;/* AUD-015: cancelar só por cancelar_encomenda; aqui sem valor retido (para reter parte, cancelar na ficha da operação) */
+    if(para==="cancelada"){const c=await sb.rpc("cancelar_encomenda",{p_encomenda:o.servidor.id,p_motivo:txt,p_retido:0});if(c.error)throw c.error;r=c.data}
+    else{const{error}=await sb.rpc("transitar_encomenda",{p_encomenda:o.servidor.id,p_para:para,p_nota:txt||null});if(error)throw error}
     const antes=estadoDe(o);o.status=o.stage=NOME[para];o.updatedAt=new Date().toISOString();o.lastStatusChange={datetime:dataHora(new Date()),employee:currentUser?.name||"",previous:antes,next:NOME[para],note:txt};
-    if(typeof saveAll==="function")saveAll();aviso(`Estado da encomenda ${o.id} alterado para «${NOME[para]}».`,"success");
+    if(typeof saveAll==="function")saveAll();aviso(`Estado da encomenda ${o.id} alterado para «${NOME[para]}».`+(Number(r?.a_devolver)>0?` O valor pago (${Number(r.a_devolver).toFixed(2).replace(".",",")}) ficou como reembolso pendente.`:""),"success");
     ["renderProviderOrderList","renderProviderDashboardForCompany","renderClientTracking"].forEach(f=>{try{window[f]?.()}catch(_){}});
     window.openProviderOrderDetail(index)}
   catch(e){aviso(`O servidor não aceitou a alteração: ${erroTexto(e)}`,"error");if(botao){botao.disabled=false;botao.textContent="Confirmar alteração"}}}

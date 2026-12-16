@@ -20,7 +20,7 @@ function arquivarPagamentos(){if(typeof payments==="undefined"||typeof operation
   if(typeof saveAll==="function")saveAll();return sair.length}
 
 async function cancelarNoServidor(o,nota){if(!o?.servidor?.id||!P()?.online?.())return;
-  try{const sb=await P().sb();const{error}=await sb.rpc("transitar_encomenda",{p_encomenda:o.servidor.id,p_para:"cancelada",p_nota:nota||"Rejeitada pelo prestador."});if(error)throw error}
+  try{const sb=await P().sb();const{error}=await sb.rpc("cancelar_encomenda",{p_encomenda:o.servidor.id,p_motivo:nota&&nota.trim().length>=5?nota:"Rejeitada pelo prestador.",p_retido:0});if(error)throw error}
   catch(e){window.showPlatformNotice?.(`A encomenda ${o.id} foi rejeitada aqui, mas o servidor não aceitou: ${String(e?.message||e).replace(/^.*?ERROR:\s*/,"")}`,"warning")}}
 
 function ligarDecisao(){const f=window.submitProviderApprovalDecision;if(typeof f!=="function"||f.__fecho)return;
