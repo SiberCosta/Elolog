@@ -9,7 +9,7 @@ Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (
 - Ecrãs: o campo «Valor retido» avisa dos 3 % quando a encomenda tem comissão; o extrato de comissões mostra «Cancelamento: 3 % do valor retido» e «Acerto do cancelamento (estorno)».
 - A percentagem é uma constante na função `private.comissao_cancelamento`; mudá-la exige nova migração.
 - Migração `20261216990000_cancelar_comissao_retido`; script de produção `elolog-producao/23_cancelar_comissao_retido.sql`.
-- Testes: novo `68_cancelar_comissao_retido.sql` (17).
+- Testes: novo `68_cancelar_comissao_retido.sql` (18).
 
 ## [Por publicar] — 16/12/2026 · Reter valor ao cancelar: só administrador da empresa ou financeiro
 - Decisão do Siber (16/12, 22:22; nota C2 do Conselho ao PR 112): em `cancelar_encomenda`, reter mais de 0 € exige o papel administrador da empresa ou financeiro. O operador continua a cancelar, mas só com devolução total. Na ficha, o campo «Valor retido» só aparece a esses papéis; aos outros, a janela explica que o valor fica todo como reembolso pendente.

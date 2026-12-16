@@ -65,9 +65,10 @@ begin
        format($$select concluir_reembolso((select id from pagamentos where encomenda_id = %L and tipo = 'reembolso' and estado = 'pendente'), 'Transferência', 'TR-68-B')$$, kb), 'ok')),
     (pg_temp.t('9 B: líquido continua 1,20 € (2 lançamentos)', null,
        format($$select 1 from comissao_lancamentos where encomenda_id = %L having count(*) = 2 and sum(valor) = 1.2$$, kb), 'linhas=1', 'postgres')),
-    (pg_temp.t('10 B: pagamento tardio na cancelada não cria débito', null,
-       format($$insert into pagamentos (empresa_id, encomenda_id, cliente_id, tipo, valor, estado, metodo, pago_em) values (%L, %L, %L, 'prestacao', 10, 'pago', 'transferencia', now());
-                 do $d$ begin if (select count(*) from comissao_lancamentos where encomenda_id = %L) <> 2 then raise exception 'lançou'; end if; end $d$$$, ea, kb, cli, kb), 'ok', 'postgres')),
+    (pg_temp.t('10 B: pagamento tardio de 10 € na cancelada (aviso da ifthenpay)', null,
+       format($$insert into pagamentos (empresa_id, encomenda_id, cliente_id, tipo, valor, estado, metodo, pago_em) values (%L, %L, %L, 'prestacao', 10, 'pago', 'transferencia', now())$$, ea, kb, cli), 'ok', 'postgres')),
+    (pg_temp.t('10b B: o pagamento tardio não cria débito (continuam 2 lançamentos)', null,
+       format($$select 1 from comissao_lancamentos where encomenda_id = %L having count(*) = 2 and sum(valor) = 1.2$$, kb), 'linhas=1', 'postgres')),
     (pg_temp.t('11 C (paga a 100 %) cancelada com devolução total → comissão 0', aa,
        format($$select 1 where (cancelar_encomenda(%L, 'Prestador não consegue fazer o serviço', 0) ->> 'comissao')::numeric = 0$$, kc), 'linhas=1')),
     (pg_temp.t('12 C: estorno total (líquido 0)', null,
