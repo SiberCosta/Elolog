@@ -16,6 +16,8 @@ const item = (o: Partial<ItemEmail> = {}): ItemEmail => ({ id: 'i1', destinatari
   ok(!/[\r\n]/.test(t.assunto) && t.assunto.startsWith('[Elolog] '), 'modelo: o assunto fica numa só linha (sem injeção de cabeçalhos) e com prefixo [Elolog]');
   ok(limparAssunto('x'.repeat(400)).length <= 150, 'modelo: assunto limitado a 150 caracteres');
   ok(renderizar(item({ tipo: 'estado_encomenda', titulo: 'A sua encomenda TR-1 mudou de estado', corpo: 'em_transito', destino: 'utilizador' }), APP).texto.includes('Novo estado: Em trânsito'), 'modelo: o estado da encomenda aparece em português ("Em trânsito")');
+  ok(renderizar(item({ tipo: 'estado_encomenda', titulo: 'A sua encomenda TR-1 está disponível para levantamento', corpo: 'disponivel', destino: 'utilizador' }), APP).texto.includes('Novo estado: Disponível para levantamento'), 'modelo: «disponivel» aparece por extenso');
+  ok(renderizar(item({ tipo: 'estado_encomenda', titulo: 'A sua encomenda TR-1 mudou de estado', corpo: 'entregue', destino: 'utilizador' }), APP).texto.includes('Novo estado: Levantado'), 'modelo: «entregue» aparece como «Levantado», como na área do cliente');
   ok(renderizar(item({ tipo: 'estado_encomenda', corpo: 'estado_novo_desconhecido' }), APP).texto.includes('estado_novo_desconhecido'), 'modelo: estado desconhecido não rebenta');
   ok(renderizar(item({ tipo: 'tipo_inventado', titulo: 'Título próprio' }), APP).texto.includes('Título próprio'), 'modelo: tipo sem modelo usa o título da notificação');
   ok(renderizar(item({ corpo: 'x'.repeat(2000) }), APP).texto.length < 1200, 'modelo: o texto livre é cortado a 500 caracteres');
