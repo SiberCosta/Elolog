@@ -48,7 +48,7 @@
     if(campo)html=CAMPO.map(([t,k,ic])=>`<button type="button" data-pagina="providerFieldTeam" onclick="showProviderFieldPage(${jsArg(k)},this)"><span class="mi-l">${I(ic)}${t}</span></button>`).join("")+`<button type="button" onclick="elologChat.abrir(this)"><span class="mi-l">${I("users")}Chat da equipa</span></button>`;
     else html=AREAS.map(([id,nome,ic,its])=>{const ok=filtrar(id,its);if(!ok.length)return"";
       if(ok.length===1)return`<button type="button" data-pagina="${ok[0][2]}" onclick="${ok[0][1]}"><span class="mi-l">${I(ic)}${ok[0][0]}</span></button>`;
-      return`<div class="provider-menu-group"><button type="button" class="provider-menu-main" aria-expanded="false" onclick="elologGrupoPrestador('pm-${id}',this)"><span class="mi-l">${I(ic)}${nome}</span><span>⌄</span></button><div id="pm-${id}" class="provider-submenu">${ok.map(item).join("")}</div></div>`}).join("");
+      return`<div class="provider-menu-group"><button type="button" class="provider-menu-main" aria-expanded="false" onclick="elologGrupoPrestador(${jsArg('pm-'+id)},this)"><span class="mi-l">${I(ic)}${nome}</span><span>⌄</span></button><div id="pm-${id}" class="provider-submenu">${ok.map(item).join("")}</div></div>`}).join("");
     if(box.dataset.feito===html)return;box.dataset.feito=html;box.innerHTML=html;box.classList.add("admin-menu-structure","prov-menu");box.style.display="block";
     const dash=document.getElementById("menuDashboard");if(dash)dash.style.display="none";document.body.classList.add("prov-lateral")}
   const orig=window.applyProviderPermissions;if(typeof orig==="function")window.applyProviderPermissions=function(){const r=orig.apply(this,arguments);try{construir()}catch(e){}return r};

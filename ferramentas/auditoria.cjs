@@ -50,9 +50,27 @@ if (fs.existsSync("ferramentas/app/pacote.mjs")) { const r = require("child_proc
 if (fs.existsSync("ferramentas/site/precarregar.py")) { const r = require("child_process").spawnSync("python3", ["ferramentas/site/precarregar.py", "--verificar"], { encoding: "utf8" });
   if (r.status !== 0 && !r.error) p("pré-carregamento desatualizado", "*", (r.stdout || r.stderr).trim()) }
 
-// 9) segurança: texto livre dentro de on…="f('${…}')" (o &#39; do escape HTML volta a ser ' antes de o JavaScript correr → XSS). Usar ${jsArg(valor)}.
-const TXT_ON = /on[a-z]+=\\?"[^"]*'\$\{/;  // lista permitida: num atributo on…= só entra ${jsArg(…)} ou valores sem plicas (números, this, event)
-for (const f of js.filter(f => f.startsWith("app/") && f !== "app/comum/pacote.js")) fs.readFileSync(f, "utf8").split("\n").forEach((l, i) => { if (TXT_ON.test(l)) p("segurança", `${f}:${i + 1}`, "valor entre plicas num atributo on…= (usar jsArg)") });
+// 9) segurança: num atributo on…="…" cada ${…} tem de ser ${jsArg(valor)} (texto) ou estar na lista explícita abaixo
+//    (números, booleanos e código gerado pela própria app). Texto entre plicas — f('${x}') — é sempre recusado:
+//    o &#39; do escape HTML volta a ser ' antes de o JavaScript correr → XSS. Acrescentar à lista só com revisão.
+const ON_PERMITIDOS = new Set([
+  "ir", "p.ir", "k.action", "acao", "ok[0][1]", "esc(js)",                       // código de navegação montado pela app
+  "abrir(String(x.id||\"\"))", "abrir(x.id||\"\")", "abrirEnc(x.encomenda)",      // geradores que já usam jsArg por dentro
+  "index", "i", "n", "clientGoodsId", "clientVolumeId", "forceNew", "!bloq", "status===\"Ativo\"",   // números e booleanos
+  "v===\"accepted\"?\"showProviderPage('providerAprovacao')\":\"showProviderPage('providerOrderHistory')\"",
+  "authorized?\"openFieldCashPayment()\":\"showPlatformNotice('Solicite ao administrador autorização para confirmar pagamentos em numerário.','warning')\"",
+]);
+const fimChaveta = (s, i) => { let d = 0; for (let j = i; j < s.length; j++) { const c = s[j];   // s[i] === "{"
+  if (c === "{") d++; else if (c === "}") { if (--d === 0) return j } else if (c === "`") { j++; while (j < s.length && s[j] !== "`") { if (s[j] === "$" && s[j + 1] === "{") j = fimChaveta(s, j + 1); j++ } } }
+  return s.length };
+function valoresOn(l) { const out = [], re = /(?<![\w-])on[a-z]+=\\?"/g; let m;
+  while ((m = re.exec(l))) { let j = m.index + m[0].length;
+    while (j < l.length && l[j] !== '"') { if (l[j] === "$" && l[j + 1] === "{") { const e = fimChaveta(l, j + 1); out.push({ expr: l.slice(j + 2, e), plica: l[j - 1] === "'" }); j = e + 1 } else j++ }
+    re.lastIndex = j } return out }
+const permitido = v => !v.plica && (/^jsArg\(/.test(v.expr) && fimChaveta("{" + v.expr + "}", 0) > 0 && v.expr.endsWith(")") || ON_PERMITIDOS.has(v.expr) ||
+  /^[\w.()!=="]+\?`[^`]*`:`[^`]*`$/.test(v.expr) && !/'\$\{/.test(v.expr) && (v.expr.match(/\$\{/g) || []).length === (v.expr.match(/\$\{jsArg\(/g) || []).length);  // cond?`f(${jsArg(a)})`:`g(${jsArg(b)})`
+for (const f of js.filter(f => f.startsWith("app/") && f !== "app/comum/pacote.js")) fs.readFileSync(f, "utf8").split("\n").forEach((l, i) => {
+  for (const v of valoresOn(l)) if (!permitido(v)) p("segurança", `${f}:${i + 1}`, `valor num atributo on…= sem jsArg: \${${v.expr.slice(0, 60)}}`) });
 // 9b) código guardado num texto para pôr depois num on…= (ex.: abrir(id) → "f('${id}')"): também só com ${jsArg(…)}.
 const COD_TXT = /[\w.]+\('\$\{(?:esc|escapeHtml|escAttr)\(|===?'\$\{/;
 for (const f of js.filter(f => f.startsWith("app/") && f !== "app/comum/pacote.js")) fs.readFileSync(f, "utf8").split("\n").forEach((l, i) => { if (COD_TXT.test(l)) p("segurança", `${f}:${i + 1}`, "texto escapado para HTML dentro de código JavaScript (usar jsArg)") });
