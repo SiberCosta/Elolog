@@ -80,7 +80,7 @@ function abrirComprovativo(t,depois){const e=t.encomenda||{},rec=t.tipo==="recol
     try{pos=await Promise.race([new Promise(r=>navigator.geolocation?.getCurrentPosition(p=>r(p),()=>r(null),{enableHighAccuracy:true,timeout:8000,maximumAge:60000})),new Promise(r=>setTimeout(()=>r(null),9000))])}catch(_){}
     await D().guardar({trabalho:t.id,resultado:res,recebido_por:f.nome.value.trim()||null,identificacao:f.ident.value.trim()||null,volumes:f.vol.value===""?null:+f.vol.value,notas:f.notas.value.trim()||null,
       assinatura:ok&&!assin.vazio()?assin.png():null,fotos,lat:pos?+pos.coords.latitude.toFixed(6):null,lon:pos?+pos.coords.longitude.toFixed(6):null,precisao:pos?Math.round(pos.coords.accuracy):null});
-    if(D().estado().trabalho?.id===t.id)D().parar(true);fechar();aviso(navigator.onLine?"Comprovativo guardado e a enviar.":"Sem rede: o comprovativo ficou guardado no telemóvel e segue quando houver ligação.","success");depois?.()}}
+    if(D().estado().trabalho?.id===t.id)D().parar(true);fechar();aviso((navigator.onLine?"Comprovativo guardado e a enviar.":"Sem rede: o comprovativo ficou guardado no telemóvel e segue quando houver ligação.")+(rec&&res==="recolhido"?" A encomenda passa a Armazenamento quando o armazém confirmar a receção.":""),"success");depois?.()}}
 window.elologComprovativo={abrir:abrirComprovativo};
 window.elologTerreno=Object.assign(window.elologTerreno||{},{motorista:abrir});
 })();
