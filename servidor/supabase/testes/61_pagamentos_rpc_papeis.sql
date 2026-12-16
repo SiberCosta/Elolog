@@ -75,6 +75,18 @@ begin
   o := o || E'\n21 cliente alterado pelo operador e não pelo apoio: ' || n; if n = 1 then ok := ok + 1; else falhas := falhas + 1; o := o || ' FALHA'; end if;
   select count(*) into n from planos where nome like '%AD61%';
   o := o || E'\n22 planos alterados pelo admin: ' || n; if n = 1 then ok := ok + 1; else falhas := falhas + 1; o := o || ' FALHA'; end if;
+  -- 23–24: pagamento online só em euros (decisão do Siber 16/12 17:40)
+  begin
+    insert into pedidos_pagamento (order_id, empresa_id, encomenda_id, cliente_id, metodo, valor) values ('T61-EUR', ea, en.id, c1, 'multibanco', 10);
+    ok := ok + 1; o := o || E'\n23 pedido online em euros aceite';
+  exception when others then falhas := falhas + 1; o := o || E'\n23 FALHA pedido em euros: ' || sqlerrm; end;
+  update encomendas set moeda = 'STN' where id = en.id;
+  begin
+    insert into pedidos_pagamento (order_id, empresa_id, encomenda_id, cliente_id, metodo, valor) values ('T61-STN', ea, en.id, c1, 'multibanco', 10);
+    falhas := falhas + 1; o := o || E'\n24 FALHA pedido online em STN devia ser recusado';
+  exception when others then
+    if sqlerrm like '%só está disponível em euros%' then ok := ok + 1; o := o || E'\n24 pedido online em STN recusado'; else falhas := falhas + 1; o := o || E'\n24 FALHA ' || sqlerrm; end if;
+  end;
   raise exception 'RELATORIO ok=% falhas=% %', ok, falhas, o;
 end $teste$;
 rollback;

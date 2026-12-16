@@ -133,3 +133,23 @@ $function$;
 alter function public.reembolsos_pendentes(uuid) owner to postgres;
 revoke all on function public.reembolsos_pendentes(uuid) from public, anon;
 grant execute on function public.reembolsos_pendentes(uuid) to authenticated;
+
+-- Decisão do Siber (cartão 16/12 17:40, AUD-008): pagamentos online (Multibanco, MB WAY pela ifthenpay) só em euros.
+-- Encomendas noutra moeda (ex.: dobras, STN) pagam-se por registo manual do prestador. A recusa acontece antes de qualquer pedido à ifthenpay.
+create or replace function private.pedido_pagamento_so_euros()
+ returns trigger
+ language plpgsql
+ security definer
+ set search_path to 'public'
+as $function$
+begin
+  if exists (select 1 from encomendas e where e.id = new.encomenda_id and coalesce(e.moeda, 'EUR') <> 'EUR') then
+    raise exception 'O pagamento online só está disponível em euros. Combine o pagamento diretamente com o prestador.' using errcode = '22023';
+  end if;
+  return new;
+end
+$function$;
+alter function private.pedido_pagamento_so_euros() owner to postgres;
+revoke all on function private.pedido_pagamento_so_euros() from public, anon, authenticated;
+drop trigger if exists so_euros on public.pedidos_pagamento;
+create trigger so_euros before insert on public.pedidos_pagamento for each row execute function private.pedido_pagamento_so_euros();
