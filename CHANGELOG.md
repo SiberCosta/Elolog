@@ -2,6 +2,11 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 16/12/2026 · Reter valor ao cancelar: só administrador da empresa ou financeiro
+- Decisão do Siber (16/12, 22:22; nota C2 do Conselho ao PR 112): em `cancelar_encomenda`, reter mais de 0 € exige o papel administrador da empresa ou financeiro. O operador continua a cancelar, mas só com devolução total. Na ficha, o campo «Valor retido» só aparece a esses papéis; aos outros, a janela explica que o valor fica todo como reembolso pendente.
+- Migração `20261216980000_cancelar_reter_papel`; script de produção `elolog-producao/22_cancelar_reter_papel.sql`.
+- Testes: `66` passa a 20 verificações (operador a reter é recusado; o administrador retém).
+
 ## [Por publicar] — 16/12/2026 · AUD-023 (parte): encomenda cancelada não aceita pagamentos
 - Nota C3 do Conselho ao PR 112. Não se cria pedido de pagamento online (gatilho `pedido_encomenda_cancelada`) nem um utilizador regista pagamentos de escritório ou terreno (gatilho `pagamento_encomenda_cancelada`) numa encomenda cancelada. Os reembolsos continuam.
 - Se entrar dinheiro de um pedido feito antes do cancelamento (aviso da ifthenpay), o pagamento fica registado e o servidor cria um reembolso pendente do mesmo valor e avisa o financeiro e o administrador (gatilho `pagamento_depois_cancelar`).
