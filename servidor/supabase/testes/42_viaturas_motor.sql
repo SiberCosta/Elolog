@@ -75,11 +75,11 @@ begin
           and (select count(*) from tarifas_historico where registo_id in (tv.id, nv.id)) >= 3, 'v' || nv.versao);
   m := private.motor_preco_v(e, null, 'Lisboa', 'São Tomé', 'Veículo', 1, 0, 0, 0, null, v, 10000);
   perform pg_temp.ok('10c preço novo só na nova versão', (m ->> 'preco_base')::numeric = 950, m ->> 'preco_base');
-  -- 11. comissão separada: soma ao preço, não ao líquido, e continua a ser cobrada uma só vez
-  update regras_comissao set apresentacao = 'separada', motivo_alteracao = 'Teste 42: comissão separada' where empresa_id is null and ativa and valor = 8;
-  m := private.motor_preco_v(e, null, 'Lisboa', 'São Tomé', 'Veículo', 1, 0, 0, 0, null, v, 10000);
-  perform pg_temp.ok('11 comissão separada', (m ->> 'preco_final')::numeric = (m ->> 'custo_prestador')::numeric + 150 + 40 + (m ->> 'comissao')::numeric
-          and (m ->> 'valor_liquidar')::numeric = (m ->> 'custo_prestador')::numeric + 190, format('final=%s liq=%s com=%s', m ->> 'preco_final', m ->> 'valor_liquidar', m ->> 'comissao'));
+  -- 11. AUD-036 (16/12): só existe comissão «incluída»; pôr uma regra em «separada» é recusado
+  begin
+    update regras_comissao set apresentacao = 'separada', motivo_alteracao = 'Teste 42: comissão separada' where empresa_id is null and ativa and valor = 8;
+    perform pg_temp.ok('11 comissão separada recusada', false, 'aceitou');
+  exception when check_violation then perform pg_temp.ok('11 comissão separada recusada', true, sqlerrm); end;
   raise exception E'RELATORIO ok=% falhas=%\n%', (select count(*) from t42 where ok), (select count(*) from t42 where not ok),
     (select string_agg(n || '. ' || case when ok then 'OK ' else 'FALHA ' end || passo || ' → ' || coalesce(info, ''), E'\n' order by n) from t42);
 end $t$;
