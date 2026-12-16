@@ -19,7 +19,7 @@ function passo(f){if(f.demo)return`<div class="fo-passo-in"><p class="fo-nota">D
     if(e.estado==="destino"&&f.tarefa_destino?.estado!=="concluida")acoes.push(B("processamento","Concluir processamento no destino",'',1));
     if(e.estado==="disponivel"&&!f.entrega?.identificacao)acoes.push(B("levantamento","Confirmar levantamento",'',1))}
   /* v180: pagar antes de expedir (00210) — só falta o pagamento e quem está é o administrador da empresa → pode expedir com motivo */
-  const prox=(f.proximos||[]).map(p=>{let falta=(p.falta||[]).filter(x=>!/motivo de exceção/.test(x));
+  const prox=(f.proximos||[]).map(p=>{let falta=(p.falta||[]).filter(x=>!/motivo de exceção/.test(x)).map(x=>x==="primeiro pagamento"?"primeiro pagamento confirmado pelo financeiro":x);
     const soPag=p.para==="expedicao"&&f.papel==="admin_empresa"&&falta.length&&falta.every(x=>/^pagamento total do cliente/.test(x));const ok=p.permitido&&(!falta.length||soPag);
     const rot=p.excecao?"Entrada direta no armazém (dispensar aprovação)":soPag?"Expedir sem pagamento total (indique o motivo)":`Avançar para ${N(p.para)}`;
     return`<div class="fo-prox ${ok?"ok":""}">${adm||!p.permitido?`<strong>${esc(rot)}</strong>`:B("avancar",rot,`data-para="${esc(p.para)}" data-exc="${p.excecao?1:soPag?"pag":""}" ${ok?"":"disabled"}`,ok&&!p.excecao&&!soPag)}

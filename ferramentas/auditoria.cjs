@@ -8,6 +8,8 @@ const fs = require("fs"), path = require("path");
 const RAIZ = process.cwd(), IGNORAR = /(^|\/)(\.git|node_modules|servidor)(\/|$)/;
 const lista = (d, ext, out = []) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f), r = path.relative(RAIZ, p);
   if (IGNORAR.test(r)) continue; const s = fs.statSync(p); if (s.isDirectory()) lista(p, ext, out); else if (ext.includes(path.extname(f))) out.push(r) } return out };
+// bibliotecas de terceiros copiadas do npm sem alterações (verificáveis pelo hash): fora das regras de tamanho e de português
+const TERCEIROS = new Set(["app/comum/supabase.js", "app/comum/jsQR.js"]);
 const problemas = []; const p = (tipo, ficheiro, msg) => problemas.push({ tipo, ficheiro, msg });
 
 // 1) sintaxe
@@ -29,11 +31,11 @@ const versoes = {}; for (const f of [...lista(RAIZ, [".html"]), ...js]) for (con
 if (Object.keys(versoes).length > 1) p("versões misturadas", "*", JSON.stringify(versoes));
 
 // 4) tamanho (regra: ficheiros com 200 linhas ou menos; documentação e instaladores SQL não contam)
-for (const f of [...js, ...lista(RAIZ, [".css", ".html"])]) { if (f === "app/comum/pacote.js" || f === "app/comum/estilos.css") continue; const n = fs.readFileSync(f, "utf8").split("\n").length; if (n > 201) p("mais de 200 linhas", f, n + " linhas") }
+for (const f of [...js, ...lista(RAIZ, [".css", ".html"])]) { if (f === "app/comum/pacote.js" || f === "app/comum/estilos.css" || TERCEIROS.has(f)) continue; const n = fs.readFileSync(f, "utf8").split("\n").length; if (n > 201) p("mais de 200 linhas", f, n + " linhas") }
 
 // 5) português do Brasil em textos visíveis (palavras inequívocas; exceções entre «» ou em comentários de código são raras)
 const BR = /\b(usuári[oa]s?|cadastr(o|ar|ado|ados)|celular(es)?|tela(s)? de|equipe|contato(s)?|salvar|deletar|ônibus|planilha|time de|baixar o app|você precisa|fatura(mento)? emitido pelo|caminhão|caminhões|aplicativo)\b/i;
-for (const f of [...js, ...lista(RAIZ, [".html"])]) { const linhas = fs.readFileSync(f, "utf8").split("\n");
+for (const f of [...js, ...lista(RAIZ, [".html"])]) { if (TERCEIROS.has(f)) continue; const linhas = fs.readFileSync(f, "utf8").split("\n");
   linhas.forEach((l, i) => { const t = l.replace(/\/\*.*?\*\/|\/\/.*$/g, ""); const m = t.match(BR); if (m && !/elolog_|contato@|data-/.test(t.slice(Math.max(0, m.index - 20), m.index + 30))) p("pt-BR", `${f}:${i + 1}`, m[0]) }) }
 
 // 6) segurança: todas as páginas HTML com política de conteúdo (CSP) e referrer restrito; nenhuma chave service_role

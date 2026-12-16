@@ -1,9 +1,10 @@
 /* Elolog — produção 2/3: faturas certificadas. A Elolog não emite faturas: a empresa carrega o PDF do seu programa
    certificado pela AT; aqui lê-se o código QR (Portaria 195/2020), mostra-se o resumo e só depois se regista.
-   O servidor (registar_fatura) volta a validar tudo. Bibliotecas gratuitas carregadas só quando são precisas: pdf.js e jsQR. */
+   O servidor (registar_fatura) volta a validar tudo. Bibliotecas gratuitas carregadas só quando são precisas: pdf.js e jsQR
+   (jsQR 1.4.0 copiado do npm para app/comum/jsQR.js, licença Apache-2.0 em jsQR-LICENSE.txt). */
 (function(){
   const P=()=>window.elologProducao;
-  const LIB={qr:"https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js",pdf:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
+  const LIB={qr:"comum/jsQR.js",pdf:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
     worker:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"};
   const TIPOS={FT:"Fatura",FR:"Fatura-recibo",FS:"Fatura simplificada",NC:"Nota de crédito",ND:"Nota de débito"};
   const carregar=(src,pronto)=>pronto()?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;const erro=()=>ko(new Error("Sem ligação à internet para ler o código QR."));
