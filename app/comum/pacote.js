@@ -7191,7 +7191,7 @@ function clique(ev,f,depois){const b=ev.target.closest("[data-fa]");if(!b||b.dis
       ${exc?`<div class="pc-campo"><label for="faExc">Motivo de exceção * <small>(${b.dataset.exc==="pag"?"expedir sem o pagamento total, ex.: crédito acordado ou pagamento no destino":"dispensa a aprovação"})</small></label><textarea id="faExc" rows="2" maxlength="300"></textarea></div>`:""}
       <div class="pc-campo"><label for="faNota">${canc?"Motivo do cancelamento *":"Observações"}</label><textarea id="faNota" rows="2" maxlength="500"></textarea></div>
       ${canc&&pago>0&&!podeReter?`<p class="ed-intro">O cliente pagou ${moeda(pago,e.moeda)}. Ao cancelar, o valor fica todo como reembolso pendente. Para reter parte, peça ao administrador da empresa ou ao financeiro.</p>`:""}
-      ${canc&&pago>0&&podeReter?`<div class="pc-campo"><label for="faRet">Valor retido <small>(pago: ${moeda(pago,e.moeda)}; o resto fica como reembolso pendente)</small></label><input id="faRet" type="number" min="0" max="${pago}" step="0.01" value="0"></div>`:""}
+      ${canc&&pago>0&&podeReter?`<div class="pc-campo"><label for="faRet">Valor retido <small>(pago: ${moeda(pago,e.moeda)}; o resto fica como reembolso pendente${Number(f.financeiro?.comissao)>0?"; a ELOLog cobra 3 % do valor retido":""})</small></label><input id="faRet" type="number" min="0" max="${pago}" step="0.01" value="0"></div>`:""}
       <div class="pc-campo"><label for="faDoc">Documento ou comprovativo <small>(opcional)</small></label><input id="faDoc" type="file" accept=".pdf,.jpg,.jpeg,.png"></div>`,
       canc?"Cancelar encomenda":"Avançar",async()=>{if(exc&&v("faExc").length<5)throw new Error("Indique o motivo de exceção.");if(canc&&v("faNota").length<5)throw new Error("Indique o motivo do cancelamento.");
         if(canc){const ret=pago>0&&podeReter?Number(v("faRet")||0):0;if(!(ret>=0&&ret<=pago+0.005))throw new Error("O valor retido tem de estar entre 0 e o que o cliente pagou.");
@@ -8213,9 +8213,9 @@ function secao(papel,ativa){est[papel].ativa=!!ativa;setTimeout(()=>carregar(pap
 document.addEventListener("click",ev=>{const b=ev.target.closest?.("[data-cx-mes],[data-cx-abrir]");if(!b||!b.closest(".cx-comissoes"))return;
   if(b.dataset.cxMes){const p=b.dataset.cxPapel,s=est[p];s.mes=mover(s.mes||mesAtual(),Number(b.dataset.cxMes));s.aberta=null;return carregar(p)}
   abrirPrestador(b.dataset.cxAbrir,b.dataset.cxMoeda)});
-/* v260: origem do lançamento (CT-COM-2/3): pagamento, reembolso, preco, comissao. Sem origem (servidor antigo): como antes. */
+/* v260: origem do lançamento (CT-COM-2/3): pagamento, reembolso, preco, comissao; cancelamento (C4, 16/12). Sem origem (servidor antigo): como antes. */
 function rotulo(x){const o=x.origem;if(o==="preco")return x.valor<0?"Ajuste de preço (estorno)":"Ajuste de preço";if(o==="comissao")return x.valor<0?"Comissão reduzida pela ELOLog":"Comissão aumentada pela ELOLog";
-  if(o==="reembolso")return"Estorno por reembolso";return x.tipo==="estorno"?"Estorno":"Paga a 100%"}
+  if(o==="reembolso")return"Estorno por reembolso";if(o==="cancelamento")return x.valor<0?"Acerto do cancelamento (estorno)":"Cancelamento: 3 % do valor retido";return x.tipo==="estorno"?"Estorno":"Paga a 100%"}
 window.elologComissoes={secao,carregar,_est:est,_mesAtual:mesAtual,_DEMO:DEMO};
 })();
 
