@@ -56,6 +56,7 @@ function financeiro(){const x=f.financeiro||{},pg=f.pagamentos||[],U=window.EloU
   ${window.elologPrecoAlterar?.botao(f)||""}
   ${window.elologComissaoAlterar?.botao(f)||""}
   ${U?.bloqueiosEtapa?U.bloqueiosEtapa(pu)+U.calendarioPrestacoes(pu):""}
+  ${window.elologPlano?.botao(f)||""}
   ${pg.length?`<table class="fo-tab"><thead><tr><th>Pagamento</th><th>Tipo</th><th>Valor</th><th>Estado</th><th>Data</th></tr></thead><tbody>${pg.map(p=>`<tr><td>${esc(p.codigo||"—")}</td><td>${esc(p.tipo)}</td><td>${eur(p.valor)}</td>
     <td><span class="fo-chip ${p.estado==="pago"?"ok":p.estado==="pendente"||p.estado==="parcial"?"amb":""}">${esc(p.estado)}</span></td><td>${esc(dt(p.pago_em||p.em))}</td></tr>`).join("")}</tbody></table>`:'<p class="fo-vazio">Sem pagamentos registados.</p>'}`}
 

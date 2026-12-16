@@ -12,7 +12,7 @@ const usa=o=>!!(o&&o.servidor&&UI()?.percurso&&UI().ESTACOES.includes(o.estadoSe
 const cod=o=>String(o?.id||"");
 
 function bloco(o){const u=UI(),c=cache[cod(o)],p=c&&c.dados?u.lerPagamento(c.dados):null;
-  return u.percurso({estado:o.estadoServidor,suspensa:!!o.suspended,pagamento:p})+(p?u.bloqueiosEtapa(p,{semBarra:true})+u.calendarioPrestacoes(p):"")}
+  return u.percurso({estado:o.estadoServidor,suspensa:!!o.suspended,pagamento:p})+(p?u.bloqueiosEtapa(p,{semBarra:true})+u.calendarioPrestacoes(p)+(window.elologPlano?.botaoCliente(cod(o),p,o.estadoServidor)||""):"")}
 
 async function carregar(codigo){if(pedidos[codigo]||!ativo())return;const c=cache[codigo];if(c&&Date.now()-c.em<VALIDADE)return;
   pedidos[codigo]=true;try{const s=await window.ELOLogServidor.cliente(),{data,error}=await s.rpc("pagamento_resumo",{p_encomenda:codigo});
