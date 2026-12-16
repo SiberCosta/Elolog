@@ -39,7 +39,7 @@ container.innerHTML=list.map(p=>`
             <br>
 
             <small>
-                ${p.message}
+                ${escapeHtml(p.message)}
             </small>
 
             ${currentUser.role==="cliente"?`

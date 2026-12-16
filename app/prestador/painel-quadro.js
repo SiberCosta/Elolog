@@ -35,8 +35,8 @@ function quadro(){const o=ops().filter(aberta),por=e=>o.filter(x=>etapa(x)===e);
     return`<button type="button" class="v19-cq${susp?" susp":""}" onclick="${abrir(x.id||"")}"><b>${esc(x.id||"—")}</b>${susp?'<span class="v19-tag">Suspensa</span>':""}<small>${esc(x.client||"Cliente")} · ${esc(rota(x))}</small></button>`};
   const vazio=!o.length;
   return`<div class="v19-quadro${vazio?" v19-tudo-vazio":""}" style="--n:${cols.length}">${vazio?'<p class="v19-quadro-vazio">Sem encomendas em aberto. Aparecem aqui por etapa quando aceitar um pedido.</p>':""}${cols.map(e=>{const l=por(e);
-    return`<section class="v19-col${l.length?"":" v19-col-zero"}" aria-label="${esc(e)}"><header><button type="button" class="v19-pill" onclick="abrirQuadro('${esc(e)}')">${esc(e)}</button><b>${l.length}</b></header>
-      ${l.length?l.slice(0,4).map(cartao).join("")+(l.length>4?`<button type="button" class="v19-mais" onclick="abrirQuadro('${esc(e)}')">+ ${l.length-4} nesta etapa</button>`:""):'<p class="v19-col-vazio">Nenhuma encomenda</p>'}</section>`}).join("")}</div>`}
+    return`<section class="v19-col${l.length?"":" v19-col-zero"}" aria-label="${esc(e)}"><header><button type="button" class="v19-pill" onclick="abrirQuadro(${jsArg(e)})">${esc(e)}</button><b>${l.length}</b></header>
+      ${l.length?l.slice(0,4).map(cartao).join("")+(l.length>4?`<button type="button" class="v19-mais" onclick="abrirQuadro(${jsArg(e)})">+ ${l.length-4} nesta etapa</button>`:""):'<p class="v19-col-vazio">Nenhuma encomenda</p>'}</section>`}).join("")}</div>`}
 
 /* viagens: encomendas em expedição ou em trânsito, agrupadas por navio e viagem */
 function viagens(){const g=new Map();ops().filter(x=>["Expedição","Em trânsito"].includes(etapa(x))).forEach(x=>{const c=P()?.chegada?.(x)||{};

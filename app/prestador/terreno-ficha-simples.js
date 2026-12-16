@@ -19,7 +19,7 @@ async function abrir(id){const job=(getFieldJobs()||[]).find(j=>String(j.id)===S
   const ativo=rota&&String(rota.trabalho_id)===String(id)||D()?.estado?.().trabalho?.id===id,outra=rota&&String(rota.trabalho_id)!==String(id)?rota:null,cheg=chegou(id);
   const passo=cheg?3:ativo?2:1,acao=rec?"recolha":"entrega";
   const principal=outra?`<div class="tf-bloqueio"><b>Está a decorrer outra rota</b><span>Termine a ${outra.tipo==="entrega"?"entrega":"recolha"}${outra.codigo?" da encomenda "+esc(outra.codigo):""} antes de iniciar esta.</span>
-      <button type="button" class="tf-principal" onclick="openFieldTask('${esc(outra.trabalho_id)}')">Abrir a rota em curso</button></div>`
+      <button type="button" class="tf-principal" onclick="openFieldTask(${jsArg(outra.trabalho_id)})">Abrir a rota em curso</button></div>`
     :passo===1?`<button type="button" class="tf-principal" data-tf="start">Iniciar rota</button>`
     :passo===2?`<button type="button" class="tf-principal" data-tf="arrive">Cheguei ao local</button>`
     :`<button type="button" class="tf-principal" data-tf="complete">Registar ${acao}</button>`;

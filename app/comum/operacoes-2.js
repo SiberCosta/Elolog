@@ -84,52 +84,52 @@ document.getElementById("detailContent").innerHTML=`
             <div class="operation-head">
 
                 <strong>
-                    ${operation.id}
+                    ${escapeHtml(operation.id)}
                 </strong>
 
                 <span class="status ${statusClass(operation.status)}">
-                    ${operation.status}
+                    ${escapeHtml(operation.status)}
                 </span>
 
             </div>
 
             <div class="route">
-                ${operation.origin}
+                ${escapeHtml(operation.origin)}
                 →
-                ${operation.destination}
+                ${escapeHtml(operation.destination)}
             </div>
 
             <p>
                 <strong>Cliente:</strong>
-                ${operation.client}
+                ${escapeHtml(operation.client)}
             </p>
 
             <br>
 
             <p>
                 <strong>Carga:</strong>
-                ${operation.cargo}
+                ${escapeHtml(operation.cargo)}
             </p>
 
             <br>
 
             <p>
                 <strong>Peso:</strong>
-                ${operation.weight||"-"}
+                ${escapeHtml(operation.weight||"-")}
             </p>
 
             <br>
 
             <p>
                 <strong>Data:</strong>
-                ${operation.date}
+                ${escapeHtml(operation.date)}
             </p>
 
             <br>
 
             <p>
                 <strong>Observações:</strong>
-                ${operation.notes||"Sem observações."}
+                ${escapeHtml(operation.notes||"Sem observações.")}
             </p>
 
         </div>
@@ -162,7 +162,7 @@ document.getElementById("detailContent").innerHTML=`
                     </p>
 
                     <small>
-                        ${p.message}
+                        ${escapeHtml(p.message)}
                     </small>
 
                 </div>

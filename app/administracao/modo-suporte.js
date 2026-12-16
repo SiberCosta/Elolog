@@ -30,7 +30,7 @@ function voltar(){const s=ler();if(!s)return;auditar(s.empresa,"Modo de suporte 
 /* com servidor: vista em leitura com caminhos reais */
 function leitura(p){auditar(p,"Consulta de suporte",eu()?.name);
   openPlatformRecordDrawer(`Ajudar ${p.name}`,"Modo suporte",`<section class="pc-confirmar"><p>Com o servidor ligado, a administração não entra nos dados internos de uma empresa: é uma regra de segurança da base de dados. Pode ajudá-la a partir daqui, com o que vê da plataforma.</p></section>
-    <div class="suporte-caminhos"><button type="button" class="btn-secondary" onclick="adminProviderDetails('${esc(p.id)}')">Ver a ficha da empresa</button><button type="button" class="btn-secondary" onclick="adminProviderHistory('${esc(p.id)}')">Ver o histórico</button>
+    <div class="suporte-caminhos"><button type="button" class="btn-secondary" onclick="adminProviderDetails(${jsArg(p.id)})">Ver a ficha da empresa</button><button type="button" class="btn-secondary" onclick="adminProviderHistory(${jsArg(p.id)})">Ver o histórico</button>
     <button type="button" class="btn-secondary" onclick="closeProviderDrawer('platformRecordDrawer');showAdminPage('adminOperations')">Ver as operações</button><button type="button" class="btn-secondary" onclick="closeProviderDrawer('platformRecordDrawer');showAdminPage('adminSupport')">Abrir os pedidos de apoio</button></div>`)}
 
 window.adminSupportMode=function(id){const p=(typeof getProviderProfiles==="function"?getProviderProfiles():[]).find(x=>String(x.id)===String(id));if(!p)return;

@@ -43,7 +43,7 @@ function desenhar(d){const box=$("adminClientsList");if(!box)return;dados=d||dad
       ${elim?"":`<button type="button" class="btn-secondary${bloq?"":" admin-risk"}" onclick="elologAdminClientes.bloquear('${c.id}',${!bloq})">${bloq?"Desbloquear":"Bloquear"}</button>`}</div></div>`}).join(""):'<div class="provider-order-empty">Ainda não há clientes com conta.</div>';
   const sem=[...semConta.values()].map(g=>{const pres=[...new Set(g.os.map(o=>empresa(o.empresa_id)).filter(Boolean))];
     return`<div class="admin-record-row acs-linha"><div><strong>${esc(g.nome)}</strong><small>${plural(g.os.length,"encomenda","encomendas")}, indicado por ${esc(pres.join(", ")||"um prestador")}</small></div>
-      <span>${esc(pres.join(", "))}</span><div class="admin-action-menu"><button type="button" class="btn-secondary" onclick="elologAdminClientes.historico(null,'${esc(encodeURIComponent(g.nome))}')">Histórico</button></div></div>`}).join("");
+      <span>${esc(pres.join(", "))}</span><div class="admin-action-menu"><button type="button" class="btn-secondary" onclick="elologAdminClientes.historico(null,${jsArg(encodeURIComponent(g.nome))})">Histórico</button></div></div>`}).join("");
   box.innerHTML=`${ped}<section class="acs-bloco"><h4>Com conta na plataforma <span class="acs-num">${cs.length}</span></h4><p class="acs-ajuda">Clientes que se registaram no site e entram com email e palavra-passe.</p>${com}</section>
     ${sem?`<section class="acs-bloco"><h4>Sem conta <span class="acs-num">${semConta.size}</span></h4><p class="acs-ajuda">Nomes indicados pelos prestadores nas encomendas que criaram. Não têm acesso à plataforma.</p>${sem}</section>`:""}`}
 

@@ -101,23 +101,23 @@ index)=>`
                             <div class="client-order-details">
                                 <div class="client-order-detail">
                                     <small>Nome / Empresa</small>
-                                    <strong>${o.recipient?.name||o.recipient?.nome||"—"}</strong>
+                                    <strong>${escapeHtml(o.recipient?.name||o.recipient?.nome||"—")}</strong>
                                 </div>
                                 <div class="client-order-detail">
                                     <small>NIF</small>
-                                    <strong>${o.recipient?.nif||"—"}</strong>
+                                    <strong>${escapeHtml(o.recipient?.nif||"—")}</strong>
                                 </div>
                                 <div class="client-order-detail">
                                     <small>Telefone</small>
-                                    <strong>${o.recipient?.phone||o.recipient?.telefone||"—"}</strong>
+                                    <strong>${escapeHtml(o.recipient?.phone||o.recipient?.telefone||"—")}</strong>
                                 </div>
                                 <div class="client-order-detail">
                                     <small>E-mail</small>
-                                    <strong>${o.recipient?.email||"—"}</strong>
+                                    <strong>${escapeHtml(o.recipient?.email||"—")}</strong>
                                 </div>
                                 <div class="client-order-detail" style="grid-column:1/-1">
                                     <small>Morada de entrega</small>
-                                    <strong>${o.recipient?.address||o.recipient?.morada||"—"}</strong>
+                                    <strong>${escapeHtml(o.recipient?.address||o.recipient?.morada||"—")}</strong>
                                 </div>
                             </div>
                         </div>
