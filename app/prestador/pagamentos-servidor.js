@@ -45,7 +45,7 @@ async function reembolsar(pag,o){const sb=await P().sb(),emp=await P().minhaEmpr
     <div class="pc-campo ed-largo"><label for="rbRef">Referência</label><input id="rbRef" maxlength="80"></div></div><p class="campo-erro" id="rbErro" role="alert"></p>`,
     [{texto:"Voltar",acao:()=>j.fechar()},{texto:"Registar reembolso",principal:true,acao:async()=>{const v=Math.round(Number(document.getElementById("rbValor").value)*100)/100,mot=document.getElementById("rbMotivo").value.trim(),el=document.getElementById("rbErro");
       if(!(v>0)||v>max+0.005)return el.textContent=`O valor tem de estar entre 0,01 € e ${eur(max)}.`;if(mot.length<8)return el.textContent="Indique o motivo (mínimo 8 caracteres).";
-      const{error}=await sb.from("pagamentos").insert({empresa_id:emp.empresa_id,encomenda_id:o.servidor.id,tipo:"reembolso",valor:v,estado:"reembolsado",metodo:document.getElementById("rbMetodo").value,
+      const{error}=await sb.from("pagamentos").insert({empresa_id:emp.empresa_id,encomenda_id:o.servidor.id,tipo:"reembolso",valor:v,estado:"pago",metodo:document.getElementById("rbMetodo").value,
         referencia:document.getElementById("rbRef").value.trim()||null,motivo_anulacao:mot,registado_por:u.id,pago_em:new Date().toISOString()});if(error)return el.textContent=erro(error);
       pag.refundHistory=[...(pag.refundHistory||[]),{id:"REF-"+Date.now(),type:v>=max?"Reembolso integral":"Reembolso parcial",amount:v,reason:mot,at:new Date().toISOString(),by:currentUser?.name||""}];
       if(v>=pago)pag.status="Reembolsado";else pag.status="Parcialmente reembolsado";window.saveAll?.();j.fechar();try{window.renderProviderPagamentos?.()}catch(_){}
