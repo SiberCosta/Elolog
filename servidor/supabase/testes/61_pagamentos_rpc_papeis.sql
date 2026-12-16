@@ -87,6 +87,19 @@ begin
   exception when others then
     if sqlerrm like '%só está disponível em euros%' then ok := ok + 1; o := o || E'\n24 pedido online em STN recusado'; else falhas := falhas + 1; o := o || E'\n24 FALHA ' || sqlerrm; end if;
   end;
+  -- 25–26: terreno — numerário declarado (pendente) não conta como 1.º pagamento (decisão do Siber 16/12 17:41)
+  declare et encomendas; pt uuid; begin
+    insert into encomendas (codigo, empresa_id, cliente_nome, origem, destino, quantidade, preco_total, estado, criada_no_terreno)
+      values ('T61-TERRENO', ea, 'Cliente Terreno 61', 'Lisboa', 'São Tomé', 1, 50, 'recolha', true) returning * into et;
+    insert into pagamentos (empresa_id, encomenda_id, tipo, valor, estado, metodo, numerario_terreno) values (ea, et.id, 'prestacao', 20, 'pendente', 'Numerário', true) returning id into pt;
+    if not (private.pagamento_estado(et.id)->'etapas'->0->>'cumprida')::boolean and 'primeiro pagamento' = any (private.encomenda_falta(et, 'armazenamento', null))
+    then ok := ok + 1; o := o || E'\n25 numerário pendente não conta como 1.º pagamento';
+    else falhas := falhas + 1; o := o || E'\n25 FALHA ' || (private.pagamento_estado(et.id)->'etapas')::text; end if;
+    update pagamentos set estado = 'pago', pago_em = now() where id = pt;
+    if (private.pagamento_estado(et.id)->'etapas'->0->>'cumprida')::boolean and not ('primeiro pagamento' = any (private.encomenda_falta(et, 'armazenamento', null)))
+    then ok := ok + 1; o := o || E'\n26 depois de confirmado já conta';
+    else falhas := falhas + 1; o := o || E'\n26 FALHA ' || (private.pagamento_estado(et.id)->'etapas')::text; end if;
+  end;
   raise exception 'RELATORIO ok=% falhas=% %', ok, falhas, o;
 end $teste$;
 rollback;

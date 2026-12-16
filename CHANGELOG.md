@@ -13,6 +13,7 @@ Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (
 - **AUD-009 · Reembolsos pendentes**: `reembolsos_pendentes` e `concluir_reembolso`; ao abrir «Reembolsar», o ecrã propõe primeiro concluir um reembolso pendente criado pelo servidor.
 - Ecrã de pagamentos: o «pago» e o «já devolvido» passam a descontar reembolsos e a ignorar reembolsos pendentes.
 - **AUD-021 · DEMO**: encomendas `ELO_DEMO-…` deixam de entrar na fila de e-mails, na fila de webhooks e no livro de comissões (avisos na app continuam). Migração `20261216400000_demo_fora_emails_comissoes`.
+- **AUD-016** (decisão do Siber 16/12 17:41): numa encomenda de terreno, o 1.º pagamento antes de Armazenamento só conta com o dinheiro confirmado (`pago`); numerário declarado e pendente já não desbloqueia. Migração `20261216700000_primeiro_pagamento_confirmado`.
 - Migração `20261216500000_pagamentos_rpc`; testes SQL `60_demo_fora_emails_comissoes.sql` (9) e `61_pagamentos_rpc_papeis.sql` (22).
 
 ## [Por publicar] — 16/12/2026 · Recomendações R4–R6 do Conselho (PR 103)
