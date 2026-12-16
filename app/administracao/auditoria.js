@@ -27,10 +27,10 @@ const d=dados(),ver=verificacoes(d),falhas=ver.filter(v=>!v[0]).length;const ati
 pend=d.pags.filter(p=>/pendente|vencid/i.test(p.status||"")).reduce((t,p)=>t+Number(p.amount||0),0);const resumo=[["Operações",d.ops.length,`${ativas} ativas`],["Pagamentos",eur(total),pend?`${eur(pend)} pendentes`:"tudo regularizado"],["Equipa",
 d.equipa.length,"funcionários"],["Atividade",d.registo.length+d.acessos.length,"eventos registados"]].map(([t,v,n])=>`<div class="au-res"><small>${t}</small><strong>${v}</strong><em>${n}</em></div>`).join("");const verif=ver.map(([ok,t,
 s])=>`<li class="${ok?"ok":"falha"}"><i class="ic ic-${ok?"check":"warning"}" aria-hidden="true"></i><div><strong>${t}</strong><small>${s}</small></div></li>`).join("");const tabs=Object.entries(SEC).map(([k,[t,
-f]])=>`<button type="button" class="${A.sec===k?"ativo":""}" onclick="auditoriaCampo('sec','${k}')">${t} <b>${f(d)[1].length}</b></button>`).join("");const[cab,linhas]=SEC[A.sec][1](d);
+f]])=>`<button type="button" class="${A.sec===k?"ativo":""}" onclick="auditoriaCampo('sec',${jsArg(k)})">${t} <b>${f(d)[1].length}</b></button>`).join("");const[cab,linhas]=SEC[A.sec][1](d);
 box.innerHTML=`${seletor}
       <div class="au-topo"><div><h4>${esc(A.prest)}</h4><p>${falhas?`<span class="au-pill falha">${falhas} ponto${falhas===1?"":"s"} a rever</span>`:'<span class="au-pill ok">Sem pendências</span>'} ${esc(d.perfil.nif?"NIF "+d.perfil.nif:"")}</p></div>
-        <div class="au-exp"><button type="button" class="ct-btn" onclick="auditoriaExportar('${A.sec}')">Exportar ${SEC[A.sec][0].toLowerCase()} (CSV)</button><button type="button" class="ct-btn" onclick="auditoriaExportar('completo')">Relatório completo (CSV)</button><button type="button" class="ct-btn forte" onclick="auditoriaImprimir()">Imprimir / PDF</button></div></div>
+        <div class="au-exp"><button type="button" class="ct-btn" onclick="auditoriaExportar(${jsArg(A.sec)})">Exportar ${SEC[A.sec][0].toLowerCase()} (CSV)</button><button type="button" class="ct-btn" onclick="auditoriaExportar('completo')">Relatório completo (CSV)</button><button type="button" class="ct-btn forte" onclick="auditoriaImprimir()">Imprimir / PDF</button></div></div>
       <div class="au-resumo">${resumo}</div>
       <section class="au-bloco"><h5>Verificações</h5><ul class="au-verif">${verif}</ul></section>
       <section class="au-bloco"><div class="au-tabs" role="tablist">${tabs}</div>${tabela(cab,

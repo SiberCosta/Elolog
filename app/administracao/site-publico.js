@@ -34,7 +34,7 @@ const GLOBO='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke=
 function botao(){if($("adminGrpSite"))return;const cfg=document.querySelector('#sidebar [onclick*="showAdminPage(\'adminSettings\'"]');if(!cfg)return;$("adminSiteBtn")?.remove();
   const g=document.createElement("div");g.className="provider-menu-group";g.id="adminSiteGrupo";
   g.innerHTML=`<button type="button" id="adminSiteBtn" class="provider-menu-main" aria-expanded="false" onclick="toggleAdminGroup('adminGrpSite',this);this.setAttribute('aria-expanded',document.getElementById('adminGrpSite').classList.contains('open'))"><span class="mi-l">${GLOBO}Site público</span><span>⌄</span></button>
-    <div id="adminGrpSite" class="provider-submenu">${ABAS.map(([k,t])=>`<button type="button" data-site-aba="${k}" onclick="elologSitePublico.abrir('${k}',this)">${t}</button>`).join("")}</div>`;
+    <div id="adminGrpSite" class="provider-submenu">${ABAS.map(([k,t])=>`<button type="button" data-site-aba="${k}" onclick="elologSitePublico.abrir(${jsArg(k)},this)">${t}</button>`).join("")}</div>`;
   const topo=$("adminMenuStructure"),sis=$("adminGrpSis")?.closest(".provider-menu-group");
   if(topo&&cfg.parentElement===topo)cfg.before(g);else if(sis)sis.after(g);else if(topo)topo.appendChild(g);else cfg.before(g)}
 

@@ -45,7 +45,7 @@
     document.querySelectorAll("#providerMenuStructure .provider-menu-main").forEach(x=>x.setAttribute("aria-expanded",String(x===b&&abre)))};
   function construir(){const box=document.getElementById("providerMenuStructure");if(!box||typeof currentUser==="undefined"||currentUser?.role!=="prestador")return;
     let html="";const campo=(()=>{try{return providerFunction()==="field_operator"}catch(e){return false}})();
-    if(campo)html=CAMPO.map(([t,k,ic])=>`<button type="button" data-pagina="providerFieldTeam" onclick="showProviderFieldPage('${k}',this)"><span class="mi-l">${I(ic)}${t}</span></button>`).join("")+`<button type="button" onclick="elologChat.abrir(this)"><span class="mi-l">${I("users")}Chat da equipa</span></button>`;
+    if(campo)html=CAMPO.map(([t,k,ic])=>`<button type="button" data-pagina="providerFieldTeam" onclick="showProviderFieldPage(${jsArg(k)},this)"><span class="mi-l">${I(ic)}${t}</span></button>`).join("")+`<button type="button" onclick="elologChat.abrir(this)"><span class="mi-l">${I("users")}Chat da equipa</span></button>`;
     else html=AREAS.map(([id,nome,ic,its])=>{const ok=filtrar(id,its);if(!ok.length)return"";
       if(ok.length===1)return`<button type="button" data-pagina="${ok[0][2]}" onclick="${ok[0][1]}"><span class="mi-l">${I(ic)}${ok[0][0]}</span></button>`;
       return`<div class="provider-menu-group"><button type="button" class="provider-menu-main" aria-expanded="false" onclick="elologGrupoPrestador('pm-${id}',this)"><span class="mi-l">${I(ic)}${nome}</span><span>⌄</span></button><div id="pm-${id}" class="provider-submenu">${ok.map(item).join("")}</div></div>`}).join("");

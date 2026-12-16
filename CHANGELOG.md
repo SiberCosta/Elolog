@@ -2,6 +2,21 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 16/12/2026 · Condições do Conselho (PR 102) e fase 2 de segurança
+
+### Condições do Conselho
+- **R1 · XSS (AUD-001/003/004)** os restantes 193 valores entre plicas em atributos `on…=` (ids, faturas, páginas) passam a `${jsArg(…)}`; os geradores de código que vão parar a `onclick` (`prestador/fila.js` abrir, `painel.js`, `painel-quadro.js`, `auditoria-concluidos.js` abrirEnc) deixam de pôr texto escapado para HTML dentro de JavaScript. A regra 9 de `ferramentas/auditoria.cjs` passa a lista permitida (qualquer `'${` num `on…=` falha) e a regra 9b apanha código guardado em texto.
+- **R2 · Nomes** gatilho `nome_seguro` em `clientes`, `funcionarios` e `empresas` responde «O nome não pode ter os caracteres < > ` nem mais de 200 caracteres.» (o CHECK fica como rede); `ELOLogServidor.mensagem` traduz também o nome técnico da regra.
+- **R3 · Reembolsos** gatilho `pagamento_reembolso_limite`: reembolso concluído ≤ valor pago líquido, com `FOR UPDATE` na encomenda (pedidos simultâneos) e recusa do mesmo reembolso (valor + motivo) repetido em menos de 2 minutos. Vale para o ecrã e para a API.
+
+### Fase 2 — segurança
+- **AUD-007** gatilho `coerencia_empresa` em `pagamentos`, `documentos` e `trabalhos_terreno`: a encomenda tem de ser da mesma empresa.
+- **AUD-011** política `comissoes_admin`: só o papel admin da equipa da plataforma cria ou altera regras de comissão; o resto da equipa continua a ler.
+- **AUD-012** sem INSERT direto em `encomendas` (política `enc_empresa_criar` retirada, grant revogado); encomendas só pelas funções do servidor.
+- Migração `20261216200000_seguranca_fase2`; teste SQL `58_seguranca_fase2.sql` (22 verificações); teste 46 (INT-29d) reembolsa o líquido (120) em vez de 500, que passa a ser recusado.
+- **AUD-006** (MFA obrigatório para administradores da plataforma) é configuração da produção: os 2 administradores ativos já têm segundo fator verificado; ligar `exigir_mfa_admin` só com autorização.
+- Produção a 16/12 (leitura): 0 linhas com empresa diferente da encomenda em pagamentos, documentos e trabalhos de terreno.
+
 ## [Por publicar] — 16/12/2026 · Fases 0 e 1 da recuperação
 
 ### Fase 0 — rede de testes

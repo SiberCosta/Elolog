@@ -7,7 +7,7 @@ const S=()=>window.ELOLogServidor,ativo=()=>!!(S()&&S().ativo&&S().ativo());if(!
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const fraca=s=>s.length<8||s.length>72||!/[a-zA-Z]/.test(s)||!/\d/.test(s);
 const REGRA='<p class="password-rule">Mínimo 8 caracteres, com letras e números.</p>';
-const senhas=p=>`<label>Nova palavra-passe<div class="auth-password-wrap"><input id="${p}1" type="password" autocomplete="new-password" maxlength="72" required><button type="button" class="auth-password-toggle" aria-label="Mostrar palavra-passe" onclick="toggleRecoveryPassword(this,'${p}1')">👁</button></div></label>
+const senhas=p=>`<label>Nova palavra-passe<div class="auth-password-wrap"><input id="${p}1" type="password" autocomplete="new-password" maxlength="72" required><button type="button" class="auth-password-toggle" aria-label="Mostrar palavra-passe" onclick="toggleRecoveryPassword(this,${jsArg(p+"1")})">👁</button></div></label>
 <label>Repetir a nova palavra-passe<input id="${p}2" type="password" autocomplete="new-password" maxlength="72" required></label>${REGRA}`;
 const val=id=>document.getElementById(id)?.value||"";
 function fechar(){document.getElementById("recModal")?.remove();document.body.style.overflow=""}

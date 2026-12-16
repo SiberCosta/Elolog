@@ -23,7 +23,7 @@ function cartao(o){const susp=!!o.suspended||/suspens/i.test(o.status||"");
   return`<article class="v19-enc"><header><span><b>${esc(o.id||"—")}</b> · ${esc(o.origin||"—")} → ${esc(o.destination||"—")}</span><span class="v19-enc-et">${susp?'<span class="v19-tag">Suspensa</span>':""}<span class="v19-estado">${esc(o.status||"Recebido")}</span></span></header>
     ${percurso(o)}${o.date?`<small class="v19-enc-nota">Previsão ${esc(o.date)}</small>`:""}
     <button type="button" class="v19-enc-ver" onclick="openClientOrderSection('status')">Ver estado do pedido</button></article>`}
-function encomendas(){const l=lista(),fil=Object.entries(GRUPOS).map(([k,[t]])=>`<button type="button" class="pa-periodo ${k===filtro?"ativo":""}" aria-pressed="${k===filtro}" onclick="elologPainelEncomendas.filtrar('${k}')">${t}</button>`).join("");
+function encomendas(){const l=lista(),fil=Object.entries(GRUPOS).map(([k,[t]])=>`<button type="button" class="pa-periodo ${k===filtro?"ativo":""}" aria-pressed="${k===filtro}" onclick="elologPainelEncomendas.filtrar(${jsArg(k)})">${t}</button>`).join("");
   return`<div class="v19-enc-filtros" role="group" aria-label="Mostrar encomendas">${fil}</div>${l.length?`<div class="v19-enc-lista">${l.slice(0,5).map(cartao).join("")}</div>`
     :`<p class="v19-vazio">${filtro==="curso"?"Não tem encomendas a caminho. Faça uma simulação e escolha a proposta que lhe serve.":"Nada aqui por agora."}</p>${filtro==="curso"?'<button type="button" class="btn-secondary" onclick="showPage(\'clientSimulation\')">Fazer uma simulação</button>':""}`}`}
 

@@ -51,8 +51,11 @@ if (fs.existsSync("ferramentas/site/precarregar.py")) { const r = require("child
   if (r.status !== 0 && !r.error) p("pré-carregamento desatualizado", "*", (r.stdout || r.stderr).trim()) }
 
 // 9) segurança: texto livre dentro de on…="f('${…}')" (o &#39; do escape HTML volta a ser ' antes de o JavaScript correr → XSS). Usar ${jsArg(valor)}.
-const TXT_ON = /on[a-z]+=\\?"[^"]*'\$\{(?:(?:esc|escapeHtml|escAttr|t)\(|[^}]*(?:nome|name|plate|matricula|registro|email|encodeURIComponent))/;
-for (const f of js.filter(f => f.startsWith("app/") && f !== "app/comum/pacote.js")) fs.readFileSync(f, "utf8").split("\n").forEach((l, i) => { if (TXT_ON.test(l)) p("segurança", `${f}:${i + 1}`, "texto entre plicas num atributo on…= (usar jsArg)") });
+const TXT_ON = /on[a-z]+=\\?"[^"]*'\$\{/;  // lista permitida: num atributo on…= só entra ${jsArg(…)} ou valores sem plicas (números, this, event)
+for (const f of js.filter(f => f.startsWith("app/") && f !== "app/comum/pacote.js")) fs.readFileSync(f, "utf8").split("\n").forEach((l, i) => { if (TXT_ON.test(l)) p("segurança", `${f}:${i + 1}`, "valor entre plicas num atributo on…= (usar jsArg)") });
+// 9b) código guardado num texto para pôr depois num on…= (ex.: abrir(id) → "f('${id}')"): também só com ${jsArg(…)}.
+const COD_TXT = /[\w.]+\('\$\{(?:esc|escapeHtml|escAttr)\(|===?'\$\{/;
+for (const f of js.filter(f => f.startsWith("app/") && f !== "app/comum/pacote.js")) fs.readFileSync(f, "utf8").split("\n").forEach((l, i) => { if (COD_TXT.test(l)) p("segurança", `${f}:${i + 1}`, "texto escapado para HTML dentro de código JavaScript (usar jsArg)") });
 
 // 10) cada .rpc("nome") / rpc("nome") da aplicação existe em supabase/migrations (esquema atual)
 if (fs.existsSync("supabase/migrations")) { const sql = fs.readdirSync("supabase/migrations").filter(f => f.endsWith(".sql")).map(f => fs.readFileSync(path.join("supabase/migrations", f), "utf8")).join("\n");
