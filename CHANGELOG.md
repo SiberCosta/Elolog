@@ -2,6 +2,11 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 16/12/2026 · Notas R8 e R9 do Conselho ao PR 107
+- **R9 · Anular numerário que não chegou**: `anular_numerario_terreno(pagamento, motivo)` (admin da empresa e financeiro; motivo ≥ 8 caracteres; só pendente → anulado). No diálogo «Numerário do terreno por confirmar» há o botão «Anular (não chegou)».
+- **R8 · Pagamentos só por funções do servidor**: sai a política `pag_financeiro_editar` e o `UPDATE` de `anon`/`authenticated` em `pagamentos` (a app não fazia UPDATE direto). Correções de referência e reconciliação deixam de poder ser feitas pela API. Migração `20261216940000_pagamentos_update_so_funcoes`.
+- Testes: novo `64_numerario_terreno_anular.sql` (8); `54`, `57` e `59` passam a alterar pagamentos pela base de dados (o utilizador já não pode).
+
 ## [Por publicar] — 16/12/2026 · Notas R7 e N5 do Conselho ao PR 106
 - **R7 · Numerário de terreno por confirmar**: o máximo que se pode registar passa a ser «em falta − numerário de terreno pendente» (`registar_pagamento` e `registar_pagamento_terreno`), com a frase «Há X em numerário de terreno por confirmar…». Novas funções `numerario_terreno_pendente` e `confirmar_numerario_terreno` (admin da empresa e financeiro): o ecrã «Registar recebimento» propõe primeiro confirmar o numerário do terreno, como já faz com os reembolsos pendentes. Migração `20261216930000_numerario_terreno_confirmar`.
 - **N5 · Preço 0 € no ecrã do cliente**: ao aceitar uma proposta sem preço, o cliente lê «Esta proposta não tem preço e não pode ser aceite. Peça ao prestador que indique o valor.»
