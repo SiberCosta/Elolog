@@ -40,3 +40,8 @@ body.fo-aberta .elo-assistant{display:none}
 .pa-erro{margin:6px 0 0;padding:8px 10px;border-radius:10px;background:#fbefec;color:#b0412e;font-size:13px}
 .pa-hist{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}.pa-hist li{border:1px solid #e3eaf0;border-radius:10px;padding:8px 10px}
 .pa-hist strong{color:#13293D;font-size:14px}.pa-hist small{display:block;font-size:11px;color:#5c6e7b}.pa-hist p{margin:4px 0 0;font-size:13px;color:#2b3d4d}
+/* Plano de prestações (AUD-013): opções na janela e editor do prestador */
+.pp-opcoes{border:0;margin:0 0 10px;padding:0;display:grid;gap:8px}.pp-opcao{display:flex;gap:10px;align-items:flex-start;border:1px solid #e3eaf0;border-radius:10px;padding:10px 12px;cursor:pointer}
+.pp-opcao:has(input:checked){border-color:#1F5F8B;background:#eef4f9}.pp-opcao input{margin-top:3px}.pp-opcao b{display:block;color:#13293D}.pp-opcao small{display:block;font-size:12px;color:#5c6e7b;line-height:1.5}
+.cp-planos{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin:0 0 12px}.cp-plano{border:1px solid #e3eaf0;border-radius:10px;padding:10px 12px;margin:0}
+.cp-plano legend{font-weight:600;color:#13293D;padding:0 4px}.cp-plano input[type=number]{width:100%;max-width:110px}

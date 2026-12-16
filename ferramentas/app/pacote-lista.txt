@@ -105,6 +105,7 @@ comum/ficha-operacao-dados.js
 comum/ficha-operacao.js
 comum/ficha-operacao-acoes.js
 comum/preco-alterar.js
+comum/plano-prestacoes.js
 comum/comissao-alterar.js
 ../partilhado/scripts/botoes-vivos.js
 administracao/painel-vivo-seccoes.js
@@ -122,6 +123,7 @@ administracao/tarifarios-dados.js
 administracao/tarifarios-vistas.js
 comum/comissoes-extrato.js
 administracao/tarifarios-forms.js
+prestador/condicoes-pagamento.js
 prestador/regras-cobranca.js
 prestador/busca-tarifas.js
 comum/distancia.js

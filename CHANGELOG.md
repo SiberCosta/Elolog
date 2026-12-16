@@ -2,6 +2,19 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 17/12/2026 · AUD-013 Prestações: ecrãs e ajustes do servidor
+- Prestador, em Financeiro › Regras de cobrança, novo separador «Prestações». Em cada plano (2, 3, 4, 6) define a percentagem e os dias de cada prestação e se o oferece. Guardar cria uma versão nova, com motivo, e o histórico de versões fica visível. As regras de validação são as mesmas do servidor.
+- Cliente: em «Ver estado do pedido», o botão «Pagar em prestações» (ou «Mudar plano») aparece por baixo do calendário, até haver pagamentos.
+- Equipa: na ficha da operação, separador Financeiro, o botão «Escolher/Mudar plano de prestações». Depois do 1.º pagamento, só o administrador da empresa ou o financeiro podem mudar o plano, com motivo.
+- A janela de escolha mostra cada plano com os valores e as datas. Também avisa quando a 1.ª prestação fica abaixo do pagamento mínimo.
+- Servidor (recomendações do Conselho ao PR 116):
+  - uma encomenda sem preço não aceita plano;
+  - `opcoes_prestacoes` devolve o `minimo`;
+  - a encomenda procura-se por id ou por código, sem ler a tabela toda.
+  - Migração `20261217100000_prestacoes_ajustes`; script `elolog-producao/25_prestacoes_ajustes.sql` (corre depois do 24).
+- `9b_apagar_demo.sql` passa a apagar também os planos das encomendas de demonstração (nota do Conselho).
+- Testes: novo `70_prestacoes_ajustes.sql` (5).
+
 ## [Por publicar] — 17/12/2026 · AUD-013 Prestações com percentagens do prestador (servidor)
 - Decisões do Siber (16/12, 23:09 e 23:13; D2): 2, 3, 4 ou 6 prestações com percentagens e prazos definidos por cada prestador; o cliente escolhe o plano (ou a equipa, nas encomendas do prestador); antes do 1.º pagamento qualquer um muda, com aviso à outra parte; depois, só o administrador da empresa ou o financeiro, com motivo. Proposta `auditoria-2026-12-16/PROPOSTA_D2_prestacoes.md`, parecer do Conselho 8,0 com correções.
 - Novas tabelas `condicoes_pagamento` (versões só de acrescentar, regras validadas no servidor: soma 100, 1.ª ≥ 25 %, dias de 0 a 365 a subir) e `encomenda_planos` (plano congelado com versão, âncora e histórico `ajustes`). Sem condição registada vale a condição geral (1.ª ≥ 25 %, partes iguais, 30 dias).

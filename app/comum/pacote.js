@@ -7107,6 +7107,7 @@ function financeiro(){const x=f.financeiro||{},pg=f.pagamentos||[],U=window.EloU
   ${window.elologPrecoAlterar?.botao(f)||""}
   ${window.elologComissaoAlterar?.botao(f)||""}
   ${U?.bloqueiosEtapa?U.bloqueiosEtapa(pu)+U.calendarioPrestacoes(pu):""}
+  ${window.elologPlano?.botao(f)||""}
   ${pg.length?`<table class="fo-tab"><thead><tr><th>Pagamento</th><th>Tipo</th><th>Valor</th><th>Estado</th><th>Data</th></tr></thead><tbody>${pg.map(p=>`<tr><td>${esc(p.codigo||"—")}</td><td>${esc(p.tipo)}</td><td>${eur(p.valor)}</td>
     <td><span class="fo-chip ${p.estado==="pago"?"ok":p.estado==="pendente"||p.estado==="parcial"?"amb":""}">${esc(p.estado)}</span></td><td>${esc(dt(p.pago_em||p.em))}</td></tr>`).join("")}</tbody></table>`:'<p class="fo-vazio">Sem pagamentos registados.</p>'}`}
 
@@ -7297,6 +7298,66 @@ function resultado(r,m){const mm=r.moeda||m;let t=`Preço alterado para ${din(r.
 
 document.addEventListener("click",ev=>{if(!ev.target.closest("[data-preco-alterar]"))return;ev.preventDefault();abrir(window.elologFicha?.dados?.())});
 window.elologPrecoAlterar={botao,abrir,nota,pode,pagou};
+})();
+
+;
+/* ===== comum/plano-prestacoes.js ===== */
+/* Elolog — Escolher o plano de prestações de uma encomenda (AUD-013; decisões do Siber 16/12 23:09 e 23:13).
+   Cliente: em «Ver estado do pedido», por baixo do calendário. Equipa: ficha da operação, separador Financeiro.
+   Opções = planos do prestador (opcoes_prestacoes); escolha = escolher_plano_prestacoes. Quem escolhe: o cliente ou a equipa
+   (admin_empresa, operador, financeiro); antes do 1.º pagamento qualquer um muda, com aviso à outra parte; depois só o administrador
+   da empresa ou o financeiro, com motivo. As regras ficam no servidor; o calendário só informa (não desbloqueia etapas). */
+(function(){"use strict";
+const P=()=>window.elologProducao,U=()=>window.EloUI;
+const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const aviso=(t,k)=>window.showPlatformNotice?.(t,k||"info");
+const din=(v,m)=>U()?.dinheiro?U().dinheiro(v,m):Number(v||0).toFixed(2)+" "+(m||"");
+const dia=v=>{if(!v)return"";const d=new Date(String(v).slice(0,10)+"T12:00:00");return isNaN(d)?String(v):d.toLocaleDateString("pt-PT")};
+const EQUIPA=["admin_empresa","operador","financeiro"],AJUSTA=["admin_empresa","financeiro"];
+const pagou=f=>(f?.pagamentos||[]).some(p=>p.estado==="pago"&&p.tipo!=="reembolso");
+const temPlano=f=>Array.isArray(f?.financeiro?.calendario)&&f.financeiro.calendario.length>0;
+
+/* Ficha (equipa). */
+function botao(f){if(!f||f.demo||f.encomenda?.estado==="cancelada"||!EQUIPA.includes(f.papel))return"";
+  const fechado=pagou(f)&&temPlano(f),pode=!fechado||AJUSTA.includes(f.papel);
+  if(!pode)return`<p class="fo-nota">Plano de prestações: depois do 1.º pagamento, só o administrador da empresa ou o financeiro o podem mudar.</p>`;
+  return`<div class="pa-bloco"><div class="fo-acoes"><button type="button" class="btn-secondary" data-plano-prestacoes>${temPlano(f)?"Mudar plano de prestações":"Escolher plano de prestações"}</button></div>
+    <p class="fo-nota">${fechado?"Já há pagamentos: a mudança exige motivo e o cliente é avisado.":"O cliente também pode escolher. Quem não escolheu é avisado."}</p></div>`}
+
+/* Vista do cliente (p = EloUI.lerPagamento(pagamento_resumo)). */
+function botaoCliente(codigo,p,estado){if(!p||estado==="cancelada"||!(p.falta>0))return"";const cal=p.calendario||[];if(cal.length&&p.pago>0)return"";
+  return`<div class="fo-acoes"><button type="button" class="btn-secondary" data-plano-cliente="${esc(codigo)}">${cal.length?"Mudar plano de prestações":"Pagar em prestações"}</button></div>`}
+
+/* minimo = mínimo de cada pagamento (25 % / 10 €): se a 1.ª prestação ficar abaixo, o 1.º pagamento tem de ser maior. */
+function opcao(o,m,atual,minimo){const l=o.prestacoes||[],baixo=minimo>0&&l[0]&&Number(l[0].valor)<minimo-0.005;
+  return`<label class="pp-opcao"><input type="radio" name="ppN" value="${esc(o.n)}" ${o.n===atual?"checked":""}><span><b>${esc(o.n)} prestações</b>
+    <small>${l.map(x=>`${esc(x.numero)}.ª ${esc(din(x.valor,m))} até ${esc(dia(x.vencimento))}`).join(" · ")}</small>
+    ${baixo?`<small class="pa-erro">O pagamento mínimo é ${esc(din(minimo,m))}: o 1.º pagamento tem de ser pelo menos esse valor.</small>`:""}</span></label>`}
+
+async function abrir(ref,papel,depois){if(!P()?.janela||!ref)return;let o;
+  try{const c=await P().sb(),r=await c.rpc("opcoes_prestacoes",{p_encomenda:String(ref)});if(r.error)throw r.error;o=r.data||{}}
+  catch(z){aviso(mensagem(z),"error");return}
+  if(!o.pode_mudar){aviso("Depois do 1.º pagamento, só o administrador da empresa ou o financeiro podem mudar o plano.","info");return}
+  const m=o.moeda||"EUR",cliente=papel==="cliente",motivo=!cliente&&o.escolhido!=null;
+  const j=P().janela({eyebrow:"Encomenda",titulo:"Plano de prestações"});
+  j.mostrar(`<p class="ed-intro">Total ${esc(din(o.total,m))}. Escolha em quantas prestações ${cliente?"quer pagar":"o cliente paga"}. As datas são as do prestador${o.origem==="geral"?" (condição geral da ELOLog)":""}.
+      O calendário só informa: o pagamento total continua a ser preciso antes da Expedição.</p>
+    <fieldset class="pp-opcoes"><legend class="sr-only">Planos disponíveis</legend>${(o.opcoes||[]).map(x=>opcao(x,m,o.escolhido,Number(o.minimo)||0)).join("")}</fieldset>
+    ${motivo?`<div class="pc-campo ed-largo"><label for="ppMotivo">Motivo <small>(obrigatório se já houver pagamentos)</small></label><textarea id="ppMotivo" rows="2" maxlength="300"></textarea></div>`:""}
+    <p class="campo-erro" id="ppErro" role="alert"></p>`,
+    [{texto:"Voltar",acao:()=>j.fechar()},{texto:"Guardar plano",principal:true,acao:async()=>{const er=document.getElementById("ppErro");er.textContent="";
+      const n=Number(document.querySelector('input[name="ppN"]:checked')?.value);if(!n){er.textContent="Escolha um plano.";return}
+      try{const c=await P().sb(),r=await c.rpc("escolher_plano_prestacoes",{p_encomenda:String(ref),p_n:n,p_motivo:(document.getElementById("ppMotivo")?.value||"").trim()||null});
+        if(r.error)throw r.error;j.fechar();aviso(`Plano guardado: ${n} prestações.`,"success");await depois?.()}
+      catch(z){er.textContent=mensagem(z)}}}])}
+
+function mensagem(z){const c=z?.code;if(c==="PGRST202"||c==="42883")return"Os planos de prestações ainda não estão disponíveis no servidor.";return z?.message||String(z)}
+
+document.addEventListener("click",ev=>{const b=ev.target.closest?.("[data-plano-prestacoes],[data-plano-cliente]");if(!b)return;ev.preventDefault();
+  if(b.dataset.planoCliente!==undefined){const k=b.dataset.planoCliente,pc=window.elologPercursoCliente;
+    return abrir(k,"cliente",async()=>{if(pc?._cache)delete pc._cache[k];await pc?.carregar?.(k)})}
+  const f=window.elologFicha?.dados?.();if(f)abrir(f.encomenda.id,f.papel,()=>window.elologFicha?.recarregar?.())});
+window.elologPlano={botao,botaoCliente,abrir,validarPapel:p=>EQUIPA.includes(p)};
 })();
 
 ;
@@ -7774,7 +7835,7 @@ const usa=o=>!!(o&&o.servidor&&UI()?.percurso&&UI().ESTACOES.includes(o.estadoSe
 const cod=o=>String(o?.id||"");
 
 function bloco(o){const u=UI(),c=cache[cod(o)],p=c&&c.dados?u.lerPagamento(c.dados):null;
-  return u.percurso({estado:o.estadoServidor,suspensa:!!o.suspended,pagamento:p})+(p?u.bloqueiosEtapa(p,{semBarra:true})+u.calendarioPrestacoes(p):"")}
+  return u.percurso({estado:o.estadoServidor,suspensa:!!o.suspended,pagamento:p})+(p?u.bloqueiosEtapa(p,{semBarra:true})+u.calendarioPrestacoes(p)+(window.elologPlano?.botaoCliente(cod(o),p,o.estadoServidor)||""):"")}
 
 async function carregar(codigo){if(pedidos[codigo]||!ativo())return;const c=cache[codigo];if(c&&Date.now()-c.em<VALIDADE)return;
   pedidos[codigo]=true;try{const s=await window.ELOLogServidor.cliente(),{data,error}=await s.rpc("pagamento_resumo",{p_encomenda:codigo});
@@ -8316,6 +8377,76 @@ window.elologTarifariosForms={decidir,abrir,testarHtml,testar,eliminarVeiculo};
 })();
 
 ;
+/* ===== prestador/condicoes-pagamento.js ===== */
+/* Elolog — Condições de pagamento do prestador: planos de 2, 3, 4 ou 6 prestações (AUD-013; decisões do Siber 16/12 23:09 e 23:13).
+   Financeiro › Regras de cobrança › separador «Prestações». Cada plano: percentagem e dias desde a aceitação de cada prestação.
+   As regras ficam no servidor (guardar_condicao_pagamento): soma 100, 1.ª ≥ 25 %, dias de 0 a 365 a subir; aqui só se explicam antes de enviar.
+   Guardar cria uma versão nova (com motivo): as encomendas com plano já escolhido mantêm o que tinham. O cliente escolhe o plano na encomenda.
+   O calendário só informa: o 1.º pagamento antes do Armazenamento e 100 % antes da Expedição continuam a ser exigidos. */
+(function(){"use strict";
+const P=()=>window.elologProducao,NS=[2,3,4,6];
+const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const aviso=(t,k)=>window.showPlatformNotice?.(t,k||"info");
+const podeEditar=()=>["admin","financeiro"].includes(typeof providerFunction==="function"?providerFunction():"");
+let estado={carregado:false,versoes:[],erro:""};
+
+/* Condição geral (igual à do servidor): 1.ª = máx(25 %, 100/N), resto em partes iguais, cêntimos na última; 30 dias entre prestações. */
+function geral(n){const p1=Math.max(25,Math.floor(10000/n)/100),pr=Math.floor((100-p1)/(n-1)*100)/100;
+  return Array.from({length:n},(_,i)=>({pct:i===0?p1:i<n-1?pr:Math.round((100-p1-pr*(n-2))*100)/100,dias:i*30}))}
+
+async function carregar(){try{const c=await P().sb(),{data,error}=await c.from("condicoes_pagamento").select("id,versao,planos,motivo,created_at").order("versao",{ascending:false});
+    if(error)throw error;estado={carregado:true,versoes:data||[],erro:""}}
+  catch(z){estado={carregado:true,versoes:[],erro:z?.code==="42P01"||z?.code==="PGRST205"?"As condições de pagamento ainda não estão disponíveis no servidor.":(z?.message||String(z))}}
+  const box=document.getElementById("cpPrestacoes");if(box)box.outerHTML=html()}
+
+function plano(n,linhas,ofer,ed){return`<fieldset class="cp-plano" data-cp-n="${n}"><legend><label><input type="checkbox" data-cp-oferecer ${ofer?"checked":""} ${ed?"":"disabled"}> Oferecer ${n} prestações</label></legend>
+  <table class="fo-tab"><thead><tr><th>Prestação</th><th>% do preço</th><th>Dias desde a aceitação</th></tr></thead><tbody>${linhas.map((l,i)=>`<tr><td>${i+1}.ª</td>
+    <td><input type="number" inputmode="decimal" min="1" max="100" step="0.01" value="${esc(l.pct)}" data-cp-pct aria-label="Percentagem da ${i+1}.ª prestação de ${n}" ${ed?"":"disabled"}></td>
+    <td><input type="number" inputmode="numeric" min="0" max="365" step="1" value="${esc(l.dias)}" data-cp-dias aria-label="Dias da ${i+1}.ª prestação de ${n}" ${ed?"":"disabled"} ${i===0?"readonly":""}></td></tr>`).join("")}</tbody></table>
+  <p class="fo-nota" data-cp-soma></p></fieldset>`}
+
+function historico(){const v=estado.versoes;if(!v.length)return"";
+  return`<h4 class="tf-sub">Versões</h4><ol class="pa-hist">${v.map(x=>`<li><strong>Versão ${esc(x.versao)}</strong> <small>${esc(new Date(x.created_at).toLocaleString("pt-PT"))} · ${esc(Object.keys(x.planos||{}).sort((a,b)=>a-b).join(", "))} prestações</small><p>${esc(x.motivo)}</p></li>`).join("")}</ol>`}
+
+function html(){if(!estado.carregado){setTimeout(carregar,0);return`<section id="cpPrestacoes" class="cp-prestacoes"><p class="tf-nota">A carregar…</p></section>`}
+  const atual=estado.versoes[0],planos=atual?.planos||null,ed=podeEditar();
+  return`<section id="cpPrestacoes" class="cp-prestacoes"><div class="tf-topo"><p>Os planos de prestações que oferece aos seus clientes. O cliente escolhe um na encomenda; antes do 1.º pagamento pode mudá-lo, depois só o administrador da empresa ou o financeiro.
+    O calendário só informa: o 1.º pagamento antes do Armazenamento e o pagamento total antes da Expedição continuam obrigatórios.</p>
+    <p class="tf-nota">${atual?`Em vigor: versão ${esc(atual.versao)}.`:"Ainda não definiu planos: os clientes veem a condição geral da ELOLog (1.ª prestação de pelo menos 25 %, o resto em partes iguais, de 30 em 30 dias)."}</p></div>
+    ${estado.erro?`<p class="pa-erro">${esc(estado.erro)}</p>`:""}
+    <div class="cp-planos">${NS.map(n=>plano(n,planos?.[n]||geral(n),planos?!!planos[n]:true,ed)).join("")}</div>
+    ${ed?`<div class="pc-campo ed-largo"><label for="cpMotivo">Motivo da alteração *</label><textarea id="cpMotivo" rows="2" maxlength="300" placeholder="Ex.: novos prazos para clientes empresariais"></textarea></div>
+      <p class="campo-erro" id="cpErro" role="alert"></p><div class="fo-acoes"><button type="button" class="btn-primary" data-cp-guardar>Guardar nova versão</button></div>`
+      :`<p class="fo-nota">Só o administrador da empresa ou o financeiro podem alterar os planos.</p>`}${historico()}</section>`}
+
+function ler(){const out={};document.querySelectorAll("#cpPrestacoes .cp-plano").forEach(fs=>{if(!fs.querySelector("[data-cp-oferecer]").checked)return;
+  const pct=[...fs.querySelectorAll("[data-cp-pct]")].map(i=>Number(String(i.value).replace(",","."))),dias=[...fs.querySelectorAll("[data-cp-dias]")].map(i=>Number(i.value));
+  out[fs.dataset.cpN]=pct.map((p,i)=>({pct:Math.round(p*100)/100,dias:dias[i]}))});return out}
+
+/* Mesmas regras do servidor (private.planos_erro), para avisar antes de enviar. */
+function validar(planos){const ks=Object.keys(planos);if(!ks.length)return"Ofereça pelo menos um plano de prestações.";
+  for(const k of ks){const l=planos[k],s=Math.round(l.reduce((a,x)=>a+x.pct,0)*100)/100;
+    if(l.some(x=>!(x.pct>=1&&x.pct<=100)))return`Plano de ${k}: cada percentagem fica entre 1 e 100.`;
+    if(l[0].pct<25)return`Plano de ${k}: a 1.ª prestação tem de ser pelo menos 25 %.`;
+    if(s!==100)return`Plano de ${k}: as percentagens têm de somar 100 (somam ${s.toLocaleString("pt-PT")}).`;
+    if(l.some((x,i)=>!Number.isInteger(x.dias)||(i===0&&x.dias!==0)||(i&&x.dias<=l[i-1].dias)||x.dias>365))return`Plano de ${k}: os dias começam em 0, sobem de prestação para prestação e não passam de 365.`}
+  return""}
+
+function somas(){document.querySelectorAll("#cpPrestacoes .cp-plano").forEach(fs=>{const s=[...fs.querySelectorAll("[data-cp-pct]")].reduce((a,i)=>a+(Number(String(i.value).replace(",","."))||0),0);
+  const r=Math.round(s*100)/100,el=fs.querySelector("[data-cp-soma]");if(el){el.textContent=`Soma: ${r.toLocaleString("pt-PT")} %`;el.classList.toggle("pa-erro",r!==100)}})}
+
+async function guardar(){const er=document.getElementById("cpErro"),mot=(document.getElementById("cpMotivo")?.value||"").trim(),planos=ler();er.textContent="";
+  const v=validar(planos);if(v){er.textContent=v;return}if(mot.length<5){er.textContent="Indique o motivo da alteração (5 caracteres ou mais).";return}
+  try{const c=await P().sb(),{data,error}=await c.rpc("guardar_condicao_pagamento",{p_planos:planos,p_motivo:mot});if(error)throw error;
+    aviso(`Planos guardados (versão ${data?.versao??""}). As encomendas com plano já escolhido mantêm o que tinham.`,"success");estado.carregado=false;await carregar()}
+  catch(z){er.textContent=z?.code==="PGRST202"?"As condições de pagamento ainda não estão disponíveis no servidor.":z?.message||String(z)}}
+
+document.addEventListener("input",ev=>{if(ev.target.closest?.("#cpPrestacoes [data-cp-pct]"))somas()});
+document.addEventListener("click",ev=>{if(ev.target.closest?.("#cpPrestacoes [data-cp-guardar]")){ev.preventDefault();guardar()}});
+window.elologCondicoesPagamento={html,validar,geral,recarregar:()=>{estado.carregado=false;return carregar()}};
+})();
+
+;
 /* ===== prestador/regras-cobranca.js ===== */
 /* Elolog — Regras de cobrança do prestador: centro de controlo comercial e tarifário (Financeiro › Regras de cobrança, v115).
    Separadores: Visão geral · Tarifários gerais ELOLog · Tarifários dos prestadores · Tarifários de veículos · Comissões · Simulador de preços · Histórico e auditoria.
@@ -8323,7 +8454,7 @@ window.elologTarifariosForms={decidir,abrir,testarHtml,testar,eliminarVeiculo};
 (function(){"use strict";
 const T=()=>window.elologTarifarios,F=()=>window.elologTarifariosForms,V=()=>window.elologTarifariosVistas;
 const ABAS=[["visao","Visão geral","chart"],["gerais","Tarifários gerais ELOLog","tag"],["prestadores","Tarifários dos prestadores","building"],["veiculos","Tarifários de veículos","truck"],["viaturas","Transporte de viaturas","ship"],
-  ["comissoes","Comissões","wallet"],["simulador","Simulador de preços","calc"],["historico","Histórico e auditoria","file"]];
+  ["comissoes","Comissões","wallet"],["prestacoes","Prestações","calendar"],["simulador","Simulador de preços","calc"],["historico","Histórico e auditoria","file"]];
 const MET={"por peso":"peso","por volume":"volume","por quantidade":"unidade","por unidade":"unidade","preço fixo":"fixo","preco fixo":"fixo"};
 const EST={"Ativa":"aprovada","Por aprovar":"pendente","Alterações pedidas":"alteracoes_pedidas","Rejeitada":"rejeitada","Suspensa pela Elolog":"suspensa","Inativa":"inativa","Substituída":"substituida","Rascunho":"rascunho"};
 let aba="visao",cache={},busca="",base=()=>"",dadosLocais=null,carregado=false;
@@ -8357,6 +8488,7 @@ const R={
     ${gerais.length?`<h4 class="tf-sub">Gerais da Elolog</h4>${V().tabela(gerais.map(v=>V().linhaVeiculo(v)).join(""))}`:""}`},
   comissoes(){const l=cache.comissoes||[];return`<div class="tf-topo"><p>As comissões Elolog que se aplicam à sua empresa. «Incluída»: é retida ao seu preço. «À parte»: o cliente paga uma taxa de serviço e o seu preço não muda.</p></div>
     ${l.length?V().tabela(l.map(c=>V().linhaComissao(c)).join("")):V().vazio("Sem comissões ativas","Neste momento a Elolog não aplica comissão às suas tarifas.","wallet")}${window.elologComissoes?.secao("prestador",l.length>0)||""}`},
+  prestacoes(){return window.elologCondicoesPagamento?.html()||""},
   simulador(){return F()?.testarHtml?.([],{prestador:true})||""},
   viaturas(){return window.elologTarifasViaturas?.html("prestador")||""},
   historico(){return V().historico(cache.historico||[])}};
@@ -8364,7 +8496,7 @@ const R={
 function desenhar(){const box=document.getElementById("rcCentro");if(!box)return;const n=minhas().filter(t=>["alteracoes_pedidas","rejeitada"].includes(t.estado)).length;
   box.innerHTML=`${V().caixaBusca(busca)}<div class="fs-filtros tf-abas" role="tablist">${ABAS.map(([k,nome,ic])=>`<button type="button" role="tab" aria-selected="${aba===k}" class="fs-filtro ${aba===k?"on":""} ${k==="visao"&&n?"aviso":""}" data-rc-aba="${k}"><i class="ic ic-${ic}" aria-hidden="true"></i><span>${nome}</span>${k==="visao"&&n?`<b>${n}</b>`:""}</button>`).join("")}</div>
     ${!T().API.online()?'<p class="tf-nota">Demonstração: os tarifários gerais, veículos e comissões são exemplos. As suas tarifas são as que criar aqui.</p>':""}${(cache.avisos||[]).filter(Boolean).length&&aba!=="prestadores"?`<p class="tf-nota">Parte da informação não carregou: ${V().esc(cache.avisos.filter(Boolean)[0])}</p>`:""}
-    <div class="tf-corpo">${!carregado&&!["prestadores","simulador","viaturas"].includes(aba)?'<p class="tf-nota">A carregar…</p>':R[aba]()}</div>`;
+    <div class="tf-corpo">${!carregado&&!["prestadores","simulador","viaturas","prestacoes"].includes(aba)?'<p class="tf-nota">A carregar…</p>':R[aba]()}</div>`;
   {const t=box.querySelector('.tf-abas [aria-selected="true"]');if(t)t.parentElement.scrollLeft=t.offsetLeft-t.parentElement.offsetLeft-16}
   if(busca)document.getElementById("tfBuscaRes").innerHTML=V().busca(busca,{...cache,tarifas:minhas()})}
 
