@@ -2,6 +2,11 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 16/12/2026 · Recomendações R4–R6 do Conselho (PR 103)
+- **R4 · XSS** regra 9 de `ferramentas/auditoria.cjs` reescrita: em cada atributo `on…=` (sem falsos positivos em `content=` ou `data-…on…=`) cada `${…}` tem de ser `${jsArg(…)}` ou estar na lista explícita `ON_PERMITIDOS` (números, booleanos e código gerado pela app); texto entre plicas é sempre recusado. Corrigidos `tel:`/`mailto:` (`prestador/equipa-terreno-1.js`) e o grupo do menu (`prestador/menu-lateral.js`).
+- **R6 · AUD-005 (resto)** gatilho `pagamento_pago_imutavel`: um pagamento `pago` já não muda de estado, valor, tipo, moeda, empresa nem encomenda (antes podia passar a `anulado`/`pendente` sem estorno da comissão); desfaz-se com um reembolso. Referência, reconciliação e `cliente_id` continuam editáveis. Migração `20261216300000_pagamento_pago_imutavel`; teste SQL `59_pagamento_pago_imutavel.sql` (10 verificações).
+- **R5** (por fazer): chave de idempotência em vez da deteção de repetição em 2 minutos, quando os pagamentos manuais passarem a RPC (`registar_pagamento`/`registar_reembolso`, AUD-005).
+
 ## [Por publicar] — 16/12/2026 · Condições do Conselho (PR 102) e fase 2 de segurança
 
 ### Condições do Conselho
