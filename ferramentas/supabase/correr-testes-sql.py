@@ -4,7 +4,7 @@ Uso: python3 ferramentas/supabase/correr-testes-sql.py postgresql://postgres:pos
   1.ª fase (sem opção): testes que criam os próprios dados, numa base só com a linha de base e o seed.
   2.ª fase (--com-dados): depois de aplicar supabase/testes-dados.sql, os testes que precisam desses dados (COM_DADOS).
 Nunca apontar para a produção: os testes criam dados (a maioria desfaz tudo no fim, mas não todos).
-Falha (código 1) se algum teste der ✘ / FALHA / FALHOU / RELATORIO incompleto, ou um erro sem relatório.
+Falha (código 1) se algum teste der ✘ / FALHA / FALHOU / RELATORIO incompleto, 0 verificações, ou um ERROR que não seja o relatório final.
 """
 import glob, os, re, subprocess, sys
 
@@ -42,10 +42,14 @@ ESPERADO = {
     '53_armazem_armazenamento.sql': ['RELATORIO ok=4 falhas=0'],
     '54_pagamentos_cliente.sql': ['RELATORIO ok=7 falhas=0'],
     '55_demo_sem_avisos.sql': ['RELATORIO ok=6 falhas=0'],
+    '56_reembolsos_nomes.sql': ['RELATORIO ok=9 falhas=0'],
+    '57_isolamento_financeiro.sql': ['RELATORIO ok=16 falhas=0'],
 }
 # Sem «begin» próprio (tabelas temporárias «on commit drop»): correm numa só transação (psql -1).
 UMA_TRANSACAO = {'42_viaturas_motor.sql', '43_viaturas_fluxo.sql'}
 PENDENTES = {}
+# Erros que um teste provoca de propósito fora de um bloco que os apanhe (texto do erro); vazio = nenhum é aceite.
+ERROS_ESPERADOS = {}
 # Precisam dos dados sintéticos de supabase/testes-dados.sql (prestador aprovado com equipa, cliente, tarifa, encomenda, saída).
 COM_DADOS = set(ESPERADO)
 MAU = re.compile(r'✘|\bFALHOU\b|\|FALHA\||\bFALHA\b|→ ERRO\b')
@@ -72,6 +76,10 @@ for f in sorted(glob.glob(os.path.join(PASTA, '[0-9]*.sql'))):
     pend = [l.strip() for l in saida.splitlines() if l.strip().startswith('PENDENTE')]
     erros = [l.strip() for l in saida.splitlines() if 'ERROR:' in l]
     erro_sem_relatorio = erros and bons == 0
+    # Cada ficheiro tem de provar alguma coisa: 0 verificações é falha (antes contava como OK).
+    if bons == 0: maus.append('0 verificações (o teste não afirmou nada)')
+    # Um ERROR só é aceite quando é o relatório final de propósito («raise exception 'RELATORIO …'», que também desfaz os dados).
+    maus += [f'erro inesperado: {e[:300]}' for e in erros if 'RELATORIO' not in e and not any(k in e for k in ERROS_ESPERADOS.get(nome, []))][:5]
     if maus or erro_sem_relatorio:
         total_falhas += 1
         # Mostra também as linhas do relatório e os erros (ex.: contagem diferente da esperada, ou erro antes do relatório).

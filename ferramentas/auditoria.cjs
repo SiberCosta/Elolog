@@ -50,8 +50,18 @@ if (fs.existsSync("ferramentas/app/pacote.mjs")) { const r = require("child_proc
 if (fs.existsSync("ferramentas/site/precarregar.py")) { const r = require("child_process").spawnSync("python3", ["ferramentas/site/precarregar.py", "--verificar"], { encoding: "utf8" });
   if (r.status !== 0 && !r.error) p("pré-carregamento desatualizado", "*", (r.stdout || r.stderr).trim()) }
 
+// 9) segurança: texto livre dentro de on…="f('${…}')" (o &#39; do escape HTML volta a ser ' antes de o JavaScript correr → XSS). Usar ${jsArg(valor)}.
+const TXT_ON = /on[a-z]+=\\?"[^"]*'\$\{(?:(?:esc|escapeHtml|escAttr|t)\(|[^}]*(?:nome|name|plate|matricula|registro|email|encodeURIComponent))/;
+for (const f of js.filter(f => f.startsWith("app/") && f !== "app/comum/pacote.js")) fs.readFileSync(f, "utf8").split("\n").forEach((l, i) => { if (TXT_ON.test(l)) p("segurança", `${f}:${i + 1}`, "texto entre plicas num atributo on…= (usar jsArg)") });
+
+// 10) cada .rpc("nome") / rpc("nome") da aplicação existe em supabase/migrations (esquema atual)
+if (fs.existsSync("supabase/migrations")) { const sql = fs.readdirSync("supabase/migrations").filter(f => f.endsWith(".sql")).map(f => fs.readFileSync(path.join("supabase/migrations", f), "utf8")).join("\n");
+  const fns = new Set([...sql.matchAll(/function\s+"?public"?\."?([a-z_0-9]+)/gi)].map(m => m[1].toLowerCase()));
+  for (const f of js.filter(f => f.startsWith("app/") && f !== "app/comum/pacote.js")) for (const m of fs.readFileSync(f, "utf8").matchAll(/\brpc\(\s*["']([a-z_0-9]+)["']/g)) if (!fns.has(m[1])) p("rpc inexistente", f, m[1]) }
+
 // relatório
 const grupos = {}; for (const x of problemas) (grupos[x.tipo] ||= []).push(x);
 console.log(`Auditoria Elolog: ${js.length} ficheiros JS, ${problemas.length} problema(s)`);
 for (const [t, l] of Object.entries(grupos)) { console.log(`\n## ${t} (${l.length})`); l.slice(0, 60).forEach(x => console.log(`- ${x.ficheiro}: ${x.msg}`)); if (l.length > 60) console.log(`… e mais ${l.length - 60}`) }
-process.exitCode = problemas.some(x => ["sintaxe", "script em falta", "cache do service worker", "pacote desatualizado", "pré-carregamento desatualizado"].includes(x.tipo)) ? 1 : 0;
+// Qualquer problema faz falhar (corre no CI: job «auditoria» de .github/workflows/verificar.yml).
+process.exitCode = problemas.length ? 1 : 0;

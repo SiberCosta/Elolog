@@ -23,6 +23,33 @@ jobs:
       - name: Pré-carregamento das páginas atualizado
         run: python3 ferramentas/site/precarregar.py --verificar
 
+  auditoria:
+    # Auditoria estática (ferramentas/auditoria.cjs): sintaxe, ficheiros em falta, limite de linhas, CSP, texto entre plicas em on…= (XSS, AUD-001)
+    # e nomes de RPC que não existem em supabase/migrations. Qualquer problema faz falhar.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Auditoria estática
+        run: node ferramentas/auditoria.cjs
+
+  e2e:
+    # Teste de fumo no navegador (Playwright/Chromium), em modo de demonstração: dados locais, sem servidor nem segredos.
+    # 4 perfis × 3 larguras: cada opção do menu abre sem erro de JavaScript nem deslocamento horizontal; jsArg não executa nomes maliciosos.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Playwright
+        run: |
+          mkdir -p /tmp/e2e && cd /tmp/e2e && npm init -y > /dev/null && npm i --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Teste de fumo
+        run: |
+          python3 -m http.server 8772 --bind 127.0.0.1 > /tmp/http.log 2>&1 &
+          sleep 1
+          NODE_PATH=/tmp/e2e/node_modules BASE=http://127.0.0.1:8772 node ferramentas/e2e/fumo.cjs
+
   testes-funcoes:
     # Testes da lógica das Edge Functions (servidor/supabase/functions/_testes): sem rede nem base de dados.
     runs-on: ubuntu-latest
