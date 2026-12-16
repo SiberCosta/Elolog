@@ -2,6 +2,12 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 16/12/2026 · AUD-023 (parte): encomenda cancelada não aceita pagamentos
+- Nota C3 do Conselho ao PR 112. Não se cria pedido de pagamento online (gatilho `pedido_encomenda_cancelada`) nem um utilizador regista pagamentos de escritório ou terreno (gatilho `pagamento_encomenda_cancelada`) numa encomenda cancelada. Os reembolsos continuam.
+- Se entrar dinheiro de um pedido feito antes do cancelamento (aviso da ifthenpay), o pagamento fica registado e o servidor cria um reembolso pendente do mesmo valor e avisa o financeiro e o administrador (gatilho `pagamento_depois_cancelar`).
+- Migração `20261216970000_pagamentos_encomenda_cancelada`; script de produção `elolog-producao/21_pagamentos_encomenda_cancelada.sql`.
+- Testes: novo `67_pagamentos_encomenda_cancelada.sql` (11).
+
 ## [Por publicar] — 16/12/2026 · AUD-015 Cancelamento com consequências; D8
 - **AUD-015 · Cancelar encomenda**: decisão do Siber (16/12, 21:44). Nova função `cancelar_encomenda(encomenda, motivo, retido, documentos)`, a única forma de cancelar (gatilho `encomenda_cancelar_so_funcao`). Quem cancela indica o motivo e quanto retém do que o cliente pagou (0 = devolução total); o resto fica como reembolso pendente (concluído em Pagamentos), os trabalhos de terreno em aberto são cancelados, os pedidos de pagamento pendentes expiram e o financeiro, o administrador da empresa e o cliente são avisados. Recusa enquanto houver numerário de terreno por confirmar. Mesmas transições e papéis de antes (`avancar_encomenda`).
 - Ecrãs: na ficha da operação, «Cancelar encomenda» pede o motivo e, se houver pagamentos, o valor retido. Rejeitar na aprovação e mudar o estado para «Cancelada» no ecrã de estado passam pela nova função sem valor retido (para reter parte, cancelar na ficha).
