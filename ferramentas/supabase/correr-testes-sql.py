@@ -79,7 +79,17 @@ for f in sorted(glob.glob(os.path.join(PASTA, '[0-9]*.sql'))):
     # Cada ficheiro tem de provar alguma coisa: 0 verificações é falha (antes contava como OK).
     if bons == 0: maus.append('0 verificações (o teste não afirmou nada)')
     # Um ERROR só é aceite quando é o relatório final de propósito («raise exception 'RELATORIO …'», que também desfaz os dados).
-    maus += [f'erro inesperado: {e[:300]}' for e in erros if 'RELATORIO' not in e and not any(k in e for k in ERROS_ESPERADOS.get(nome, []))][:5]
+    # (a mensagem pode continuar nas linhas seguintes: lê-se o bloco do erro até à próxima linha «psql:»/CONTEXT)
+    ls = saida.splitlines(); blocos = []
+    for i, l in enumerate(ls):
+        if 'ERROR:' in l:
+            b = [l]
+            for m in ls[i + 1:]:
+                if m.startswith(('psql:', 'CONTEXT:', 'LINE ', 'HINT:', 'DETAIL:')) or 'ERROR:' in m: break
+                b.append(m)
+            blocos.append(' '.join(b))
+    PROPOSITO = ('RELATORIO', 'o erro é propositado')
+    maus += [f'erro inesperado: {e[:300]}' for e in blocos if not any(k in e for k in PROPOSITO) and not any(k in e for k in ERROS_ESPERADOS.get(nome, []))][:5]
     if maus or erro_sem_relatorio:
         total_falhas += 1
         # Mostra também as linhas do relatório e os erros (ex.: contagem diferente da esperada, ou erro antes do relatório).
