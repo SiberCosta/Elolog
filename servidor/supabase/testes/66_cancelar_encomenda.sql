@@ -47,7 +47,9 @@ begin
     (pg_temp.t('8 com numerário por confirmar, cancelar é recusado', aa, format($$select cancelar_encomenda(%L, 'Cliente desistiu', 0)$$, en.id), 'erro:numerário de terreno')),
     (pg_temp.t('9 financeiro anula o numerário que não chegou', fa,
        format($$select anular_numerario_terreno((select id from pagamentos where chave_idempotencia = %L), 'Não chegou ao escritório')$$, k2), 'ok')),
-    (pg_temp.t('10 operador cancela retendo 20 € (recolha já feita)', oa,
+    (pg_temp.t('10 operador não pode reter valor (decisão do Siber 16/12 22:22)', oa,
+       format($$select cancelar_encomenda(%L, 'Cliente desistiu depois da recolha', 20)$$, en.id), 'erro:Só o administrador da empresa ou o financeiro')),
+    (pg_temp.t('10b administrador cancela retendo 20 € (recolha já feita)', aa,
        format($$select 1 where (cancelar_encomenda(%L, 'Cliente desistiu depois da recolha', 20) ->> 'a_devolver')::numeric = 30$$, en.id), 'linhas=1')),
     (pg_temp.t('11 encomenda cancelada e histórico com pago, retido e a devolver', null,
        format($$select 1 from encomendas e join encomenda_historico h on h.encomenda_id = e.id and h.para = 'cancelada'

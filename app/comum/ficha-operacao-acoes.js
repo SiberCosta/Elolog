@@ -37,15 +37,16 @@ const campo=(id,rot,tipo,x)=>`<div class="pc-campo"><label for="${id}">${rot}</l
 
 function clique(ev,f,depois){const b=ev.target.closest("[data-fa]");if(!b||b.disabled||!f)return;const k=b.dataset.fa,e=f.encomenda,N=F().nomeEstado;
   const ok=t=>{aviso(t,"success");depois()};
-  if(k==="avancar"){const para=b.dataset.para,exc=!!b.dataset.exc,canc=para==="cancelada",pago=Number(f.financeiro?.pago)||0;
+  if(k==="avancar"){const para=b.dataset.para,exc=!!b.dataset.exc,canc=para==="cancelada",pago=Number(f.financeiro?.pago)||0,podeReter=["admin_empresa","financeiro"].includes(f.papel);
     janela(canc?"Cancelar encomenda":exc?(b.dataset.exc==="pag"?"Expedir sem pagamento total":"Entrada direta no armazém"):`Avançar para ${N(para)}`,f,
       `<p class="ed-intro">${N(e.estado)} <b>${N(para)}</b>. Fica no histórico com data, hora, responsável e prestador.</p>
       ${exc?`<div class="pc-campo"><label for="faExc">Motivo de exceção * <small>(${b.dataset.exc==="pag"?"expedir sem o pagamento total, ex.: crédito acordado ou pagamento no destino":"dispensa a aprovação"})</small></label><textarea id="faExc" rows="2" maxlength="300"></textarea></div>`:""}
       <div class="pc-campo"><label for="faNota">${canc?"Motivo do cancelamento *":"Observações"}</label><textarea id="faNota" rows="2" maxlength="500"></textarea></div>
-      ${canc&&pago>0?`<div class="pc-campo"><label for="faRet">Valor retido <small>(pago: ${moeda(pago,e.moeda)}; o resto fica como reembolso pendente)</small></label><input id="faRet" type="number" min="0" max="${pago}" step="0.01" value="0"></div>`:""}
+      ${canc&&pago>0&&!podeReter?`<p class="ed-intro">O cliente pagou ${moeda(pago,e.moeda)}. Ao cancelar, o valor fica todo como reembolso pendente. Para reter parte, peça ao administrador da empresa ou ao financeiro.</p>`:""}
+      ${canc&&pago>0&&podeReter?`<div class="pc-campo"><label for="faRet">Valor retido <small>(pago: ${moeda(pago,e.moeda)}; o resto fica como reembolso pendente)</small></label><input id="faRet" type="number" min="0" max="${pago}" step="0.01" value="0"></div>`:""}
       <div class="pc-campo"><label for="faDoc">Documento ou comprovativo <small>(opcional)</small></label><input id="faDoc" type="file" accept=".pdf,.jpg,.jpeg,.png"></div>`,
       canc?"Cancelar encomenda":"Avançar",async()=>{if(exc&&v("faExc").length<5)throw new Error("Indique o motivo de exceção.");if(canc&&v("faNota").length<5)throw new Error("Indique o motivo do cancelamento.");
-        if(canc){const ret=pago>0?Number(v("faRet")||0):0;if(!(ret>=0&&ret<=pago+0.005))throw new Error("O valor retido tem de estar entre 0 e o que o cliente pagou.");
+        if(canc){const ret=pago>0&&podeReter?Number(v("faRet")||0):0;if(!(ret>=0&&ret<=pago+0.005))throw new Error("O valor retido tem de estar entre 0 e o que o cliente pagou.");
           const r=await F().cancelar(f,v("faNota"),ret,document.getElementById("faDoc").files[0]);ok(Number(r?.a_devolver)>0?`Encomenda cancelada. Ficou ${moeda(r.a_devolver,e.moeda)} como reembolso pendente.`:"Encomenda cancelada.");return}
         await F().avancar(f,para,v("faNota"),document.getElementById("faDoc").files[0],exc?v("faExc"):null);ok(`Encomenda em ${N(para)}.`)});return}
   if(k==="atribuir"){atribuir(f,ok);return}
