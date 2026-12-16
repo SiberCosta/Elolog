@@ -9,7 +9,7 @@ Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (
 - **N1 · CSP sem jsDelivr na app**: jsQR 1.4.0 copiado do npm para `app/comum/jsQR.js` (Apache-2.0, sem alterações; `jsQR-LICENSE.txt`); `https://cdn.jsdelivr.net` sai da CSP de `/app/*` e das páginas da app. O site público não muda (ADR-015). A auditoria ignora as bibliotecas de terceiros nas regras de tamanho e de português.
 - **N4 · Texto**: na ficha e nos erros de avanço, «primeiro pagamento» passa a «primeiro pagamento confirmado pelo financeiro».
 - **CR**: `20261216800000_funcoes_sem_cr_2` tira o CR que o SQL Editor deixou nas 13 funções do script 15 (como a 20261209800000).
-- Testes: novo `62_terreno_admin_preco_zero.sql` (22); `54` e `58` passam a criar pagamentos pela base de dados (o utilizador já não pode).
+- Testes: novo `62_terreno_admin_preco_zero.sql` (22); `54` e `58` passam a criar pagamentos pela base de dados (o utilizador já não pode); `49` COM-19 passa a esperar a recusa do preço 0 € criado pelo prestador.
 
 ## [Por publicar] — 16/12/2026 · Fase 2 (resto) e fase 3 da recuperação
 
