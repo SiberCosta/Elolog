@@ -66,9 +66,11 @@ async function mudarNoServidor(index){const o=operations[index],sel=$("providerN
   if(para==="agendamento"&&String(estadoAtual??"")==="recolha"&&txt.length<5){aviso("Indique porque falhou a recolha e o que fica combinado. O cliente vê esta observação.","warning");nota?.focus();return}
   if(para==="cancelada"&&txt.length<5){aviso("Indique o motivo do cancelamento. O cliente vê esta observação.","warning");nota?.focus();return}
   const botao=$("providerOrderDetail")?.querySelector(".provider-order-change-grid button");if(botao){botao.disabled=true;botao.textContent="A gravar…"}
-  try{const sb=await P().sb();const{error}=await sb.rpc("transitar_encomenda",{p_encomenda:o.servidor.id,p_para:para,p_nota:txt||null});if(error)throw error;
+  try{const sb=await P().sb();let r;/* AUD-015: cancelar só por cancelar_encomenda; aqui sem valor retido (para reter parte, cancelar na ficha da operação) */
+    if(para==="cancelada"){const c=await sb.rpc("cancelar_encomenda",{p_encomenda:o.servidor.id,p_motivo:txt,p_retido:0});if(c.error)throw c.error;r=c.data}
+    else{const{error}=await sb.rpc("transitar_encomenda",{p_encomenda:o.servidor.id,p_para:para,p_nota:txt||null});if(error)throw error}
     const antes=estadoDe(o);o.status=o.stage=NOME[para];o.updatedAt=new Date().toISOString();o.lastStatusChange={datetime:dataHora(new Date()),employee:currentUser?.name||"",previous:antes,next:NOME[para],note:txt};
-    if(typeof saveAll==="function")saveAll();aviso(`Estado da encomenda ${o.id} alterado para «${NOME[para]}».`,"success");
+    if(typeof saveAll==="function")saveAll();aviso(`Estado da encomenda ${o.id} alterado para «${NOME[para]}».`+(Number(r?.a_devolver)>0?` O valor pago (${Number(r.a_devolver).toFixed(2).replace(".",",")}) ficou como reembolso pendente.`:""),"success");
     ["renderProviderOrderList","renderProviderDashboardForCompany","renderClientTracking"].forEach(f=>{try{window[f]?.()}catch(_){}});
     window.openProviderOrderDetail(index)}
   catch(e){aviso(`O servidor não aceitou a alteração: ${erroTexto(e)}`,"error");if(botao){botao.disabled=false;botao.textContent="Confirmar alteração"}}}

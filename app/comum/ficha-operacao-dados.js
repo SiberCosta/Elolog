@@ -43,6 +43,9 @@ async function documento(ficheiro,codigo,categoria){if(!ficheiro)return null;con
 const ACOES={
   avancar:async(f,para,nota,ficheiro,excecao)=>{const doc=await documento(ficheiro,f.encomenda.codigo,"comprovativo");
     return rpc("avancar_encomenda",{p_encomenda:f.encomenda.id,p_para:para,p_nota:nota||null,p_documentos:doc?[doc]:null,p_excecao:excecao||null})},
+  /* AUD-015 (Siber 16/12): cancelar só por cancelar_encomenda, com motivo e valor retido; o resto fica como reembolso pendente */
+  cancelar:async(f,motivo,retido,ficheiro)=>{const doc=await documento(ficheiro,f.encomenda.codigo,"comprovativo");
+    return rpc("cancelar_encomenda",{p_encomenda:f.encomenda.id,p_motivo:motivo,p_retido:retido||0,p_documentos:doc?[doc]:null})},
   rececao:(f,d)=>rpc("encomenda_rececao_armazem",{p_encomenda:f.encomenda.id,p_quantidade:d.quantidade,p_conferida:!!d.conferida,p_ocorrencias:d.ocorrencias||null,p_localizacao:d.localizacao||null,p_armazem:d.armazem||null}),
   expedicao:(f,d)=>rpc("encomenda_expedicao",{p_encomenda:f.encomenda.id,p_navio:d.navio,p_viagem:d.viagem,p_partida:d.partida,p_chegada:d.chegada||null}),
   processamento:(f,nota)=>rpc("encomenda_processamento_destino",{p_encomenda:f.encomenda.id,p_nota:nota||null}),

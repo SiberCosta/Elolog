@@ -2,6 +2,13 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 16/12/2026 · AUD-015 Cancelamento com consequências; D8
+- **AUD-015 · Cancelar encomenda**: decisão do Siber (16/12, 21:44). Nova função `cancelar_encomenda(encomenda, motivo, retido, documentos)`, a única forma de cancelar (gatilho `encomenda_cancelar_so_funcao`). Quem cancela indica o motivo e quanto retém do que o cliente pagou (0 = devolução total); o resto fica como reembolso pendente (concluído em Pagamentos), os trabalhos de terreno em aberto são cancelados, os pedidos de pagamento pendentes expiram e o financeiro, o administrador da empresa e o cliente são avisados. Recusa enquanto houver numerário de terreno por confirmar. Mesmas transições e papéis de antes (`avancar_encomenda`).
+- Ecrãs: na ficha da operação, «Cancelar encomenda» pede o motivo e, se houver pagamentos, o valor retido. Rejeitar na aprovação e mudar o estado para «Cancelada» no ecrã de estado passam pela nova função sem valor retido (para reter parte, cancelar na ficha).
+- **D8 · AUD-060**: decisão do Siber (16/12, 21:42): «Recolha por atribuir» (`agendamento`) mantém-se como passo interno da etapa Recolha. Sem mudanças no código.
+- Migração `20261216960000_cancelar_encomenda`; script de produção `elolog-producao/20_cancelar_encomenda.sql`.
+- Testes: novo `66_cancelar_encomenda.sql` (19).
+
 ## [Por publicar] — 16/12/2026 · AUD-034, AUD-035 e AUD-036
 - **AUD-034 · Receção no armazém**: `encomenda_rececao_armazem` passa a exigir um armazém ativo da própria empresa quando ela tem armazéns ativos (antes aceitava nulo ou um armazém de outra empresa). Sem armazéns ativos continua a aceitar a receção sem armazém. O ecrã já pedia o armazém.
 - **AUD-035 · Comissão com a regra desligada**: decisão do Siber (16/12, 21:18): uma encomenda aceite com a regra ativa paga a comissão congelada quando chega a 100 %, mesmo que a regra tenha sido desligada entretanto. Desligar só afeta encomendas aceites depois. Exceções por encomenda: «Alterar comissão» (só administradores, com motivo). Substitui a regra de 05/12 «desativar trava débitos novos» (INT-31). O texto do formulário de comissões passa a dizer «Ligar ou desligar conta só para as encomendas aceites a partir desse momento».
