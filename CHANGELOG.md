@@ -2,6 +2,19 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 16/12/2026 · Fase 2 (resto) e fase 3 da recuperação
+
+### Fase 2
+- **AUD-026 · Papéis da equipa ELOLog** (decisão do Siber, 16/12 17:26): admin altera tudo; operador altera clientes, pedidos de clientes, tickets, avisos e viagens; apoio só tickets e avisos. Planos, subscrições, faturas da plataforma, tarifas, classificação/avaliações de prestadores e conteúdo do site passam a ser só do admin. A leitura não muda. Função `private.e_admin_plataforma_papel(papéis)`; migração `20261216600000_papeis_plataforma`. As funções de administração (RPC) que escrevem passam a papéis num PR seguinte.
+- **AUD-039 · Segurança do navegador**: CSP por cabeçalho em `/app/*` (`_headers`, igual à do `<meta>` + `frame-ancestors 'self'`), `Permissions-Policy` e `Cross-Origin-Opener-Policy`; o site público não muda. A biblioteca do Supabase passa a ser servida pela própria app (`app/comum/supabase.js`, supabase-js 2.45.4 do npm, licença MIT em `supabase-LICENSE.txt`; `usarCdn:false`).
+
+### Fase 3
+- **AUD-005 / R5 · Pagamentos manuais por função do servidor**: `registar_pagamento` e `registar_reembolso` com chave de idempotência (coluna `pagamentos.chave_idempotencia`, única por empresa), bloqueio da encomenda, limites (≤ em falta; ≤ pago líquido) e moeda da encomenda (AUD-008 em parte). O ecrã do prestador passa a usá-las (uma chave por janela).
+- **AUD-009 · Reembolsos pendentes**: `reembolsos_pendentes` e `concluir_reembolso`; ao abrir «Reembolsar», o ecrã propõe primeiro concluir um reembolso pendente criado pelo servidor.
+- Ecrã de pagamentos: o «pago» e o «já devolvido» passam a descontar reembolsos e a ignorar reembolsos pendentes.
+- **AUD-021 · DEMO**: encomendas `ELO_DEMO-…` deixam de entrar na fila de e-mails, na fila de webhooks e no livro de comissões (avisos na app continuam). Migração `20261216400000_demo_fora_emails_comissoes`.
+- Migração `20261216500000_pagamentos_rpc`; testes SQL `60_demo_fora_emails_comissoes.sql` (9) e `61_pagamentos_rpc_papeis.sql` (22).
+
 ## [Por publicar] — 16/12/2026 · Recomendações R4–R6 do Conselho (PR 103)
 - **R4 · XSS** regra 9 de `ferramentas/auditoria.cjs` reescrita: em cada atributo `on…=` (sem falsos positivos em `content=` ou `data-…on…=`) cada `${…}` tem de ser `${jsArg(…)}` ou estar na lista explícita `ON_PERMITIDOS` (números, booleanos e código gerado pela app); texto entre plicas é sempre recusado. Corrigidos `tel:`/`mailto:` (`prestador/equipa-terreno-1.js`) e o grupo do menu (`prestador/menu-lateral.js`).
 - **R6 · AUD-005 (resto)** gatilho `pagamento_pago_imutavel`: um pagamento `pago` já não muda de estado, valor, tipo, moeda, empresa nem encomenda (antes podia passar a `anulado`/`pendente` sem estorno da comissão); desfaz-se com um reembolso. Referência, reconciliação e `cliente_id` continuam editáveis. Migração `20261216300000_pagamento_pago_imutavel`; teste SQL `59_pagamento_pago_imutavel.sql` (10 verificações).

@@ -14,5 +14,5 @@
 window.ELOLOG_SERVIDOR = {
   supabaseUrl: 'https://wcggcpdiswbzrdpwgdpb.supabase.co',
   supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndjZ2djcGRpc3dienJkcHdnZHBiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMxMjMxODIsImV4cCI6MjEwODY5OTE4Mn0.lUFXIez4q9Mt4yTJjgl7tdPbA7EGWEyKCDQ6zNHZG4M',
-  usarCdn: true   // a biblioteca ainda não está em app/comum/supabase.js: usa o jsDelivr (versão fixa 2.45.4)
+  usarCdn: false  // biblioteca local em app/comum/supabase.js (supabase-js 2.45.4 do npm, igual ao que o jsDelivr servia; licença MIT ao lado)
 };
