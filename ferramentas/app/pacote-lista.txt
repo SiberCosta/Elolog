@@ -144,6 +144,7 @@ comum/integracoes.js
 comum/limites-anexos.js
 comum/som-notificacoes.js
 administracao/tarifarios.js
+administracao/comissoes-fatura.js
 comum/tarifas-viaturas.js
 administracao/recomendacao-pesos.js
 administracao/site-publico.js

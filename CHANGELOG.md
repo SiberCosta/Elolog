@@ -2,6 +2,18 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 17/12/2026 · AUD-014 Fatura mensal da comissão (registo manual)
+- Decisão do Siber (16/12, 23:34; D3): a fatura mensal da comissão emite-se à mão no programa de faturação atual, com base no resumo mensal do servidor. A ligação ao InvoiceXpress fica para depois, porque ainda faltam a conta, a chave da API e as regras de IVA e de STP.
+- Nova função `registar_fatura_comissao(empresa, mês, moeda, número)`:
+  - só pode ser usada pelos administradores da ELOLog e só para meses já terminados;
+  - junta os lançamentos ainda sem fatura até ao fim desse mês e exige um total positivo;
+  - cria a fatura em `faturas_plataforma` (origem comissão, estado emitida, com o número indicado) e liga-lhe os lançamentos;
+  - há uma só fatura por empresa, mês e moeda;
+  - avisa o administrador e o financeiro da empresa e fica registada na auditoria.
+- Ecrã: em Comissões por prestador, as linhas de um mês já terminado que estejam «Por emitir» têm o botão «Registar fatura». No extrato do prestador, o estado passa a «Emitida» com o número.
+- Migração `20261217200000_fatura_comissao_manual`; script `elolog-producao/26_fatura_comissao_manual.sql`.
+- Testes: novo `71_fatura_comissao_manual.sql` (13).
+
 ## [Por publicar] — 17/12/2026 · AUD-013 Prestações: ecrãs e ajustes do servidor
 - Prestador, em Financeiro › Regras de cobrança, novo separador «Prestações». Em cada plano (2, 3, 4, 6) define a percentagem e os dias de cada prestação e se o oferece. Guardar cria uma versão nova, com motivo, e o histórico de versões fica visível. As regras de validação são as mesmas do servidor.
 - Cliente: em «Ver estado do pedido», o botão «Pagar em prestações» (ou «Mudar plano») aparece por baixo do calendário, até haver pagamentos.
