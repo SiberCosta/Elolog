@@ -7,7 +7,7 @@ Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (
 - **AUD-035 · Comissão com a regra desligada**: decisão do Siber (16/12, 21:18): uma encomenda aceite com a regra ativa paga a comissão congelada quando chega a 100 %, mesmo que a regra tenha sido desligada entretanto. Desligar só afeta encomendas aceites depois. Exceções por encomenda: «Alterar comissão» (só administradores, com motivo). Substitui a regra de 05/12 «desativar trava débitos novos» (INT-31). O texto do formulário de comissões passa a dizer «Ligar ou desligar conta só para as encomendas aceites a partir desse momento».
 - **AUD-036 · Comissão só incluída**: `regras_comissao.apresentacao` só aceita `'incluida'` (decisão de 04/12). Na produção a única regra já é `'incluida'`.
 - Migração `20261216950000_rececao_armazem_comissao_incluida`; script de produção `elolog-producao/19_rececao_armazem_comissao.sql`.
-- Testes: novo `65_rececao_armazem_comissao.sql` (9); `46` INT-31g passa a esperar o débito de 9,60 € pela regra congelada (num sub-bloco desfeito, para não mudar os totais de INT-34).
+- Testes: novo `65_rececao_armazem_comissao.sql` (9); `28` passa a usar uma regra de rota «incluída» (16,50 € retidos, cliente paga 330 €); `46` INT-31g passa a esperar o débito de 9,60 € pela regra congelada (num sub-bloco desfeito, para não mudar os totais de INT-34).
 
 ## [Por publicar] — 16/12/2026 · Nota M1 do Conselho
 - **M1**: `ferramentas/supabase/referencia/rpcs_admin_papeis_20261216910000.sql` guarda o corpo final das 13 funções de administração alteradas pela substituição dinâmica da `20261216910000` (só referência, não se corre). O `md5(prosrc)` de cada uma foi comparado com a produção a 16/12/2026 e é igual nas 13.
