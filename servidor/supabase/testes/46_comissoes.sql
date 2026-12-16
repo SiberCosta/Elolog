@@ -1,6 +1,6 @@
 -- Teste 46: livro de comissões (20261209200000_comissoes; CT-COM-1). INT-28 débito único a 100 %, INT-29 estorno proporcional
 -- sem segundo débito, INT-30 sem regra ativa ou sem comissão congelada não há débito (COM-09), INT-31 motivo obrigatório,
--- histórico só de acrescentar e desativar não estorna, INT-32 fatura mensal única, INT-34 acessos às leituras, INT-35 moedas
+-- histórico só de acrescentar e desativar não estorna nem trava a comissão congelada (AUD-035), INT-32 fatura mensal única, INT-34 acessos às leituras, INT-35 moedas
 -- separadas e fronteira do mês em Europe/Lisbon. Usa os dados sintéticos (empresa e cliente de teste).
 -- Corre numa transação que termina com raise exception: nada fica gravado.
 begin;
@@ -75,7 +75,7 @@ begin
     exists (select 1 from regras_comissao where empresa_id is null and nome like 'Comissão de referência%' and not ativa)
     and not exists (select 1 from regras_comissao_eventos ev join regras_comissao g on g.id = ev.regra_id where g.empresa_id is null and ev.acao = 'ativada'));
 
-  -- INT-31: motivo obrigatório; histórico só de acrescentar; desativar trava débitos novos e não estorna
+  -- INT-31: motivo obrigatório; histórico só de acrescentar; desativar não estorna e não trava a comissão congelada (AUD-035)
   begin update regras_comissao set valor = 9 where id = r; msg := 'aceite';
   exception when sqlstate '23514' then msg := 'recusado'; end;
   perform pg_temp.ok('INT-31a alterar sem motivo novo: recusado', msg = 'recusado', msg);
@@ -98,8 +98,15 @@ begin
   begin delete from regras_comissao where id = r2; msg := 'aceite';
   exception when sqlstate '42501' then msg := 'recusado'; end;
   perform pg_temp.ok('INT-31f regra não se apaga (desativa-se)', msg = 'recusado', msg);
-  insert into pagamentos (empresa_id, encomenda_id, cliente_id, tipo, valor, estado, metodo, pago_em) values (emp, e4, cli, 'total', 120, 'pago', 'transferencia', now());
-  perform pg_temp.ok('INT-31g desativada: encomenda congelada com ela, paga depois, sem débito', not exists (select 1 from comissao_lancamentos where encomenda_id = e4));
+  -- AUD-035 (decisão do Siber 16/12): aceite com a regra ativa e paga depois de a desligar → débito pela regra congelada.
+  -- Num sub-bloco desfeito no fim, para não mudar os totais verificados em INT-34.
+  begin
+    insert into pagamentos (empresa_id, encomenda_id, cliente_id, tipo, valor, estado, metodo, pago_em) values (emp, e4, cli, 'total', 120, 'pago', 'transferencia', now());
+    select count(*) || ':' || coalesce(sum(valor), 0) || ':' || bool_and(regra_id = r and origem = 'pagamento' and tipo = 'debito') into msg
+      from comissao_lancamentos where encomenda_id = e4;
+    raise exception 'desfazer INT-31g';
+  exception when raise_exception then null; end;
+  perform pg_temp.ok('INT-31g desativada depois da aceitação, paga depois: débito pela regra congelada', msg = '1:9.60:true', msg);
   perform pg_temp.ok('INT-31h desativar não estorna o débito anterior', (select count(*) from comissao_lancamentos where encomenda_id = e1) = 3
     and (select count(*) from comissao_lancamentos where encomenda_id = e1 and pagamento_id is null) = 0);
   begin update comissao_lancamentos set valor = 1 where id = deb; msg := 'aceite';

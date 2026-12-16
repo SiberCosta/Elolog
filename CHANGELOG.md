@@ -2,6 +2,13 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 16/12/2026 · AUD-034, AUD-035 e AUD-036
+- **AUD-034 · Receção no armazém**: `encomenda_rececao_armazem` passa a exigir um armazém ativo da própria empresa quando ela tem armazéns ativos (antes aceitava nulo ou um armazém de outra empresa). Sem armazéns ativos continua a aceitar a receção sem armazém. O ecrã já pedia o armazém.
+- **AUD-035 · Comissão com a regra desligada**: decisão do Siber (16/12, 21:18): uma encomenda aceite com a regra ativa paga a comissão congelada quando chega a 100 %, mesmo que a regra tenha sido desligada entretanto. Desligar só afeta encomendas aceites depois. Exceções por encomenda: «Alterar comissão» (só administradores, com motivo).
+- **AUD-036 · Comissão só incluída**: `regras_comissao.apresentacao` só aceita `'incluida'` (decisão de 04/12). Na produção a única regra já é `'incluida'`.
+- Migração `20261216950000_rececao_armazem_comissao_incluida`; script de produção `elolog-producao/19_rececao_armazem_comissao.sql`.
+- Testes: novo `65_rececao_armazem_comissao.sql` (9); `46` INT-31g passa a esperar o débito de 9,60 € pela regra congelada (num sub-bloco desfeito, para não mudar os totais de INT-34).
+
 ## [Por publicar] — 16/12/2026 · Nota M1 do Conselho
 - **M1**: `ferramentas/supabase/referencia/rpcs_admin_papeis_20261216910000.sql` guarda o corpo final das 13 funções de administração alteradas pela substituição dinâmica da `20261216910000` (só referência, não se corre). O `md5(prosrc)` de cada uma foi comparado com a produção a 16/12/2026 e é igual nas 13.
 - Produção a 16/12/2026: scripts 16, 17 e 18 aplicados (histórico até `20261216940000`).
