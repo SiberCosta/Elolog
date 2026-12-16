@@ -65,8 +65,8 @@ function secao(papel,ativa){est[papel].ativa=!!ativa;setTimeout(()=>carregar(pap
 document.addEventListener("click",ev=>{const b=ev.target.closest?.("[data-cx-mes],[data-cx-abrir]");if(!b||!b.closest(".cx-comissoes"))return;
   if(b.dataset.cxMes){const p=b.dataset.cxPapel,s=est[p];s.mes=mover(s.mes||mesAtual(),Number(b.dataset.cxMes));s.aberta=null;return carregar(p)}
   abrirPrestador(b.dataset.cxAbrir,b.dataset.cxMoeda)});
-/* v260: origem do lançamento (CT-COM-2/3): pagamento, reembolso, preco, comissao. Sem origem (servidor antigo): como antes. */
+/* v260: origem do lançamento (CT-COM-2/3): pagamento, reembolso, preco, comissao; cancelamento (C4, 16/12). Sem origem (servidor antigo): como antes. */
 function rotulo(x){const o=x.origem;if(o==="preco")return x.valor<0?"Ajuste de preço (estorno)":"Ajuste de preço";if(o==="comissao")return x.valor<0?"Comissão reduzida pela ELOLog":"Comissão aumentada pela ELOLog";
-  if(o==="reembolso")return"Estorno por reembolso";return x.tipo==="estorno"?"Estorno":"Paga a 100%"}
+  if(o==="reembolso")return"Estorno por reembolso";if(o==="cancelamento")return x.valor<0?"Acerto do cancelamento (estorno)":"Cancelamento: 3 % do valor retido";return x.tipo==="estorno"?"Estorno":"Paga a 100%"}
 window.elologComissoes={secao,carregar,_est:est,_mesAtual:mesAtual,_DEMO:DEMO};
 })();

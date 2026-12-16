@@ -2,6 +2,15 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 16/12/2026 · Comissão de 3 % sobre o valor retido num cancelamento
+- Decisão do Siber (16/12, 22:46; nota C4 do Conselho ao PR 112): quando o prestador retém parte do que o cliente pagou, a ELOLog cobra 3 % do valor retido. Só em encomendas aceites com comissão congelada (as aceites sem regra continuam sem comissão).
+- `cancelar_encomenda` acerta o livro de comissões (nova origem `cancelamento`): sem débito, lança 3 % do retido; já paga a 100 % (com débito da comissão normal), estorna a diferença até ficar 3 % do retido. Retido 0 = comissão 0. A resposta e a auditoria passam a trazer `comissao`.
+- Numa encomenda cancelada, reembolsos concluídos e pagamentos tardios já não mexem na comissão (`comissao_lancar`).
+- Ecrãs: o campo «Valor retido» avisa dos 3 % quando a encomenda tem comissão; o extrato de comissões mostra «Cancelamento: 3 % do valor retido» e «Acerto do cancelamento (estorno)».
+- A percentagem é uma constante na função `private.comissao_cancelamento`; mudá-la exige nova migração.
+- Migração `20261216990000_cancelar_comissao_retido`; script de produção `elolog-producao/23_cancelar_comissao_retido.sql`.
+- Testes: novo `68_cancelar_comissao_retido.sql` (17).
+
 ## [Por publicar] — 16/12/2026 · Reter valor ao cancelar: só administrador da empresa ou financeiro
 - Decisão do Siber (16/12, 22:22; nota C2 do Conselho ao PR 112): em `cancelar_encomenda`, reter mais de 0 € exige o papel administrador da empresa ou financeiro. O operador continua a cancelar, mas só com devolução total. Na ficha, o campo «Valor retido» só aparece a esses papéis; aos outros, a janela explica que o valor fica todo como reembolso pendente.
 - Migração `20261216980000_cancelar_reter_papel`; script de produção `elolog-producao/22_cancelar_reter_papel.sql`.
