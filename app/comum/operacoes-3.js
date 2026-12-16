@@ -47,7 +47,7 @@ container.innerHTML=list.map(p=>`
 
                 <button
                     class="btn-success"
-                    onclick="acceptProposal('${p.id}')"
+                    onclick="acceptProposal(${jsArg(p.id)})"
                 >
                     Aceitar proposta
                 </button>

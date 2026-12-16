@@ -50,14 +50,14 @@ container.innerHTML=visible.map(operation=>`
 
                 <button
                     class="btn-primary"
-                    onclick="showOperationDetail('${operation.id}')"
+                    onclick="showOperationDetail(${jsArg(operation.id)})"
                 >
                     Ver detalhes
                 </button>
 
                 <button
                     class="btn-secondary"
-                    onclick="trackOperation('${operation.id}')"
+                    onclick="trackOperation(${jsArg(operation.id)})"
                 >
                     Acompanhar
                 </button>
@@ -65,7 +65,7 @@ container.innerHTML=visible.map(operation=>`
                 ${currentUser.role==="admin"?`
                     <button
                         class="btn-success"
-                        onclick="advanceOperation('${operation.id}')"
+                        onclick="advanceOperation(${jsArg(operation.id)})"
                     >
                         Avançar estado
                     </button>

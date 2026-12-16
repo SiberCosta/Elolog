@@ -62,7 +62,7 @@ begin
   perform pg_temp.ok('INT-29c volta a 100 %: sem segundo débito nem estorno positivo; comissão líquida continua 7,20 (COM-03)',
     (select count(*) from comissao_lancamentos where encomenda_id = e1 and tipo = 'debito') = 1
     and (select count(*) from comissao_lancamentos where encomenda_id = e1) = 2 and v = 7.20, 'líquido=' || v);
-  insert into pagamentos (empresa_id, encomenda_id, cliente_id, tipo, valor, estado, metodo, pago_em) values (emp, e1, cli, 'reembolso', 500, 'pago', 'transferencia', now());
+  insert into pagamentos (empresa_id, encomenda_id, cliente_id, tipo, valor, estado, metodo, pago_em) values (emp, e1, cli, 'reembolso', 120, 'pago', 'transferencia', now());  -- o líquido pago (120); acima disso é recusado desde 20261216200000 (teste 58)
   select coalesce(sum(valor), 0) into v from comissao_lancamentos where encomenda_id = e1;
   perform pg_temp.ok('INT-29d reembolso total: líquido 0, nunca abaixo', v = 0, 'líquido=' || v);
 

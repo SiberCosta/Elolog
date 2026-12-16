@@ -65,7 +65,7 @@ function concluidosLocal(){const ops=typeof operations!=="undefined"?providerCom
   return l.sort((a,b)=>Date.parse(b.em||0)-Date.parse(a.em||0))}
 async function abrirConcluidos(b){const s=pagina("provConcluidos","Pedidos concluídos",b);if(!s)return;s.innerHTML='<div class="card"><p role="status">A carregar…</p></div>';let l=[],erro="";
   try{l=on()?await concluidosServidor():concluidosLocal()}catch(e){erro=String(e?.message||e)}
-  const abrirEnc=c=>window.elologFicha?.abrir?`elologFicha.abrir('${esc(c)}')`:`showProviderPage('providerOrder');setTimeout(()=>{const i=operations.findIndex(x=>x.id==='${esc(c)}');if(i>=0)openProviderOrderDetail(i)},80)`;
+  const abrirEnc=c=>window.elologFicha?.abrir?`elologFicha.abrir(${jsArg(c)})`:`showProviderPage('providerOrder');setTimeout(()=>{const i=operations.findIndex(x=>x.id===${jsArg(c)});if(i>=0)openProviderOrderDetail(i)},80)`;
   s.innerHTML=`<div class="card ac-pag"><div class="ac-topo"><div><h2>Pedidos concluídos</h2><p>Pedidos e propostas que já se tornaram encomenda.${on()?"":" <b>Demonstração:</b> dados deste navegador."}</p></div></div>
     ${erro?`<p class="campo-erro">Não conseguimos ler os pedidos concluídos: ${esc(erro)}</p>`:""}
     ${l.length?`<p class="ac-conta">${l.length} ${l.length===1?"pedido concluído":"pedidos concluídos"}</p><div class="ac-lista">${l.map(x=>`<article class="ac-cartao"><div><span class="ac-cod">${esc(x.pedido)} → ${esc(x.encomenda)}</span><h4>${esc(x.rota)}</h4>

@@ -29,8 +29,8 @@ function linhaPedido(p){const c=cliente(p.cliente_id)||{},d=p.dados||{};
   return`<article class="acs-pedido"><div><span class="acs-tipo ${p.tipo==="eliminacao_conta"?"acs-risco":""}">${p.tipo==="eliminacao_conta"?"Eliminação de conta":"Alteração de dados"}</span>
     <strong>${esc(c.nome||c.email||"Cliente")}</strong><small>Pedido a ${esc(dia(p.created_at))}${d.notas?`. Nota do cliente: ${esc(d.notas)}`:""}</small>
     ${mud?`<ul>${mud}</ul>`:p.tipo==="alteracao_dados"?"<small>Sem campos novos; leia a nota do cliente.</small>":"<small>A conta passa a «eliminada» e o cliente deixa de poder entrar. As encomendas ficam no histórico.</small>"}</div>
-    <div class="acs-acoes"><button type="button" class="btn-secondary" onclick="elologAdminClientes.decidir('${p.id}',true)">${p.tipo==="eliminacao_conta"?"Aprovar eliminação":"Aprovar e aplicar"}</button>
-    <button type="button" class="btn-secondary" onclick="elologAdminClientes.decidir('${p.id}',false)">Recusar</button></div></article>`}
+    <div class="acs-acoes"><button type="button" class="btn-secondary" onclick="elologAdminClientes.decidir(${jsArg(p.id)},true)">${p.tipo==="eliminacao_conta"?"Aprovar eliminação":"Aprovar e aplicar"}</button>
+    <button type="button" class="btn-secondary" onclick="elologAdminClientes.decidir(${jsArg(p.id)},false)">Recusar</button></div></article>`}
 
 function desenhar(d){const box=$("adminClientsList");if(!box)return;dados=d||dados;if(!dados)return;
   const cs=dados.clientes,semConta=new Map();
@@ -39,8 +39,8 @@ function desenhar(d){const box=$("adminClientsList");if(!box)return;dados=d||dad
   const com=cs.length?cs.map(c=>{const os=dados.encomendas.filter(o=>o.cliente_id===c.id),pres=[...new Set(os.map(o=>empresa(o.empresa_id)).filter(Boolean))],bloq=c.estado==="bloqueado",elim=c.estado==="eliminado";
     return`<div class="admin-record-row acs-linha"><div><strong>${esc(c.nome||c.email||"Cliente")}${c.estado!=="ativo"?` <span class="acs-estado ${bloq?"acs-risco":""}">${bloq?"Bloqueado":elim?"Eliminado":esc(c.estado)}</span>`:""}</strong>
       <small>${esc([c.email,c.telefone,c.nif?"NIF "+c.nif:""].filter(Boolean).join(", ")||"Sem contactos")}</small><small>Registado a ${esc(dia(c.created_at))}, ${plural(os.length,"encomenda","encomendas")}</small></div>
-      <span>${esc(pres.join(", ")||"Ainda sem encomendas")}</span><div class="admin-action-menu"><button type="button" class="btn-secondary" onclick="elologAdminClientes.historico('${c.id}')">Histórico</button>
-      ${elim?"":`<button type="button" class="btn-secondary${bloq?"":" admin-risk"}" onclick="elologAdminClientes.bloquear('${c.id}',${!bloq})">${bloq?"Desbloquear":"Bloquear"}</button>`}</div></div>`}).join(""):'<div class="provider-order-empty">Ainda não há clientes com conta.</div>';
+      <span>${esc(pres.join(", ")||"Ainda sem encomendas")}</span><div class="admin-action-menu"><button type="button" class="btn-secondary" onclick="elologAdminClientes.historico(${jsArg(c.id)})">Histórico</button>
+      ${elim?"":`<button type="button" class="btn-secondary${bloq?"":" admin-risk"}" onclick="elologAdminClientes.bloquear(${jsArg(c.id)},${!bloq})">${bloq?"Desbloquear":"Bloquear"}</button>`}</div></div>`}).join(""):'<div class="provider-order-empty">Ainda não há clientes com conta.</div>';
   const sem=[...semConta.values()].map(g=>{const pres=[...new Set(g.os.map(o=>empresa(o.empresa_id)).filter(Boolean))];
     return`<div class="admin-record-row acs-linha"><div><strong>${esc(g.nome)}</strong><small>${plural(g.os.length,"encomenda","encomendas")}, indicado por ${esc(pres.join(", ")||"um prestador")}</small></div>
       <span>${esc(pres.join(", "))}</span><div class="admin-action-menu"><button type="button" class="btn-secondary" onclick="elologAdminClientes.historico(null,${jsArg(encodeURIComponent(g.nome))})">Histórico</button></div></div>`}).join("");

@@ -11,7 +11,7 @@ const curto=d=>{if(!d)return"—";const x=new Date(d);return isNaN(x)?"—":x.to
 const jobs=()=>{try{const eu=currentUser?.providerCompany?.name;return(getFieldJobs()||[]).filter(j=>!eu||!j.company||j.company===eu)}catch(_){return[]}};
 const etapa=o=>E()?.etapa(o)||o.stage||"";
 const rota=o=>F()?.rota?F().rota(o):`${o.origin||"—"} → ${o.destination||"—"}`;
-const abrir=id=>F()?.abrir?F().abrir(esc(id)):"";
+const abrir=id=>F()?.abrir?F().abrir(id):"";
 const pagos=()=>{try{return payments}catch(_){return[]}};
 
 /* indicadores do dia (proposta v19): serviços, trânsito, atrasos, pagamentos pendentes, recebido hoje */
