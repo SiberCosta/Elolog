@@ -17,9 +17,11 @@ export function limparAssunto(v: string, max = 150): string {
   return linha.length > max ? linha.slice(0, max - 1) + '…' : linha;
 }
 
+// Os mesmos nomes que o cliente vê na área (app/comum/notificacoes-servidor.js); «entregue» é «Levantado» para o cliente.
 const ESTADOS: Record<string, string> = {
-  aprovacao: 'Em aprovação', agendamento: 'Agendada', recolha: 'Em recolha', armazenamento: 'Em armazém',
-  expedicao: 'Em expedição', em_transito: 'Em trânsito', destino: 'No destino', entregue: 'Entregue', cancelada: 'Cancelada',
+  aprovacao: 'Em aprovação pelo prestador', agendamento: 'Recolha a agendar', recolha: 'Em recolha', armazenamento: 'No armazém',
+  expedicao: 'Em expedição', em_transito: 'Em trânsito', destino: 'Chegou ao destino', disponivel: 'Disponível para levantamento',
+  entregue: 'Levantado', cancelada: 'Cancelada',
 };
 
 interface Modelo { intro: string; mostrarCorpo?: (corpo: string) => string }
