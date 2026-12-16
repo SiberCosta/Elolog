@@ -45,7 +45,7 @@ function navegar(papel){const s=est[papel],fut=s.mes>=mesAtual();
   return`<div class="cx-mes" role="group" aria-label="Mês do extrato"><button type="button" class="btn-secondary" data-cx-mes="-1" data-cx-papel="${papel}" aria-label="Mês anterior">‹</button><strong>${e(nomeMes(s.mes))}</strong><button type="button" class="btn-secondary" data-cx-mes="1" data-cx-papel="${papel}" aria-label="Mês seguinte"${fut?" disabled":""}>›</button></div>`}
 
 function corpo(papel){const s=est[papel];
-  /* INT-31: desativar só trava débitos novos; os lançamentos e faturas já devidos continuam a ver-se. «Não ativada» só sem regra ativa E sem lançamentos. */
+  /* INT-31/AUD-035: desligar a regra não trava a comissão congelada das encomendas já aceites; os lançamentos e faturas já devidos continuam a ver-se. «Não ativada» só sem regra ativa E sem lançamentos. */
   const semLinhas=!s.dados||!(s.dados.linhas||[]).length;
   if(!s.ativa&&online()&&(s.erro==="indisponivel"||(!s.erro&&s.dados&&semLinhas)))return V().vazio("Comissão ainda não ativada",papel==="admin"?"Quando ativar uma regra de comissão, as encomendas aceites a partir desse momento passam a ter comissão, lançada aqui quando ficam 100% pagas.":"A Elolog ainda não cobra comissão à sua empresa. Quando a ativar, as encomendas aceites a partir daí aparecem aqui quando ficarem 100% pagas.","wallet");
   if(s.erro==="indisponivel")return V().vazio("Extrato ainda não disponível","O servidor ainda não tem o registo de comissões. Esta secção liga-se sozinha quando estiver pronto.","clock");

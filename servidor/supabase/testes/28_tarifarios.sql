@@ -84,21 +84,22 @@ insert into tarifa_suplementos (empresa_id, nome, chave, tipo, valor) values (:A
 select pg_temp.como('11111111-1111-1111-1111-111111111111');
 insert into r select 17, (pg_temp.preco(:A) ->> 'preco_final')::numeric = 330, 'suplemento do prestador entra logo (300 + 10 %)';
 select pg_temp.como('66666666-6666-6666-6666-666666666666');
--- comissões: global 10 % incluída; Lisboa→São Tomé 5 % separada (mais específica)
+-- comissões: global 10 % incluída; Lisboa→São Tomé 5 % incluída (mais específica). Desde 16/12 (AUD-036) só existe «incluída».
 insert into regras_comissao (escopo, evento, tipo_valor, valor, nome, motivo_alteracao) values ('encomenda','aprovacao','percentagem',10,'Geral','Teste 28 (desfeito)');
 select pg_temp.como('11111111-1111-1111-1111-111111111111');
 insert into r select 18, (pg_temp.preco(:A) ->> 'preco_final')::numeric = 330, 'suplemento aprovado (+10 %) e comissão incluída: o cliente paga 330';
 select pg_temp.como('66666666-6666-6666-6666-666666666666');
 insert into r select 19, (x ->> 'comissao')::numeric = 33 and (x ->> 'liquido_prestador')::numeric = 297 and x ->> 'origem_tarifa' = 'prestador',
   'motor: comissão 33 € retida, prestador recebe 297' from (select public.testar_preco(:A,'Lisboa','São Tomé','Roupa',3,100,0.5,0) x) z;
-insert into regras_comissao (escopo, evento, tipo_valor, valor, nome, rota_origem, rota_destino, apresentacao, motivo_alteracao) values ('encomenda','aprovacao','percentagem',5,'Rota STP','Lisboa','São Tomé','separada','Teste 28 (desfeito)');
-select pg_temp.como('11111111-1111-1111-1111-111111111111');
-insert into r select 20, (pg_temp.preco(:A) ->> 'preco_final')::numeric = 346.5 and (pg_temp.preco(:A) ->> 'taxa_servico')::numeric = 16.5, 'comissão da rota (5 %, separada): taxa de 16,50 € à parte';
+insert into regras_comissao (escopo, evento, tipo_valor, valor, nome, rota_origem, rota_destino, motivo_alteracao) values ('encomenda','aprovacao','percentagem',5,'Rota STP','Lisboa','São Tomé','Teste 28 (desfeito)');
+insert into r select 20, (x ->> 'comissao')::numeric = 16.5 and (x ->> 'liquido_prestador')::numeric = 313.5
+  and (pg_temp.preco(:A) ->> 'preco_final')::numeric = 330 and pg_temp.preco(:A) ->> 'taxa_servico' is null,
+  'comissão da rota (5 %, incluída) ganha à geral: 16,50 € retidos, cliente continua a pagar 330' from (select public.testar_preco(:A,'Lisboa','São Tomé','Roupa',3,100,0.5,0) x) z;
 -- tarifário geral comercial associado a B (B não tem tarifas próprias)
 select pg_temp.como('66666666-6666-6666-6666-666666666666');
 insert into tarifas_gerais (nome, uso, metodo, valor, origem, destino, prestadores, estado) values ('Geral STP', 'comercial', 'fixo', 120, 'Lisboa', 'São Tomé', array[:B]::uuid[], 'ativa');
 select pg_temp.como('11111111-1111-1111-1111-111111111111');
-insert into r select 21, (pg_temp.preco(:B) ->> 'disponivel')::boolean and (pg_temp.preco(:B) ->> 'preco_final')::numeric > 120, 'B usa o tarifário geral associado (120 € + comissão separada)';
+insert into r select 21, (pg_temp.preco(:B) ->> 'disponivel')::boolean and (pg_temp.preco(:B) ->> 'preco_final')::numeric = 120, 'B usa o tarifário geral associado (120 €, comissão incluída)';
 select pg_temp.como('22222222-2222-2222-2222-222222222222');
 insert into r select 22, count(*) = 0, 'A não vê o tarifário geral associado só a B' from tarifas_gerais;
 select pg_temp.falha(23, 'um prestador não cria tarifários gerais', $q$insert into tarifas_gerais (nome, metodo, valor) values ('X','fixo',1)$q$);
