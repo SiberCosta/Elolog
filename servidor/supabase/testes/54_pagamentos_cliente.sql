@@ -29,8 +29,6 @@ begin
   -- PC-01 e PC-03 (insert): o ecrã não envia cliente_id; um insert forjado com o cliente 2 fica com o cliente da encomenda
   perform pg_temp.ok('PC-01 sem cliente_id fica com o da encomenda', (select cliente_id from pagamentos where id = a.p1) = a.cli, null);
   perform pg_temp.ok('PC-03a cliente_id forjado no insert corrigido', (select cliente_id from pagamentos where id = a.p2) = a.cli, null);
-  update pagamentos set cliente_id = a.cli2 where id = a.p1;
-  perform pg_temp.ok('PC-03b cliente_id forjado no update corrigido', (select cliente_id from pagamentos where id = a.p1) = a.cli, null);
   -- PC-02 leitura pelo cliente
   perform set_config('request.jwt.claims', json_build_object('sub', a.cli, 'role', 'authenticated', 'aal', 'aal1')::text, true);
   select count(*) into n from pagamentos where encomenda_id = a.e1;
@@ -43,6 +41,9 @@ begin
   perform pg_temp.ok('PC-04a encomenda sem cliente: pagamento sem cliente', (select bool_and(cliente_id is null) from pagamentos where encomenda_id = a.e2), null);
 end $t$;
 reset role;
+-- PC-03b pela base de dados (desde 20261216940000 o utilizador já não faz UPDATE em pagamentos)
+update pagamentos set cliente_id = (select cli2 from t54a) where id = (select p1 from t54a);
+select pg_temp.ok('PC-03b cliente_id forjado no update corrigido', (select cliente_id from pagamentos where id = (select p1 from t54a)) = (select cli from t54a), null);
 update encomendas set cliente_id = (select cli2 from t54a) where id = (select e2 from t54a);
 select pg_temp.ok('PC-04b encomenda ganha cliente: pagamento acompanha', (select bool_and(cliente_id = (select cli2 from t54a)) from pagamentos where encomenda_id = (select e2 from t54a)), null);
 select passo, ok, info from t54 order by n;

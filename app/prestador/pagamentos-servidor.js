@@ -20,8 +20,13 @@ async function emDivida(sb,enc){const[{data:e},{data:p}]=await Promise.all([sb.f
    pendente, não se regista outro pagamento por cima do mesmo valor (o servidor também o recusa) */
 function confirmarTerreno(sb,o,pend,seguir){const r=pend[0],j=P().janela({eyebrow:"PAGAMENTO "+o.id,titulo:"Numerário do terreno por confirmar"});
   j.mostrar(`<p class="ed-intro">${pend.length>1?`Há ${pend.length} pagamentos do terreno por confirmar. O mais antigo:`:"Há um pagamento do terreno por confirmar:"} <b>${esc(eur(r.valor))}</b> (${esc(r.metodo||"Numerário")}${r.referencia?`, ${esc(r.referencia)}`:""}).
-    Confirme-o quando o dinheiro chegar ao escritório.</p><div class="pc-campo ed-largo"><label for="ntRef">Referência do depósito ou recibo</label><input id="ntRef" maxlength="80"></div><p class="campo-erro" id="ntErro" role="alert"></p>`,
-    [{texto:"Registar outro pagamento",acao:()=>{j.fechar();seguir()}},{texto:"Confirmar recebimento",principal:true,acao:async()=>{
+    Confirme-o quando o dinheiro chegar ao escritório; se nunca chegar, anule-o indicando o motivo.</p><div class="pc-campo ed-largo"><label for="ntRef">Referência do depósito ou recibo</label><input id="ntRef" maxlength="80"></div>
+    <div class="pc-campo ed-largo"><label for="ntMotivo">Motivo, só para anular <small>(mínimo 8 caracteres; fica no histórico)</small></label><input id="ntMotivo" maxlength="300"></div><p class="campo-erro" id="ntErro" role="alert"></p>`,
+    [{texto:"Registar outro pagamento",acao:()=>{j.fechar();seguir()}},{texto:"Anular (não chegou)",acao:async()=>{const m=document.getElementById("ntMotivo").value.trim(),el=document.getElementById("ntErro");
+      if(m.length<8)return el.textContent="Indique o motivo da anulação (mínimo 8 caracteres).";
+      const{error}=await sb.rpc("anular_numerario_terreno",{p_pagamento:r.id,p_motivo:m});if(error)return el.textContent=erro(error);
+      j.fechar();["renderProviderPagamentos","renderProviderDashboardForCompany"].forEach(f=>{try{window[f]?.()}catch(_){}});aviso(`Numerário de ${eur(r.valor)} anulado no servidor.`,"success")}},
+    {texto:"Confirmar recebimento",principal:true,acao:async()=>{
       const{error}=await sb.rpc("confirmar_numerario_terreno",{p_pagamento:r.id,p_referencia:document.getElementById("ntRef").value.trim()||null});
       if(error)return document.getElementById("ntErro").textContent=erro(error);j.fechar();["renderProviderPagamentos","renderProviderDashboardForCompany"].forEach(f=>{try{window[f]?.()}catch(_){}});
       aviso(`Numerário de ${eur(r.valor)} confirmado no servidor.`,"success")}}])}

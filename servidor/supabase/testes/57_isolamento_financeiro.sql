@@ -50,7 +50,7 @@ begin
     (pg_temp.t('8 outro cliente não vê o pagamento', c2, 'select * from pagamentos', 'nada')),
     (pg_temp.t('9 financeiro B não regista pagamento na empresa A', fb,
        format($$insert into pagamentos (empresa_id, encomenda_id, tipo, valor, estado, metodo) values (%L, %L, 'prestacao', 1, 'pago', 'numerario')$$, ea, en.id), 'erro')),
-    (pg_temp.t('10 financeiro B tenta alterar o pagamento da empresa A', fb, $$update pagamentos set referencia = 'ALTERADO-B' where referencia = 'REF-57'$$, 'ok')),
+    (pg_temp.t('10 financeiro B tenta alterar o pagamento da empresa A', fb, $$update pagamentos set referencia = 'ALTERADO-B' where referencia = 'REF-57'$$, 'erro')),  -- desde 20261216940000 sem UPDATE para utilizadores
     (pg_temp.t('11 anónimo não lê pagamentos', null, 'select * from pagamentos', 'nada', 'anon')),
     (pg_temp.t('12 anónimo não lê encomendas', null, 'select * from encomendas', 'nada', 'anon')),
     (pg_temp.t('13 financeiro B não lê o livro de comissões', fb, 'select * from comissao_lancamentos', 'nada')),

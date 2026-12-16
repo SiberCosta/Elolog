@@ -26,23 +26,24 @@ begin
   insert into pagamentos (empresa_id, encomenda_id, cliente_id, tipo, valor, estado, metodo, referencia)
     values (ea, en.id, en.cliente_id, 'prestacao', 60, 'pendente', 'numerario', 'REF-59-PEND') returning id into v_pend;
 
+  -- desde 20261216940000 nenhum utilizador faz UPDATE em pagamentos (só funções do servidor): o gatilho testa-se pela base de dados
   for r in select x from (values
     (pg_temp.t('1 financeiro não anula um pagamento pago', fa,
-       format($$update pagamentos set estado = 'anulado', motivo_anulacao = 'Teste 59 anular' where id = %L$$, v_pago), 'erro:pagamento concluído')),
+       format($$update pagamentos set estado = 'anulado', motivo_anulacao = 'Teste 59 anular' where id = %L$$, v_pago), 'erro:pagamento concluído', 'postgres')),
     (pg_temp.t('2 financeiro não volta a pôr um pagamento pago em pendente', fa,
-       format($$update pagamentos set estado = 'pendente' where id = %L$$, v_pago), 'erro:pagamento concluído')),
+       format($$update pagamentos set estado = 'pendente' where id = %L$$, v_pago), 'erro:pagamento concluído', 'postgres')),
     (pg_temp.t('3 financeiro não muda o valor de um pagamento pago', fa,
-       format($$update pagamentos set valor = 10 where id = %L$$, v_pago), 'erro:pagamento concluído')),
+       format($$update pagamentos set valor = 10 where id = %L$$, v_pago), 'erro:pagamento concluído', 'postgres')),
     (pg_temp.t('4 nem pela base de dados (pago → reembolsado)', null,
        format($$update pagamentos set estado = 'reembolsado' where id = %L$$, v_pago), 'erro:pagamento concluído', 'postgres')),
     (pg_temp.t('5 financeiro pode corrigir a referência de um pagamento pago', fa,
-       format($$update pagamentos set referencia = 'REF-59-CORRIGIDA' where id = %L$$, v_pago), 'ok')),
+       format($$update pagamentos set referencia = 'REF-59-CORRIGIDA' where id = %L$$, v_pago), 'ok', 'postgres')),
     (pg_temp.t('6 financeiro pode reconciliar um pagamento pago', fa,
-       format($$update pagamentos set reconciliado = true, reconciliado_por = %L, reconciliado_em = now() where id = %L$$, fa, v_pago), 'ok')),
+       format($$update pagamentos set reconciliado = true, reconciliado_por = %L, reconciliado_em = now() where id = %L$$, fa, v_pago), 'ok', 'postgres')),
     (pg_temp.t('7 pendente continua a poder passar a pago', fa,
-       format($$update pagamentos set estado = 'pago', pago_em = now() where id = %L$$, v_pend), 'ok')),
+       format($$update pagamentos set estado = 'pago', pago_em = now() where id = %L$$, v_pend), 'ok', 'postgres')),
     (pg_temp.t('8 depois de pago também fica fechado', fa,
-       format($$update pagamentos set estado = 'anulado', motivo_anulacao = 'Teste 59 anular 2' where id = %L$$, v_pend), 'erro:pagamento concluído'))
+       format($$update pagamentos set estado = 'anulado', motivo_anulacao = 'Teste 59 anular 2' where id = %L$$, v_pend), 'erro:pagamento concluído', 'postgres'))
   ) v(x) loop
     o := o || E'\n' || r.x; if r.x like 'OK|%' then ok := ok + 1; else falhas := falhas + 1; end if;
   end loop;
