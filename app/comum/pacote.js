@@ -68,7 +68,7 @@ return!demo&&/^https:\/\/\S+$/.test(c.url)&&c.chave.length>20};function aviso(te
 const m=String(erro&&erro.message||erro||"");if(/Invalid login credentials/i.test(m))return"E-mail ou palavra-passe incorretos.";if(/Email not confirmed/i.test(m))return"Confirme o e-mail antes de iniciar sessão.";
 if(/already registered|already been registered/i.test(m))return"Já existe uma conta com este e-mail.";if(/Apenas clientes autenticados|JWT|not authenticated|Auth session missing/i.test(m))return"A sessão expirou. Inicie sessão novamente.";
 if(/Sem permiss/i.test(m))return m;if(/_nome_seguro|O nome não pode ter/.test(m))return"O nome não pode ter os caracteres < > ` nem mais de 200 caracteres.";if(/weak_password|Password should|least \d+ characters/i.test(m))return"A palavra-passe não cumpre os requisitos do servidor.";
-if(/Failed to fetch|NetworkError|Load failed|carregar a biblioteca/i.test(m))return"Sem ligação ao servidor. Tente novamente.";return m||"Erro inesperado no servidor."}let promessaCliente=null;function carregarScript(src){return new Promise((ok,falha)=>{
+if(/^Não é possível avançar/.test(m))return m.replace(/\bprimeiro pagamento\b/,"primeiro pagamento confirmado pelo financeiro");if(/Failed to fetch|NetworkError|Load failed|carregar a biblioteca/i.test(m))return"Sem ligação ao servidor. Tente novamente.";return m||"Erro inesperado no servidor."}let promessaCliente=null;function carregarScript(src){return new Promise((ok,falha)=>{
 const s=document.createElement("script");s.src=src;s.async=true;s.onload=()=>ok();s.onerror=()=>falha(new Error("Não foi possível carregar "+src));document.head.appendChild(s)})}async function carregarBiblioteca(){
 const pronta=()=>window.supabase&&typeof window.supabase.createClient==="function";if(pronta())return;try{await carregarScript(BIBLIOTECA_LOCAL)}catch(_){}if(pronta())return;if(config().cdn){try{await carregarScript(BIBLIOTECA_CDN)}catch(_){}
 if(pronta())return}throw new Error(config().cdn?"Não foi possível carregar a biblioteca do servidor.":"Falta o ficheiro app/comum/supabase.js (ver app/LEIA-ME.md).")}function cliente(){if(!ativo())return Promise.reject(new Error("Servidor não configurado."));
@@ -6165,10 +6165,11 @@ document.addEventListener("click",e=>{if(e.target.closest?.('button[onclick^="el
 /* ===== comum/producao-2.js ===== */
 /* Elolog — produção 2/3: faturas certificadas. A Elolog não emite faturas: a empresa carrega o PDF do seu programa
    certificado pela AT; aqui lê-se o código QR (Portaria 195/2020), mostra-se o resumo e só depois se regista.
-   O servidor (registar_fatura) volta a validar tudo. Bibliotecas gratuitas carregadas só quando são precisas: pdf.js e jsQR. */
+   O servidor (registar_fatura) volta a validar tudo. Bibliotecas gratuitas carregadas só quando são precisas: pdf.js e jsQR
+   (jsQR 1.4.0 copiado do npm para app/comum/jsQR.js, licença Apache-2.0 em jsQR-LICENSE.txt). */
 (function(){
   const P=()=>window.elologProducao;
-  const LIB={qr:"https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js",pdf:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
+  const LIB={qr:"comum/jsQR.js",pdf:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
     worker:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"};
   const TIPOS={FT:"Fatura",FR:"Fatura-recibo",FS:"Fatura simplificada",NC:"Nota de crédito",ND:"Nota de débito"};
   const carregar=(src,pronto)=>pronto()?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;const erro=()=>ko(new Error("Sem ligação à internet para ler o código QR."));
@@ -6975,7 +6976,7 @@ UI.bloqueiosEtapa=function(p,o){/* o.semBarra: quando o carril de pagamento já 
   const itens=p.etapas.map(g=>{const primeiro=g.exigencia==="primeiro_pagamento",alvo=UI.num(g.percentagem_acumulada);
     const rotulo=primeiro?"1.º pagamento":`${alvo??"—"}%`;
     const falta=!g.cumprida&&!primeiro&&alvo!==null&&p.total!==null?Math.max(0,Math.round((p.total*alvo/100-p.pago)*100)/100):null;
-    const detalhe=g.cumprida?"Cumprido":primeiro?"Falta o primeiro pagamento":falta!==null?`Faltam ${UI.dinheiro(falta,p.moeda)} para avançar`:"Por cumprir";
+    const detalhe=g.cumprida?"Cumprido":primeiro?"Falta o primeiro pagamento confirmado pelo financeiro":falta!==null?`Faltam ${UI.dinheiro(falta,p.moeda)} para avançar`:"Por cumprir";
     return`<li class="${g.cumprida?"ok":""}"><span class="eu-exige">${g.cumprida?"✓ ":""}${e(rotulo)}</span><span><b>Antes de ${e(UI.nomeEstado(g.etapa))}</b><small>${e(detalhe)}</small></span></li>`}).join("");
   return`<div class="eu-bloqueios" role="group" aria-label="O que tem de estar pago para avançar: ${pct}% pago">
     ${UI.nomeCondicao(p)?`<p class="eu-condicao">${e(UI.nomeCondicao(p))}</p>`:""}${o&&o.semBarra?"":`<div class="eu-bloqueios-barra" aria-hidden="true"><span style="width:${pct}%"></span>${marcas}</div>`}<ul>${itens}</ul></div>`};
@@ -7162,7 +7163,7 @@ function passo(f){if(f.demo)return`<div class="fo-passo-in"><p class="fo-nota">D
     if(e.estado==="destino"&&f.tarefa_destino?.estado!=="concluida")acoes.push(B("processamento","Concluir processamento no destino",'',1));
     if(e.estado==="disponivel"&&!f.entrega?.identificacao)acoes.push(B("levantamento","Confirmar levantamento",'',1))}
   /* v180: pagar antes de expedir (00210) — só falta o pagamento e quem está é o administrador da empresa → pode expedir com motivo */
-  const prox=(f.proximos||[]).map(p=>{let falta=(p.falta||[]).filter(x=>!/motivo de exceção/.test(x));
+  const prox=(f.proximos||[]).map(p=>{let falta=(p.falta||[]).filter(x=>!/motivo de exceção/.test(x)).map(x=>x==="primeiro pagamento"?"primeiro pagamento confirmado pelo financeiro":x);
     const soPag=p.para==="expedicao"&&f.papel==="admin_empresa"&&falta.length&&falta.every(x=>/^pagamento total do cliente/.test(x));const ok=p.permitido&&(!falta.length||soPag);
     const rot=p.excecao?"Entrada direta no armazém (dispensar aprovação)":soPag?"Expedir sem pagamento total (indique o motivo)":`Avançar para ${N(p.para)}`;
     return`<div class="fo-prox ${ok?"ok":""}">${adm||!p.permitido?`<strong>${esc(rot)}</strong>`:B("avancar",rot,`data-para="${esc(p.para)}" data-exc="${p.excecao?1:soPag?"pag":""}" ${ok?"":"disabled"}`,ok&&!p.excecao&&!soPag)}
@@ -11257,13 +11258,13 @@ async function pedidoInfo(event){event?.preventDefault?.();const id=$("providerI
   const r=await sb.from("ticket_mensagens").insert({ticket_id:t.id,autor_id:u.id,corpo:msg+(prazo?`\n\nResponder até ${new Date(prazo+"T12:00").toLocaleDateString("pt-PT")}.`:"")});if(r.error)throw r.error;
   window.closeProviderDrawer?.("platformRecordDrawer");window.elologApoio?.ler?.().then(()=>window.elologApoio.desenhar());aviso(`Pedido ${t.codigo||""} enviado ao cliente: ele responde em «Os meus pedidos».`,"success")}
 
-async function terreno(enc,valor,metodo,ref,descr){const sb=await P().sb(),emp=await P().minhaEmpresa(),u=await P().utilizador();const escritorio=["admin_empresa","financeiro"].includes(emp?.papel);
-  const{data:l}=await sb.from("pagamentos").select("valor,estado,tipo").eq("encomenda_id",enc.servidor.id);const{data:e}=await sb.from("encomendas").select("preco_total").eq("id",enc.servidor.id).maybeSingle();
-  const pago=(l||[]).filter(x=>x.estado==="pago"&&x.tipo!=="reembolso").reduce((t,x)=>t+Number(x.valor||0),0),falta=Math.max(0,Number(e?.preco_total||0)-pago),v=valor==null?falta:valor;
-  if(!(v>0)||v>falta+0.005)throw new Error(`O valor tem de estar entre 0,01 € e o que falta pagar (${eur(falta)}).`);
-  const{error}=await sb.from("pagamentos").insert({empresa_id:emp.empresa_id,encomenda_id:enc.servidor.id,tipo:v<falta?"prestacao":"total",valor:v,estado:escritorio?"pago":"pendente",metodo,referencia:ref||null,
-    numerario_terreno:true,registado_por:u.id,pago_em:escritorio?new Date().toISOString():null});if(error)throw error;
-  window.closeProviderDrawer?.("platformRecordDrawer");aviso(`${descr} de ${eur(v)} registado no servidor${escritorio?"":"; o escritório confirma quando receber o dinheiro"}.`,"success")}
+async function terreno(enc,valor,metodo,ref,descr){const sb=await P().sb();
+  /* desde 16/12/2026 o pagamento no terreno é criado pelo servidor (registar_pagamento_terreno): valida o valor em falta, a referência e quem pode;
+     escritório (admin da empresa/financeiro) → pago; operador de terreno → pendente até o financeiro confirmar. A chave evita duplicar com duplo clique. */
+  const chave=crypto.randomUUID?.()||null;
+  const{data,error}=await sb.rpc("registar_pagamento_terreno",{p_encomenda:enc.servidor.id,p_valor:valor,p_metodo:metodo,p_referencia:ref||null,p_chave:chave});if(error)throw error;
+  const v=Number(data?.valor),pago=data?.estado==="pago";
+  window.closeProviderDrawer?.("platformRecordDrawer");aviso(`${descr}${Number.isFinite(v)?` de ${eur(v)}`:""} registado no servidor${pago?"":"; o financeiro confirma quando receber o dinheiro"}.`,"success")}
 
 function ligar(){const w=(n,f)=>{const o=window[n];if(typeof o!=="function"||o.__extra)return;const nv=function(){if(!ativo())return o.apply(this,arguments);return Promise.resolve(f.apply(this,arguments)).catch(e=>aviso(erro(e),"error"))};nv.__extra=1;window[n]=nv};
   w("saveProviderClientNote",nota);w("submitProviderInformationRequest",pedidoInfo);

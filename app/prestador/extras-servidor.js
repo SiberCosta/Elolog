@@ -30,13 +30,13 @@ async function pedidoInfo(event){event?.preventDefault?.();const id=$("providerI
   const r=await sb.from("ticket_mensagens").insert({ticket_id:t.id,autor_id:u.id,corpo:msg+(prazo?`\n\nResponder até ${new Date(prazo+"T12:00").toLocaleDateString("pt-PT")}.`:"")});if(r.error)throw r.error;
   window.closeProviderDrawer?.("platformRecordDrawer");window.elologApoio?.ler?.().then(()=>window.elologApoio.desenhar());aviso(`Pedido ${t.codigo||""} enviado ao cliente: ele responde em «Os meus pedidos».`,"success")}
 
-async function terreno(enc,valor,metodo,ref,descr){const sb=await P().sb(),emp=await P().minhaEmpresa(),u=await P().utilizador();const escritorio=["admin_empresa","financeiro"].includes(emp?.papel);
-  const{data:l}=await sb.from("pagamentos").select("valor,estado,tipo").eq("encomenda_id",enc.servidor.id);const{data:e}=await sb.from("encomendas").select("preco_total").eq("id",enc.servidor.id).maybeSingle();
-  const pago=(l||[]).filter(x=>x.estado==="pago"&&x.tipo!=="reembolso").reduce((t,x)=>t+Number(x.valor||0),0),falta=Math.max(0,Number(e?.preco_total||0)-pago),v=valor==null?falta:valor;
-  if(!(v>0)||v>falta+0.005)throw new Error(`O valor tem de estar entre 0,01 € e o que falta pagar (${eur(falta)}).`);
-  const{error}=await sb.from("pagamentos").insert({empresa_id:emp.empresa_id,encomenda_id:enc.servidor.id,tipo:v<falta?"prestacao":"total",valor:v,estado:escritorio?"pago":"pendente",metodo,referencia:ref||null,
-    numerario_terreno:true,registado_por:u.id,pago_em:escritorio?new Date().toISOString():null});if(error)throw error;
-  window.closeProviderDrawer?.("platformRecordDrawer");aviso(`${descr} de ${eur(v)} registado no servidor${escritorio?"":"; o escritório confirma quando receber o dinheiro"}.`,"success")}
+async function terreno(enc,valor,metodo,ref,descr){const sb=await P().sb();
+  /* desde 16/12/2026 o pagamento no terreno é criado pelo servidor (registar_pagamento_terreno): valida o valor em falta, a referência e quem pode;
+     escritório (admin da empresa/financeiro) → pago; operador de terreno → pendente até o financeiro confirmar. A chave evita duplicar com duplo clique. */
+  const chave=crypto.randomUUID?.()||null;
+  const{data,error}=await sb.rpc("registar_pagamento_terreno",{p_encomenda:enc.servidor.id,p_valor:valor,p_metodo:metodo,p_referencia:ref||null,p_chave:chave});if(error)throw error;
+  const v=Number(data?.valor),pago=data?.estado==="pago";
+  window.closeProviderDrawer?.("platformRecordDrawer");aviso(`${descr}${Number.isFinite(v)?` de ${eur(v)}`:""} registado no servidor${pago?"":"; o financeiro confirma quando receber o dinheiro"}.`,"success")}
 
 function ligar(){const w=(n,f)=>{const o=window[n];if(typeof o!=="function"||o.__extra)return;const nv=function(){if(!ativo())return o.apply(this,arguments);return Promise.resolve(f.apply(this,arguments)).catch(e=>aviso(erro(e),"error"))};nv.__extra=1;window[n]=nv};
   w("saveProviderClientNote",nota);w("submitProviderInformationRequest",pedidoInfo);

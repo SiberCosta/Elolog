@@ -11,7 +11,7 @@ UI.bloqueiosEtapa=function(p,o){/* o.semBarra: quando o carril de pagamento já 
   const itens=p.etapas.map(g=>{const primeiro=g.exigencia==="primeiro_pagamento",alvo=UI.num(g.percentagem_acumulada);
     const rotulo=primeiro?"1.º pagamento":`${alvo??"—"}%`;
     const falta=!g.cumprida&&!primeiro&&alvo!==null&&p.total!==null?Math.max(0,Math.round((p.total*alvo/100-p.pago)*100)/100):null;
-    const detalhe=g.cumprida?"Cumprido":primeiro?"Falta o primeiro pagamento":falta!==null?`Faltam ${UI.dinheiro(falta,p.moeda)} para avançar`:"Por cumprir";
+    const detalhe=g.cumprida?"Cumprido":primeiro?"Falta o primeiro pagamento confirmado pelo financeiro":falta!==null?`Faltam ${UI.dinheiro(falta,p.moeda)} para avançar`:"Por cumprir";
     return`<li class="${g.cumprida?"ok":""}"><span class="eu-exige">${g.cumprida?"✓ ":""}${e(rotulo)}</span><span><b>Antes de ${e(UI.nomeEstado(g.etapa))}</b><small>${e(detalhe)}</small></span></li>`}).join("");
   return`<div class="eu-bloqueios" role="group" aria-label="O que tem de estar pago para avançar: ${pct}% pago">
     ${UI.nomeCondicao(p)?`<p class="eu-condicao">${e(UI.nomeCondicao(p))}</p>`:""}${o&&o.semBarra?"":`<div class="eu-bloqueios-barra" aria-hidden="true"><span style="width:${pct}%"></span>${marcas}</div>`}<ul>${itens}</ul></div>`};

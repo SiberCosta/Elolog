@@ -52,9 +52,13 @@ begin
   perform pg_temp.ok('COM-18 regra de um método não se aplica: continua 8 %', (d ->> 'comissao')::numeric = 80 and (d -> 'comissao_regra' ->> 'id')::uuid = r,
     format('com=%s regra=%s', d ->> 'comissao', d -> 'comissao_regra' ->> 'nome'));
 
-  -- COM-19: preço 0
-  e := pg_temp.criar('T49-LOCAL-0004', 0); d := e.preco_detalhe;
-  perform pg_temp.ok('COM-19 preço 0: comissão 0, sem regra', (d ->> 'comissao')::numeric = 0 and d -> 'comissao_regra' = 'null'::jsonb, d::text);
+  -- COM-19: preço 0 — desde 20261216920000 (decisão do Siber 16/12 20:11) o prestador já não cria encomendas a 0 €; só a plataforma
+  begin
+    e := pg_temp.criar('T49-LOCAL-0004', 0);
+    perform pg_temp.ok('COM-19 prestador não cria encomenda a 0 €', false, 'foi criada');
+  exception when others then
+    perform pg_temp.ok('COM-19 prestador não cria encomenda a 0 €', sqlerrm like '%maior que 0%', sqlerrm);
+  end;
 
   -- COM-20: criada no terreno; débito só com 100 % pago
   perform pg_temp.quem(ter);

@@ -2,6 +2,15 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 16/12/2026 · Notas N1–N4 do Conselho ao PR 105 e preço 0 €
+- **N3 · AUD-005 (fim) · Pagamentos só por funções do servidor**: o numerário de terreno passa a `registar_pagamento_terreno` (mesmas regras das políticas que saem: escritório → pago, operador de terreno com a permissão `confirm_field_prepayment` → pendente; e ainda valor ≤ em falta, referência obrigatória fora do numerário, `FOR UPDATE`, chave de idempotência). Saem as políticas `pag_financeiro_criar` e `pag_terreno_criar` e o `INSERT` de `anon`/`authenticated` em `pagamentos`. Migração `20261216900000_pagamentos_so_por_funcoes`.
+- **N2 · AUD-026 parte 2**: 13 funções de administração que escrevem seguem os papéis (só admin: preços abaixo do custo, subscrições, aprovação de empresas, espaço, pesos, tarifas, suplementos, veículos, viaturas; admin e operador: encomendas diretas e pedidos em nome do cliente). Só muda a verificação de quem pode. Migração `20261216910000_rpcs_admin_papeis`.
+- **AUD-010 · Preço 0 €** (decisão do Siber 16/12 20:11): só a equipa da plataforma (admin ou operador) grava uma encomenda a 0 €; o prestador recebe «O preço tem de ser maior que 0 €. Só a ELOLog pode registar uma encomenda sem custo.» Migração `20261216920000_preco_zero_plataforma`.
+- **N1 · CSP sem jsDelivr na app**: jsQR 1.4.0 copiado do npm para `app/comum/jsQR.js` (Apache-2.0, sem alterações; `jsQR-LICENSE.txt`); `https://cdn.jsdelivr.net` sai da CSP de `/app/*` e das páginas da app. O site público não muda (ADR-015). A auditoria ignora as bibliotecas de terceiros nas regras de tamanho e de português.
+- **N4 · Texto**: na ficha e nos erros de avanço, «primeiro pagamento» passa a «primeiro pagamento confirmado pelo financeiro».
+- **CR**: `20261216800000_funcoes_sem_cr_2` tira o CR que o SQL Editor deixou nas 13 funções do script 15 (como a 20261209800000).
+- Testes: novo `62_terreno_admin_preco_zero.sql` (22); `54` e `58` passam a criar pagamentos pela base de dados (o utilizador já não pode); `49` COM-19 passa a esperar a recusa do preço 0 € criado pelo prestador.
+
 ## [Por publicar] — 16/12/2026 · Fase 2 (resto) e fase 3 da recuperação
 
 ### Fase 2
