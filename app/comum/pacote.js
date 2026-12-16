@@ -68,7 +68,7 @@ return!demo&&/^https:\/\/\S+$/.test(c.url)&&c.chave.length>20};function aviso(te
 const m=String(erro&&erro.message||erro||"");if(/Invalid login credentials/i.test(m))return"E-mail ou palavra-passe incorretos.";if(/Email not confirmed/i.test(m))return"Confirme o e-mail antes de iniciar sessão.";
 if(/already registered|already been registered/i.test(m))return"Já existe uma conta com este e-mail.";if(/Apenas clientes autenticados|JWT|not authenticated|Auth session missing/i.test(m))return"A sessão expirou. Inicie sessão novamente.";
 if(/Sem permiss/i.test(m))return m;if(/_nome_seguro|O nome não pode ter/.test(m))return"O nome não pode ter os caracteres < > ` nem mais de 200 caracteres.";if(/weak_password|Password should|least \d+ characters/i.test(m))return"A palavra-passe não cumpre os requisitos do servidor.";
-if(/^Não é possível avançar/.test(m))return m.replace(/\bprimeiro pagamento\b/,"primeiro pagamento confirmado pelo financeiro");if(/Failed to fetch|NetworkError|Load failed|carregar a biblioteca/i.test(m))return"Sem ligação ao servidor. Tente novamente.";return m||"Erro inesperado no servidor."}let promessaCliente=null;function carregarScript(src){return new Promise((ok,falha)=>{
+if(/tem de ser maior que 0 €/.test(m)&&typeof currentUser!=="undefined"&&currentUser?.role==="cliente")return"Esta proposta não tem preço e não pode ser aceite. Peça ao prestador que indique o valor.";if(/^Não é possível avançar/.test(m))return m.replace(/\bprimeiro pagamento\b/,"primeiro pagamento confirmado pelo financeiro");if(/Failed to fetch|NetworkError|Load failed|carregar a biblioteca/i.test(m))return"Sem ligação ao servidor. Tente novamente.";return m||"Erro inesperado no servidor."}let promessaCliente=null;function carregarScript(src){return new Promise((ok,falha)=>{
 const s=document.createElement("script");s.src=src;s.async=true;s.onload=()=>ok();s.onerror=()=>falha(new Error("Não foi possível carregar "+src));document.head.appendChild(s)})}async function carregarBiblioteca(){
 const pronta=()=>window.supabase&&typeof window.supabase.createClient==="function";if(pronta())return;try{await carregarScript(BIBLIOTECA_LOCAL)}catch(_){}if(pronta())return;if(config().cdn){try{await carregarScript(BIBLIOTECA_CDN)}catch(_){}
 if(pronta())return}throw new Error(config().cdn?"Não foi possível carregar a biblioteca do servidor.":"Falta o ficheiro app/comum/supabase.js (ver app/LEIA-ME.md).")}function cliente(){if(!ativo())return Promise.reject(new Error("Servidor não configurado."));
@@ -10982,11 +10982,24 @@ async function emDivida(sb,enc){const[{data:e},{data:p}]=await Promise.all([sb.f
     sb.from("pagamentos").select("valor,estado,tipo").eq("encomenda_id",enc)]);
   const pago=(p||[]).filter(x=>x.estado==="pago").reduce((t,x)=>t+(x.tipo==="reembolso"?-1:1)*Number(x.valor||0),0);return{total:Number(e?.preco_total||0),pago,falta:Math.max(0,Number(e?.preco_total||0)-pago)}}
 
-async function confirmar(pag,o){const sb=await P().sb(),emp=await P().minhaEmpresa(),u=await P().utilizador();
+/* R7 (Conselho 16/12): numerário declarado no terreno fica pendente até o financeiro confirmar que o recebeu; enquanto estiver
+   pendente, não se regista outro pagamento por cima do mesmo valor (o servidor também o recusa) */
+function confirmarTerreno(sb,o,pend,seguir){const r=pend[0],j=P().janela({eyebrow:"PAGAMENTO "+o.id,titulo:"Numerário do terreno por confirmar"});
+  j.mostrar(`<p class="ed-intro">${pend.length>1?`Há ${pend.length} pagamentos do terreno por confirmar. O mais antigo:`:"Há um pagamento do terreno por confirmar:"} <b>${esc(eur(r.valor))}</b> (${esc(r.metodo||"Numerário")}${r.referencia?`, ${esc(r.referencia)}`:""}).
+    Confirme-o quando o dinheiro chegar ao escritório.</p><div class="pc-campo ed-largo"><label for="ntRef">Referência do depósito ou recibo</label><input id="ntRef" maxlength="80"></div><p class="campo-erro" id="ntErro" role="alert"></p>`,
+    [{texto:"Registar outro pagamento",acao:()=>{j.fechar();seguir()}},{texto:"Confirmar recebimento",principal:true,acao:async()=>{
+      const{error}=await sb.rpc("confirmar_numerario_terreno",{p_pagamento:r.id,p_referencia:document.getElementById("ntRef").value.trim()||null});
+      if(error)return document.getElementById("ntErro").textContent=erro(error);j.fechar();["renderProviderPagamentos","renderProviderDashboardForCompany"].forEach(f=>{try{window[f]?.()}catch(_){}});
+      aviso(`Numerário de ${eur(r.valor)} confirmado no servidor.`,"success")}}])}
+
+async function confirmar(pag,o,semPend){const sb=await P().sb(),emp=await P().minhaEmpresa(),u=await P().utilizador();
   if(!["admin_empresa","financeiro"].includes(emp?.papel))return aviso("Só o administrador da empresa ou o financeiro registam pagamentos.","warning");
-  const d=await emDivida(sb,o.servidor.id);if(d.falta<=0){pag.status="Pago";window.saveAll?.();return aviso(`A encomenda ${o.id} já está paga no servidor.`,"info")}
+  const{data:pend}=await sb.rpc("numerario_terreno_pendente",{p_encomenda:o.servidor.id});
+  if(pend?.length&&!semPend)return confirmarTerreno(sb,o,pend,()=>confirmar(pag,o,true).catch(e=>aviso(erro(e),"error")));
+  const pendente=(pend||[]).reduce((t,x)=>t+Number(x.valor||0),0),d=await emDivida(sb,o.servidor.id);d.falta=Math.max(0,Math.round((d.falta-pendente)*100)/100);
+  if(d.falta<=0){if(!pendente){pag.status="Pago";window.saveAll?.()}return aviso(pendente?`Falta só confirmar ${eur(pendente)} em numerário do terreno.`:`A encomenda ${o.id} já está paga no servidor.`,"info")}
   const j=P().janela({eyebrow:"PAGAMENTO "+o.id,titulo:"Registar recebimento"}),chave=novaChave();
-  j.mostrar(`<p class="ed-intro">Total ${esc(eur(d.total))}, já pago ${esc(eur(d.pago))}. Em dívida: <b>${esc(eur(d.falta))}</b>.</p><div class="pc-grelha">
+  j.mostrar(`<p class="ed-intro">Total ${esc(eur(d.total))}, já pago ${esc(eur(d.pago))}${pendente?`, numerário do terreno por confirmar ${esc(eur(pendente))}`:""}. Pode registar até <b>${esc(eur(d.falta))}</b>.</p><div class="pc-grelha">
     <div class="pc-campo"><label for="pgValor">Valor recebido (€) *</label><input id="pgValor" type="number" min="0.01" step="0.01" max="${d.falta}" value="${d.falta.toFixed(2)}"></div>
     <div class="pc-campo"><label for="pgMetodo">Método *</label><select id="pgMetodo">${METODOS.map(m=>`<option>${m}</option>`).join("")}</select></div>
     <div class="pc-campo ed-largo"><label for="pgRef">Referência ou comprovativo</label><input id="pgRef" maxlength="80" placeholder="Ex.: n.º da transferência"></div></div><p class="campo-erro" id="pgErro" role="alert"></p>`,
