@@ -2,6 +2,14 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 17/12/2026 · AUD-013 Prestações com percentagens do prestador (servidor)
+- Decisões do Siber (16/12, 23:09 e 23:13; D2): 2, 3, 4 ou 6 prestações com percentagens e prazos definidos por cada prestador; o cliente escolhe o plano (ou a equipa, nas encomendas do prestador); antes do 1.º pagamento qualquer um muda, com aviso à outra parte; depois, só o administrador da empresa ou o financeiro, com motivo. Proposta `auditoria-2026-12-16/PROPOSTA_D2_prestacoes.md`, parecer do Conselho 8,0 com correções.
+- Novas tabelas `condicoes_pagamento` (versões só de acrescentar, regras validadas no servidor: soma 100, 1.ª ≥ 25 %, dias de 0 a 365 a subir) e `encomenda_planos` (plano congelado com versão, âncora e histórico `ajustes`). Sem condição registada vale a condição geral (1.ª ≥ 25 %, partes iguais, 30 dias).
+- Novas funções `opcoes_prestacoes`, `escolher_plano_prestacoes`, `guardar_condicao_pagamento`. `pagamento_estado` passa a devolver a condição e o calendário (paga, parcial, vencida, por pagar). O calendário só informa: as exigências de Armazenamento e Expedição e o mínimo de cada pagamento ficam iguais. Comissão inalterada.
+- Mudança de preço: o que falta é repartido pelas prestações em aberto, na proporção das percentagens; abaixo do pago o plano não muda.
+- Migração `20261217000000_prestacoes_prestador`; script de produção `elolog-producao/24_prestacoes_prestador.sql`. Ecrãs num PR separado.
+- Testes: novo `69_prestacoes_prestador.sql` (37).
+
 ## [Por publicar] — 16/12/2026 · Comissão de 3 % sobre o valor retido num cancelamento
 - Decisão do Siber (16/12, 22:46; nota C4 do Conselho ao PR 112): quando o prestador retém parte do que o cliente pagou, a ELOLog cobra 3 % do valor retido. Só em encomendas aceites com comissão congelada (as aceites sem regra continuam sem comissão).
 - `cancelar_encomenda` acerta o livro de comissões (nova origem `cancelamento`): sem débito, lança 3 % do retido; já paga a 100 % (com débito da comissão normal), estorna a diferença até ficar 3 % do retido. Retido 0 = comissão 0. A resposta e a auditoria passam a trazer `comissao`.
