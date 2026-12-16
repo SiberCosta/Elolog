@@ -59,6 +59,12 @@ begin
     (pg_temp.t('11 financeiro e administrador da empresa avisados', null,
        format($$select 1 from notificacoes where tipo = 'fatura_comissao' and empresa_id = %L having count(*) filter (where user_id in (%L, %L)) = 2$$, ea, aa, fa), 'linhas=1', 'postgres')),
     (pg_temp.t('12 auditoria do registo', null, $$select 1 from auditoria where acao = 'registar_fatura_comissao' and depois ->> 'numero' = 'FT 2026/1'$$, 'linhas=1', 'postgres')),
+    (pg_temp.t('14 operador da plataforma não regista', null,
+       format($$update administradores_plataforma set papel = 'operador' where user_id = %L$$, pa), 'ok', 'postgres')),
+    (pg_temp.t('14b operador recusado', pa, format($$select registar_fatura_comissao(%L, %L, 'EUR', 'FT 2026/9')$$, ea, ant), 'erro:Só os administradores da ELOLog')),
+    (pg_temp.t('14c volta a admin', null, format($$update administradores_plataforma set papel = 'admin' where user_id = %L$$, pa), 'ok', 'postgres')),
+    (pg_temp.t('15 número fiscal repetido: mensagem clara', pa,
+       format($$select registar_fatura_comissao(%L, %L, 'EUR', 'FT 2026/1')$$, ea, (ant - interval '1 month')::date), 'erro:já está registado')),
     (pg_temp.t('13 anon sem execução', null, $$select 1 where not has_function_privilege('anon', 'public.registar_fatura_comissao(uuid, date, text, text)', 'execute')$$, 'linhas=1', 'postgres'))
   ) v(x) loop o := o || r.x || E'\n'; end loop;
 

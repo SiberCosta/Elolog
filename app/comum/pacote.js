@@ -9797,6 +9797,7 @@ function abrir(d){if(!P()?.janela)return;const mesTxt=new Date(d.cfMes+"T12:00:0
   const j=P().janela({eyebrow:"Comissão de "+mesTxt,titulo:"Registar fatura"});
   j.mostrar(`<p class="ed-intro"><b>${esc(d.cfNome)}</b>: ${esc(din(d.cfTotal,d.cfMoeda))} de comissão em ${esc(mesTxt)}.
       Emita a fatura no programa de faturação e indique aqui o número. Os lançamentos ainda sem fatura de meses anteriores entram também.</p>
+    <p class="ed-intro">O valor é a comissão sem IVA: o IVA é calculado no programa de faturação.</p>
     <div class="pc-campo"><label for="cfNumero">Número da fatura *</label><input id="cfNumero" maxlength="60" placeholder="Ex.: FT 2026/123"></div>
     <p class="campo-erro" id="cfErro" role="alert"></p>`,
     [{texto:"Voltar",acao:()=>j.fechar()},{texto:"Registar",principal:true,acao:async()=>{const er=document.getElementById("cfErro"),num=(document.getElementById("cfNumero")?.value||"").trim();er.textContent="";
