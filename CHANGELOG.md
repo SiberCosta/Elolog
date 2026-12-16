@@ -2,6 +2,10 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 16/12/2026 · Nota M1 do Conselho
+- **M1**: `ferramentas/supabase/referencia/rpcs_admin_papeis_20261216910000.sql` guarda o corpo final das 13 funções de administração alteradas pela substituição dinâmica da `20261216910000` (só referência, não se corre). O `md5(prosrc)` de cada uma foi comparado com a produção a 16/12/2026 e é igual nas 13.
+- Produção a 16/12/2026: scripts 16, 17 e 18 aplicados (histórico até `20261216940000`).
+
 ## [Por publicar] — 16/12/2026 · Notas R8 e R9 do Conselho ao PR 107
 - **R9 · Anular numerário que não chegou**: `anular_numerario_terreno(pagamento, motivo)` (admin da empresa e financeiro; motivo ≥ 8 caracteres; só pendente → anulado). No diálogo «Numerário do terreno por confirmar» há o botão «Anular (não chegou)».
 - **R8 · Pagamentos só por funções do servidor**: sai a política `pag_financeiro_editar` e o `UPDATE` de `anon`/`authenticated` em `pagamentos` (a app não fazia UPDATE direto). Correções de referência e reconciliação deixam de poder ser feitas pela API. Migração `20261216940000_pagamentos_update_so_funcoes`.
