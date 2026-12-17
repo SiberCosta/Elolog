@@ -70,11 +70,21 @@ begin
   -- 12: as alterações ao site ficam na auditoria
   select count(*) into n from public.auditoria where entidade in ('site_definicoes', 'site_publicacoes') and user_id = ad;
   o := o || E'\n12 auditoria: ' || n; if n >= 5 then ok := ok + 1; else falhas := falhas + 1; o := o || ' FALHA'; end if;
-  -- 13: anónimos não executam as funções
+  -- 13: a auditoria do site e da classificação nunca fica com empresa_id (a política auditoria_empresa daria a leitura ao prestador)
+  --     e site_definicoes fica identificada pela chave (Conselho C1/C2)
+  insert into public.prestador_classificacao (empresa_id, nivel, nota_interna) values (ea, 'ouro', 'Nota interna 89')
+    on conflict (empresa_id) do update set nota_interna = excluded.nota_interna;
+  select count(*) into n from public.auditoria
+   where entidade in ('site_definicoes', 'site_publicacoes', 'prestador_classificacao') and empresa_id is not null and created_at >= now();
+  r := (select string_agg(distinct coalesce(entidade_id, 'null'), ',') from public.auditoria where entidade = 'site_definicoes' and created_at >= now());
+  o := o || E'\n13 auditoria só da plataforma: ' || n || ':' || coalesce(r, '');
+  if n = 0 and r = 'prestadores' and exists (select 1 from public.auditoria where entidade = 'prestador_classificacao' and entidade_id = ea::text and created_at >= now())
+  then ok := ok + 1; else falhas := falhas + 1; o := o || ' FALHA'; end if;
+  -- 14: anónimos não executam as funções
   if not has_function_privilege('anon', 'public.admin_prestador_ficha(uuid)', 'EXECUTE')
      and not has_function_privilege('anon', 'public.site_prestador_apresentacao(uuid,text,text)', 'EXECUTE')
      and has_function_privilege('authenticated', 'public.admin_prestador_ficha(uuid)', 'EXECUTE')
-  then ok := ok + 1; else falhas := falhas + 1; o := o || E'\n13 FALHA permissões'; end if;
+  then ok := ok + 1; else falhas := falhas + 1; o := o || E'\n14 FALHA permissões'; end if;
   raise exception 'RELATORIO ok=% falhas=% %', ok, falhas, o;
 end $teste$;
 rollback;

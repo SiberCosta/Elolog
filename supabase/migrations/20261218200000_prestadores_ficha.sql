@@ -175,8 +175,11 @@ begin
     if new.chave <> 'prestadores' then return new; end if;
     novos := array(select jsonb_array_elements_text(coalesce(new.valor->'escolhidos', '[]'::jsonb))
                    except select jsonb_array_elements_text(case when tg_op = 'UPDATE' then coalesce(old.valor->'escolhidos', '[]'::jsonb) else '[]'::jsonb end));
-    if exists (select 1 from unnest(novos) n where n !~ '^[0-9a-fA-F-]{36}$'
-                 or not exists (select 1 from public.empresas_disponiveis x where x.id = n::uuid)) then
+    -- primeiro o formato (sem conversão), só depois a disponibilidade: assim nunca sai um erro de cast
+    if exists (select 1 from unnest(novos) n where n !~ '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$') then
+      raise exception 'Só prestadores aprovados e com subscrição ativa podem ser destacados no site.' using errcode = '23514';
+    end if;
+    if exists (select 1 from unnest(novos) n where not exists (select 1 from public.empresas_disponiveis x where x.id = n::uuid)) then
       raise exception 'Só prestadores aprovados e com subscrição ativa podem ser destacados no site.' using errcode = '23514';
     end if;
   elsif new.empresa_id is not null and new.ativo
@@ -194,10 +197,33 @@ create trigger so_disponiveis before insert or update on public.site_definicoes
 create trigger so_disponiveis before insert or update on public.site_publicacoes
   for each row execute function private.site_so_prestadores_disponiveis();
 
--- Auditoria das alterações ao site e à classificação dos prestadores
+-- Auditoria das alterações ao site e à classificação dos prestadores (Conselho C1/C2). Não se usa private.auditar_alteracao:
+-- ela grava empresa_id da linha, e a política auditoria_empresa daria ao prestador a leitura da sua classificação interna
+-- (nivel, nota_interna) e das publicações. Aqui empresa_id fica sempre NULL (só a plataforma lê) e entidade_id é o id,
+-- a chave (site_definicoes) ou a empresa (prestador_classificacao).
+create function private.auditar_plataforma()
+ returns trigger
+ language plpgsql
+ security definer
+ set search_path to ''
+as $function$
+declare v_antes jsonb; v_depois jsonb;
+begin
+  if tg_op <> 'INSERT' then v_antes := to_jsonb(old); end if;
+  if tg_op <> 'DELETE' then v_depois := to_jsonb(new); end if;
+  if tg_op = 'UPDATE' and v_antes = v_depois then return new; end if;
+  insert into public.auditoria (empresa_id, user_id, papel, acao, entidade, entidade_id, antes, depois)
+  values (null, auth.uid(), coalesce(auth.role(), 'sistema'), lower(tg_op), tg_table_name,
+          coalesce(v_depois->>'id', v_antes->>'id', v_depois->>'chave', v_antes->>'chave', v_depois->>'empresa_id', v_antes->>'empresa_id'),
+          v_antes, v_depois);
+  return coalesce(new, old);
+end $function$;
+alter function private.auditar_plataforma() owner to postgres;
+revoke all on function private.auditar_plataforma() from public, anon, authenticated;
+
 create trigger auditar after insert or update or delete on public.site_definicoes
-  for each row execute function private.auditar_alteracao();
+  for each row execute function private.auditar_plataforma();
 create trigger auditar after insert or update or delete on public.site_publicacoes
-  for each row execute function private.auditar_alteracao();
+  for each row execute function private.auditar_plataforma();
 create trigger auditar after insert or update or delete on public.prestador_classificacao
-  for each row execute function private.auditar_alteracao();
+  for each row execute function private.auditar_plataforma();
