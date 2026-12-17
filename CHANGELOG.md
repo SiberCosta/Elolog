@@ -8,7 +8,7 @@ Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (
 - Funções novas: `pedir_cancelamento`, `retirar_pedido_cancelamento`, `concluir_cancelamento_plataforma` (só depois de 48 h; retido 0) e `pedido_cancelamento` (leitura). Só para encomendas em estados que ainda se podem cancelar.
 - O corpo do cancelamento passa para `private.cancelar_nucleo`, sem mudar as regras. `cancelar_encomenda` mantém a assinatura e as verificações. Um gatilho fecha o pedido quando a encomenda fica cancelada.
 - Ecrã: na ficha da operação, o administrador da ELOLog vê «Pedir cancelamento», «Retirar pedido» e «Cancelar com devolução total». O prestador vê o aviso com o motivo e o prazo.
-- Migração `20261217400000_cancelamento_plataforma`; script `elolog-producao/28_cancelamento_plataforma.sql`. Testes: novo `73_cancelamento_plataforma.sql` (32).
+- Migração `20261217400000_cancelamento_plataforma`; script `elolog-producao/28_cancelamento_plataforma.sql`. Testes: novo `73_cancelamento_plataforma.sql` (29).
 
 ## [Por publicar] — 17/12/2026 · AUD-014 Anular a fatura mensal da comissão
 - Recomendação 4 do Conselho ao PR 118. Nova função `anular_fatura_comissao(fatura, motivo)`:

@@ -34,8 +34,10 @@ begin
   insert into encomendas (id, codigo, empresa_id, cliente_id, cliente_nome, origem, destino, quantidade, preco_total, estado, moeda, preco_detalhe) values
     (k2, 'EL-T73-2', ea, cli, 'Cliente Teste', 'Lisboa', 'São Tomé', 1, 100, 'aprovacao', 'EUR', '{}'),
     (k3, 'EL-T73-3', ea, cli, 'Cliente Teste', 'Lisboa', 'São Tomé', 1, 100, 'entregue', 'EUR', '{}'),
-    (k4, 'EL-T73-4', ea, cli, 'Cliente Teste', 'Lisboa', 'São Tomé', 1, 100, 'aprovacao', 'EUR', '{}');
+    (k4, 'EL-T73-4', ea, cli, 'Cliente Teste', 'Lisboa', 'São Tomé', 1, 100, 'expedicao', 'EUR', '{}');
   set local session_replication_role = origin;
+  -- Pedido aberto numa encomenda que, entretanto, avançou para Expedição (já não se cancela).
+  insert into cancelamento_pedidos (encomenda_id, empresa_id, pedido_por, motivo) values (k4, ea, pa, 'Cliente reclamou do prazo');
 
   for r in select x from (values
     (pg_temp.t('1 administrador da empresa não pede à ELOLog', aa, format($$select pedir_cancelamento(%L, 'Reclamação do cliente')$$, en.id), 'erro:Só os administradores da ELOLog')),
@@ -72,11 +74,7 @@ begin
     (pg_temp.t('21 o prestador cancela ele próprio', aa, format($$select cancelar_encomenda(%L, 'Cancelada a pedido da ELOLog', 0)$$, k2), 'ok')),
     (pg_temp.t('22 o pedido fecha-se sozinho', null,
        format($$select 1 from cancelamento_pedidos where encomenda_id = %L and estado = 'concluido' and fechado_por = %L$$, k2, aa), 'linhas=1', 'postgres')),
-    (pg_temp.t('24 pedido numa encomenda que depois deixa de se poder cancelar', pa, format($$select pedir_cancelamento(%L, 'Cliente reclamou do prazo')$$, k4), 'ok')),
-    (pg_temp.t('24b prestador avança (simulado)', null,
-       format($$update encomendas set estado = 'expedicao' where id = %L and set_config('session_replication_role', 'replica', true) = 'replica'$$, k4), 'ok', 'postgres')),
-    (pg_temp.t('24b2 repõe os gatilhos', null, $$select set_config('session_replication_role', 'origin', true)$$, 'ok', 'postgres')),
-    (pg_temp.t('24c já não se pode concluir, só retirar', pa,
+    (pg_temp.t('24 pedido aberto numa encomenda já em Expedição: não se conclui, só se retira', pa,
        format($$select 1 where not (pedido_cancelamento(%L) ->> 'cancelavel')::boolean and not (pedido_cancelamento(%L) ->> 'pode_concluir')::boolean
                  and (pedido_cancelamento(%L) ->> 'pode_retirar')::boolean$$, k4, k4, k4), 'linhas=1')),
     (pg_temp.t('25 operador da plataforma passa a operador', null, format($$update administradores_plataforma set papel = 'operador' where user_id = %L$$, pa), 'ok', 'postgres')),
