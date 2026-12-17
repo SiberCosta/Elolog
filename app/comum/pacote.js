@@ -11848,12 +11848,12 @@ function tabela(alvo,cfg){
   return{recarregar:carregar,get filtros(){return{...st.filtros}}};
 }
 
-/* Ficha lateral (diálogo nativo: Esc fecha, foco preso e devolvido a quem a abriu) */
-function ficha(titulo,html,acoes){let d=document.getElementById("ccFicha");
+/* Ficha lateral (diálogo nativo: Esc fecha, foco preso e devolvido a quem a abriu); op.larga = ficha com separadores */
+function ficha(titulo,html,acoes,op){let d=document.getElementById("ccFicha");
   if(!d){d=document.createElement("dialog");d.id="ccFicha";d.className="cc-ficha";d.setAttribute("aria-labelledby","ccFichaTit");document.body.appendChild(d);
     d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-fechar]"))d.close()})}
   d.innerHTML=`<div class="cc-ficha-corpo"><header><h2 id="ccFichaTit">${esc(titulo)}</h2><button type="button" class="btn-secondary" data-fechar aria-label="Fechar">✕</button></header><div class="cc-ficha-conteudo">${html}</div>${acoes?`<footer>${acoes}</footer>`:""}</div>`;
-  if(!d.open)d.showModal();return d}
+  d.classList.toggle("cc-ficha-larga",!!op?.larga);if(!d.open)d.showModal();return d}
 
 window.EloUI=Object.assign(window.EloUI||{},{tabela,ficha,escapar:esc});
 })();
@@ -12123,6 +12123,164 @@ async function montar(corpo,acoes){const cc=C(),esc=cc.esc;let emp=[];try{emp=aw
   return{recarregar(){v.recarregar();a.recarregar()}}}
 
 C().registar("rede",{id:"adminCcRede",titulo:"Rede logística",descricao:"Saídas marítimas e armazéns de todos os prestadores.",montar});
+})();
+
+;
+/* ===== administracao/cc-prestadores.js ===== */
+/* Elolog — Centro de Comando: «Todos os prestadores» (redesign enterprise, fase 3).
+   Uma lista única de todas as empresas prestadoras (pendentes, aprovadas, suspensas e recusadas), com pesquisa, filtro por
+   estado, ordenação e paginação no servidor. Lê a tabela empresas (o RLS já dá a leitura à administração da ELOLog).
+   A ficha de cada prestador (separadores e ações) está em cc-prestador-ficha.js. As páginas antigas de prestadores
+   («Ativos», validação, auditoria do prestador) continuam no menu: esta lista não as substitui. */
+(function(){"use strict";
+const C=()=>window.elologCC;
+const EST={pendente:["Por aprovar","aviso"],aprovada:["Aprovado","ok"],suspensa:["Suspenso","erro"],rejeitada:["Recusado","neutro"]};
+const ORDEM={nome:"nome",criada:"created_at",aprovada:"aprovada_em",cidade:"cidade"};
+const et=k=>EST[k]?C().etiqueta(EST[k][0],EST[k][1]):C().etiqueta(k||"—","neutro");
+
+async function carregar({filtros:f,ordem,pagina,porPagina}){const cc=C(),c=await cc.sb();
+  let q=c.from("empresas").select("id,nome,nome_comercial,nif,email,telefone,cidade,pais,estado,referencia,created_at,aprovada_em",{count:"exact"});
+  if(f.estado)q=q.eq("estado",f.estado);
+  const t=cc.limpo(f.texto);if(t)q=q.or(["nome","nome_comercial","nif","email","cidade","referencia"].map(k=>`${k}.ilike.*${t}*`).join(","));
+  q=cc.intervalo(q,"created_at",f);
+  const o=ordem&&ORDEM[ordem.k]||"created_at";q=q.order(o,{ascending:!!(ordem&&ordem.asc),nullsFirst:false}).order("nome");
+  const r=cc.resposta(await q.range((pagina-1)*porPagina,pagina*porPagina-1));
+  return{linhas:r.data||[],total:r.count??(r.data||[]).length}}
+
+/* contagem por estado para o resumo do topo (uma leitura leve por estado, só a contagem) */
+async function contagens(alvo){const cc=C(),c=await cc.sb();
+  const n=await Promise.all(Object.keys(EST).map(async k=>{const r=await c.from("empresas").select("id",{count:"exact",head:true}).eq("estado",k);return[k,r.error?null:r.count]}));
+  alvo.innerHTML=n.map(([k,v])=>`<button type="button" class="cc-contagem" data-estado="${k}" aria-label="${cc.esc(EST[k][0])}: ${v??"—"}. Filtrar"><strong>${v??"—"}</strong><span>${cc.esc(EST[k][0])}</span></button>`).join("")}
+
+async function montar(corpo,acoes){const cc=C(),esc=cc.esc;
+  corpo.innerHTML='<div class="cc-contagens" aria-label="Prestadores por estado"></div><div class="cc-lista-pr"></div>';
+  const topo=corpo.querySelector(".cc-contagens");
+  const vista=window.EloUI.tabela(corpo.querySelector(".cc-lista-pr"),{nome:"Prestadores",csv:"prestadores-elolog.csv",porPagina:25,ordem:{k:"criada",asc:false},
+    filtros:[{k:"texto",t:"Pesquisar",ph:"Nome, NIF, email, cidade ou referência"},
+      {k:"estado",t:"Estado",tipo:"opcoes",opcoes:Object.entries(EST).map(([k,v])=>[k,v[0]]),todos:"Todos os estados"},
+      {k:"desde",t:"Registo desde",tipo:"data"},{k:"ate",t:"Registo até",tipo:"data"}],
+    colunas:[{k:"nome",t:"Prestador",ord:true,html:r=>`<strong>${esc(r.nome_comercial||r.nome)}</strong><small class="cc-sub">${esc(r.nome_comercial&&r.nome_comercial!==r.nome?r.nome+" · ":"")}NIF ${esc(r.nif||"—")}</small>`,csv:r=>r.nome_comercial||r.nome},
+      {k:"estado",t:"Estado",html:r=>et(r.estado),csv:r=>EST[r.estado]?.[0]||r.estado},
+      {k:"cidade",t:"Localização",ord:true,html:r=>esc([r.cidade,r.pais].filter(Boolean).join(", ")||"—"),csv:r=>[r.cidade,r.pais].filter(Boolean).join(", ")},
+      {k:"email",t:"Contacto",cls:"cc-longo",html:r=>`${esc(r.email||"—")}<small class="cc-sub">${esc(r.telefone||"")}</small>`,csv:r=>r.email||""},
+      {k:"criada",t:"Registo",ord:true,cls:"cc-curto",html:r=>esc(cc.dia(r.created_at)),csv:r=>r.created_at||""},
+      {k:"aprovada",t:"Aprovado em",ord:true,cls:"cc-curto",html:r=>esc(r.aprovada_em?cc.dia(r.aprovada_em):"—"),csv:r=>r.aprovada_em||""}],
+    vazio:{titulo:"Nenhum prestador com estes filtros",texto:"Os prestadores aparecem aqui assim que se registam na plataforma."},
+    rotuloAbrir:"Abrir ficha",aoAbrir:r=>window.elologPrestadorFicha?.abrir(r.id,()=>{vista.recarregar();contagens(topo).catch(()=>{})}),carregar});
+  topo.addEventListener("click",e=>{const b=e.target.closest("[data-estado]");if(!b)return;
+    const s=corpo.querySelector('select[data-f="estado"]');if(s){s.value=s.value===b.dataset.estado?"":b.dataset.estado;s.dispatchEvent(new Event("input",{bubbles:true}))}});
+  contagens(topo).catch(()=>{topo.innerHTML=""});
+  acoes.innerHTML='<button type="button" class="btn-secondary">Atualizar</button>';
+  acoes.querySelector("button").onclick=()=>{vista.recarregar();contagens(topo).catch(()=>{})};
+  return{recarregar(){vista.recarregar();contagens(topo).catch(()=>{})}}}
+
+C().registar("prestadores",{id:"adminCcPrestadores",titulo:"Prestadores",descricao:"Todos os prestadores da rede, por aprovar, aprovados, suspensos e recusados. Abra a ficha para ver tudo e decidir.",montar});
+})();
+
+;
+/* ===== administracao/cc-prestador-ficha.js ===== */
+/* Elolog — ficha 360° do prestador (redesign enterprise, fase 3): elologPrestadorFicha.abrir(id, depois).
+   Lê tudo numa só chamada, admin_prestador_ficha (migração 20261218200000, só administração da ELOLog com MFA), e mostra
+   separadores: Resumo, Documentos, Armazéns, Serviços, Encomendas, Desempenho e Site.
+   Ações (todas validadas no servidor e registadas na auditoria):
+   - aprovar, recusar, suspender e reativar pela função decidir_empresa que já existia (motivo obrigatório para recusar e suspender);
+   - destacar, retirar, ordenar, ocultar e texto de destaque no site por site_prestador_apresentacao (só o papel admin;
+     o servidor recusa prestadores sem aprovação e subscrição ativa). */
+(function(){"use strict";
+const C=()=>window.elologCC,esc=v=>C().esc(v);
+const EST={pendente:["Por aprovar","aviso"],aprovada:["Aprovado","ok"],suspensa:["Suspenso","erro"],rejeitada:["Recusado","neutro"]};
+const PAPEL={admin_empresa:"Administração",operador:"Operador",armazem:"Armazém",operador_terreno:"Terreno",financeiro:"Financeiro"};
+const ABAS=[["resumo","Resumo"],["documentos","Documentos"],["armazens","Armazéns"],["servicos","Serviços"],["encomendas","Encomendas"],["desempenho","Desempenho"],["site","Site"]];
+const l=(t,v)=>v!=null&&v!==""?`<div><dt>${esc(t)}</dt><dd>${v}</dd></div>`:"";
+const vazio=t=>`<p class="cc-pr-vazio">${esc(t)}</p>`;
+const item=(tit,meta,dir)=>`<li><div><strong>${tit}</strong>${meta?`<small class="cc-sub">${meta}</small>`:""}</div>${dir?`<div class="cc-pr-dir">${dir}</div>`:""}</li>`;
+const lista=(arr,fn,txt)=>arr?.length?`<ul class="cc-pr-lista">${arr.map(fn).join("")}</ul>`:vazio(txt);
+const num=(v,t)=>`<div class="cc-pr-num"><strong>${v??"—"}</strong><span>${esc(t)}</span></div>`;
+let atual=null;
+
+function resumo(f){const e=f.empresa,s=f.subscricao,c=f.classificacao,q=f.equipa||{},cc=C();
+  const papeis=Object.entries(q.papeis||{}).map(([k,n])=>`${esc(PAPEL[k]||k)}: ${n}`).join(" · ");
+  return`<div class="cc-pr-nums">${num(f.encomendas?.em_curso,"Encomendas em curso")}${num(f.encomendas?.total,"Encomendas no total")}${num(f.desempenho?.ocorrencias?.abertas,"Ocorrências abertas")}${num(f.desempenho?.avaliacoes?.media??"—","Avaliação média")}</div>
+  <dl class="cc-dados">${l("Estado",cc.etiqueta(...(EST[e.estado]||[e.estado,"neutro"])))}${l("Nome legal",esc(e.nome))}${l("Nome comercial",esc(e.nome_comercial||""))}
+  ${l("NIF",esc(e.nif))}${l("Email",esc(e.email))}${l("Telefone",esc(e.telefone||""))}${l("Morada",esc([e.morada,e.codigo_postal,e.cidade,e.pais].filter(Boolean).join(", ")))}
+  ${l("Referência",esc(e.referencia||""))}${l("Registo",esc(cc.dia(e.criada)))}${l("Aprovado em",e.aprovada_em?esc(cc.dia(e.aprovada_em)):"")}
+  ${l("Subscrição",s?`${esc(s.plano||"Plano")} · ${cc.etiqueta(s.estado,s.estado==="ativa"?"ok":"aviso")} · ${esc(cc.dinheiro(s.valor))} ${esc(s.periodicidade||"")}${s.pago_em?` · paga a ${esc(cc.dia(s.pago_em))}`:""}`:"Sem subscrição")}
+  ${l("Classificação",c?esc(c.nivel||"—")+(c.logo?" · com logótipo":""):"Sem classificação")}${l("Nota interna",c?.nota_interna?esc(c.nota_interna):"")}
+  ${l("Equipa",`${q.ativos??0} ativos de ${q.total??0}${papeis?`<small class="cc-sub">${papeis}</small>`:""}`)}${l("Avisos de conformidade (90 dias)",String(f.avisos_conformidade??0))}</dl>`}
+
+function documentos(f){const cc=C(),hoje=new Date().toISOString().slice(0,10);
+  return lista(f.documentos,d=>item(esc(d.nome||d.categoria),`${esc(d.categoria||"")} · versão ${esc(d.versao||1)} · enviado a ${esc(cc.dia(d.criado))}`,
+    `${d.valido_ate?cc.etiqueta("Válido até "+cc.dia(d.valido_ate),d.valido_ate<hoje?"erro":"neutro"):""} ${cc.etiqueta(d.verificado?"Verificado":"Por verificar",d.verificado?"ok":"aviso")}`),
+    "Este prestador ainda não enviou documentos da empresa.")}
+function armazens(f){return lista(f.armazens,a=>item(esc(a.nome),esc(a.morada||"Sem morada"),C().etiqueta(a.ativo?"Ativo":"Inativo",a.ativo?"ok":"neutro")),"Sem armazéns registados.")}
+function servicos(f){const s=f.servicos||{},cc=C(),EST_T={aprovada:"ok",pendente:"aviso",rascunho:"neutro",rejeitada:"erro",suspensa:"erro",inativa:"neutro",alteracoes_pedidas:"aviso"};
+  return`<div class="cc-pr-nums">${num((s.tarifas||[]).filter(t=>t.estado==="aprovada").length,"Tarifas de carga aprovadas")}${num(s.viaturas_aprovadas,"Tarifas de viaturas aprovadas")}${num(s.veiculos_aprovados,"Veículos próprios aprovados")}${num(s.saidas_futuras,"Saídas marítimas futuras")}</div>
+  <h3 class="cc-sub-tit">Tarifas de carga</h3>${lista(s.tarifas,t=>item(esc(t.nome),`${esc([t.origem,t.destino].filter(Boolean).join(" → ")||"Sem rota")} · ${esc(t.aplicacao||"")} ${esc(t.transporte||"")} · ${esc(t.metodo||"")}`,
+    `${esc(cc.dinheiro(t.valor,t.moeda))} ${cc.etiqueta(t.estado||"—",EST_T[t.estado]||"neutro")}`),"Sem tarifas de carga.")}`}
+function encomendas(f){const e=f.encomendas||{},cc=C();
+  return`<div class="cc-pr-nums">${num(e.em_curso,"Em curso")}${num(e.entregues,"Levantadas")}${num(e.canceladas,"Canceladas")}${num(e.suspensas,"Suspensas")}</div>
+  ${(f.valores||[]).length?`<p class="cc-texto">Valor das encomendas (sem canceladas): ${f.valores.map(v=>esc(cc.dinheiro(v.total,v.moeda))).join(" · ")}</p>`:""}
+  <h3 class="cc-sub-tit">Últimas encomendas</h3>${lista(f.ultimas,u=>item(esc(u.codigo),`${esc([u.origem,u.destino].filter(Boolean).join(" → "))} · ${esc(u.cliente||"Sem cliente")} · ${esc(cc.dia(u.criada))}`,
+    `${esc(cc.dinheiro(u.valor,u.moeda))} ${cc.etiqueta(cc.ESTADO[u.estado]||u.estado,cc.TOM_ESTADO[u.estado]||"aviso")} <button type="button" class="btn-secondary" data-pr-enc="${esc(u.codigo)}">Ver</button>`),"Sem encomendas.")}`}
+function desempenho(f){const a=f.desempenho?.avaliacoes||{},o=f.desempenho?.ocorrencias||{};
+  return`<h3 class="cc-sub-tit">Avaliações publicadas pelos clientes</h3>${a.total?`<div class="cc-pr-nums">${num(a.media,"Média geral (1 a 5)")}${num(a.pontualidade,"Pontualidade")}${num(a.comunicacao,"Comunicação")}${num(a.cuidado,"Cuidado")}</div><p class="cc-texto">${a.total} avaliações.</p>`:vazio("Ainda sem avaliações publicadas.")}
+  <h3 class="cc-sub-tit">Ocorrências</h3><div class="cc-pr-nums">${num(o.total,"No total")}${num(o.abertas,"Por resolver")}${num(o.graves,"Graves ou críticas")}${num(o.encomendas_afetadas,"Encomendas afetadas")}</div>`}
+function site(f){const s=f.site||{},cc=C(),d=s.disponivel;
+  const estado=!s.mostrar?"A secção de prestadores está desligada no site.":s.oculto?"Oculto: não aparece no site.":s.posicao?`Em destaque, posição ${s.posicao} de ${s.destacados}.`:s.automatico?"Aparece na lista automática do site (sem destaque).":"Não aparece: o site só mostra os destacados.";
+  return`${d?"":`<p class="cc-aviso" role="note">Só prestadores aprovados e com subscrição ativa aparecem no site. O servidor recusa destacá-lo até lá.</p>`}
+  <dl class="cc-dados">${l("Disponível para o site",d?"Sim":"Não")}${l("Situação",esc(estado))}</dl>
+  <div class="cc-pr-botoes" role="group" aria-label="Apresentação no site">
+    ${s.posicao?'<button type="button" class="btn-secondary" data-site="retirar">Retirar dos destaques</button>':`<button type="button" class="btn-secondary" data-site="destacar"${d?"":" disabled"}>Destacar no site</button>`}
+    ${s.posicao?`<button type="button" class="btn-secondary" data-site="subir"${s.posicao>1?"":" disabled"}>Subir</button><button type="button" class="btn-secondary" data-site="descer"${s.posicao<s.destacados?"":" disabled"}>Descer</button>`:""}
+    ${s.oculto?`<button type="button" class="btn-secondary" data-site="mostrar"${d?"":" disabled"}>Voltar a mostrar</button>`:'<button type="button" class="btn-secondary" data-site="ocultar">Ocultar do site</button>'}</div>
+  <label class="cc-pr-campo" for="ccPrTexto">Texto de destaque no site (até 600 caracteres; vazio retira o texto)</label>
+  <textarea id="ccPrTexto" maxlength="600" rows="4"${d||s.texto?"":" disabled"}>${esc(s.texto||"")}</textarea>
+  <div class="cc-pr-botoes"><button type="button" class="btn-secondary" data-site="texto"${d||s.texto?"":" disabled"}>Guardar texto</button></div>
+  <small class="cc-sub">Só o papel «admin» da equipa ELOLog pode mudar a apresentação. Cada mudança fica no registo de auditoria.</small>`}
+const DESENHO={resumo,documentos,armazens,servicos,encomendas,desempenho,site};
+
+function rodape(e){if(e.estado==="pendente")return'<button type="button" class="btn-secondary" data-dec="recusar">Recusar pedido</button><button type="button" class="btn-secondary" data-dec="aprovar">Aprovar</button>';
+  if(e.estado==="aprovada")return'<button type="button" class="btn-secondary btn-danger" data-dec="suspender">Suspender</button>';
+  return'<button type="button" class="btn-secondary" data-dec="reativar">Reativar</button>'}
+
+function mensagem(d,t,tom){const m=d.querySelector(".cc-pr-msg");if(m){m.className="cc-pr-msg ds-etiqueta "+(tom||"info");m.textContent=t;m.hidden=!t}}
+function decidir(d,acao){const f=atual.f,e=f.empresa,motivo=acao==="recusar"||acao==="suspender",pe=d.querySelector(".cc-pr-decisao");
+  const T={aprovar:"Aprovar o prestador? A empresa passa a poder trabalhar e a subscrição fica ativa. O servidor recusa se o pagamento ainda não estiver confirmado.",
+    reativar:"Reativar o prestador? Volta a poder trabalhar e a aparecer no site.",recusar:"Recusar o pedido de registo. O motivo fica na auditoria e é enviado à empresa.",
+    suspender:"Suspender o prestador. Deixa de receber pedidos e sai do site; as encomendas em curso não mudam. O motivo fica na auditoria e é enviado à empresa."};
+  mensagem(d,"");pe.hidden=false;pe.innerHTML=`<p>${esc(T[acao])}</p>${motivo?'<label for="ccPrMotivo">Motivo *</label><textarea id="ccPrMotivo" rows="3" minlength="3" maxlength="500" required></textarea>':""}
+    <div class="cc-pr-botoes"><button type="button" class="btn-secondary" data-conf="nao">Cancelar</button><button type="button" class="btn-secondary${acao==="suspender"||acao==="recusar"?" btn-danger":""}" data-conf="sim">Confirmar</button></div>`;
+  pe.querySelector(motivo?"#ccPrMotivo":"[data-conf=sim]").focus();
+  pe.onclick=async ev=>{const b=ev.target.closest("[data-conf]");if(!b)return;if(b.dataset.conf==="nao"){pe.hidden=true;pe.innerHTML="";return}
+    const m=motivo?pe.querySelector("#ccPrMotivo").value.trim():null;if(motivo&&(!m||m.length<3)){mensagem(d,"Escreva o motivo (pelo menos 3 caracteres).","erro");return}
+    b.disabled=true;try{await window.ELOLogServidor.decidirEmpresa(e.id,acao==="aprovar"||acao==="reativar",m);
+      try{window.__ELOLOG_INTERNO?.["servidor@administracao"]?.atualizarAdmin?.(true)}catch(_){}
+      await abrir(e.id,atual.depois,"resumo",{aprovar:"Prestador aprovado.",reativar:"Prestador reativado.",recusar:"Pedido recusado.",suspender:"Prestador suspenso."}[acao]);atual.depois?.()}
+    catch(err){b.disabled=false;mensagem(d,window.ELOLogServidor?.mensagem?.(err)||err.message,"erro")}}}
+
+async function acaoSite(d,acao){const id=atual.f.empresa.id,c=await C().sb();
+  const valor=acao==="texto"?d.querySelector("#ccPrTexto").value:null;
+  try{C().resposta(await c.rpc("site_prestador_apresentacao",{p_empresa:id,p_acao:acao,p_valor:valor}));
+    await abrir(id,atual.depois,"site",{destacar:"Prestador destacado no site.",retirar:"Retirado dos destaques.",subir:"Subiu nos destaques.",descer:"Desceu nos destaques.",ocultar:"Oculto do site.",mostrar:"Volta a aparecer no site.",texto:"Texto de destaque guardado."}[acao])}
+  catch(err){mensagem(d,window.ELOLogServidor?.mensagem?.(err)||err.message,"erro")}}
+
+async function abrir(id,depois,aba,aviso){const cc=C();
+  const d0=window.EloUI.ficha("Prestador",'<p class="cc-pr-vazio" role="status">A carregar a ficha…</p>',"",{larga:true});
+  let f;try{f=cc.resposta(await (await cc.sb()).rpc("admin_prestador_ficha",{p_empresa:id})).data}
+  catch(err){d0.querySelector(".cc-ficha-conteudo").innerHTML=`<div class="cc-vazio-pagina" role="alert"><strong>Não foi possível abrir a ficha.</strong><p>${esc(window.ELOLogServidor?.mensagem?.(err)||err.message)}</p></div>`;return}
+  atual={f,depois};const sel=aba||"resumo",e=f.empresa;
+  const tabs=`<div class="cc-pr-abas" role="tablist" aria-label="Secções da ficha">${ABAS.map(([k,t])=>`<button type="button" role="tab" id="ccPrT-${k}" aria-controls="ccPrP-${k}" aria-selected="${k===sel}" tabindex="${k===sel?0:-1}" data-aba="${k}">${esc(t)}</button>`).join("")}</div>`;
+  const paineis=ABAS.map(([k])=>`<section role="tabpanel" id="ccPrP-${k}" aria-labelledby="ccPrT-${k}" tabindex="0"${k===sel?"":" hidden"}>${DESENHO[k](f)}</section>`).join("");
+  const d=window.EloUI.ficha(e.nome_comercial||e.nome,`<p class="cc-pr-msg" role="status" hidden></p><div class="cc-pr-decisao" hidden></div>${tabs}${paineis}`,rodape(e),{larga:true});
+  if(aviso)mensagem(d,aviso,"ok");
+  const ab=[...d.querySelectorAll("[data-aba]")],mudar=b=>{ab.forEach(x=>{const on=x===b;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;d.querySelector("#ccPrP-"+x.dataset.aba).hidden=!on});b.focus()};
+  d.querySelector(".cc-pr-abas").addEventListener("keydown",ev=>{const i=ab.indexOf(document.activeElement);if(i<0)return;
+    const j={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:ab.length-1}[ev.key];if(j==null)return;ev.preventDefault();mudar(ab[(j+ab.length)%ab.length])});
+  d.querySelector(".cc-ficha-corpo").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;
+    if(b.dataset.aba)mudar(b);else if(b.dataset.dec)decidir(d,b.dataset.dec);else if(b.dataset.site){b.disabled=true;acaoSite(d,b.dataset.site)}
+    else if(b.dataset.prEnc){d.close();window.elologFicha?.abrir?.(b.dataset.prEnc)}})}
+
+window.elologPrestadorFicha={abrir};
 })();
 
 ;
@@ -12615,6 +12773,7 @@ function areas(m){const cc=k=>`window.elologCC&&elologCC.abrir('${k}',this)`;
   if(op){rotulo(porAcao(op,/showAdminPage\('adminOperations'/),"Por prestador")}
   /* Prestadores: junta a auditoria do prestador (estava em Relatórios) */
   const aud=porAcao(m,/abrirAuditoria/),pr=$("adminGrpPrest");if(aud&&pr&&aud.parentElement!==pr)pr.appendChild(aud);
+  if(pr)item(pr,"adminCcMenuPrest","Todos os prestadores","prestadores");
   /* Auditoria e segurança: o registo completo primeiro */
   const conf=$("adminGrpConf");if(conf){rotulo(g("adminGrpConf")?.querySelector(".provider-menu-main"),"Auditoria e segurança");
     rotulo(porAcao(conf,/showAdminPage\('adminSecurity'/),"Sessões e bloqueios");item(conf,"adminCcMenuAud","Registo de auditoria","auditoria")}

@@ -74,12 +74,12 @@ function tabela(alvo,cfg){
   return{recarregar:carregar,get filtros(){return{...st.filtros}}};
 }
 
-/* Ficha lateral (diálogo nativo: Esc fecha, foco preso e devolvido a quem a abriu) */
-function ficha(titulo,html,acoes){let d=document.getElementById("ccFicha");
+/* Ficha lateral (diálogo nativo: Esc fecha, foco preso e devolvido a quem a abriu); op.larga = ficha com separadores */
+function ficha(titulo,html,acoes,op){let d=document.getElementById("ccFicha");
   if(!d){d=document.createElement("dialog");d.id="ccFicha";d.className="cc-ficha";d.setAttribute("aria-labelledby","ccFichaTit");document.body.appendChild(d);
     d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-fechar]"))d.close()})}
   d.innerHTML=`<div class="cc-ficha-corpo"><header><h2 id="ccFichaTit">${esc(titulo)}</h2><button type="button" class="btn-secondary" data-fechar aria-label="Fechar">✕</button></header><div class="cc-ficha-conteudo">${html}</div>${acoes?`<footer>${acoes}</footer>`:""}</div>`;
-  if(!d.open)d.showModal();return d}
+  d.classList.toggle("cc-ficha-larga",!!op?.larga);if(!d.open)d.showModal();return d}
 
 window.EloUI=Object.assign(window.EloUI||{},{tabela,ficha,escapar:esc});
 })();

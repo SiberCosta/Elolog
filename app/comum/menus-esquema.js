@@ -70,6 +70,7 @@ function areas(m){const cc=k=>`window.elologCC&&elologCC.abrir('${k}',this)`;
   if(op){rotulo(porAcao(op,/showAdminPage\('adminOperations'/),"Por prestador")}
   /* Prestadores: junta a auditoria do prestador (estava em Relatórios) */
   const aud=porAcao(m,/abrirAuditoria/),pr=$("adminGrpPrest");if(aud&&pr&&aud.parentElement!==pr)pr.appendChild(aud);
+  if(pr)item(pr,"adminCcMenuPrest","Todos os prestadores","prestadores");
   /* Auditoria e segurança: o registo completo primeiro */
   const conf=$("adminGrpConf");if(conf){rotulo(g("adminGrpConf")?.querySelector(".provider-menu-main"),"Auditoria e segurança");
     rotulo(porAcao(conf,/showAdminPage\('adminSecurity'/),"Sessões e bloqueios");item(conf,"adminCcMenuAud","Registo de auditoria","auditoria")}
