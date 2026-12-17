@@ -93,7 +93,7 @@ Este inventário **continua** a lista central da auditoria de 16/12/2026 (`AUD-0
 - **Descrição:** o Storage da produção tem **0 ficheiros** (prod: `storage.objects` vazio). Nenhum carregamento real de documentos (comprovativos, faturas licenciadas, anexos) foi feito em produção; o caminho completo (upload → verificação `verificar-ficheiro` → leitura pelo cliente) só está testado em SQL, não ponta a ponta.
 - **Solução:** ensaio real com uma conta de teste antes de abrir a clientes. **Teste:** documento carregado pelo prestador visível ao cliente só depois de verificado.
 
-### AUD-081 · Tarifação · P1 · Aberto
+### AUD-081 · Tarifação · P1 · Em correção (fase A4)
 - **Ficheiro/localização:** `private.tarifa_medida` (`B:2260-2266`), usada por `motor_preco_d` e `motor_preco_v`.
 - **Descrição:** os métodos `wm` (peso/medida) e `contentor` caem no ramo `else` e são cobrados como **metros cúbicos**. W/M deve cobrar o maior entre toneladas e m³; contentor deve cobrar por contentor (unidade de equipamento). Defeito registado a 04/12 pela equipa de Backend/QA e ainda presente.
 - **Causa provável:** função escrita só para unidade/peso/volume/fixo; o enum ganhou métodos sem lógica.
@@ -101,6 +101,7 @@ Este inventário **continua** a lista central da auditoria de 16/12/2026 (`AUD-0
 - **Solução:** ramos explícitos `wm` = `greatest(peso/1000, vol)` e `contentor` = número de contentores (campo novo ou `q`), com testes; até lá, recusar gravar tarifas com estes métodos.
 - **Teste:** 2 000 kg / 1 m³ em W/M → 2 unidades; 1 contentor de 33 m³ → 1 unidade.
 - **Dependências:** ADR-006 (tarifação de viaturas), AUD-042 (rotas).
+- **Correção (17/12, fase A4):** migração `20261217900000_tarifa_wm_contentor` (W/M = maior de toneladas ou m³, equivalência configurável `regras.wmKgPorM3`; contentor = unidades; `preco_com_tarifa` passa a usar a mesma medida), teste 79 (16), script 34. Decisão E4 tomada pela opção recomendada. Nota: o formulário de tarifas da app ainda não cria tarifas W/M nem por contentor (só peso, volume, quantidade e fixo); ao editar mostra-as como «Por volume»/«Por quantidade».
 
 ### AUD-082 · Financeiro / Reconciliação · P2 · Aberto
 - **Ficheiro/localização:** colunas `pagamentos.reconciliado`, `reconciliado_em`, `reconciliado_por` (`B`); `M/20261216940000` (sem UPDATE para utilizadores).

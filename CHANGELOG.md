@@ -2,6 +2,10 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 17/12/2026 · Correções da auditoria, fase A4: tarifas W/M e por contentor (AUD-081)
+- Migração `20261217900000_tarifa_wm_contentor`: W/M cobra a maior de peso em toneladas ou volume em m³ (1 t = 1 m³, ajustável na tarifa com `wmKgPorM3`); «por contentor» cobra por unidade. Antes ambos cobravam só m³. `preco_com_tarifa` usa a mesma regra. Peso, volume, quantidade e fixo não mudam. A produção não tinha tarifas destes tipos.
+- Novo teste SQL `79_tarifa_wm_contentor.sql` (16). Script de produção `elolog-producao/34_tarifa_wm_contentor.sql`.
+
 ## [Por publicar] — 17/12/2026 · Correções da auditoria, fase A3: provas operacionais sem apagar (AUD-070)
 - Migração `20261217800000_provas_sem_apagar`: entregas, recibos de armazém, declarações de carga, manifestos e trabalhos de terreno deixam de se apagar pela API (políticas FOR ALL substituídas por INSERT + UPDATE com as mesmas condições). Encomendas só saem de um manifesto em rascunho, como a app já fazia.
 - Gatilho `private.auditar_prova`: alterações e remoções destas 6 tabelas ficam em `auditoria` com empresa, utilizador, antes e depois (sem o hash do PIN).
