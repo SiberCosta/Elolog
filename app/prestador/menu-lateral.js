@@ -25,7 +25,7 @@
     ["eq","Equipa","user",[["Agenda de serviços","showProviderFieldPage('planning',this)","providerFieldTeam","field_work"],["Painel do terreno","showProviderFieldPage('dashboard',this)","providerFieldTeam","field_work"],
       ["Motoristas e operadores","showProviderFieldPage('operators',this)","providerFieldTeam","field_work"],["Viaturas","showProviderFieldPage('vehicles',this)","providerFieldTeam","field_work"]]],
     ["fin","Financeiro","euro",[["Resumo","showProviderFinanceTab('overview',this)","providerFinanceiro","manage_payments"],["Recebimentos","showProviderFinanceTab('receipts',this)","providerFinanceiro","manage_payments"],
-      ["Faturação","showProviderFinanceTab('billing',this)","providerFinanceiro","manage_payments"],["Registar fatura","elologFaturas.abrir(this)","","manage_payments"],
+      ["Faturação","showProviderFinanceTab('billing',this)","providerFinanceiro","manage_payments"],["Registar fatura","elologFaturas.abrir(this)","","manage_payments"],["Reconciliação","elologReconciliacao.abrir(this)","","manage_payments"],
       ["Regras de cobrança","showProviderFinanceTab('prices',this)","providerFinanceiro","manage_payments"],["Histórico","showProviderFinanceTab('history',this)","providerFinanceiro","manage_payments"]]],
     ["doc","Documentos","file",[["Centro documental","elologCentroDoc.abrir(this)","","view_loads"],["Documentos","showProviderPage('providerDocumentos',this)","providerDocumentos","download_manifest"],
       ["Relatórios","showProviderPage('providerReports',this)","providerReports","view_loads"]]],

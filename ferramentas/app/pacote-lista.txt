@@ -168,6 +168,7 @@ comum/previsao-chegada.js
 prestador/terreno-servidor.js
 prestador/calendario-servidor.js
 prestador/pagamentos-servidor.js
+prestador/reconciliacao-servidor.js
 prestador/manifestos-servidor.js
 comum/apoio-servidor.js
 prestador/extras-servidor.js
