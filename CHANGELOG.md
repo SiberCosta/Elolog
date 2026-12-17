@@ -2,6 +2,10 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 17/12/2026 · Correções da auditoria, fase B: higiene de privilégios e funções (AUD-033, AUD-077, AUD-078)
+- Migração `20261217920000_higiene_privilegios`: tabelas, sequências e funções novas em `public` deixam de nascer com acesso para `authenticated` (cada migração concede o que precisa); DELETE retirado onde nenhuma política permite apagar (a RLS já o recusava); `viatura_info` com `search_path` fixo; funções sem CR.
+- Novo teste SQL `81_higiene_privilegios.sql` (8). Script de produção `elolog-producao/36_higiene_privilegios.sql`.
+
 ## [Por publicar] — 17/12/2026 · Correções da auditoria, fase A5: estados finais e dados da encomenda (AUD-023, AUD-071, AUD-024)
 - Migração `20261217910000_encomendas_estados_finais`: encomenda levantada ou cancelada já não muda preço, rota nem dados da carga; depois de Expedição a API já não muda rota, carga, destinatário nem valor declarado (as funções do servidor mantêm as suas regras); receção no armazém só até Armazenamento.
 - A API deixa de escrever o hash do PIN e a assinatura da encomenda. O portão de Armazenamento das encomendas de terreno passa a aceitar o comprovativo de recolha assinado, que é o que a app recolhe (antes só passava com escrita direta dessas colunas).

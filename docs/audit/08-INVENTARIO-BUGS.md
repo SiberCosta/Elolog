@@ -77,14 +77,15 @@ Este inventário **continua** a lista central da auditoria de 16/12/2026 (`AUD-0
 - **Descrição:** cópias de dados (incluindo pessoais) da limpeza de 16/12 e do histórico de migrações, sem prazo de apagamento registado. Não estão expostas à API (sem `USAGE` para `authenticated`, verificado).
 - **Impacto:** RGPD (limitação da conservação) e 25 avisos no Security Advisor. **Solução:** definir prazo (p. ex. 30 dias) e apagar com autorização do Siber. **Teste:** advisor sem `copia_limpeza_*`.
 
-### AUD-077 · Base de dados · P3 · Aberto
+### AUD-077 · Base de dados · P3 · Em correção (fase B)
 - **Localização:** prod, 68 funções em `public`/`private` com CR (`\r`) no corpo.
 - **Descrição:** restos de execuções pelo SQL Editor no Windows. Não altera o comportamento, mas faz falhar comparações `md5(prosrc)` com o repositório e esconde deriva real.
 - **Solução:** migração de limpeza como `20261216800000` (sem mudança de lógica). **Teste:** `count(*) where prosrc like '%\r%' = 0`.
 
-### AUD-078 · Base de dados · P3 · Aberto
+### AUD-078 · Base de dados · P3 · Em correção (fase B)
 - **Localização:** prod, `private.viatura_info` (advisor `function_search_path_mutable`).
 - **Solução:** `set search_path to 'public'`. **Teste:** advisor sem o aviso.
+- **Correção (17/12, fase B, com AUD-077):** migração `20261217920000_higiene_privilegios`, teste 81 (8), script 36.
 
 ### AUD-079 · Autenticação · P2 · NV
 - **Descrição:** não foi possível verificar nesta auditoria (painel da Supabase, sem acesso de leitura por SQL): CAPTCHA no registo/entrada, limites de Auth, duração das sessões, SMTP próprio para os emails de Auth (o limite do SMTP interno é muito baixo), confirmação de email obrigatória.
@@ -147,7 +148,7 @@ Este inventário **continua** a lista central da auditoria de 16/12/2026 (`AUD-0
 | AUD-030 | P2 | CI | Workflow de cópias sem SHA | Corrigido | PR 125 |
 | AUD-031 | P2 | Migrações | Duas árvores; cron fora de `supabase/migrations` | **Em correção (A2)**: migração 20261217700000 com as 8 tarefas, script 32 | 104 ficheiros legados; prod 8 tarefas cron, só 4 nas migrações atuais (faltam seguimento, webhooks, terreno, automacao) |
 | AUD-032 | P2 | Webhooks | SSRF cego | **Aberto** | `webhooks/index.ts:19` valida o nome, não o IP |
-| AUD-033 | P2 | Postgres | Privilégios por omissão totais para `authenticated` | **Aberto** | `B:14003-14006`; prod: 40 tabelas com DELETE concedido |
+| AUD-033 | P2 | Postgres | Privilégios por omissão totais para `authenticated` | **Em correção (B)**: migração 20261217920000 (omissões retiradas; DELETE retirado onde não há política), teste 81, script 36. Antes: | `B:14003-14006`; prod: 40 tabelas com DELETE concedido |
 | AUD-034 | P2 | Armazéns | Receção sem armazém | Corrigido | PR 111; teste 65 |
 | AUD-035 | P2 | Comissões | Regra desligada antes do pagamento total | Decidido + corrigido | decisão 16/12 21:18; PR 111 |
 | AUD-036 | P2 | Comissões | `apresentacao 'separada'` | Corrigido | CHECK; formulário (PR 124); ramo morto mantido |
