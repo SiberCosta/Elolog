@@ -2,6 +2,12 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 17/12/2026 · Auditoria técnica integral (só leitura)
+- Novos documentos `docs/audit/01-ARQUITETURA.md` … `10-RELATORIO-FINAL.md` e anexos de 16/12. Estado verificado dos 68 problemas de 16/12 e 14 novos (AUD-069…082). Sem correções.
+- Novo teste SQL `76_matriz_isolamento.sql` (16): matriz de isolamento gerada do catálogo (todas as tabelas de `public`; 5 papéis de outra empresa; cliente contra cliente; anónimo; 6 RPCs). 0 fugas.
+- `.assetsignore`: a pasta `docs` não é publicada no Cloudflare (o relatório descreve vulnerabilidades abertas).
+- Sem migração nem script de produção.
+
 ## [Por publicar] — 17/12/2026 · Código da aplicação de autenticação no 2.º passo da entrada
 - Pedido do Siber (17/12): os códigos da aplicação de autenticação não eram aceites e o ecrã dava a entender que o 1.º código vinha por email.
 - Diagnóstico (registos da Supabase, só leitura): o servidor recusa os códigos da conta da Consola desde 15/11 (último aceite a 09/11); no mesmo telemóvel, a 10/12, o código da conta da empresa foi aceite 2 minutos antes. A hora do telemóvel está certa: a entrada da Consola na aplicação já não corresponde ao servidor. Correção da conta: script `31_repor_autenticador_consola.sql` (corre o Siber), que apaga só esse fator; na entrada seguinte aparece o QR para configurar de novo.
