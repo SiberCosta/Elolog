@@ -87,7 +87,9 @@ jobs:
     timeout-minutes: 20
     env:
       COPIA_SENHA: ${{ secrets.COPIA_SENHA }}
-      LOCAL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+      # supabase_admin (superutilizador só nesta base descartável): o papel postgres não pode escrever em todas as tabelas
+      # geridas pelo Supabase (ex.: storage.buckets_vectors, recusado no 1.º ensaio de 17/12/2026).
+      LOCAL: postgresql://supabase_admin:postgres@127.0.0.1:54322/postgres
       NOME: ${{ needs.copia.outputs.nome }}
     steps:
       - name: Decidir se corre hoje

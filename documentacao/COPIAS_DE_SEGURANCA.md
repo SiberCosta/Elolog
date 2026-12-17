@@ -38,6 +38,8 @@ Depois: separador Actions › «Cópia de segurança diária» › **Run workflo
 
 **Ensaio automático (AUD-022):** às segundas-feiras e em cada execução manual, o job «ensaio» do mesmo workflow decifra a cópia acabada de fazer, repõe-na (passo 3) numa base Supabase descartável na máquina do GitHub e compara o número de linhas de cada tabela com a cópia (`ferramentas/supabase/ensaio-reposicao.py`). O resultado fica no resumo da execução (só nomes de tabelas e contagens, sem dados). Se a reposição falhar ou alguma contagem não bater certo, a execução falha e o GitHub envia um email. Os ficheiros do Storage (passo 4) continuam a ensaiar-se à mão num projeto de teste, uma vez por trimestre.
 
+**Lição do 1.º ensaio (17/12/2026):** com o papel `postgres`, a reposição do passo 3 parou em `permission denied for table buckets_vectors` (tabela do Storage gerida pelo Supabase). Na base descartável o ensaio repõe com `supabase_admin`. Numa reposição real num projeto novo, onde não há esse papel, se o erro se repetir: retirar de `data.sql` os blocos `COPY "storage".…` (os buckets e ficheiros são recriados no passo 4) e voltar a correr.
+
 
 ## Segunda cópia: Cloudflare R2 (v140)
 
