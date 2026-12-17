@@ -2,6 +2,11 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 17/12/2026 · AUD-036 Formulário de comissão só com «Incluída no preço»
+- O formulário de regra de comissão (Tarifários › Regras de cobrança › Comissões) ainda oferecia «Taxa de serviço à parte», que o servidor recusa desde a migração `20261216950000` (CHECK `regras_comissao_apresentacao`). Agora mostra só «Incluída no preço do prestador» e grava sempre `incluida`.
+- Servidor: o ramo `separada` dos motores de preço (7 funções) fica como está. Nunca é executado (0 regras, 0 encomendas e 0 simulações com `separada` na produção a 17/12) e reescrever as funções de preço só para o tirar traz mais risco do que ganho.
+- Sem migração nem script de produção.
+
 ## [Por publicar] — 17/12/2026 · AUD-014 Marcar a fatura da comissão como paga
 - Nota do Conselho ao PR 120. Nova função `marcar_fatura_comissao_paga(fatura, data, referência)`:
   - só administradores da ELOLog; só faturas de comissão no estado «emitida» (anuladas e já pagas são recusadas);
