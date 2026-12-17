@@ -10,7 +10,7 @@ declare
   fa  constant uuid := 'e0000000-0000-4000-8000-000000000005';  -- financeiro
   pa  constant uuid := 'a0000000-0000-4000-8000-000000000001';  -- admin da ELOLog
   k1  constant uuid := '73000000-0000-4000-8000-000000000001';
-  k2 uuid := gen_random_uuid(); k3 uuid := gen_random_uuid();
+  k2 uuid := gen_random_uuid(); k3 uuid := gen_random_uuid(); k4 uuid := gen_random_uuid();
   en encomendas; o text := ''; ok int := 0; falhas int := 0; r record;
 begin
   execute $f$ create function pg_temp.t(p_nome text, p_user uuid, p_sql text, p_esperado text, p_papel text default 'authenticated')
@@ -33,7 +33,8 @@ begin
   set local session_replication_role = replica;
   insert into encomendas (id, codigo, empresa_id, cliente_id, cliente_nome, origem, destino, quantidade, preco_total, estado, moeda, preco_detalhe) values
     (k2, 'EL-T73-2', ea, cli, 'Cliente Teste', 'Lisboa', 'São Tomé', 1, 100, 'aprovacao', 'EUR', '{}'),
-    (k3, 'EL-T73-3', ea, cli, 'Cliente Teste', 'Lisboa', 'São Tomé', 1, 100, 'entregue', 'EUR', '{}');
+    (k3, 'EL-T73-3', ea, cli, 'Cliente Teste', 'Lisboa', 'São Tomé', 1, 100, 'entregue', 'EUR', '{}'),
+    (k4, 'EL-T73-4', ea, cli, 'Cliente Teste', 'Lisboa', 'São Tomé', 1, 100, 'aprovacao', 'EUR', '{}');
   set local session_replication_role = origin;
 
   for r in select x from (values
@@ -71,6 +72,18 @@ begin
     (pg_temp.t('21 o prestador cancela ele próprio', aa, format($$select cancelar_encomenda(%L, 'Cancelada a pedido da ELOLog', 0)$$, k2), 'ok')),
     (pg_temp.t('22 o pedido fecha-se sozinho', null,
        format($$select 1 from cancelamento_pedidos where encomenda_id = %L and estado = 'concluido' and fechado_por = %L$$, k2, aa), 'linhas=1', 'postgres')),
+    (pg_temp.t('24 pedido numa encomenda que depois deixa de se poder cancelar', pa, format($$select pedir_cancelamento(%L, 'Cliente reclamou do prazo')$$, k4), 'ok')),
+    (pg_temp.t('24b prestador avança (simulado)', null,
+       format($$update encomendas set estado = 'expedicao' where id = %L and set_config('session_replication_role', 'replica', true) = 'replica'$$, k4), 'ok', 'postgres')),
+    (pg_temp.t('24b2 repõe os gatilhos', null, $$select set_config('session_replication_role', 'origin', true)$$, 'ok', 'postgres')),
+    (pg_temp.t('24c já não se pode concluir, só retirar', pa,
+       format($$select 1 where not (pedido_cancelamento(%L) ->> 'cancelavel')::boolean and not (pedido_cancelamento(%L) ->> 'pode_concluir')::boolean
+                 and (pedido_cancelamento(%L) ->> 'pode_retirar')::boolean$$, k4, k4, k4), 'linhas=1')),
+    (pg_temp.t('25 operador da plataforma passa a operador', null, format($$update administradores_plataforma set papel = 'operador' where user_id = %L$$, pa), 'ok', 'postgres')),
+    (pg_temp.t('25b operador não pede', pa, format($$select pedir_cancelamento(%L, 'Reclamação do cliente')$$, k2), 'erro:Só os administradores da ELOLog')),
+    (pg_temp.t('25c operador não retira', pa, format($$select retirar_pedido_cancelamento(%L, 'Resolvido entretanto')$$, k4), 'erro:Só os administradores da ELOLog')),
+    (pg_temp.t('25d operador não conclui', pa, format($$select concluir_cancelamento_plataforma(%L)$$, k4), 'erro:Só os administradores da ELOLog')),
+    (pg_temp.t('25e volta a admin', null, format($$update administradores_plataforma set papel = 'admin' where user_id = %L$$, pa), 'ok', 'postgres')),
     (pg_temp.t('23 anon sem execução', null,
        $$select 1 where not has_function_privilege('anon', 'public.pedir_cancelamento(uuid, text)', 'execute')
                     and not has_function_privilege('anon', 'public.concluir_cancelamento_plataforma(uuid)', 'execute')

@@ -19,7 +19,7 @@ async function montar(alvo,f){if(!alvo||!f||f.demo||!f.encomenda?.id||!window.EL
   try{d=await rpc("pedido_cancelamento",{p_encomenda:f.encomenda.id})}catch(_){return}   /* servidor sem a função: não mostra nada */
   if(atual!==f||!caixa.isConnected)return;const adm=f.papel==="administracao";let h="";
   if(d?.aberto){h=`<p class="fo-nota"><b>A ELOLog pediu o cancelamento</b> em ${esc(quando(d.criado_em))}. Motivo: ${esc(d.motivo)}.
-      ${adm?(d.pode_concluir?"O prazo do prestador terminou: pode cancelar com devolução total.":`O prestador tem até ${esc(quando(d.prazo))} para cancelar.`)
+      ${adm?(d.cancelavel===false?"A encomenda avançou para uma etapa que já não se pode cancelar: retire o pedido.":d.pode_concluir?"O prazo do prestador terminou: pode cancelar com devolução total.":`O prestador tem até ${esc(quando(d.prazo))} para cancelar.`)
            :`Cancele em «Cancelar encomenda» até ${esc(quando(d.prazo))}. Depois disso, a ELOLog pode cancelar com devolução total.`}</p>`;
     const b=[];if(d.pode_retirar)b.push(B("retirar","Retirar pedido"));if(d.pode_concluir)b.push(B("concluir","Cancelar com devolução total",1));
     if(b.length)h+=`<div class="fo-acoes">${b.join("")}</div>`}
@@ -31,7 +31,7 @@ function janela(titulo,intro,txt,campo,fazer){const j=P().janela({eyebrow:"ENCOM
     <p class="campo-erro" id="cpErro" role="alert"></p>`,
     [{texto:"Voltar",acao:()=>j.fechar()},{texto:txt,principal:true,acao:async()=>{const er=document.getElementById("cpErro"),m=(document.getElementById("cpMotivo")?.value||"").trim();er.textContent="";
       if(campo&&m.length<5){er.textContent="Indique o motivo (pelo menos 5 caracteres).";return}
-      try{const msg=await fazer(m);j.fechar();aviso(msg,"success");window.elologFicha?.recarregar?.()}catch(z){er.textContent=z?.message||String(z)}}}])}
+      try{const msg=await fazer(m);j.fechar();aviso(msg,"success");window.elologFicha?.recarregar?.()}catch(z){const t=z?.message||String(z);er.textContent=/numerário de terreno/.test(t)&&atual?.papel==="administracao"?t+" Contacte o prestador para o resolver antes de cancelar.":t}}}])}
 
 document.addEventListener("click",ev=>{const b=ev.target.closest?.("[data-cp]");if(!b||!atual)return;ev.preventDefault();ev.stopPropagation();const id=atual.encomenda.id,k=b.dataset.cp;
   if(k==="pedir")janela("Pedir cancelamento","O prestador é avisado e cancela a encomenda (pode reter parte do que o cliente pagou, com motivo). Se não o fizer em 48 horas, a ELOLog pode cancelar com devolução total. O prestador e o cliente veem o motivo.",

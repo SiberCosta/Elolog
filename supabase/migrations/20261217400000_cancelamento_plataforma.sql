@@ -200,18 +200,19 @@ end $$;
 
 create or replace function public.pedido_cancelamento(p_encomenda uuid) returns jsonb
   language plpgsql stable security definer set search_path to 'public' as $$
-declare e encomendas; c cancelamento_pedidos; adm boolean := private.e_admin_plataforma_papel(array['admin', 'operador']);
+declare e encomendas; c cancelamento_pedidos; adm boolean := private.e_admin_plataforma_papel(array['admin', 'operador']); cancelavel boolean;
 begin
   select * into e from encomendas where id = p_encomenda;
   if e.id is null or (not adm and private.minha_empresa() is distinct from e.empresa_id) then
     raise exception 'Encomenda não encontrada.' using errcode = '42501'; end if;
   select * into c from cancelamento_pedidos x where x.encomenda_id = e.id and x.estado = 'aberto';
-  return jsonb_build_object(
+  cancelavel := e.estado <> 'cancelada' and exists (select 1 from encomenda_transicoes t where t.de = e.estado and t.para = 'cancelada');
+  return jsonb_build_object('cancelavel', cancelavel,
     'aberto', c.id is not null, 'motivo', c.motivo, 'criado_em', c.criado_em, 'prazo', c.criado_em + interval '48 hours',
-    'pode_pedir', private.e_admin_plataforma_papel(array['admin']) and c.id is null and e.estado <> 'cancelada'
-                  and exists (select 1 from encomenda_transicoes t where t.de = e.estado and t.para = 'cancelada'),
+    'pode_pedir', private.e_admin_plataforma_papel(array['admin']) and c.id is null and cancelavel,
     'pode_retirar', private.e_admin_plataforma_papel(array['admin']) and c.id is not null,
-    'pode_concluir', private.e_admin_plataforma_papel(array['admin']) and c.id is not null and c.criado_em <= now() - interval '48 hours');
+    -- Se a encomenda avançou para um estado que já não se cancela, o pedido só se retira (nota do Conselho ao PR 121).
+    'pode_concluir', private.e_admin_plataforma_papel(array['admin']) and c.id is not null and cancelavel and c.criado_em <= now() - interval '48 hours');
 end $$;
 
 do $$ declare f text; begin
