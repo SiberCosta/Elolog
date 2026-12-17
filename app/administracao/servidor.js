@@ -6,8 +6,8 @@
    - Confirmar o pagamento declarado, autorizar, recusar, suspender e reativar empresas (decisões gravadas e auditadas)
    - Faturação: lista os recibos criados ao confirmar pagamentos (só leitura)
    - Notificações da administração (novos registos, pedidos): vêm do servidor
-   As restantes páginas (planos, comissões, conformidade, apoio, clientes, operações...) continuam a ser dados locais
-   de demonstração: a interface avisa. */
+   As outras páginas ligam-se ao servidor nos seus próprios módulos (*-servidor.js, so-servidor*.js). Os botões ainda sem
+   ligação estão em NAO_LIGADAS (fim deste ficheiro) e só mostram um aviso. */
 (function(){const S=window.ELOLogServidor;if(!S||!S.ativo())return;const sessaoAdmin=()=>currentUser?.role==="admin"&&currentUser?.authenticatedBy==="servidor";const aviso=(texto,tipo)=>typeof showPlatformNotice==="function"?showPlatformNotice(texto,
 tipo||"info"):alert(texto);const e=v=>escapeHtml(v==null||v===""?"—":String(v));const euros=v=>Number(v||0).toFixed(2).replace(".",",")+" €";const dia=d=>d?new Date(d).toLocaleDateString("pt-PT"):"—";let empresas=[],recibos=[],notificacoes=[];
 let assinatura="",temporizador=null,emCurso=null,repetir=false;const ESTADO={pendente:["pending","Pendente"],aprovada:["approved","Ativo"],suspensa:["suspended","Suspenso"],rejeitada:["rejected","Recusado"]};const ESTADO_SUB={ativa:"Ativa",pendente:"Pendente",
@@ -22,7 +22,7 @@ if(!sessaoAdmin())return Promise.resolve();if(emCurso){repetir=true;return emCur
 const nova=JSON.stringify([brutas,rec,not.map(n=>[n.id,n.lida_em])]);empresas=brutas.map(daEmpresa);recibos=rec;notificacoes=not.map(daNotificacao);if(forcar||nova!==assinatura){assinatura=nova;redesenhar()}}while(repetir)}catch(err){
 console.warn("Atualização do painel falhou.",err);if(!await S.sessaoAdminAtiva()){clearInterval(temporizador);aviso("A sessão da administração expirou. Inicie sessão novamente.","warning");setTimeout(()=>logout(),1500)}}finally{emCurso=null}})();
 return emCurso}function iniciarAdmin(){clearInterval(temporizador);atualizarAdmin(true);temporizador=setInterval(()=>{if(document.visibilityState==="visible")atualizarAdmin(false)},3e4);
-aviso("Painel ligado ao servidor: empresas, pagamentos, recibos e notificações. As restantes páginas são dados locais de demonstração.","info")}document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")atualizarAdmin(false)});
+aviso("Administração ligada ao servidor.","info")}document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")atualizarAdmin(false)});
 const originalStartApp=startApp;startApp=async function(){if(sessaoAdmin()){if(!await S.sessaoAdminAtiva()){sessionStorage.removeItem("th_user");localStorage.removeItem("th_user");currentUser=null;const login=document.getElementById("loginScreen"),
 app=document.getElementById("app");if(login)login.style.display="";if(app)app.style.display="none";aviso("A sessão da administração terminou. Inicie sessão novamente.","warning");return}}const r=await originalStartApp.apply(this,arguments);
 if(sessaoAdmin())iniciarAdmin();return r};const originalShowAdminPage=showAdminPage;showAdminPage=function(){const r=originalShowAdminPage.apply(this,arguments);if(sessaoAdmin())atualizarAdmin(false);return r};const originalPerfis=getProviderProfiles;
@@ -30,7 +30,7 @@ getProviderProfiles=function(){return sessaoAdmin()?empresas:originalPerfis.appl
 const originalEstado=getProviderValidationState;getProviderValidationState=function(p){if(!sessaoAdmin())return originalEstado.apply(this,arguments);if(!p)return{status:"none"};const v=p.validationStatus;return{
 status:v==="approved"?"approved":v==="rejected"||v==="suspended"?"rejected":"pending",profile:p}};const originalFaturacao=adminBillingRecords;adminBillingRecords=function(){if(!sessaoAdmin())return originalFaturacao.apply(this,arguments);
 return recibos.map(r=>{const emp=empresas.find(x=>x.id===r.empresa_id);return{invoice:"REC-"+String(r.id).slice(0,8).toUpperCase(),provider:emp?.name||"—",providerId:r.empresa_id,plan:emp?.plan||"",amount:Number(r.valor),
-status:r.estado==="paga"?"Pago":r.estado==="anulada"?"Anulado":"Pendente",issueDate:String(r.emitida_em||"").slice(0,10),receiptNo:"",licensedInvoice:null}})};const originalGetNot=getOperationNotifications;getOperationNotifications=function(){
+status:r.estado==="paga"?"Pago":r.estado==="anulada"?"Anulado":"Pendente",issueDate:String(r.emitida_em||"").slice(0,10),receiptNo:"",licensedInvoice:null,moeda:r.moeda||"EUR",origem:r.origem||"",numeroFiscal:r.numero_fiscal||""}})};const originalGetNot=getOperationNotifications;getOperationNotifications=function(){
 return sessaoAdmin()?notificacoes.map(n=>({...n})):originalGetNot.apply(this,arguments)};const originalSaveNot=saveOperationNotifications;saveOperationNotifications=function(lista){if(!sessaoAdmin())return originalSaveNot.apply(this,arguments);
 const novasLidas=lista.filter(n=>n.read&&notificacoes.some(c=>c.id===n.id&&!c.read)).map(n=>n.id);notificacoes=lista;renderNotificationCenter();if(novasLidas.length)S.marcarNotificacoesLidas(novasLidas).catch(err=>aviso(S.mensagem(err),"warning"))};
 const originalEstadoLogin=updateLocalAdminLoginState;updateLocalAdminLoginState=function(){originalEstadoLogin.apply(this,arguments);if(selectedLoginRole!=="admin")return;const botao=document.getElementById("directLoginButton"),
@@ -72,8 +72,8 @@ openPlatformRecordDrawer("Confirmar pagamento da subscrição",
 erro.textContent="Confirme que verificou o pagamento no extrato.";erro.classList.add("show");return}try{await S.confirmarPagamento(p.subscription.id,document.getElementById("adminPagamentoNota").value.trim());closeProviderDrawer("platformRecordDrawer");
 await depoisDeDecidir(`Pagamento de ${p.name} confirmado. Já pode autorizar a empresa.`)}catch(err){erro.textContent=S.mensagem(err);erro.classList.add("show")}};const NAO_LIGADAS={
 adminCreateProvider:"Com servidor, os prestadores registam-se sozinhos e a administração valida o pedido.",openAdminProviderDrawer:"Com servidor, os prestadores registam-se sozinhos e a administração valida o pedido.",
-adminDeleteProvider:'Eliminar prestadores ainda não está ligado ao servidor. Use "Suspender".',adminResetProviderPassword:"A redefinição de palavras-passe de prestadores ainda não está ligada ao servidor.",
-adminReceipt:"Os comprovativos em PDF ainda não estão ligados ao servidor.",emailAdminReceipt:"O envio de comprovativos ainda não está ligado ao servidor.",adminCreditNote:"As notas de crédito ainda não estão ligadas ao servidor.",
+adminDeleteProvider:'Eliminar prestadores ainda não está ligado ao servidor. Use "Suspender".',
+emailAdminReceipt:"O envio de comprovativos ainda não está ligado ao servidor.",adminCreditNote:"As notas de crédito ainda não estão ligadas ao servidor.",
 openAdminCreditNoteDrawer:"As notas de crédito ainda não estão ligadas ao servidor.",adminIssueInvoice:"A emissão de faturas ainda não está ligada ao servidor.",openAdminInvoiceDrawer:"A emissão de faturas ainda não está ligada ao servidor.",
 openCompanyLicensedInvoiceUpload:"O carregamento de faturas fiscais ainda não está ligado ao servidor.",downloadLicensedInvoice:"As faturas fiscais ainda não estão ligadas ao servidor."};Object.entries(NAO_LIGADAS).forEach(([nome,texto])=>{
 const original=window[nome];if(typeof original!=="function")return;window[nome]=function(){if(!sessaoAdmin())return original.apply(this,arguments);aviso(texto,"info")}})})();

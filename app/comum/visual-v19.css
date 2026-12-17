@@ -181,3 +181,12 @@ html body #app .df-chip.df-a-ler svg{animation:df-roda 1s linear infinite}
 html body #app .df-chip.df-off{border-color:var(--ds-aviso-borda);background:var(--ds-aviso-fundo);color:var(--ds-aviso)}
 @keyframes df-roda{to{transform:rotate(360deg)}}
 @media (max-width:600px){html body #app .df-chip span{display:none}html body #app .df-chip{padding:0;width:34px;justify-content:center;margin-right:4px}}
+/* 17/12 revisão de botões: ações dos cartões com o mesmo raio dos outros botões; ações de risco e de avanço com a cor certa;
+   alvos pequenos com pelo menos 24 px (WCAG 2.5.8). Só na plataforma (o site público não carrega este ficheiro). */
+html:not(#ac) body #app .ac-grupo>.ac-sec{border-radius:var(--ds-r-2)!important}
+html:not(#ac) body #app :is(.ac-grupo>.ac-sec,.btn-secondary).admin-risk{color:var(--ds-erro)!important;border-color:var(--ds-erro-borda)!important}
+html:not(#ac) body #app .ac-grupo>.ac-sec.btn-success{color:var(--ds-ok)!important;border-color:var(--ds-ok-borda)!important}
+html:not(#ac) body #app .v19-enc-ver{display:inline-flex;align-items:center;min-height:24px}
+html:not(#ac) body #app .v19-pill{min-height:24px!important}
+/* 17/12 (Siber: «ligar 2, esconder 7»): botões da administração sem servidor ficam escondidos em sessão real (botoes-servidor.js põe a classe). */
+html:not(#as1):not(#as2):not(#as3) body.admin-servidor :is([onclick*="adminCreateProvider("],[onclick*="openAdminProviderDrawer("],[onclick*="adminDeleteProvider("],[onclick*="emailAdminReceipt("],[onclick*="adminCreditNote("],[onclick*="openAdminCreditNoteDrawer("],[onclick*="adminIssueInvoice("],[onclick*="openAdminInvoiceDrawer("],[onclick*="openCompanyLicensedInvoiceUpload("],[onclick*="downloadLicensedInvoice("]){display:none!important}
