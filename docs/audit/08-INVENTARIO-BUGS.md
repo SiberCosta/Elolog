@@ -33,13 +33,14 @@ Este inventário **continua** a lista central da auditoria de 16/12/2026 (`AUD-0
 - **Dependências:** AUD-031 (deriva entre produção e repositório).
 - **Correção (17/12, fase A2):** código das duas funções copiado da produção sem alterações para `servidor/supabase/functions/navios-ais` e `navios-mst`; teste `_testes/navios.test.mts` (24 verificações das funções puras). Falta a verificação automática da lista de funções no CI (fase C).
 
-### AUD-070 · Operações / Logs · P1 · Aberto
+### AUD-070 · Operações / Logs · P1 · Em correção (fase A3)
 - **Ficheiro/localização:** políticas `entregas_gerir`, `recibos_gerir`, `decl_gerir`, `manif_gerir`, `manif_enc_gerir`, `terreno_gerir` (FOR ALL), prod e `B`.
 - **Descrição:** administrador da empresa, operador, operador de terreno ou armazém podem **apagar** pela API provas de entrega, recibos de armazém, declarações de carga, manifestos e trabalhos de terreno. Estas tabelas não têm gatilho de auditoria em DELETE (prod: `delete_triggers = null`).
 - **Causa provável:** políticas `FOR ALL` herdadas do modo local; a auditoria só foi ligada a encomendas, pagamentos e regras.
 - **Impacto:** num litígio (carga perdida, levantamento contestado) a prova pode desaparecer sem rasto; contraria ASVS V7 (registo de eventos de segurança).
 - **Solução:** separar `FOR ALL` em SELECT/INSERT/UPDATE; DELETE só por função com motivo, ou anulação lógica; gatilho `auditar_alteracao` em DELETE.
 - **Teste:** como operador, `delete from entregas …` → recusado; a anulação por função fica em `auditoria`.
+- **Correção (17/12, fase A3):** migração `20261217800000_provas_sem_apagar` (políticas INSERT/UPDATE em vez de FOR ALL; só se retira encomenda de manifesto em rascunho; gatilho `auditar_prova` com antes/depois), teste 78 (14), script 33. Decisão E3 tomada pela opção recomendada (sem apagar pela API).
 
 ### AUD-071 · Encomendas / Logs · P2 · Aberto
 - **Ficheiro/localização:** `B:9695` (gatilho `auditar_estado`), `B:12170-12242` (GRANT UPDATE por coluna).

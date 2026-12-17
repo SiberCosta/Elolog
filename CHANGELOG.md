@@ -2,6 +2,11 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 17/12/2026 · Correções da auditoria, fase A3: provas operacionais sem apagar (AUD-070)
+- Migração `20261217800000_provas_sem_apagar`: entregas, recibos de armazém, declarações de carga, manifestos e trabalhos de terreno deixam de se apagar pela API (políticas FOR ALL substituídas por INSERT + UPDATE com as mesmas condições). Encomendas só saem de um manifesto em rascunho, como a app já fazia.
+- Gatilho `private.auditar_prova`: alterações e remoções destas 6 tabelas ficam em `auditoria` com empresa, utilizador, antes e depois (sem o hash do PIN).
+- Novo teste SQL `78_provas_sem_apagar.sql` (14). Script de produção `elolog-producao/33_provas_sem_apagar.sql`.
+
 ## [Por publicar] — 17/12/2026 · Correções da auditoria, fase A2: navios e tarefas automáticas no GitHub (AUD-069, AUD-031)
 - `servidor/supabase/functions/navios-ais` e `navios-mst`: código copiado da produção (v29 e v9) sem alterações. Continuam sem tarefa automática, como na produção.
 - Novo teste `_testes/navios.test.mts` (24 verificações das funções puras: ETA, posições, rota PT⇄STP, MyShipTracking).
