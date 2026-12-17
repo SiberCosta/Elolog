@@ -2,6 +2,12 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 17/12/2026 · Correções da auditoria, fase A5: estados finais e dados da encomenda (AUD-023, AUD-071, AUD-024)
+- Migração `20261217910000_encomendas_estados_finais`: encomenda levantada ou cancelada já não muda preço, rota nem dados da carga; depois de Expedição a API já não muda rota, carga, destinatário nem valor declarado (as funções do servidor mantêm as suas regras); receção no armazém só até Armazenamento.
+- A API deixa de escrever o hash do PIN e a assinatura da encomenda. O portão de Armazenamento das encomendas de terreno passa a aceitar o comprovativo de recolha assinado, que é o que a app recolhe (antes só passava com escrita direta dessas colunas).
+- A auditoria das encomendas passa a registar mudanças de rota, carga, cliente, destinatário, valor declarado, observações, morada e data.
+- Novo teste SQL `80_encomendas_estados_finais.sql` (15). Script de produção `elolog-producao/35_encomendas_estados_finais.sql`.
+
 ## [Por publicar] — 17/12/2026 · Correções da auditoria, fase A4: tarifas W/M e por contentor (AUD-081)
 - Migração `20261217900000_tarifa_wm_contentor`: W/M cobra a maior de peso em toneladas ou volume em m³ (1 t = 1 m³, ajustável na tarifa com `wmKgPorM3`); «por contentor» cobra por unidade. Antes ambos cobravam só m³. `preco_com_tarifa` usa a mesma regra. Peso, volume, quantidade e fixo não mudam. A produção não tinha tarifas destes tipos.
 - Novo teste SQL `79_tarifa_wm_contentor.sql` (16). Script de produção `elolog-producao/34_tarifa_wm_contentor.sql`.

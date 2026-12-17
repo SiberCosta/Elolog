@@ -42,11 +42,12 @@ Este inventário **continua** a lista central da auditoria de 16/12/2026 (`AUD-0
 - **Teste:** como operador, `delete from entregas …` → recusado; a anulação por função fica em `auditoria`.
 - **Correção (17/12, fase A3):** migração `20261217800000_provas_sem_apagar` (políticas INSERT/UPDATE em vez de FOR ALL; só se retira encomenda de manifesto em rascunho; gatilho `auditar_prova` com antes/depois), teste 78 (14), script 33. Decisão E3 tomada pela opção recomendada (sem apagar pela API).
 
-### AUD-071 · Encomendas / Logs · P2 · Aberto
+### AUD-071 · Encomendas / Logs · P2 · Em correção (fase A5)
 - **Ficheiro/localização:** `B:9695` (gatilho `auditar_estado`), `B:12170-12242` (GRANT UPDATE por coluna).
 - **Descrição:** origem, destino, nome/NIF/telefone do cliente, destinatário, valor declarado e observações podem ser alterados por UPDATE direto em qualquer estado, e o gatilho de auditoria só regista estado, preço, suspensão, empresa e cliente.
 - **Impacto:** mudar o destino depois da Expedição não deixa rasto. **Dependências:** AUD-023.
 - **Solução:** bloquear estas colunas a partir de Expedição e alargar a lista do gatilho. **Teste:** UPDATE de `destino` em `em_transito` → recusado; em `aprovacao` → linha em `auditoria`.
+- **Correção (17/12, fase A5):** migração `20261217910000_encomendas_estados_finais` (gatilho `encomenda_proteger`, `auditar_estado` alargado), teste 80 (15), script 35.
 
 ### AUD-072 · Documentos · P2 · Aberto
 - **Ficheiro/localização:** `app/prestador/manifestos.js:59-61` (`cargoDeclarationQr`, `cargoDeclarationRows`).
@@ -136,8 +137,8 @@ Este inventário **continua** a lista central da auditoria de 16/12/2026 (`AUD-0
 | AUD-020 | P1 | RLS | Sem matriz de isolamento | Parcial | teste 57 + **teste 76 novo (este PR)**; falta perfil × RPC completo |
 | AUD-021 | P1 | DEMO | Encomendas DEMO geravam emails e comissão | Corrigido | PR 105; teste 60 |
 | AUD-022 | P1 | Cópias | Restauro nunca ensaiado | Corrigido | PR 125; ensaio semanal (0 diferenças, 146 tabelas); Storage manual |
-| AUD-023 | P2 | Encomendas | Estados finais alteráveis | Parcial | cancelada protegida (PR 113); **entregue** ainda aceita preço (`20261209600000:147` só recusa cancelada), receção de armazém (sem verificação de estado em `20261216950000`) e edição de origem/destino |
-| AUD-024 | P2 | Terreno | PIN/assinatura graváveis por UPDATE direto | **Aberto** | `B:12170+` GRANT UPDATE em `pin_validacao_hash`, `assinatura_documento_id`; o portão (`M/20261216700000:57`) só testa «não nulo» |
+| AUD-023 | P2 | Encomendas | Estados finais alteráveis | **Em correção (A5)**: migração 20261217910000 (entregue/cancelada sem mudar preço nem carga; receção só até Armazenamento), teste 80, script 35. Antes: | cancelada protegida (PR 113); **entregue** ainda aceita preço (`20261209600000:147` só recusa cancelada), receção de armazém (sem verificação de estado em `20261216950000`) e edição de origem/destino |
+| AUD-024 | P2 | Terreno | PIN/assinatura graváveis por UPDATE direto | **Em correção (A5)**: REVOKE UPDATE das 2 colunas; portão aceita o comprovativo de recolha assinado; teste 80, script 35. Antes: | `B:12170+` GRANT UPDATE em `pin_validacao_hash`, `assinatura_documento_id`; o portão (`M/20261216700000:57`) só testa «não nulo» |
 | AUD-025 | P2 | Privacidade | Cliente lê comissão, líquido, hash do PIN e notas internas | **Aberto** | `enc_cliente_ver` linha inteira; `enc_historico_ver` |
 | AUD-026 | P2 | Administração | Papéis da plataforma sem distinção | Corrigido | PR 105/106 |
 | AUD-027 | P2 | Autenticação | `validar_empresa` executável por anónimos; bloqueio por terceiros | **Aberto** | advisor `anon_security_definer_function_executable` (hoje) |
