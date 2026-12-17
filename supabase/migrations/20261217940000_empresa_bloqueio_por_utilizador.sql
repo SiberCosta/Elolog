@@ -5,7 +5,7 @@
 -- Agora:
 --  1. As falhas contam POR UTILIZADOR com sessão (chave 'u:<id>'): quem erra só se bloqueia a si próprio.
 --     Para tentar a palavra-passe da empresa é preciso ter conta e entrar primeiro (o Supabase Auth limita essas entradas).
---  2. validar_empresa deixa de estar disponível a anónimos. A app deixa de a chamar antes do login: a palavra-passe da
+--  2. validar_empresa deixa de estar disponível a anónimos e a utilizadores (só a chave de serviço). A app deixa de a chamar antes do login: a palavra-passe da
 --     empresa é verificada por abrir_sessao_empresa, já com o funcionário autenticado (mesmo limite de 5 falhas / 15 min).
 --  3. Chamadas sem utilizador (chave de serviço) continuam a contar pela empresa, como antes.
 -- Sem mudança na palavra-passe, nas mensagens nem nas regras de MFA.
@@ -68,7 +68,9 @@ begin
   end if;
 end $function$;
 
-revoke execute on function public.validar_empresa(text, text, text) from anon, public;
+-- Conselho: só a chave de serviço a usa; contas de cliente (gratuitas) não podem testar palavras-passe de empresas.
+revoke execute on function public.validar_empresa(text, text, text) from anon, authenticated, public;
+grant execute on function public.validar_empresa(text, text, text) to service_role;
 
 create or replace function public.abrir_sessao_empresa(p_nome text, p_nif text, p_senha text)
  returns table(ok boolean, mensagem text, empresa_id uuid, empresa_nome text, papel papel_funcionario, funcionario_nome text, email text, valida_ate timestamp with time zone)
@@ -81,6 +83,11 @@ begin
   select * into v_f from funcionarios where id = auth.uid() and ativo;
   if not found then
     return query select false, 'Esta conta não é de um funcionário ativo de uma empresa.', null::uuid, null::text, null::papel_funcionario, null::text, null::text, null::timestamptz; return;
+  end if;
+  -- Conselho: o funcionário só testa a palavra-passe da SUA empresa (mesma mensagem genérica, sem contar falha)
+  if not exists (select 1 from empresas e where e.id = v_f.empresa_id
+                   and private.norm(e.nif) = private.norm(p_nif) and private.norm(e.nome) = private.norm(p_nome)) then
+    return query select false, 'Os dados de autenticação da empresa estão incorretos.'::text, null::uuid, null::text, null::papel_funcionario, null::text, null::text, null::timestamptz; return;
   end if;
   select * into r from private.verificar_empresa(p_nome, p_nif, p_senha, 'u:' || auth.uid()::text);
   if r.p_empresa is null then

@@ -31,7 +31,7 @@ esperadas_privadas(nome) as (values ('bloquear_estado_direto'), ('cliente_visive
     ('enviar_simulacao'), ('cancelar_simulacao'), ('aceitar_simulacao'), ('recusar_simulacao'),
     ('transitar_encomenda'), ('aceitar_proposta'), ('decidir_empresa'), ('confirmar_pagamento_subscricao'),
     ('sou_admin_plataforma'), ('abrir_sessao_empresa'), ('terminar_sessao_empresa'), ('painel_administracao'),
-    ('sessao_empresa_ativa'), ('validar_empresa')),
+    ('sessao_empresa_ativa')), -- validar_empresa: só service_role desde 20261217940000 (AUD-027)
 sem_politicas_esperado(nome) as (values ('empresa_segredos'), ('sessoes_empresa'), ('tentativas_gate'), ('emails_fila')),
 r as ( -- 1. tabelas
   select 'tabelas' as area, 'todas as tabelas existem' as verificacao,
