@@ -2,7 +2,8 @@
 -- Antes: as políticas «_gerir» eram FOR ALL, por isso um funcionário com o papel certo podia APAGAR, pela API, a prova de
 -- entrega (assinatura/PIN), o recibo de armazém, a declaração de carga, o manifesto e os trabalhos de terreno, sem rasto.
 -- Agora:
---  1. Cada política FOR ALL passa a duas: INSERT e UPDATE, com as MESMAS condições. Sem política DELETE → a API não apaga.
+--  1. Cada política FOR ALL passa a duas: INSERT e UPDATE, com as MESMAS condições de antes (o INSERT de declarações,
+--     manifestos e trabalhos de terreno continua a exigir só a empresa, como no WITH CHECK antigo). Sem política DELETE → a API não apaga.
 --     Exceção usada pela app: retirar uma encomenda de um manifesto ainda em 'rascunho' (manifestos-servidor.js:50).
 --  2. Gatilho private.auditar_prova (AFTER UPDATE OR DELETE) nas 6 tabelas: guarda em auditoria o antes/depois, com a
 --     empresa (direta ou pela encomenda/manifesto). Funções do servidor (SECURITY DEFINER) continuam a poder apagar
@@ -32,14 +33,14 @@ create policy "recibos_alterar" on public.recibos_armazem for update to authenti
 
 drop policy if exists "decl_gerir" on public.declaracoes_carga;
 create policy "decl_inserir" on public.declaracoes_carga for insert to authenticated
-  with check (empresa_id = private.minha_empresa() and private.papel_em(array['admin_empresa', 'operador', 'armazem']));
+  with check (empresa_id = private.minha_empresa());
 create policy "decl_alterar" on public.declaracoes_carga for update to authenticated
   using (empresa_id = private.minha_empresa() and private.papel_em(array['admin_empresa', 'operador', 'armazem']))
   with check (empresa_id = private.minha_empresa());
 
 drop policy if exists "manif_gerir" on public.manifestos;
 create policy "manif_inserir" on public.manifestos for insert to authenticated
-  with check (empresa_id = private.minha_empresa() and private.papel_em(array['admin_empresa', 'operador', 'armazem']));
+  with check (empresa_id = private.minha_empresa());
 create policy "manif_alterar" on public.manifestos for update to authenticated
   using (empresa_id = private.minha_empresa() and private.papel_em(array['admin_empresa', 'operador', 'armazem']))
   with check (empresa_id = private.minha_empresa());
@@ -61,7 +62,7 @@ create policy "manif_enc_retirar_rascunho" on public.manifesto_encomendas for de
 
 drop policy if exists "terreno_gerir" on public.trabalhos_terreno;
 create policy "terreno_inserir" on public.trabalhos_terreno for insert to authenticated
-  with check (empresa_id = private.minha_empresa() and private.papel_em(array['admin_empresa', 'operador']));
+  with check (empresa_id = private.minha_empresa());
 create policy "terreno_alterar" on public.trabalhos_terreno for update to authenticated
   using (empresa_id = private.minha_empresa() and private.papel_em(array['admin_empresa', 'operador']))
   with check (empresa_id = private.minha_empresa());

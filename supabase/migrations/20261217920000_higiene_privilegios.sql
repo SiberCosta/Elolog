@@ -1,6 +1,6 @@
 -- Higiene de privilégios e funções (auditoria 17/12: AUD-033, AUD-077, AUD-078). Sem mudança de comportamento da app.
 --  1. AUD-033: as tabelas, sequências e funções NOVAS criadas pelo postgres em public deixam de nascer com acesso total para
---     authenticated. Cada migração passa a conceder explicitamente o que for preciso (como já fazem as recentes).
+--     authenticated (nem, nas funções, para PUBLIC). Cada migração passa a conceder explicitamente o que for preciso (como já fazem as recentes).
 --     As tabelas existentes mantêm as suas permissões, com uma exceção:
 --  2. DELETE retirado a authenticated nas tabelas de public com RLS ligada e SEM nenhuma política que permita apagar
 --     (FOR DELETE ou FOR ALL). Hoje o RLS já recusa esses DELETE; fica recusado também pelo privilégio, mesmo se um dia
@@ -13,6 +13,9 @@
 alter default privileges for role postgres in schema public revoke all on tables from authenticated;
 alter default privileges for role postgres in schema public revoke all on sequences from authenticated;
 alter default privileges for role postgres in schema public revoke execute on functions from authenticated;
+-- O PostgreSQL dá EXECUTE a PUBLIC (logo a anon e authenticated) em todas as funções novas; retirado globalmente (Conselho).
+-- As funções novas passam a precisar de GRANT explícito, incluindo as auxiliares usadas em políticas RLS.
+alter default privileges for role postgres revoke execute on functions from public;
 
 -- 2 ----------------------------------------------------------------------------------------------------------------------
 do $$

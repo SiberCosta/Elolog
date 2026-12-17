@@ -12,10 +12,11 @@ begin
   create table public.teste81_nova (id int);
   if not has_table_privilege('authenticated', 'public.teste81_nova', 'SELECT') and not has_table_privilege('authenticated', 'public.teste81_nova', 'DELETE')
   then ok := ok + 1; else falhas := falhas + 1; o := o || ' 2 tabela nova com acesso;'; end if;
-  -- 3: uma função nova em public não é executável por authenticated por omissão de schema (PUBLIC à parte)
+  -- 3: uma função nova (sem REVOKE nem GRANT) não é executável por anon nem por authenticated
   create function public.teste81_f() returns int language sql as 'select 1';
-  revoke execute on function public.teste81_f() from public;
-  if not has_function_privilege('authenticated', 'public.teste81_f()', 'EXECUTE') then ok := ok + 1;
+  create function private.teste81_g() returns int language sql as 'select 1';
+  if not has_function_privilege('authenticated', 'public.teste81_f()', 'EXECUTE') and not has_function_privilege('anon', 'public.teste81_f()', 'EXECUTE')
+     and not has_function_privilege('authenticated', 'private.teste81_g()', 'EXECUTE') then ok := ok + 1;
   else falhas := falhas + 1; o := o || ' 3 função nova executável;'; end if;
   -- 4: nenhuma tabela com RLS concede DELETE a authenticated sem política que o permita
   select count(*) into n from pg_class c join pg_namespace s on s.oid = c.relnamespace

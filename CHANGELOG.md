@@ -6,13 +6,14 @@ Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (
 - `app/prestador/manifestos.js`: a declaração de carga deixa de mostrar um «QR» desenhado ao acaso com «Validar na Elolog» (não validava nada); mostra a referência do documento em texto. Os valores declarados e os totais aparecem na moeda da encomenda (EUR ou STN), no ecrã, na impressão e no texto exportado. Pacote regenerado. E2E de fumo local: 13 OK.
 
 ## [Por publicar] — 17/12/2026 · Correções da auditoria, fase B: higiene de privilégios e funções (AUD-033, AUD-077, AUD-078)
-- Migração `20261217920000_higiene_privilegios`: tabelas, sequências e funções novas em `public` deixam de nascer com acesso para `authenticated` (cada migração concede o que precisa); DELETE retirado onde nenhuma política permite apagar (a RLS já o recusava); `viatura_info` com `search_path` fixo; funções sem CR.
+- Migração `20261217920000_higiene_privilegios`: tabelas, sequências e funções novas em `public` deixam de nascer com acesso para `authenticated`, e as funções novas deixam de ser executáveis por PUBLIC (anon incluído), a pedido do Conselho; cada migração concede o que precisa; DELETE retirado onde nenhuma política permite apagar (a RLS já o recusava); `viatura_info` com `search_path` fixo; funções sem CR.
 - Novo teste SQL `81_higiene_privilegios.sql` (8). Script de produção `elolog-producao/36_higiene_privilegios.sql`.
 
 ## [Por publicar] — 17/12/2026 · Correções da auditoria, fase A5: estados finais e dados da encomenda (AUD-023, AUD-071, AUD-024)
 - Migração `20261217910000_encomendas_estados_finais`: encomenda levantada ou cancelada já não muda preço, rota nem dados da carga; depois de Expedição a API já não muda rota, carga, destinatário nem valor declarado (as funções do servidor mantêm as suas regras); receção no armazém só até Armazenamento.
 - A API deixa de escrever o hash do PIN e a assinatura da encomenda. O portão de Armazenamento das encomendas de terreno passa a aceitar o comprovativo de recolha assinado, que é o que a app recolhe (antes só passava com escrita direta dessas colunas).
 - A auditoria das encomendas passa a registar mudanças de rota, carga, cliente, destinatário, valor declarado, observações, morada e data.
+- Atenção: depois de «Levantado» nem a ELOLog muda o preço; corrige-se só por reembolso.
 - Novo teste SQL `80_encomendas_estados_finais.sql` (15). Script de produção `elolog-producao/35_encomendas_estados_finais.sql`.
 
 ## [Por publicar] — 17/12/2026 · Correções da auditoria, fase A4: tarifas W/M e por contentor (AUD-081)
@@ -20,7 +21,7 @@ Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (
 - Novo teste SQL `79_tarifa_wm_contentor.sql` (16). Script de produção `elolog-producao/34_tarifa_wm_contentor.sql`.
 
 ## [Por publicar] — 17/12/2026 · Correções da auditoria, fase A3: provas operacionais sem apagar (AUD-070)
-- Migração `20261217800000_provas_sem_apagar`: entregas, recibos de armazém, declarações de carga, manifestos e trabalhos de terreno deixam de se apagar pela API (políticas FOR ALL substituídas por INSERT + UPDATE com as mesmas condições). Encomendas só saem de um manifesto em rascunho, como a app já fazia.
+- Migração `20261217800000_provas_sem_apagar`: entregas, recibos de armazém, declarações de carga, manifestos e trabalhos de terreno deixam de se apagar pela API (políticas FOR ALL substituídas por INSERT + UPDATE com as mesmas condições de antes; o INSERT de declarações, manifestos e trabalhos de terreno continua a exigir só a empresa). Encomendas só saem de um manifesto em rascunho, como a app já fazia.
 - Gatilho `private.auditar_prova`: alterações e remoções destas 6 tabelas ficam em `auditoria` com empresa, utilizador, antes e depois (sem o hash do PIN).
 - Novo teste SQL `78_provas_sem_apagar.sql` (14). Script de produção `elolog-producao/33_provas_sem_apagar.sql`.
 
