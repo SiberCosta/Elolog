@@ -27,7 +27,7 @@ function htmlResumo(resumo){const esc=P().esc,ms=resumo.moedas||[];
 
 function htmlLinhas(linhas){const esc=P().esc;
   if(!linhas.length)return`<p class="pm-nota">Não há pagamentos nem reembolsos concluídos neste mês.</p>`;
-  return`<div class="pm-tabela-wrap"><table class="pm-tabela"><thead><tr><th>Data</th><th>Movimento</th><th>Encomenda</th><th>Valor</th><th>Método / referência</th><th>Extrato</th></tr></thead><tbody>${
+  return`${linhas.length>=500?`<div class="pm-alerta">Mostram-se só os primeiros 500 movimentos do mês; o resumo acima conta todos.</div>`:""}<div class="pm-tabela-wrap"><table class="pm-tabela"><thead><tr><th>Data</th><th>Movimento</th><th>Encomenda</th><th>Valor</th><th>Método / referência</th><th>Extrato</th></tr></thead><tbody>${
     linhas.map(x=>{const sinal=x.tipo==="reembolso"?"−":"";
       return`<tr><td>${dataPT(x.pago_em)}</td><td>${esc(x.codigo)}${x.tipo==="reembolso"?" <small>(reembolso)</small>":""}</td><td>${esc(x.encomendas?.codigo||"—")}</td>
         <td>${sinal}${valor(x.valor,x.moeda)}</td><td>${esc(x.metodo||"—")}${x.referencia?`<br><small>${esc(x.referencia)}</small>`:""}</td>
