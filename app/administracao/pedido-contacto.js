@@ -65,7 +65,7 @@
 
   /* Botão no Centro de comando e item no menu «Operações e clientes». */
   function ligar(){const a=document.querySelector("#adminDashboardProviders .pa-acoes");if(a&&!a.querySelector(".pc-botao"))a.insertAdjacentHTML("afterbegin",'<button type="button" class="pa-botao pa-botao-forte pc-botao" onclick="elologPedidoContacto()">+ Pedido por contacto</button>');
-    const g=document.getElementById("adminGrpOp");if(g&&!g.querySelector(".pc-menu"))g.insertAdjacentHTML("beforeend",'<button type="button" class="pc-menu" onclick="elologPedidoContacto()">Pedido por contacto</button>')}
+    const g=document.getElementById("adminGrpOp");if(g&&!document.querySelector("#adminMenuStructure .pc-menu"))g.insertAdjacentHTML("beforeend",'<button type="button" class="pc-menu" onclick="elologPedidoContacto()">Pedido por contacto</button>')}
   new MutationObserver(ligar).observe(document.documentElement,{childList:true,subtree:true});
   window.elologPedidoContacto=abrir;
 })();
