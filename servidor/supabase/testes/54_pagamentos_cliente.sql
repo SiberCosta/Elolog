@@ -8,6 +8,7 @@ create temp table t54a on commit drop as select 'b0000000-0000-4000-8000-0000000
   'c0000000-0000-4000-8000-000000000001'::uuid cli, 'c0000000-0000-4000-8000-0000000000b2'::uuid cli2, gen_random_uuid() e1, gen_random_uuid() e2, gen_random_uuid() p1, gen_random_uuid() p2;
 grant all on t54, t54a to authenticated; grant usage on sequence t54_n_seq to authenticated;
 create function pg_temp.ok(p text, c boolean, i text) returns void language sql as $f$ insert into t54(passo, ok, info) values (p, coalesce(c, false), i) $f$;
+grant execute on function pg_temp.ok(text, boolean, text) to authenticated, anon;   -- funções novas já não são executáveis por PUBLIC (20261217920000)
 insert into auth.users (id, email) select cli2, 'cliente2-t54@teste.invalid' from t54a;
 insert into clientes (id, nome, email) select cli2, 'Cliente T54', 'cliente2-t54@teste.invalid' from t54a;
 insert into encomendas (id, codigo, empresa_id, cliente_id, cliente_nome, origem, destino, quantidade, preco_total, estado)

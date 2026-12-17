@@ -6,6 +6,7 @@ create temp table t53a on commit drop as select 'b0000000-0000-4000-8000-0000000
   'e0000000-0000-4000-8000-000000000004'::uuid ter, gen_random_uuid() e1, gen_random_uuid() e2;
 grant all on t53, t53a to authenticated; grant usage on sequence t53_n_seq to authenticated;
 create function pg_temp.ok(p text, c boolean, i text) returns void language sql as $f$ insert into t53(passo, ok, info) values (p, coalesce(c, false), i) $f$;
+grant execute on function pg_temp.ok(text, boolean, text) to authenticated, anon;   -- funções novas já não são executáveis por PUBLIC (20261217920000)
 insert into encomendas (id, codigo, empresa_id, origem, destino, cliente_nome, quantidade, preco_total, estado)
   select e1, 'T53-0001', emp, 'Lisboa', 'São Tomé', 'Cliente T53', 2, 100, 'recolha'::estado_encomenda from t53a union all
   select e2, 'T53-0002', emp, 'Lisboa', 'São Tomé', 'Cliente T53', 1, 100, 'recolha'::estado_encomenda from t53a;

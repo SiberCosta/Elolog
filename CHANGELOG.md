@@ -2,6 +2,41 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 17/12/2026 · Correções da auditoria, fase D: declaração de carga (AUD-072)
+- `app/prestador/manifestos.js`: a declaração de carga deixa de mostrar um «QR» desenhado ao acaso com «Validar na Elolog» (não validava nada); mostra a referência do documento em texto. Os valores declarados e os totais aparecem na moeda da encomenda (EUR ou STN), no ecrã, na impressão e no texto exportado. Pacote regenerado. E2E de fumo local: 13 OK.
+
+## [Por publicar] — 17/12/2026 · Correções da auditoria, fase B: higiene de privilégios e funções (AUD-033, AUD-077, AUD-078)
+- Migração `20261217920000_higiene_privilegios`: tabelas, sequências e funções novas em `public` deixam de nascer com acesso para `authenticated`, e as funções novas deixam de ser executáveis por PUBLIC (anon incluído), a pedido do Conselho; cada migração concede o que precisa; DELETE retirado onde nenhuma política permite apagar (a RLS já o recusava); `viatura_info` com `search_path` fixo; funções sem CR.
+- Novo teste SQL `81_higiene_privilegios.sql` (8). Script de produção `elolog-producao/36_higiene_privilegios.sql`.
+
+## [Por publicar] — 17/12/2026 · Correções da auditoria, fase A5: estados finais e dados da encomenda (AUD-023, AUD-071, AUD-024)
+- Migração `20261217910000_encomendas_estados_finais`: encomenda levantada ou cancelada já não muda preço, rota nem dados da carga; depois de Expedição a API já não muda rota, carga, destinatário nem valor declarado (as funções do servidor mantêm as suas regras); receção no armazém só até Armazenamento.
+- A API deixa de escrever o hash do PIN e a assinatura da encomenda. O portão de Armazenamento das encomendas de terreno passa a aceitar o comprovativo de recolha assinado, que é o que a app recolhe (antes só passava com escrita direta dessas colunas).
+- A auditoria das encomendas passa a registar mudanças de rota, carga, cliente, destinatário, valor declarado, observações, morada e data.
+- Atenção: depois de «Levantado» nem a ELOLog muda o preço; corrige-se só por reembolso.
+- Novo teste SQL `80_encomendas_estados_finais.sql` (15). Script de produção `elolog-producao/35_encomendas_estados_finais.sql`.
+
+## [Por publicar] — 17/12/2026 · Correções da auditoria, fase A4: tarifas W/M e por contentor (AUD-081)
+- Migração `20261217900000_tarifa_wm_contentor`: W/M cobra a maior de peso em toneladas ou volume em m³ (1 t = 1 m³, ajustável na tarifa com `wmKgPorM3`); «por contentor» cobra por unidade. Antes ambos cobravam só m³. `preco_com_tarifa` usa a mesma regra. Peso, volume, quantidade e fixo não mudam. A produção não tinha tarifas destes tipos.
+- Novo teste SQL `79_tarifa_wm_contentor.sql` (16). Script de produção `elolog-producao/34_tarifa_wm_contentor.sql`.
+
+## [Por publicar] — 17/12/2026 · Correções da auditoria, fase A3: provas operacionais sem apagar (AUD-070)
+- Migração `20261217800000_provas_sem_apagar`: entregas, recibos de armazém, declarações de carga, manifestos e trabalhos de terreno deixam de se apagar pela API (políticas FOR ALL substituídas por INSERT + UPDATE com as mesmas condições de antes; o INSERT de declarações, manifestos e trabalhos de terreno continua a exigir só a empresa). Encomendas só saem de um manifesto em rascunho, como a app já fazia.
+- Gatilho `private.auditar_prova`: alterações e remoções destas 6 tabelas ficam em `auditoria` com empresa, utilizador, antes e depois (sem o hash do PIN).
+- Novo teste SQL `78_provas_sem_apagar.sql` (14). Script de produção `elolog-producao/33_provas_sem_apagar.sql`.
+
+## [Por publicar] — 17/12/2026 · Correções da auditoria, fase A2: navios e tarefas automáticas no GitHub (AUD-069, AUD-031)
+- `servidor/supabase/functions/navios-ais` e `navios-mst`: código copiado da produção (v29 e v9) sem alterações. Continuam sem tarefa automática, como na produção.
+- Novo teste `_testes/navios.test.mts` (24 verificações das funções puras: ETA, posições, rota PT⇄STP, MyShipTracking).
+- Migração `20261217700000_cron_completo`: `private.agendar_tarefas` cria as 8 tarefas da produção; nova `private.agendar_tarefas_extra` (seguimento, terreno, webhooks, automação, conformidade), só para o dono. Na produção regrava as 5 tarefas com os mesmos comandos (md5 iguais aos de 17/12); no CI não agenda nada.
+- Novo teste SQL `77_cron_completo.sql` (13). Script de produção `elolog-producao/32_cron_completo.sql`.
+
+## [Por publicar] — 17/12/2026 · Auditoria técnica integral (só leitura)
+- Novos documentos `docs/audit/01-ARQUITETURA.md` … `10-RELATORIO-FINAL.md` e anexos de 16/12. Estado verificado dos 68 problemas de 16/12 e 14 novos (AUD-069…082). Sem correções.
+- Novo teste SQL `76_matriz_isolamento.sql` (16): matriz de isolamento gerada do catálogo (todas as tabelas de `public`; 5 papéis de outra empresa; cliente contra cliente; anónimo; 6 RPCs). 0 fugas.
+- `.assetsignore`: a pasta `docs` não é publicada no Cloudflare (o relatório descreve vulnerabilidades abertas).
+- Sem migração nem script de produção.
+
 ## [Por publicar] — 17/12/2026 · Código da aplicação de autenticação no 2.º passo da entrada
 - Pedido do Siber (17/12): os códigos da aplicação de autenticação não eram aceites e o ecrã dava a entender que o 1.º código vinha por email.
 - Diagnóstico (registos da Supabase, só leitura): o servidor recusa os códigos da conta da Consola desde 15/11 (último aceite a 09/11); no mesmo telemóvel, a 10/12, o código da conta da empresa foi aceite 2 minutos antes. A hora do telemóvel está certa: a entrada da Consola na aplicação já não corresponde ao servidor. Correção da conta: script `31_repor_autenticador_consola.sql` (corre o Siber), que apaga só esse fator; na entrada seguinte aparece o QR para configurar de novo.
