@@ -35,7 +35,7 @@ begin
    where s.nspname in ('public', 'private') and pg_get_userbyid(p.proowner) = 'postgres' and position(chr(13) in p.prosrc) > 0;
   if n = 0 then ok := ok + 1; else falhas := falhas + 1; o := o || ' 7 funções com CR: ' || n || ';'; end if;
   -- 8: as tabelas que a app usa continuam com SELECT (exemplos)
-  if has_table_privilege('authenticated', 'public.encomendas', 'SELECT') and has_any_column_privilege('authenticated', 'public.notificacoes', 'UPDATE')
+  if has_column_privilege('authenticated', 'public.encomendas', 'codigo', 'SELECT') and has_any_column_privilege('authenticated', 'public.notificacoes', 'UPDATE')
   then ok := ok + 1; else falhas := falhas + 1; o := o || ' 8 permissões existentes perdidas;'; end if;
   raise notice '%', coalesce(nullif(o, ''), ' sem falhas');
   raise exception 'RELATORIO ok=% falhas=%', ok, falhas;

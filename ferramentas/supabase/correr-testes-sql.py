@@ -68,6 +68,9 @@ ESPERADO = {
     '79_tarifa_wm_contentor.sql': ['RELATORIO ok=16 falhas=0'],
     '80_encomendas_estados_finais.sql': ['RELATORIO ok=15 falhas=0'],
     '81_higiene_privilegios.sql': ['RELATORIO ok=8 falhas=0'],
+    '82_encomendas_colunas_privadas.sql': ['RELATORIO ok=9 falhas=0'],
+    '83_empresa_bloqueio_por_utilizador.sql': ['RELATORIO ok=6 falhas=0'],
+    '84_reconciliacao_pagamentos.sql': ['RELATORIO ok=10 falhas=0'],
 }
 # Sem «begin» próprio (tabelas temporárias «on commit drop»): correm numa só transação (psql -1).
 UMA_TRANSACAO = {'42_viaturas_motor.sql', '43_viaturas_fluxo.sql'}

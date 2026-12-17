@@ -97,7 +97,7 @@ do $teste$ declare -- utilizadores
   perform pg_temp.t('3.10 salto de estado recusado (aprovacao → recolha)', aa, format($$select public.transitar_encomenda(%L, 'recolha'::estado_encomenda, 'x')$$, v_enc), 'erro');
   perform pg_temp.t('3.11 transição válida (aprovacao → agendamento)', aa, format($$select public.transitar_encomenda(%L, 'agendamento'::estado_encomenda, 'x')$$, v_enc), 'ok');
   perform pg_temp.t('3.12 o estado não se altera diretamente', aa, format($$update encomendas set estado = 'cancelada' where id = %L$$, v_enc), 'erro');
-  perform pg_temp.t('3.13 admin B não vê a encomenda da empresa A', ab, 'select * from encomendas', 'nada');
+  perform pg_temp.t('3.13 admin B não vê a encomenda da empresa A', ab, 'select id, codigo from encomendas', 'nada');
   perform pg_temp.t('3.14 cliente vê a notificação "simulacao_aceite"', cl, $$select count(*) >= 1 from notificacoes where tipo = 'simulacao_aceite'$$, 'verdadeiro');
   -- ------------------------------------------------------------------ 4. administração: pagamento, autorização, suspensão
   perform pg_temp.t('4.0 enquanto a empresa C está PENDENTE o seu administrador só vê a própria linha', ac, 'select * from funcionarios', 'linhas=1');

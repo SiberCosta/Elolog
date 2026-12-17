@@ -42,17 +42,17 @@ begin
   for r in select x from (values
     (pg_temp.t('1 financeiro A vê o pagamento da sua encomenda', fa, format('select * from pagamentos where encomenda_id = %L', en.id), 'linhas=1')),
     (pg_temp.t('2 financeiro B não vê pagamentos da empresa A', fb, format('select * from pagamentos where empresa_id = %L', ea), 'nada')),
-    (pg_temp.t('3 admin B não vê encomendas da empresa A', ab, format('select * from encomendas where empresa_id = %L', ea), 'nada')),
+    (pg_temp.t('3 admin B não vê encomendas da empresa A', ab, format('select id, codigo from encomendas where empresa_id = %L', ea), 'nada')),
     (pg_temp.t('4 admin B não vê o histórico da encomenda A', ab, format('select * from encomenda_historico where encomenda_id = %L', en.id), 'nada')),
-    (pg_temp.t('5 cliente vê a sua encomenda', c1, format('select * from encomendas where id = %L', en.id), 'linhas=1')),
+    (pg_temp.t('5 cliente vê a sua encomenda', c1, format('select id, codigo from encomendas where id = %L', en.id), 'linhas=1')),
     (pg_temp.t('6 cliente vê o seu pagamento', c1, format('select * from pagamentos where encomenda_id = %L', en.id), 'linhas=1')),
-    (pg_temp.t('7 outro cliente não vê a encomenda', c2, 'select * from encomendas', 'nada')),
+    (pg_temp.t('7 outro cliente não vê a encomenda', c2, 'select id, codigo from encomendas', 'nada')),
     (pg_temp.t('8 outro cliente não vê o pagamento', c2, 'select * from pagamentos', 'nada')),
     (pg_temp.t('9 financeiro B não regista pagamento na empresa A', fb,
        format($$insert into pagamentos (empresa_id, encomenda_id, tipo, valor, estado, metodo) values (%L, %L, 'prestacao', 1, 'pago', 'numerario')$$, ea, en.id), 'erro')),
     (pg_temp.t('10 financeiro B tenta alterar o pagamento da empresa A', fb, $$update pagamentos set referencia = 'ALTERADO-B' where referencia = 'REF-57'$$, 'erro')),  -- desde 20261216940000 sem UPDATE para utilizadores
     (pg_temp.t('11 anónimo não lê pagamentos', null, 'select * from pagamentos', 'nada', 'anon')),
-    (pg_temp.t('12 anónimo não lê encomendas', null, 'select * from encomendas', 'nada', 'anon')),
+    (pg_temp.t('12 anónimo não lê encomendas', null, 'select id, codigo from encomendas', 'nada', 'anon')),
     (pg_temp.t('13 financeiro B não lê o livro de comissões', fb, 'select * from comissao_lancamentos', 'nada')),
     (pg_temp.t('14 cliente não lê regras de comissão', c1, 'select * from regras_comissao', 'nada')),
     (pg_temp.t('15 financeiro B não lê a configuração de pagamentos', fb, 'select * from empresa_pagamentos_config', 'nada'))
