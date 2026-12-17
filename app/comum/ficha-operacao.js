@@ -70,7 +70,7 @@ function desenhar(){const p=document.getElementById("foPainel");if(!p||!f)return
   p.querySelector(".fo-topo").innerHTML=`<div><small>Ficha da operação${f.demo?" (demonstração)":""}</small><h3>${esc(cod)}</h3><p>${esc(e.origem||"—")} → ${esc(e.destino||"—")}, ${esc(f.prestador||"—")}</p></div>
     <span class="fo-chip azul">${esc(F().nomeEstado(e.estado)||e.etapa)}</span><button type="button" class="fo-fechar" aria-label="Fechar a ficha">×</button>`;
   p.querySelector(".fo-abas").innerHTML=ABAS.map(([k,t])=>`<button type="button" role="tab" aria-selected="${k===aba}" class="${k===aba?"ativo":""}" data-aba="${k}">${t}</button>`).join("");
-  p.querySelector(".fo-corpo").innerHTML=(ABAS.find(x=>x[0]===aba)||ABAS[0])[2]();p.querySelector(".fo-passo").innerHTML=window.elologFichaAcoes?.passo(f)||""}
+  p.querySelector(".fo-corpo").innerHTML=(ABAS.find(x=>x[0]===aba)||ABAS[0])[2]();p.querySelector(".fo-passo").innerHTML=window.elologFichaAcoes?.passo(f)||"";window.elologCancelamentoPedido?.montar(p.querySelector(".fo-passo"),f)}
 
 async function abrir(codigo){cod=String(codigo||"").trim().toUpperCase();if(!cod)return;aba="resumo";let p=document.getElementById("foPainel");
   if(!p){p=document.createElement("aside");p.id="foPainel";p.className="fo-painel";p.setAttribute("role","dialog");p.setAttribute("aria-label","Ficha da operação");

@@ -104,6 +104,7 @@ comum/pagamento-etapas.js
 comum/ficha-operacao-dados.js
 comum/ficha-operacao.js
 comum/ficha-operacao-acoes.js
+comum/cancelamento-pedido.js
 comum/preco-alterar.js
 comum/plano-prestacoes.js
 comum/comissao-alterar.js
