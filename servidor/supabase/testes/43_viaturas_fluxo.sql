@@ -11,7 +11,9 @@ create temp table t43a on commit drop as select e.id p1,
   (select user_id from administradores_plataforma where ativo limit 1) pa, gen_random_uuid() p2 from empresas_disponiveis e limit 1;
 grant all on t43, t43a to authenticated; grant usage on sequence t43_n_seq to authenticated;
 create function pg_temp.ok(p text, c boolean, i text) returns void language sql as $f$ insert into t43(passo, ok, info) values (p, coalesce(c, false), i) $f$;
+grant execute on function pg_temp.ok(text, boolean, text) to authenticated, anon;   -- funções novas já não são executáveis por PUBLIC (20261217920000)
 create function pg_temp.quem(u uuid) returns void language sql as $f$ select set_config('request.jwt.claims', json_build_object('sub', u, 'role', 'authenticated', 'aal', 'aal2')::text, true) $f$;
+grant execute on function pg_temp.quem(uuid) to authenticated, anon;   -- funções novas já não são executáveis por PUBLIC (20261217920000)
 -- 2.º prestador ativo (só nesta transação) e tarifas de teste
 insert into empresas (id, nome, nif, email, estado) select p2, 'T43 Prestador B', '999999990', 't43@exemplo.invalid', 'aprovada' from t43a;
 insert into subscricoes (empresa_id, plano_id, estado, valor) select p2, (select id from planos limit 1), 'ativa', 0 from t43a;
