@@ -15,6 +15,13 @@ Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (
 - O CLI do Supabase fica fixado na versão 3.5.0 (era `latest`), a mesma do CI. As ações também ficam fixadas por SHA, porque este workflow tem segredos de produção.
 - Documentação atualizada: o repositório é privado e o ensaio passa a ser automático. Os ficheiros do Storage continuam a ensaiar-se à mão uma vez por trimestre.
 
+## [Por publicar] — 17/12/2026 · Botões da administração sem servidor (Siber: «ligar 2, esconder 7»)
+- Novo `app/administracao/botoes-servidor.js` (depois de `administracao/servidor.js` no pacote). Só em sessão real de administrador; o modo de demonstração fica igual.
+- «Redefinir palavra-passe» de um prestador: envia ao email oficial da empresa a ligação e o código para escolher nova palavra-passe (Edge Function `recuperar-acesso`, ação `empresa_pedir` com o id; só empresas aprovadas). A administração nunca vê nem define a senha. Sem alteração à Edge Function.
+- «Comprovativo» de um recibo pago (`faturas_plataforma`): PDF gerado no navegador com o modelo já existente. Só em euros; recibos em STN recusados com aviso. É um comprovativo, não uma fatura (ADR-013). A leitura dos recibos passa a pedir também `origem` (coluna existente desde 09/12).
+- Escondidos em sessão real (classe `body.admin-servidor`, regra em `visual-v19.css`): Criar prestador, Eliminar prestador, Enviar comprovativo por email, Nota de crédito, + Emitir fatura, Carregar e Descarregar fatura licenciada. O código continua (modo de demonstração e aviso de reserva em `NAO_LIGADAS`).
+- Sem migração nem script de produção.
+
 ## [Por publicar] — 17/12/2026 · Revisão de botões, ligações e textos inacabados
 - Teste automático de ~1 560 botões nos 4 perfis (modo de demonstração): nenhum erro de JavaScript nem botão sem reação.
 - Centro de comando (administração): o aviso «Decidir sobre as encomendas» abria um ecrã em branco quando a página «Encomendas diretas» ainda não tinha sido aberta pelo menu. Agora abre-a sempre (`elologEncDiretasGestao.abrir()`).

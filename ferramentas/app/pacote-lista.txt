@@ -42,6 +42,7 @@ prestador/terreno-acoes-servidor.js
 prestador/terreno-ficha-simples.js
 comum/operacional.js
 administracao/servidor.js
+administracao/botoes-servidor.js
 comum/painel-motor.js
 administracao/painel.js
 administracao/centro-movel.js

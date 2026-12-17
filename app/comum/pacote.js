@@ -122,7 +122,7 @@ if(!a||!a.ok){await sb.auth.signOut();aviso("Credenciais administrativas inváli
 const sb=await cliente();const{data,error}=await sb.rpc("sou_admin_plataforma");return!error&&!!(um(data)&&um(data).ok)}catch(_){return false}}async function listarEmpresasAdmin(){const sb=await cliente();const{data,error}
 =await sb.from("empresas").select("id,nome,nome_comercial,nif,email,telefone,cidade,pais,estado,aprovada_em,created_at,subscricoes(id,estado,valor,metodo_pagamento,referencia,pago_em,created_at,planos(nome,preco_mensal,max_funcionarios)),funcionarios(nome,email,papel,ativo)").order("created_at",
 {ascending:false}).limit(500);if(error)throw error;return data||[]}async function listarRecibosAdmin(){const sb=await cliente();const{data,error}
-=await sb.from("faturas_plataforma").select("id,empresa_id,tipo,valor,moeda,estado,emitida_em,numero_fiscal").order("emitida_em",{ascending:false}).limit(300);if(error)throw error;return data||[]}async function decidirEmpresa(id,aprovar,motivo){
+=await sb.from("faturas_plataforma").select("id,empresa_id,tipo,origem,valor,moeda,estado,emitida_em,numero_fiscal").order("emitida_em",{ascending:false}).limit(300);if(error)throw error;return data||[]}async function decidirEmpresa(id,aprovar,motivo){
 const sb=await cliente();const{data,error}=await sb.rpc("decidir_empresa",{p_empresa:id,p_aprovar:aprovar,p_motivo:motivo||null});if(error)throw error;return um(data)}async function confirmarPagamento(subscricaoId,nota){const sb=await cliente();const{data,
 error}=await sb.rpc("confirmar_pagamento_subscricao",{p_subscricao:subscricaoId,p_nota:nota||null});if(error)throw error;return um(data)}async function listarNotificacoesAdmin(){const sb=await cliente();const{data,error}
 =await sb.from("notificacoes").select("id,tipo,titulo,corpo,referencia_id,lida_em,created_at").eq("para_plataforma",true).order("created_at",{ascending:false}).limit(100);if(error)throw error;return data||[]}async function painelAdmin(dias){
@@ -3390,7 +3390,7 @@ getProviderProfiles=function(){return sessaoAdmin()?empresas:originalPerfis.appl
 const originalEstado=getProviderValidationState;getProviderValidationState=function(p){if(!sessaoAdmin())return originalEstado.apply(this,arguments);if(!p)return{status:"none"};const v=p.validationStatus;return{
 status:v==="approved"?"approved":v==="rejected"||v==="suspended"?"rejected":"pending",profile:p}};const originalFaturacao=adminBillingRecords;adminBillingRecords=function(){if(!sessaoAdmin())return originalFaturacao.apply(this,arguments);
 return recibos.map(r=>{const emp=empresas.find(x=>x.id===r.empresa_id);return{invoice:"REC-"+String(r.id).slice(0,8).toUpperCase(),provider:emp?.name||"—",providerId:r.empresa_id,plan:emp?.plan||"",amount:Number(r.valor),
-status:r.estado==="paga"?"Pago":r.estado==="anulada"?"Anulado":"Pendente",issueDate:String(r.emitida_em||"").slice(0,10),receiptNo:"",licensedInvoice:null}})};const originalGetNot=getOperationNotifications;getOperationNotifications=function(){
+status:r.estado==="paga"?"Pago":r.estado==="anulada"?"Anulado":"Pendente",issueDate:String(r.emitida_em||"").slice(0,10),receiptNo:"",licensedInvoice:null,moeda:r.moeda||"EUR",origem:r.origem||"",numeroFiscal:r.numero_fiscal||""}})};const originalGetNot=getOperationNotifications;getOperationNotifications=function(){
 return sessaoAdmin()?notificacoes.map(n=>({...n})):originalGetNot.apply(this,arguments)};const originalSaveNot=saveOperationNotifications;saveOperationNotifications=function(lista){if(!sessaoAdmin())return originalSaveNot.apply(this,arguments);
 const novasLidas=lista.filter(n=>n.read&&notificacoes.some(c=>c.id===n.id&&!c.read)).map(n=>n.id);notificacoes=lista;renderNotificationCenter();if(novasLidas.length)S.marcarNotificacoesLidas(novasLidas).catch(err=>aviso(S.mensagem(err),"warning"))};
 const originalEstadoLogin=updateLocalAdminLoginState;updateLocalAdminLoginState=function(){originalEstadoLogin.apply(this,arguments);if(selectedLoginRole!=="admin")return;const botao=document.getElementById("directLoginButton"),
@@ -3432,11 +3432,70 @@ openPlatformRecordDrawer("Confirmar pagamento da subscrição",
 erro.textContent="Confirme que verificou o pagamento no extrato.";erro.classList.add("show");return}try{await S.confirmarPagamento(p.subscription.id,document.getElementById("adminPagamentoNota").value.trim());closeProviderDrawer("platformRecordDrawer");
 await depoisDeDecidir(`Pagamento de ${p.name} confirmado. Já pode autorizar a empresa.`)}catch(err){erro.textContent=S.mensagem(err);erro.classList.add("show")}};const NAO_LIGADAS={
 adminCreateProvider:"Com servidor, os prestadores registam-se sozinhos e a administração valida o pedido.",openAdminProviderDrawer:"Com servidor, os prestadores registam-se sozinhos e a administração valida o pedido.",
-adminDeleteProvider:'Eliminar prestadores ainda não está ligado ao servidor. Use "Suspender".',adminResetProviderPassword:"A redefinição de palavras-passe de prestadores ainda não está ligada ao servidor.",
-adminReceipt:"Os comprovativos em PDF ainda não estão ligados ao servidor.",emailAdminReceipt:"O envio de comprovativos ainda não está ligado ao servidor.",adminCreditNote:"As notas de crédito ainda não estão ligadas ao servidor.",
+adminDeleteProvider:'Eliminar prestadores ainda não está ligado ao servidor. Use "Suspender".',
+emailAdminReceipt:"O envio de comprovativos ainda não está ligado ao servidor.",adminCreditNote:"As notas de crédito ainda não estão ligadas ao servidor.",
 openAdminCreditNoteDrawer:"As notas de crédito ainda não estão ligadas ao servidor.",adminIssueInvoice:"A emissão de faturas ainda não está ligada ao servidor.",openAdminInvoiceDrawer:"A emissão de faturas ainda não está ligada ao servidor.",
 openCompanyLicensedInvoiceUpload:"O carregamento de faturas fiscais ainda não está ligado ao servidor.",downloadLicensedInvoice:"As faturas fiscais ainda não estão ligadas ao servidor."};Object.entries(NAO_LIGADAS).forEach(([nome,texto])=>{
 const original=window[nome];if(typeof original!=="function")return;window[nome]=function(){if(!sessaoAdmin())return original.apply(this,arguments);aviso(texto,"info")}})})();
+
+;
+/* ===== administracao/botoes-servidor.js ===== */
+/* Elolog — botões da administração em sessão real (decisão do Siber, 17/12/2026: «ligar 2, esconder 7»).
+   Carrega DEPOIS de administracao/servidor.js (que lista em NAO_LIGADAS os botões ainda sem servidor).
+   - «Redefinir palavra-passe» de um prestador: pede ao servidor (Edge Function recuperar-acesso, ação empresa_pedir)
+     que envie ao email oficial da empresa a ligação para definir uma nova palavra-passe. A administração nunca vê nem escolhe a senha.
+   - «Comprovativo» de um recibo pago (faturas_plataforma): gera o PDF no navegador com o mesmo modelo do modo de demonstração.
+     É um comprovativo de pagamento, não uma fatura (faturas só por software certificado, ADR-013).
+   - Os outros 7 (criar e eliminar prestador, enviar comprovativo por email, nota de crédito, emitir fatura, carregar e
+     descarregar fatura licenciada) ficam escondidos em sessão real pela classe body.admin-servidor (regra em visual-v19.css).
+   Sem servidor (modo de demonstração) tudo fica como estava. */
+(function(){
+const sessaoAdmin=()=>typeof currentUser!=="undefined"&&currentUser?.role==="admin"&&currentUser?.authenticatedBy==="servidor";
+const S=()=>window.ELOLogServidor;
+const aviso=(texto,tipo)=>typeof showPlatformNotice==="function"?showPlatformNotice(texto,tipo):alert(texto);
+const e=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const empresa=id=>(typeof getProviderProfiles==="function"?getProviderProfiles():[]).find(p=>String(p.id)===String(id));
+
+function marcar(){document.body.classList.toggle("admin-servidor",sessaoAdmin())}
+
+/* ---------- Redefinir palavra-passe ---------- */
+function redefinir(id){const p=empresa(id);if(!p)return aviso("A empresa já não está disponível.","warning");
+  const aprovada=p.validationStatus==="approved",email=p.email||"";
+  openPlatformRecordDrawer(`Redefinir acesso: ${p.name}`,"SEGURANÇA DO PRESTADOR",`<form class="admin-provider-form" onsubmit="elologAdminBotoes.redefinirEnviar(event,${jsArg(p.id)})">
+    <div class="provider-panel-grid"><div><small>Empresa</small><strong>${e(p.name)}</strong></div><div><small>NIF</small><strong>${e(p.nif||"—")}</strong></div><div><small>Email oficial</small><strong>${e(email||"Não registado")}</strong></div></div>
+    <section class="admin-provider-form-section"><h4>Como funciona</h4><p>A Elolog envia para o email oficial da empresa uma ligação e um código. A empresa abre a ligação e escolhe a nova palavra-passe. A administração nunca vê nem define a palavra-passe.</p>
+    ${aprovada&&email?"":`<p class="campo-erro">${aprovada?"A empresa não tem email oficial registado: não é possível enviar a ligação.":"Só empresas aprovadas podem redefinir a palavra-passe."}</p>`}</section>
+    <div id="adminRedefinirErro" class="admin-provider-form-error"></div>
+    <div class="admin-provider-form-actions"><button type="button" class="btn-secondary" onclick="closeProviderDrawer('platformRecordDrawer')">Cancelar</button><button type="submit" class="btn-primary"${aprovada&&email?"":" disabled"}>Enviar ligação</button></div></form>`)}
+async function redefinirEnviar(ev,id){ev.preventDefault();const erro=document.getElementById("adminRedefinirErro"),b=ev.submitter;const p=empresa(id);if(!p)return;
+  if(b){b.disabled=true;b.setAttribute("aria-busy","true")}
+  try{await S().chamarFuncao("recuperar-acesso",{acao:"empresa_pedir",id:p.id});closeProviderDrawer("platformRecordDrawer");
+    aviso(`Ligação enviada para o email oficial de ${String(p.name).replace(/\.+$/,"")}. Vale cerca de 20 minutos; se não chegar, veja o spam ou peça outra daqui a 15 minutos.`,"success")}
+  catch(z){if(erro){erro.textContent=S()?.mensagem?S().mensagem(z):z?.message||String(z);erro.classList.add("show")}}
+  finally{if(b){b.disabled=false;b.removeAttribute("aria-busy")}}}
+
+/* ---------- Comprovativo PDF de um recibo pago ---------- */
+const TIPO={subscricao:"Subscrição Elolog",comissao:"Comissão Elolog"};
+function comprovativo(id){const r=(typeof adminBillingRecords==="function"?adminBillingRecords():[]).find(x=>x.invoice===id);
+  if(!r)return aviso("Recibo não encontrado. Atualize a página.","warning");
+  if(r.status!=="Pago")return aviso("O comprovativo só pode ser gerado depois de o pagamento estar confirmado.","warning");
+  if(r.moeda&&r.moeda!=="EUR")return aviso(`O comprovativo em PDF só existe para valores em euros (este recibo está em ${r.moeda}).`,"warning");
+  if(typeof createEloLogServiceReceiptPdf!=="function")return aviso("Não foi possível gerar o PDF neste navegador.","error");
+  const p=empresa(r.providerId)||{},quando=r.issueDate?new Date(r.issueDate):new Date();
+  const recibo={receiptNo:r.numeroFiscal||r.invoice,invoice:r.invoice,providerId:r.providerId,provider:r.provider,nif:p.nif||"—",address:"—",email:p.email||"",
+    plan:TIPO[r.origem]||r.plan||"Serviço Elolog",period:quando.toLocaleDateString("pt-PT",{month:"long",year:"numeric"}),amount:Number(r.amount||0),subtotal:Number(r.amount||0),vat:0,discount:0,
+    method:"—",reference:r.invoice,paymentDate:quando.toISOString(),generatedAt:new Date().toISOString()};
+  const blob=createEloLogServiceReceiptPdf(recibo),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`Comprovativo-${recibo.receiptNo}.pdf`;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1200)}
+
+/* ---------- ligar ---------- */
+for(const[nome,nova]of[["adminResetProviderPassword",redefinir],["adminReceipt",comprovativo]]){const original=window[nome];if(typeof original!=="function")continue;
+  window[nome]=function(){return sessaoAdmin()?nova.apply(this,arguments):original.apply(this,arguments)}}
+for(const nome of["startApp","showAdminPage"]){const original=window[nome];if(typeof original!=="function")continue;
+  window[nome]=function(){const r=original.apply(this,arguments);marcar();if(r&&typeof r.then==="function")r.then(marcar,()=>{});return r}}
+window.elologAdminBotoes={redefinir,redefinirEnviar,comprovativo,marcar};
+if(document.body)marcar();
+})();
 
 ;
 /* ===== comum/painel-motor.js ===== */

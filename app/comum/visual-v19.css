@@ -188,3 +188,5 @@ html:not(#ac) body #app :is(.ac-grupo>.ac-sec,.btn-secondary).admin-risk{color:v
 html:not(#ac) body #app .ac-grupo>.ac-sec.btn-success{color:var(--ds-ok)!important;border-color:var(--ds-ok-borda)!important}
 html:not(#ac) body #app .v19-enc-ver{display:inline-flex;align-items:center;min-height:24px}
 html:not(#ac) body #app .v19-pill{min-height:24px!important}
+/* 17/12 (Siber: «ligar 2, esconder 7»): botões da administração sem servidor ficam escondidos em sessão real (botoes-servidor.js põe a classe). */
+html:not(#as1):not(#as2):not(#as3) body.admin-servidor :is([onclick*="adminCreateProvider("],[onclick*="openAdminProviderDrawer("],[onclick*="adminDeleteProvider("],[onclick*="emailAdminReceipt("],[onclick*="adminCreditNote("],[onclick*="openAdminCreditNoteDrawer("],[onclick*="adminIssueInvoice("],[onclick*="openAdminInvoiceDrawer("],[onclick*="openCompanyLicensedInvoiceUpload("],[onclick*="downloadLicensedInvoice("]){display:none!important}
