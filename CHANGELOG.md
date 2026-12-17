@@ -2,6 +2,12 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 17/12/2026 · Recuperar a aplicação de autenticação sem SQL
+- Pedido do Siber (17/12): criar uma opção para recuperar o código quando a aplicação de autenticação deixa de funcionar (telemóvel novo ou entrada desatualizada, como a da Consola que exigiu o script 31).
+- Migração `20261217980000_repor_aplicacao_autenticacao`: função `repor_aplicacao_autenticacao()`. Só funciona numa sessão já reforçada (código de reserva, código por email/SMS ou a própria aplicação) e apaga só os fatores da aplicação da própria conta. Limite de 3 pedidos por hora, registo na auditoria e aviso de segurança na conta. Teste `86_repor_aplicacao_autenticacao.sql` (7 verificações).
+- Ecrã: no código de reserva (Consola e empresa) há a caixa «Configurar de novo a aplicação de autenticação»; no código por email da empresa, «Depois deste código, configurar de novo a aplicação». Depois do código, aparece logo o QR novo; ao confirmar o código da aplicação nova, entra.
+- Produção: script `42_repor_aplicacao_autenticacao.sql` (corre o Siber, depois do Conselho e do merge).
+
 ## [Por publicar] — 17/12/2026 · Correções da auditoria, fase C2: histórico do cliente e ecrã da reconciliação (AUD-025, AUD-082)
 - Migração `20261217960000_historico_cliente`: o cliente deixa de ler `encomenda_historico` diretamente (política `enc_historico_empresa` só para a equipa da empresa, com as regras de `encomendas`); lê pela função `historico_cliente(encomendas)`, que devolve só estado anterior/novo, responsável, observação e data (sem `motivo_excecao`, funcionário nem documentos). A observação continua visível ao cliente, como até aqui. Teste 85 (6). Script 40, a correr ANTES do merge (a app antiga só deixa de mostrar o último passo ao cliente).
 - `app/cliente/sincronizar.js` usa `historico_cliente`.

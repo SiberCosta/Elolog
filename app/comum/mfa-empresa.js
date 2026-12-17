@@ -16,6 +16,7 @@ card.querySelector("#providerEmployeePage")?.insertAdjacentHTML("afterend",`<div
     <img id="mfaQr" alt="Código QR para a aplicação de autenticação" width="170" height="170"><p class="mfa-segredo">Sem câmara? Escreva esta chave na aplicação: <code id="mfaSegredo"></code></p></div>
   <div id="mfaEscolha" class="mfa-escolha" hidden role="group" aria-label="Como quer receber o código"></div>
   <div class="form-group" id="mfaGrupoCodigo"><label for="mfaCodigo" id="mfaRotulo">Código de 6 dígitos</label><input id="mfaCodigo" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"></div>
+  <label class="reserva-trocar" id="mfaReporCaixa" hidden><input type="checkbox" id="mfaReporApp"> Depois deste código, configurar de novo a aplicação de autenticação (telemóvel novo, ou os códigos dela deixaram de ser aceites)</label>
   <p id="mfaErro" class="func-erro" role="alert"></p><p id="mfaInfo" class="mfa-info" role="status"></p>
   <button type="button" id="mfaVerificar" class="btn-primary full">Verificar e entrar</button>
   <div class="mfa-alternativas"><button type="button" id="mfaReenviar" class="mfa-lig" hidden>Enviar outro código</button>
@@ -38,7 +39,7 @@ function ecra(m){modo=m;const reg=m==="registar",app=m==="app"||reg,sms=canal===
   if(m==="app")$("mfaTexto").textContent=`Abra a aplicação de autenticação no telemóvel (Google Authenticator, Microsoft Authenticator ou Authy) e escreva o código de 6 dígitos que aparece na entrada${conta?" "+conta:" da Elolog"}. Não é um código enviado por email.`;
   if(reg)$("mfaTexto").textContent="Leia o código QR com a aplicação e escreva o código que ela mostrar. Só é preciso fazer isto uma vez.";
   const esc=m==="escolher";$("mfaEscolha").hidden=!esc;$("mfaGrupoCodigo").hidden=esc;$("mfaVerificar").hidden=esc;
-  $("mfaReenviar").hidden=m!=="email";$("mfaPorEmail").hidden=esc||(m==="email"&&canal==="email");$("mfaPorSms").hidden=esc||!canais?.smsDisponivel||(m==="email"&&canal==="sms");$("mfaPorApp").hidden=m!=="email";
+  $("mfaReenviar").hidden=m!=="email";$("mfaReporCaixa").hidden=m!=="email"||!temApp;$("mfaReporApp").checked=false;$("mfaPorEmail").hidden=esc||(m==="email"&&canal==="email");$("mfaPorSms").hidden=esc||!canais?.smsDisponivel||(m==="email"&&canal==="sms");$("mfaPorApp").hidden=m!=="email";
   $("mfaCodigo").value="";if(!esc)setTimeout(()=>$("mfaCodigo").focus(),60)}
 
 /** Pede ao servidor que envie o código pelo canal escolhido (email pessoal ou SMS para o telemóvel registado). v118 */
@@ -79,7 +80,8 @@ window.elologMfaEmpresa=async function(c){cred=c;erro("");info("");$("mfaTexto")
 async function verificar(){const codigo=$("mfaCodigo").value.trim(),b=$("mfaVerificar");if(!/^\d{6}$/.test(codigo))return erro("Escreva os 6 dígitos do código.");b.disabled=true;erro("");
   try{const sb=await S().cliente();
     if(modo==="email"){const{data,error}=await sb.rpc("confirmar_codigo_email",{p_codigo:codigo});if(error)throw error;
-      if(data!==true)return erro("Código errado ou expirado. Confirme os 6 dígitos ou peça outro código.");}
+      if(data!==true)return erro("Código errado ou expirado. Confirme os 6 dígitos ou peça outro código.");
+      if($("mfaReporApp").checked){await window.elologReserva.reporApp(pag);return}}
     else{const{data:ch,error}=await sb.auth.mfa.challenge({factorId:fator});if(error)throw error;
       const{error:e2}=await sb.auth.mfa.verify({factorId:fator,challengeId:ch.id,code:codigo});if(e2)return erro(`A aplicação de autenticação deu um código que não foi aceite. Confirme que usa a entrada${conta?" "+conta:" da Elolog"} (pode ter mais do que uma) e que a hora do telemóvel está em automático. Se continuar, carregue em «Receber um código por email».`);
       await window.elologReserva?.depoisDoTelemovel()}
@@ -92,6 +94,7 @@ async function concluir(){const sb=await S().cliente();if(!cred)throw new Error(
     if(!r?.ok){erro(r?.mensagem==="MFA_NECESSARIO"?"A verificação não ficou registada. Peça outro código e tente de novo.":(r?.mensagem||"Não foi possível abrir a sessão da empresa."));return false}
     currentUser={email:r.email,role:"prestador",name:r.funcionario_nome,providerFunction:FUNCAO[r.papel]||"operador",providerCompany:{id:r.empresa_id,name:r.empresa_nome,nif:cred.nif||"",server:true}};
     cred=null;sessionStorage.setItem("th_user",JSON.stringify(currentUser));localStorage.removeItem("th_user");startApp();return true}
+window.elologMfaEmpresaApp=async()=>{try{await prepararApp()}catch(e){erro(msg(e))}};
 window.elologMfaEmpresaConcluir=async()=>{try{await concluir()}catch(e){erro(msg(e))}};
 $("mfaVerificar").onclick=verificar;$("mfaCodigo").addEventListener("keydown",e=>{if(e.key==="Enter")verificar()});
 $("mfaReenviar").onclick=()=>enviarEmail(false);
