@@ -2,6 +2,12 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 17/12/2026 · Correções da auditoria, fase A2: navios e tarefas automáticas no GitHub (AUD-069, AUD-031)
+- `servidor/supabase/functions/navios-ais` e `navios-mst`: código copiado da produção (v29 e v9) sem alterações. Continuam sem tarefa automática, como na produção.
+- Novo teste `_testes/navios.test.mts` (24 verificações das funções puras: ETA, posições, rota PT⇄STP, MyShipTracking).
+- Migração `20261217700000_cron_completo`: `private.agendar_tarefas` cria as 8 tarefas da produção; nova `private.agendar_tarefas_extra` (seguimento, terreno, webhooks, automação, conformidade), só para o dono. Na produção regrava as 5 tarefas com os mesmos comandos (md5 iguais aos de 17/12); no CI não agenda nada.
+- Novo teste SQL `77_cron_completo.sql` (13). Script de produção `elolog-producao/32_cron_completo.sql`.
+
 ## [Por publicar] — 17/12/2026 · Auditoria técnica integral (só leitura)
 - Novos documentos `docs/audit/01-ARQUITETURA.md` … `10-RELATORIO-FINAL.md` e anexos de 16/12. Estado verificado dos 68 problemas de 16/12 e 14 novos (AUD-069…082). Sem correções.
 - Novo teste SQL `76_matriz_isolamento.sql` (16): matriz de isolamento gerada do catálogo (todas as tabelas de `public`; 5 papéis de outra empresa; cliente contra cliente; anónimo; 6 RPCs). 0 fugas.

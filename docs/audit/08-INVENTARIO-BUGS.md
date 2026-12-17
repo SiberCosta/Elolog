@@ -23,7 +23,7 @@ Este inventário **continua** a lista central da auditoria de 16/12/2026 (`AUD-0
 
 ## Problemas novos (17/12/2026)
 
-### AUD-069 · Infraestrutura / Edge Functions · P1 · Aberto
+### AUD-069 · Infraestrutura / Edge Functions · P1 · Em correção (fase A2)
 - **Ficheiro/localização:** produção, Edge Functions `navios-ais` (v29) e `navios-mst` (v9); não existem em `servidor/supabase/functions/`.
 - **Descrição:** duas funções ativas na produção, com `verify_jwt=false`, não têm código no GitHub. O repositório tem 18 funções; a produção tem 20.
 - **Causa provável:** publicadas à mão antes da linha de base de 05/12 (seguimento de navios, AIS/MarineTraffic).
@@ -31,6 +31,7 @@ Este inventário **continua** a lista central da auditoria de 16/12/2026 (`AUD-0
 - **Solução:** descarregar o código (`supabase functions download`), rever, guardar no repositório e testar; ou desligar se já não forem usadas (com autorização).
 - **Teste:** comparar a lista `list_edge_functions` com as pastas do repositório num job do CI (só leitura).
 - **Dependências:** AUD-031 (deriva entre produção e repositório).
+- **Correção (17/12, fase A2):** código das duas funções copiado da produção sem alterações para `servidor/supabase/functions/navios-ais` e `navios-mst`; teste `_testes/navios.test.mts` (24 verificações das funções puras). Falta a verificação automática da lista de funções no CI (fase C).
 
 ### AUD-070 · Operações / Logs · P1 · Aberto
 - **Ficheiro/localização:** políticas `entregas_gerir`, `recibos_gerir`, `decl_gerir`, `manif_gerir`, `manif_enc_gerir`, `terreno_gerir` (FOR ALL), prod e `B`.
@@ -141,7 +142,7 @@ Este inventário **continua** a lista central da auditoria de 16/12/2026 (`AUD-0
 | AUD-028 | P2 | Limites | Limites por IP com `x-forwarded-for` | **Aberto** | `seguimento`, `validar-documento`, `recuperar-acesso`, `entrar-funcionario`; `B:5126` |
 | AUD-029 | P2 | Pagamentos online | Chaves ifthenpay em texto | **Aberto** (latente) | `B:7517`; prod 0 chaves configuradas |
 | AUD-030 | P2 | CI | Workflow de cópias sem SHA | Corrigido | PR 125 |
-| AUD-031 | P2 | Migrações | Duas árvores; cron fora de `supabase/migrations` | **Aberto** | 104 ficheiros legados; prod 8 tarefas cron, só 4 nas migrações atuais (faltam seguimento, webhooks, terreno, automacao) |
+| AUD-031 | P2 | Migrações | Duas árvores; cron fora de `supabase/migrations` | **Em correção (A2)**: migração 20261217700000 com as 8 tarefas, script 32 | 104 ficheiros legados; prod 8 tarefas cron, só 4 nas migrações atuais (faltam seguimento, webhooks, terreno, automacao) |
 | AUD-032 | P2 | Webhooks | SSRF cego | **Aberto** | `webhooks/index.ts:19` valida o nome, não o IP |
 | AUD-033 | P2 | Postgres | Privilégios por omissão totais para `authenticated` | **Aberto** | `B:14003-14006`; prod: 40 tabelas com DELETE concedido |
 | AUD-034 | P2 | Armazéns | Receção sem armazém | Corrigido | PR 111; teste 65 |
