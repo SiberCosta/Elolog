@@ -4,6 +4,7 @@
 // Deploy: supabase functions deploy entrar-funcionario --no-verify-jwt
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { erro, lerJson, preflight, resposta } from '../_shared/http.ts';
+import { ipDoPedido } from '../_shared/validar.ts';
 import { seguro } from '../_shared/seguranca.ts';
 
 const env = (k: string) => Deno.env.get(k) ?? '';
@@ -29,7 +30,7 @@ Deno.serve(seguro('entrar-funcionario', async (req: Request) => {
   const c = (lido.valor ?? {}) as Record<string, unknown>;
   const nif = txt(c.nif, 20).replace(/\s/g, ''), numero = txt(c.numero, 20), senha = typeof c.senha === 'string' ? c.senha : '';
   if (!/^\d{9}$/.test(nif) || !numero || !senha || senha.length > 72) return erro(400, 'dados', 'Indique o NIF da empresa, o número de funcionário e a palavra-passe.');
-  const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'sem-ip';
+  const ip = ipDoPedido(req.headers);
   if (!(await limite('entfunc-ip:' + (await hash(ip)), 30, 15)) || !(await limite('entfunc:' + (await hash(nif + '|' + numero.toUpperCase())), 8, 15)))
     return erro(429, 'limite', 'Demasiadas tentativas. Aguarde 15 minutos ou peça ajuda ao administrador da empresa.');
   try {

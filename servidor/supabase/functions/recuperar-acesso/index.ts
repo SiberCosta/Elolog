@@ -9,6 +9,7 @@
 // Deploy: supabase functions deploy recuperar-acesso --no-verify-jwt
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { erro, lerJson, preflight, resposta } from '../_shared/http.ts';
+import { ipDoPedido } from '../_shared/validar.ts';
 import { type Email, emailAlterada, emailCodigoEntrada, emailEmpresa, emailRecuperacao } from './modelo.ts';
 import { seguro } from '../_shared/seguranca.ts';
 
@@ -78,7 +79,7 @@ Deno.serve(seguro('recuperar-acesso', async (req: Request) => {
   const lido = await lerJson(req, 5_000);
   if (!lido.ok) return lido.resp;
   const c = (lido.valor ?? {}) as Record<string, unknown>, acao = txt(c.acao, 30);
-  const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'sem-ip';
+  const ip = ipDoPedido(req.headers);
   const hash = async (v: string) => (await hmacHex('limite|' + v)).slice(0, 32);
   try {
     if (acao === 'pedir') {
