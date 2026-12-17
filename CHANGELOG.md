@@ -2,6 +2,13 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 17/12/2026 · Código da aplicação de autenticação no 2.º passo da entrada
+- Pedido do Siber (17/12): os códigos da aplicação de autenticação não eram aceites e o ecrã dava a entender que o 1.º código vinha por email.
+- Diagnóstico (registos da Supabase, só leitura): o servidor recusa os códigos da conta da Consola desde 15/11 (último aceite a 09/11); no mesmo telemóvel, a 10/12, o código da conta da empresa foi aceite 2 minutos antes. A hora do telemóvel está certa: a entrada da Consola na aplicação já não corresponde ao servidor. Correção da conta: script `31_repor_autenticador_consola.sql` (corre o Siber), que apaga só esse fator; na entrada seguinte aparece o QR para configurar de novo.
+- Administrador da empresa (`mfa-empresa.js`): o título, o rótulo e o texto dizem de onde vem o código: «Código da aplicação de autenticação» / «Código do email» / «Código do SMS». Com a aplicação, o texto indica a entrada a usar (o email da conta) e diz que não é um código enviado por email. Ligação passa a «Não consegue usar a aplicação? Receber um código por email». O texto do ecrã anterior já não fica à vista enquanto a verificação se prepara.
+- Consola (`login.js`, `servidor-adaptador.js`): o 2.º passo passa a «Código da aplicação de autenticação», com o email da entrada a usar. Código recusado: a mensagem explica a causa provável (entrada errada ou hora do telemóvel) e lembra o código de reserva.
+- Inglês dos textos novos em `idioma-app.js`. Sem alterações à base de dados.
+
 ## [Por publicar] — 17/12/2026 · AUD-022 Ensaio de reposição da cópia de segurança
 - `copia-seguranca.yml`: novo job `ensaio`, que corre às segundas-feiras e em cada execução manual. Decifra a cópia acabada de fazer, repõe-a numa base Supabase descartável na máquina do GitHub, pelo mesmo método do `documentacao/COPIAS_DE_SEGURANCA.md`, e compara as contagens de linhas tabela a tabela com `ferramentas/supabase/ensaio-reposicao.py`. Não liga à produção e não mostra dados: o resumo da execução só tem nomes de tabelas e contagens. Apaga a cópia decifrada no fim.
 - 1.º ensaio (17/12): repor o `data.sql` completo como `postgres` falha em `storage.buckets_vectors`. O método passa a retirar sempre os blocos COPY do esquema `storage` (`ensaio-reposicao.py filtrar`), porque os buckets e ficheiros voltam no passo 4. O ensaio repõe como `postgres` e usa `supabase_admin` só para ler as contagens.
