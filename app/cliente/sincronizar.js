@@ -38,7 +38,7 @@
       const [s,e]=await Promise.all([c.from("simulacoes").select("id,codigo,origem,destino,tipo_carga,peso_kg,volume_m3,estado,preco_estimado,moeda_estimada,data_prevista,created_at,updated_at").eq("cliente_id",u.user.id).order("created_at",{ascending:false}).limit(100),
         c.from("encomendas").select("id,codigo,simulacao_id,origem,destino,tipo_carga,peso_kg,volume_m3,estado,suspensa,preco_total,moeda,data_prevista,chegada_prevista,partida_prevista,navio,created_at,updated_at").eq("cliente_id",u.user.id).order("created_at",{ascending:false}).limit(200)]);
       if(s.error||e.error)throw s.error||e.error;
-      historico={};const ids=e.data.map(x=>x.id);if(ids.length){const{data:hs}=await c.from("encomenda_historico").select("encomenda_id,de,para,responsavel,nota,created_at").in("encomenda_id",ids).order("created_at",{ascending:false}).limit(1000);
+      historico={};const ids=e.data.map(x=>x.id);if(ids.length){const{data:hs}=await c.rpc("historico_cliente",{p_encomendas:ids});/* AUD-025: o cliente lê o histórico pela função, sem campos internos */
         (hs||[]).forEach(x=>{if(!historico[x.encomenda_id])historico[x.encomenda_id]=x})}
       const nova=JSON.stringify([s.data.map(x=>[x.codigo,x.estado,x.updated_at]),e.data.map(x=>[x.codigo,x.estado,x.updated_at])]);
       if(!forcar&&nova===assinatura)return;assinatura=nova;const linhas=juntar(s.data,e.data);avisar(linhas);try{saveAll?.()}catch(_){}redesenhar()}
