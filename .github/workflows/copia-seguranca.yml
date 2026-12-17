@@ -2,6 +2,9 @@
 # Base de dados (supabase db dump) + ficheiros do Storage, comprimidos e cifrados com AES-256 antes de sair da máquina.
 # Segredos (Settings › Secrets and variables › Actions): SUPABASE_DB_URL, COPIA_SENHA; para os ficheiros também
 # SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY. Sem eles a execução falha e o GitHub envia um email a avisar.
+# Ensaio de reposição (AUD-022): às segundas-feiras e em cada execução manual, o job «ensaio» decifra a cópia acabada de
+# fazer, repõe-na numa base Supabase descartável nesta máquina e compara as contagens de linhas tabela a tabela.
+# Não usa a ligação à produção, não guarda nem mostra dados (só nomes de tabelas e contagens).
 name: Cópia de segurança diária
 
 on:
@@ -20,6 +23,8 @@ jobs:
   copia:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      nome: ${{ steps.cifrar.outputs.nome }}
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       COPIA_SENHA: ${{ secrets.COPIA_SENHA }}
@@ -33,13 +38,13 @@ jobs:
           [ ${#COPIA_SENHA} -ge 16 ] || falta="$falta COPIA_SENHA(16+)"
           if [ -n "$falta" ]; then echo "::error::Faltam segredos:$falta (ver documentacao/COPIAS_DE_SEGURANCA.md)"; exit 1; fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
         with:
-          version: latest
+          version: 3.5.0   # a mesma versão do CI e do ensaio de reposição
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 20
 
@@ -60,16 +65,81 @@ jobs:
           fi
 
       - name: Comprimir e cifrar
+        id: cifrar
         run: |
           nome="elolog-$(date -u +%Y-%m-%d-%H%M).tar.gz.gpg"
           tar -czf - copia | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 \
             --symmetric --cipher-algo AES256 -o "$nome" 3<<<"$COPIA_SENHA"
           rm -rf copia
           echo "NOME=$nome" >> "$GITHUB_ENV"
+          echo "nome=$nome" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ env.NOME }}
           path: ${{ env.NOME }}
           retention-days: 30
           if-no-files-found: error
+
+  ensaio:
+    needs: copia
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      COPIA_SENHA: ${{ secrets.COPIA_SENHA }}
+      # Repõe como postgres, como numa reposição real num projeto novo (sem supabase_admin).
+      LOCAL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+      # supabase_admin só para LER as contagens (alguns esquemas geridos não deixam o postgres ler tudo).
+      LEITURA: postgresql://supabase_admin:postgres@127.0.0.1:54322/postgres
+      NOME: ${{ needs.copia.outputs.nome }}
+    steps:
+      - name: Decidir se corre hoje
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$(date -u +%u)" = "1" ]; then echo "CORRER=1" >> "$GITHUB_ENV"
+          else echo "Ensaio só às segundas-feiras e nas execuções manuais."; fi
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: env.CORRER == '1'
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: env.CORRER == '1'
+        with:
+          name: ${{ env.NOME }}
+          path: /tmp/ensaio
+
+      - name: Decifrar
+        if: env.CORRER == '1'
+        run: |
+          cd /tmp/ensaio
+          gpg --batch --pinentry-mode loopback --passphrase-fd 3 -d "$NOME" 3<<<"$COPIA_SENHA" | tar -xzf -
+          ls -la copia/base-de-dados
+
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
+        if: env.CORRER == '1'
+        with:
+          version: 3.5.0
+
+      - name: Base descartável
+        if: env.CORRER == '1'
+        run: mkdir -p /tmp/base && cd /tmp/base && supabase init --force >/dev/null && supabase db start
+
+      - name: Repor a cópia (método do documentacao/COPIAS_DE_SEGURANCA.md)
+        if: env.CORRER == '1'
+        run: |
+          cd /tmp/ensaio/copia/base-de-dados
+          python3 "$GITHUB_WORKSPACE/ferramentas/supabase/ensaio-reposicao.py" filtrar data.sql data-sem-storage.sql
+          psql "$LOCAL" -X -q --single-transaction -v ON_ERROR_STOP=1 \
+            --file roles.sql --file schema.sql \
+            --command 'SET session_replication_role = replica' \
+            --file data-sem-storage.sql > /tmp/repor.log 2>&1 || {
+              # Só a linha ERROR, sem DETAIL/CONTEXT (trazem valores reais) e com valores entre parênteses ou aspas tapados.
+              grep -E '^(psql:.*)?ERROR' /tmp/repor.log | sed -E 's/\([^)]*\)=\([^)]*\)/(…)=(…)/g; s/"[^"]*"/"…"/g' | head -5
+              echo "::error::A reposição falhou"; exit 1; }
+
+      - name: Comparar contagens
+        if: env.CORRER == '1'
+        run: python3 ferramentas/supabase/ensaio-reposicao.py "$LEITURA" /tmp/ensaio/copia/base-de-dados
+
+      - name: Apagar a cópia decifrada
+        if: always()
+        run: rm -rf /tmp/ensaio /tmp/repor.log
