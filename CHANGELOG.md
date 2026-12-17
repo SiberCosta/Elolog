@@ -2,6 +2,9 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 17/12/2026 · Correções da auditoria, fase D: declaração de carga (AUD-072)
+- `app/prestador/manifestos.js`: a declaração de carga deixa de mostrar um «QR» desenhado ao acaso com «Validar na Elolog» (não validava nada); mostra a referência do documento em texto. Os valores declarados e os totais aparecem na moeda da encomenda (EUR ou STN), no ecrã, na impressão e no texto exportado. Pacote regenerado. E2E de fumo local: 13 OK.
+
 ## [Por publicar] — 17/12/2026 · Correções da auditoria, fase B: higiene de privilégios e funções (AUD-033, AUD-077, AUD-078)
 - Migração `20261217920000_higiene_privilegios`: tabelas, sequências e funções novas em `public` deixam de nascer com acesso para `authenticated` (cada migração concede o que precisa); DELETE retirado onde nenhuma política permite apagar (a RLS já o recusava); `viatura_info` com `search_path` fixo; funções sem CR.
 - Novo teste SQL `81_higiene_privilegios.sql` (8). Script de produção `elolog-producao/36_higiene_privilegios.sql`.

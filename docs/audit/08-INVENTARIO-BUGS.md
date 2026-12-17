@@ -49,11 +49,12 @@ Este inventário **continua** a lista central da auditoria de 16/12/2026 (`AUD-0
 - **Solução:** bloquear estas colunas a partir de Expedição e alargar a lista do gatilho. **Teste:** UPDATE de `destino` em `em_transito` → recusado; em `aprovacao` → linha em `auditoria`.
 - **Correção (17/12, fase A5):** migração `20261217910000_encomendas_estados_finais` (gatilho `encomenda_proteger`, `auditar_estado` alargado), teste 80 (15), script 35.
 
-### AUD-072 · Documentos · P2 · Aberto
+### AUD-072 · Documentos · P2 · Em correção (fase D)
 - **Ficheiro/localização:** `app/prestador/manifestos.js:59-61` (`cargoDeclarationQr`, `cargoDeclarationRows`).
 - **Descrição:** a declaração de carga impressa mostra um «QR» desenhado com um gerador pseudoaleatório e o título «Validar na Elolog», que não codifica nada nem valida nada. O valor declarado é sempre formatado em EUR, mesmo em encomendas em STN.
 - **Impacto:** documento enganador para alfândega/terceiros; valor em moeda errada.
 - **Solução:** QR real ligado a `validar-documento` (como os documentos emitidos) ou retirar o desenho; formatar pela moeda da encomenda. **Teste:** ler o QR com um leitor → abre a validação; encomenda STN → «Db».
+- **Correção (17/12, fase D):** `app/prestador/manifestos.js`: o falso QR deu lugar a «Referência do documento: ELO-…-Vn» em texto; valores declarados e totais na moeda da encomenda (`elologMoeda`), também na versão impressa e no texto exportado. Sem migração. Um QR verificável exige página pública de validação (decisão futura).
 
 ### AUD-073 · Infraestrutura / Monitorização · P2 · Aberto
 - **Ficheiro/localização:** `.github/workflows/vigilancia.yml` (cron `17 * * * *`).
