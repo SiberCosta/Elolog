@@ -2,7 +2,7 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
-## [Por publicar] — 17/12/2026 · Recuperar a aplicação de autenticação sem SQL
+## [Publicado na produção 17/12, script 42 + Edge Functions] — 17/12/2026 · Recuperar a aplicação de autenticação sem SQL
 - Pedido do Siber (17/12): criar uma opção para recuperar o código quando a aplicação de autenticação deixa de funcionar (telemóvel novo ou entrada desatualizada, como a da Consola que exigiu o script 31).
 - Migração `20261217980000_repor_aplicacao_autenticacao`:
   - `repor_aplicacao_autenticacao()` só com o código de reserva ou do email/SMS usado NESTA sessão. Apaga os fatores da aplicação da própria conta, termina as outras sessões e marca a reposição como pendente (`mfa_reposicoes`). Limite de 3 por hora, auditoria e aviso de segurança na conta, que também segue por email (`alerta_seguranca` → `emails_fila`).
@@ -11,7 +11,8 @@ Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (
 - Edge Functions: `_shared/seguranca.ts` (`nivelSessao`) passa a ignorar aal2 com reposição pendente (fail closed); 3 testes novos.
 - Teste SQL `86_repor_aplicacao_autenticacao.sql` (11 verificações).
 - Ecrã: no código de reserva (Consola e empresa) há a caixa «Configurar de novo a aplicação de autenticação»; no código por email da empresa, «Depois deste código, configurar de novo a aplicação». Depois aparece logo o QR novo; o código da aplicação nova confirma a reposição e entra.
-- Produção: script `42_repor_aplicacao_autenticacao.sql`, depois publicar de novo gerir-equipa, criar-prestador, email-caixa e gerir-funcionarios.
+- Produção: script `42_repor_aplicacao_autenticacao.sql` corrido pelo Siber; gerir-equipa v30, criar-prestador v23, email-caixa v27 e gerir-funcionarios v32 publicadas do main. Conselho: conforme.
+- Migração `20261217990000_funcoes_sem_cr_4` (script 43, por correr): tira os CR que o SQL Editor deixou nas 4 funções da 980000; não muda comportamento.
 
 ## [Por publicar] — 17/12/2026 · Correções da auditoria, fase C3: limites por IP e webhooks (AUD-028, AUD-032)
 - `_shared/validar.ts` `ipDoPedido`: o IP para os limites vem só de `cf-connecting-ip` (ou `x-real-ip`), escritos pela rede da Supabase/Cloudflare; o `x-forwarded-for` deixa de contar, porque o cliente podia escrever um IP diferente em cada pedido e fugir ao limite. `seguimento`, `validar-documento`, `recuperar-acesso` e `entrar-funcionario` passam a usar a mesma função (como já fazia `registar-prestador`). Testes em `_testes/fn.test.mts`.
