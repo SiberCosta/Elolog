@@ -14,6 +14,13 @@ Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (
 - Produção: script `42_repor_aplicacao_autenticacao.sql` corrido pelo Siber; gerir-equipa v30, criar-prestador v23, email-caixa v27 e gerir-funcionarios v32 publicadas do main. Conselho: conforme.
 - Migração `20261217990000_funcoes_sem_cr_4` (script 43, por correr): tira os CR que o SQL Editor deixou nas 4 funções da 980000; não muda comportamento.
 
+## [Por publicar] — 17/12/2026 · Prestações contam da escolha do plano
+- Decisão do Siber (17/12 22:03): as prestações contam a partir da data em que o plano é escolhido, não da aceitação nem da criação da encomenda. No teste real (ELO_DEMO-000003) uma encomenda aceite a 02/12 ficava com prestações já vencidas no dia da escolha.
+- Migração `20261218000000_prestacoes_desde_escolha`: `opcoes_prestacoes` e `escolher_plano_prestacoes` usam âncora = momento da 1.ª escolha (`now()`); mudar de plano depois mantém a âncora da 1.ª escolha. Planos já escolhidos não mudam. Só muda a linha da âncora nos dois corpos.
+- Ecrã do prestador (Regras de cobrança › Prestações): coluna «Dias desde a escolha do plano» (era «desde a aceitação»).
+- Teste SQL `87_prestacoes_desde_escolha.sql` (7 verificações).
+- Produção: script `44_prestacoes_desde_escolha.sql`.
+
 ## [Por publicar] — 17/12/2026 · Correções da auditoria, fase C3: limites por IP e webhooks (AUD-028, AUD-032)
 - `_shared/validar.ts` `ipDoPedido`: o IP para os limites vem só de `cf-connecting-ip` (ou `x-real-ip`), escritos pela rede da Supabase/Cloudflare; o `x-forwarded-for` deixa de contar, porque o cliente podia escrever um IP diferente em cada pedido e fugir ao limite. `seguimento`, `validar-documento`, `recuperar-acesso` e `entrar-funcionario` passam a usar a mesma função (como já fazia `registar-prestador`). Testes em `_testes/fn.test.mts`.
 - Novo `_shared/destino-webhook.ts` (AUD-032): antes de cada entrega o nome do destino é resolvido (A e AAAA) e recusado se algum endereço for interno (privado, loopback, link-local, CGNAT, multicast, ULA, IPv4 mapeado/NAT64/6to4) ou se o DNS não responder (falha fechada); IP literal e formas numéricas estranhas também são verificados. Lista opcional de anfitriões permitidos no segredo `WEBHOOKS_DESTINOS_PERMITIDOS` (ex.: `erp.cliente.pt,*.parceiro.com`). Continua sem seguir redirecionamentos. Risco residual: DNS rebinding entre a verificação e a ligação (a lista de permitidos reduz). Novo `_testes/webhooks.test.mts` (48).
