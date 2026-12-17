@@ -1,5 +1,5 @@
 /* Elolog — Condições de pagamento do prestador: planos de 2, 3, 4 ou 6 prestações (AUD-013; decisões do Siber 16/12 23:09 e 23:13).
-   Financeiro › Regras de cobrança › separador «Prestações». Cada plano: percentagem e dias desde a aceitação de cada prestação.
+   Financeiro › Regras de cobrança › separador «Prestações». Cada plano: percentagem e dias desde a escolha do plano pelo cliente.
    As regras ficam no servidor (guardar_condicao_pagamento): soma 100, 1.ª ≥ 25 %, dias de 0 a 365 a subir; aqui só se explicam antes de enviar.
    Guardar cria uma versão nova (com motivo): as encomendas com plano já escolhido mantêm o que tinham. O cliente escolhe o plano na encomenda.
    O calendário só informa: o 1.º pagamento antes do Armazenamento e 100 % antes da Expedição continuam a ser exigidos. */
@@ -20,7 +20,7 @@ async function carregar(){try{const c=await P().sb(),{data,error}=await c.from("
   const box=document.getElementById("cpPrestacoes");if(box)box.outerHTML=html()}
 
 function plano(n,linhas,ofer,ed){return`<fieldset class="cp-plano" data-cp-n="${n}"><legend><label><input type="checkbox" data-cp-oferecer ${ofer?"checked":""} ${ed?"":"disabled"}> Oferecer ${n} prestações</label></legend>
-  <table class="fo-tab"><thead><tr><th>Prestação</th><th>% do preço</th><th>Dias desde a aceitação</th></tr></thead><tbody>${linhas.map((l,i)=>`<tr><td>${i+1}.ª</td>
+  <table class="fo-tab"><thead><tr><th>Prestação</th><th>% do preço</th><th>Dias desde a escolha do plano</th></tr></thead><tbody>${linhas.map((l,i)=>`<tr><td>${i+1}.ª</td>
     <td><input type="number" inputmode="decimal" min="1" max="100" step="0.01" value="${esc(l.pct)}" data-cp-pct aria-label="Percentagem da ${i+1}.ª prestação de ${n}" ${ed?"":"disabled"}></td>
     <td><input type="number" inputmode="numeric" min="0" max="365" step="1" value="${esc(l.dias)}" data-cp-dias aria-label="Dias da ${i+1}.ª prestação de ${n}" ${ed?"":"disabled"} ${i===0?"readonly":""}></td></tr>`).join("")}</tbody></table>
   <p class="fo-nota" data-cp-soma></p></fieldset>`}
