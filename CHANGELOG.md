@@ -2,6 +2,14 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 17/12/2026 · Cancelamento pedido pela ELOLog (C1)
+- Decisão do Siber (17/12, 00:12): o administrador da ELOLog abre o pedido de cancelamento, com motivo, e o prestador conclui-o em «Cancelar encomenda» (pode reter parte, como antes). Se o prestador não cancelar em 48 horas, o administrador da ELOLog conclui com devolução total.
+- Tabela `cancelamento_pedidos`: um pedido aberto por encomenda; leitura pela empresa e pela plataforma; sem escrita direta.
+- Funções novas: `pedir_cancelamento`, `retirar_pedido_cancelamento`, `concluir_cancelamento_plataforma` (só depois de 48 h; retido 0) e `pedido_cancelamento` (leitura). Só para encomendas em estados que ainda se podem cancelar.
+- O corpo do cancelamento passa para `private.cancelar_nucleo`, sem mudar as regras. `cancelar_encomenda` mantém a assinatura e as verificações. Um gatilho fecha o pedido quando a encomenda fica cancelada.
+- Ecrã: na ficha da operação, o administrador da ELOLog vê «Pedir cancelamento», «Retirar pedido» e «Cancelar com devolução total». O prestador vê o aviso com o motivo e o prazo.
+- Migração `20261217400000_cancelamento_plataforma`; script `elolog-producao/28_cancelamento_plataforma.sql`. Testes: novo `73_cancelamento_plataforma.sql` (23).
+
 ## [Por publicar] — 17/12/2026 · AUD-014 Anular a fatura mensal da comissão
 - Recomendação 4 do Conselho ao PR 118. Nova função `anular_fatura_comissao(fatura, motivo)`:
   - só administradores da ELOLog, com motivo obrigatório (mínimo 5 caracteres);
