@@ -6,7 +6,7 @@ O plano gratuito do Supabase não guarda cópias que se possam descarregar. Por 
 
 - **Base de dados**: papéis, estrutura (tabelas, funções, regras de acesso) e todos os dados, com o método indicado pelo Supabase (`supabase db dump`).
 - **Ficheiros**: tudo o que está no armazenamento (faturas, documentos, fotografias), com `ferramentas/copia-armazenamento.mjs`.
-- Tudo é comprimido e **cifrado com AES-256** antes de sair da máquina do GitHub e fica 30 dias nos artefactos do repositório. O repositório é **público** (o site é servido pelo GitHub Pages): sem a `COPIA_SENHA` a cópia não se lê, por isso use uma frase longa e única.
+- Tudo é comprimido e **cifrado com AES-256** antes de sair da máquina do GitHub e fica 30 dias nos artefactos do repositório. O repositório é privado; mesmo assim, sem a `COPIA_SENHA` a cópia não se lê, por isso use uma frase longa e única.
 
 ## Ativar (uma vez)
 
@@ -36,7 +36,7 @@ Depois: separador Actions › «Cópia de segurança diária» › **Run workflo
 4. Ficheiros: criar os buckets com as definições de `copia/armazenamento/buckets.json` e voltar a carregar as pastas (Storage no painel, ou a API).
 5. Publicar as funções e correr `select private.agendar_tarefas('https://<projeto novo>.supabase.co');` (ver `PRODUCAO.md`).
 
-Faça um ensaio de reposição num projeto de teste pelo menos uma vez por trimestre.
+**Ensaio automático (AUD-022):** às segundas-feiras e em cada execução manual, o job «ensaio» do mesmo workflow decifra a cópia acabada de fazer, repõe-na (passo 3) numa base Supabase descartável na máquina do GitHub e compara o número de linhas de cada tabela com a cópia (`ferramentas/supabase/ensaio-reposicao.py`). O resultado fica no resumo da execução (só nomes de tabelas e contagens, sem dados). Se a reposição falhar ou alguma contagem não bater certo, a execução falha e o GitHub envia um email. Os ficheiros do Storage (passo 4) continuam a ensaiar-se à mão num projeto de teste, uma vez por trimestre.
 
 
 ## Segunda cópia: Cloudflare R2 (v140)

@@ -2,6 +2,11 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 17/12/2026 · AUD-022 Ensaio de reposição da cópia de segurança
+- `copia-seguranca.yml`: novo job `ensaio`, que corre às segundas-feiras e em cada execução manual. Decifra a cópia acabada de fazer, repõe-a numa base Supabase descartável na máquina do GitHub, pelo mesmo método do `documentacao/COPIAS_DE_SEGURANCA.md`, e compara as contagens de linhas tabela a tabela com `ferramentas/supabase/ensaio-reposicao.py`. Não liga à produção e não mostra dados: o resumo da execução só tem nomes de tabelas e contagens. Apaga a cópia decifrada no fim.
+- O CLI do Supabase fica fixado na versão 3.5.0 (era `latest`), a mesma do CI. As ações também ficam fixadas por SHA, porque este workflow tem segredos de produção.
+- Documentação atualizada: o repositório é privado e o ensaio passa a ser automático. Os ficheiros do Storage continuam a ensaiar-se à mão uma vez por trimestre.
+
 ## [Por publicar] — 17/12/2026 · AUD-036 Formulário de comissão só com «Incluída no preço»
 - O formulário de regra de comissão (Tarifários › Regras de cobrança › Comissões) ainda oferecia «Taxa de serviço à parte», que o servidor recusa desde a migração `20261216950000` (CHECK `regras_comissao_apresentacao`). Agora mostra só «Incluída no preço do prestador» e grava sempre `incluida`.
 - Servidor: o ramo `separada` dos motores de preço (7 funções) fica como está. Nunca é executado (0 regras, 0 encomendas e 0 simulações com `separada` na produção a 17/12) e reescrever as funções de preço só para o tirar traz mais risco do que ganho.
