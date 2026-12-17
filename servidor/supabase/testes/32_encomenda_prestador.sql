@@ -23,7 +23,9 @@ insert into r select 1, (select v ->> 'codigo' from x) is not null and not (sele
 insert into r select 2, (criar_encomenda_prestador(:P::jsonb) ->> 'repetido')::boolean and (select count(*) from encomendas) = 1, 'reenvio do mesmo navegador não duplica';
 select pg_temp.como('44444444-4444-4444-4444-444444444444');
 insert into r select 3, count(*) = 1 and min(estado::text) = 'aprovacao' and min(cliente_nome) = 'Puro Broto', 'o colega (operador) vê a encomenda em Aprovação' from encomendas;
+reset role; -- preco_detalhe já não é legível pela API (AUD-025): lido como postgres
 insert into r select 4, (preco_detalhe ->> 'recolha_km')::numeric = 12.3 and preco_total = 1912.3 and morada_recolha = 'Rua X 15, Almada', 'preço e km da recolha guardados' from encomendas;
+set local role authenticated;
 select pg_temp.como('33333333-3333-3333-3333-333333333333');
 insert into r select 5, count(*) = 0, 'outra empresa não vê a encomenda' from encomendas;
 select pg_temp.como('55555555-5555-5555-5555-555555555555');

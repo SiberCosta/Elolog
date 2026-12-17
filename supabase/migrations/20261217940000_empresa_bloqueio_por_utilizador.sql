@@ -12,7 +12,7 @@
 
 drop function if exists private.verificar_empresa(text, text, text);
 
-create function private.verificar_empresa(p_nome text, p_nif text, p_senha text, p_chave text, out p_empresa uuid, out p_mensagem text)
+create function private.verificar_empresa(p_nome text, p_nif text, p_senha text, p_chave text default null, out p_empresa uuid, out p_mensagem text)
  returns record
  language plpgsql
  security definer
