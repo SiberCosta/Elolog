@@ -2,6 +2,11 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 17/12/2026 · Aviso ao cliente num pagamento que chega a uma encomenda cancelada
+- `servico_confirmar_pedido`: quando um pagamento online (aviso da ifthenpay) chega a uma encomenda já cancelada, o cliente deixa de ler «A encomenda está paga» e passa a ler que a encomenda está cancelada e que o valor vai ser devolvido.
+- Nesse caso não se calcula excesso nem se cria um segundo reembolso: o gatilho `pagamento_depois_cancelar` (20261216970000) já cria o reembolso pendente do valor todo e avisa o financeiro. Também não sai o aviso de «pedido expirado». Para encomendas não canceladas nada muda.
+- Migração `20261217500000_pagamento_cancelada_aviso`; script `elolog-producao/29_pagamento_cancelada_aviso.sql`. Testes: novo `74_pagamento_cancelada_aviso.sql` (5).
+
 ## [Por publicar] — 17/12/2026 · Cancelamento pedido pela ELOLog (C1)
 - Decisão do Siber (17/12, 00:12): o administrador da ELOLog abre o pedido de cancelamento, com motivo, e o prestador conclui-o em «Cancelar encomenda» (pode reter parte, como antes). Se o prestador não cancelar em 48 horas, o administrador da ELOLog conclui com devolução total.
 - Tabela `cancelamento_pedidos`: um pedido aberto por encomenda; leitura pela empresa e pela plataforma; sem escrita direta.
