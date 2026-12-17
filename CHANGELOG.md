@@ -4,6 +4,7 @@ Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (
 
 ## [Por publicar] — 17/12/2026 · AUD-022 Ensaio de reposição da cópia de segurança
 - `copia-seguranca.yml`: novo job `ensaio`, que corre às segundas-feiras e em cada execução manual. Decifra a cópia acabada de fazer, repõe-a numa base Supabase descartável na máquina do GitHub, pelo mesmo método do `documentacao/COPIAS_DE_SEGURANCA.md`, e compara as contagens de linhas tabela a tabela com `ferramentas/supabase/ensaio-reposicao.py`. Não liga à produção e não mostra dados: o resumo da execução só tem nomes de tabelas e contagens. Apaga a cópia decifrada no fim.
+- 1.º ensaio (17/12): repor o `data.sql` completo como `postgres` falha em `storage.buckets_vectors`. O método passa a retirar sempre os blocos COPY do esquema `storage` (`ensaio-reposicao.py filtrar`), porque os buckets e ficheiros voltam no passo 4. O ensaio repõe como `postgres` e usa `supabase_admin` só para ler as contagens.
 - O CLI do Supabase fica fixado na versão 3.5.0 (era `latest`), a mesma do CI. As ações também ficam fixadas por SHA, porque este workflow tem segredos de produção.
 - Documentação atualizada: o repositório é privado e o ensaio passa a ser automático. Os ficheiros do Storage continuam a ensaiar-se à mão uma vez por trimestre.
 

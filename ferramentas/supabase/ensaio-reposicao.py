@@ -3,8 +3,12 @@
 
 Compara, tabela a tabela, o número de linhas de cada bloco COPY de data.sql (a cópia) com o número de linhas
 na base descartável onde a cópia foi reposta. Não mostra dados: só nomes de tabelas e contagens.
-Uso: ensaio-reposicao.py <ligação da base descartável> <pasta com data.sql>
-Sai com erro se alguma tabela tiver contagem diferente, se a cópia não tiver tabelas ou se faltar public.encomendas.
+Uso: ensaio-reposicao.py filtrar <data.sql> <data-sem-storage.sql>
+       ensaio-reposicao.py <ligação só de leitura das contagens> <pasta com data.sql>
+«filtrar» retira os blocos COPY do esquema storage (o papel postgres não os pode repor num projeto novo; os buckets e
+ficheiros são recriados no passo 4 do documentacao/COPIAS_DE_SEGURANCA.md). É o mesmo filtro da reposição real.
+A comparação ignora o esquema storage e sai com erro se alguma tabela tiver contagem diferente, se a cópia não tiver
+tabelas ou se faltar public.encomendas.
 """
 import os, re, subprocess, sys
 
@@ -24,6 +28,24 @@ def contar_copia(caminho):
                 n += 1
     return contagens
 
+ESQUEMAS_FORA = {'storage'}
+
+def filtrar(origem, destino):
+    padrao = re.compile(r'^COPY\s+"?storage"?\.')
+    retirados, dentro = 0, False
+    with open(origem, encoding='utf-8', errors='surrogateescape') as f, open(destino, 'w', encoding='utf-8', errors='surrogateescape') as g:
+        for linha in f:
+            if dentro:
+                if linha.rstrip('\n') == '\\.':
+                    dentro = False
+                continue
+            if padrao.match(linha):
+                dentro, retirados = True, retirados + 1
+                continue
+            g.write(linha)
+    print(f'Blocos COPY do esquema storage retirados: {retirados}')
+    return 0
+
 def contar_base(url, tabelas):
     sql = ' union all '.join(
         "select '%s.%s', count(*) from \"%s\".\"%s\"" % (s, t, s.replace('"', '""'), t.replace('"', '""')) for s, t in tabelas)
@@ -32,14 +54,19 @@ def contar_base(url, tabelas):
     return {tuple(l.split('|')[0].split('.', 1)): int(l.split('|')[1]) for l in saida.splitlines() if l.strip()}
 
 def main():
+    if sys.argv[1] == 'filtrar':
+        return filtrar(sys.argv[2], sys.argv[3])
     url, pasta = sys.argv[1], sys.argv[2]
-    copia = contar_copia(os.path.join(pasta, 'data.sql'))
+    todas = contar_copia(os.path.join(pasta, 'data.sql'))
+    copia = {k: v for k, v in todas.items() if k[0] not in ESQUEMAS_FORA}
+    fora = sum(v for k, v in todas.items() if k[0] in ESQUEMAS_FORA)
     if not copia:
         print('::error::A cópia não tem tabelas com dados (data.sql sem blocos COPY).'); return 1
     base = contar_base(url, sorted(copia))
     diferentes = [(t, copia[t], base.get(t)) for t in sorted(copia) if base.get(t) != copia[t]]
     total = sum(copia.values())
     linhas = ['## Ensaio de reposição', '', f'Tabelas na cópia: {len(copia)} · linhas: {total} · diferenças: {len(diferentes)}', '',
+              f'storage: reposto pelo passo 4 (ficheiros); {fora} linhas na cópia, não comparadas.', '',
               '| Tabela | Cópia | Reposta |', '|---|---:|---:|']
     linhas += [f'| {s}.{t} | {c} | {base.get((s, t))} |' for (s, t), c in sorted(copia.items()) if c or base.get((s, t))]
     resumo = os.environ.get('GITHUB_STEP_SUMMARY')

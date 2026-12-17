@@ -87,9 +87,10 @@ jobs:
     timeout-minutes: 20
     env:
       COPIA_SENHA: ${{ secrets.COPIA_SENHA }}
-      # supabase_admin (superutilizador só nesta base descartável): o papel postgres não pode escrever em todas as tabelas
-      # geridas pelo Supabase (ex.: storage.buckets_vectors, recusado no 1.º ensaio de 17/12/2026).
-      LOCAL: postgresql://supabase_admin:postgres@127.0.0.1:54322/postgres
+      # Repõe como postgres, como numa reposição real num projeto novo (sem supabase_admin).
+      LOCAL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+      # supabase_admin só para LER as contagens (alguns esquemas geridos não deixam o postgres ler tudo).
+      LEITURA: postgresql://supabase_admin:postgres@127.0.0.1:54322/postgres
       NOME: ${{ needs.copia.outputs.nome }}
     steps:
       - name: Decidir se corre hoje
@@ -126,17 +127,18 @@ jobs:
         if: env.CORRER == '1'
         run: |
           cd /tmp/ensaio/copia/base-de-dados
+          python3 "$GITHUB_WORKSPACE/ferramentas/supabase/ensaio-reposicao.py" filtrar data.sql data-sem-storage.sql
           psql "$LOCAL" -X -q --single-transaction -v ON_ERROR_STOP=1 \
             --file roles.sql --file schema.sql \
             --command 'SET session_replication_role = replica' \
-            --file data.sql > /tmp/repor.log 2>&1 || {
+            --file data-sem-storage.sql > /tmp/repor.log 2>&1 || {
               # Só a linha ERROR, sem DETAIL/CONTEXT (trazem valores reais) e com valores entre parênteses ou aspas tapados.
               grep -E '^(psql:.*)?ERROR' /tmp/repor.log | sed -E 's/\([^)]*\)=\([^)]*\)/(…)=(…)/g; s/"[^"]*"/"…"/g' | head -5
               echo "::error::A reposição falhou"; exit 1; }
 
       - name: Comparar contagens
         if: env.CORRER == '1'
-        run: python3 ferramentas/supabase/ensaio-reposicao.py "$LOCAL" /tmp/ensaio/copia/base-de-dados
+        run: python3 ferramentas/supabase/ensaio-reposicao.py "$LEITURA" /tmp/ensaio/copia/base-de-dados
 
       - name: Apagar a cópia decifrada
         if: always()
