@@ -9831,7 +9831,8 @@ window.elologTarifariosAdmin={carregar,desenhar,abrirAba:k=>{aba=k;desenhar()}};
    Em Tarifários › Comissões › «Comissões por prestador»: em cada linha de um mês já terminado ainda «Por emitir», o botão
    «Registar fatura» pede o número da fatura emitida no programa de faturação e chama registar_fatura_comissao (só administradores
    da ELOLog). O servidor junta os lançamentos sem fatura até ao fim desse mês, liga-os à fatura e avisa o prestador.
-   «Anular fatura» (linhas com fatura emitida) chama anular_fatura_comissao com motivo: a comissão volta a «Por emitir». */
+   «Anular fatura» (linhas com fatura emitida) chama anular_fatura_comissao com motivo: a comissão volta a «Por emitir».
+   «Marcar como paga» (linhas com fatura emitida) chama marcar_fatura_comissao_paga com a data e a referência do pagamento. */
 (function(){"use strict";
 const P=()=>window.elologProducao,U=()=>window.EloUI;
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
@@ -9840,7 +9841,8 @@ const din=(v,m)=>U()?.dinheiro?U().dinheiro(v,m):Number(v||0).toFixed(2)+" "+(m|
 const terminado=mes=>{const c=window.elologComissoes?._mesAtual?.();return !!mes&&!!c&&mes<c};
 
 function botao(x,mes){if(x&&x.empresa_id!=="demo"&&x.fatura_estado==="emitida"&&x.fatura_id)
-    return`<button type="button" class="btn-secondary" data-cf-anular="${esc(x.fatura_id)}" data-cf-numero="${esc(x.fatura_numero||"")}" data-cf-nome="${esc(x.empresa_nome||"")}">Anular fatura</button>`;
+    return`<button type="button" class="btn-secondary" data-cf-paga="${esc(x.fatura_id)}" data-cf-numero="${esc(x.fatura_numero||"")}" data-cf-nome="${esc(x.empresa_nome||"")}"
+      data-cf-total="${esc(x.total)}" data-cf-moeda="${esc(x.moeda)}">Marcar como paga</button> <button type="button" class="btn-secondary" data-cf-anular="${esc(x.fatura_id)}" data-cf-numero="${esc(x.fatura_numero||"")}" data-cf-nome="${esc(x.empresa_nome||"")}">Anular fatura</button>`;
   if(!x||x.empresa_id==="demo"||(x.fatura_estado&&x.fatura_estado!=="por_emitir")||!(Number(x.total)>0)||!terminado(mes))return"";
   return`<button type="button" class="btn-secondary" data-cf-empresa="${esc(x.empresa_id)}" data-cf-moeda="${esc(x.moeda)}" data-cf-mes="${esc(mes)}"
     data-cf-nome="${esc(x.empresa_nome||"")}" data-cf-total="${esc(x.total)}">Registar fatura</button>`}
@@ -9871,7 +9873,22 @@ function anular(d){if(!P()?.janela)return;const j=P().janela({eyebrow:"Fatura "+
         if(error)throw error;j.fechar();aviso(`Fatura ${d.cfNumero} anulada. A comissão voltou a «Por emitir».`,"success");window.elologComissoes?.carregar?.("admin")}
       catch(z){er.textContent=/PGRST202|42883/.test(String(z?.code))?"A anulação de faturas ainda não está disponível no servidor.":z?.message||String(z)}}}])}
 
-document.addEventListener("click",ev=>{const a=ev.target.closest?.("[data-cf-anular]");if(a){ev.preventDefault();return anular(a.dataset)}
+/* Pagamento recebido: data (hoje por omissão, nunca futura) e referência (ex.: transferência). */
+function paga(d){if(!P()?.janela)return;const j=P().janela({eyebrow:"Fatura "+d.cfNumero,titulo:"Marcar como paga"});
+  const hoje=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Lisbon"});
+  j.mostrar(`<p class="ed-intro"><b>${esc(d.cfNome)}</b> pagou a fatura <b>${esc(d.cfNumero)}</b>. Indique quando recebeu o pagamento e a referência. O prestador é avisado.</p>
+    <div class="pc-campo"><label for="cfData">Data do pagamento *</label><input id="cfData" type="date" max="${hoje}" value="${hoje}"></div>
+    <div class="pc-campo"><label for="cfRef">Referência do pagamento *</label><input id="cfRef" maxlength="120" placeholder="Ex.: transferência de 05/01"></div>
+    <p class="campo-erro" id="cfErroP" role="alert"></p>`,
+    [{texto:"Voltar",acao:()=>j.fechar()},{texto:"Marcar como paga",principal:true,acao:async()=>{const er=document.getElementById("cfErroP"),dt=document.getElementById("cfData")?.value||"",ref=(document.getElementById("cfRef")?.value||"").trim();er.textContent="";
+      if(!dt){er.textContent="Indique a data do pagamento.";return}
+      if(ref.length<3){er.textContent="Indique a referência do pagamento.";return}
+      try{const c=await window.ELOLogServidor.cliente(),{error}=await c.rpc("marcar_fatura_comissao_paga",{p_fatura:d.cfPaga,p_data:dt,p_referencia:ref});
+        if(error)throw error;j.fechar();aviso(`Fatura ${d.cfNumero} marcada como paga. O prestador foi avisado.`,"success");window.elologComissoes?.carregar?.("admin")}
+      catch(z){er.textContent=/PGRST202|42883/.test(String(z?.code))?"Esta opção ainda não está disponível no servidor.":z?.message||String(z)}}}])}
+
+document.addEventListener("click",ev=>{const g=ev.target.closest?.("[data-cf-paga]");if(g){ev.preventDefault();return paga(g.dataset)}
+  const a=ev.target.closest?.("[data-cf-anular]");if(a){ev.preventDefault();return anular(a.dataset)}
   const b=ev.target.closest?.("[data-cf-empresa]");if(!b)return;ev.preventDefault();abrir(b.dataset)});
 window.elologComissoesFatura={botao};
 })();

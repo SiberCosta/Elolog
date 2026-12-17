@@ -2,6 +2,16 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 17/12/2026 · AUD-014 Marcar a fatura da comissão como paga
+- Nota do Conselho ao PR 120. Nova função `marcar_fatura_comissao_paga(fatura, data, referência)`:
+  - só administradores da ELOLog; só faturas de comissão no estado «emitida» (anuladas e já pagas são recusadas);
+  - data obrigatória, nem futura nem anterior ao 1.º dia do mês seguinte ao da comissão; referência do pagamento obrigatória (3 a 120 caracteres);
+  - grava `paga_em` e `referencia_pagamento` (colunas novas em `faturas_plataforma`, vazias nas faturas de subscrição), regista auditoria e avisa o administrador e o financeiro da empresa.
+- CHECK `faturas_comissao_paga_dados`: uma fatura de comissão paga tem sempre data e referência.
+- Uma fatura paga continua a não se anular aqui (correção por nota de crédito no programa de faturação).
+- Ecrã: botão «Marcar como paga» ao lado de «Anular fatura», com data (hoje por omissão) e referência.
+- Migração `20261217600000_fatura_comissao_paga`; script `elolog-producao/30_fatura_comissao_paga.sql`. Testes: novo `75_fatura_comissao_paga.sql` (16); `72` ajustado ao CHECK.
+
 ## [Por publicar] — 17/12/2026 · Aviso ao cliente num pagamento que chega a uma encomenda cancelada
 - `servico_confirmar_pedido`: quando um pagamento online (aviso da ifthenpay) chega a uma encomenda já cancelada, o cliente deixa de ler «A encomenda está paga» e passa a ler que a encomenda está cancelada e que o valor vai ser devolvido.
 - Nesse caso não se calcula excesso nem se cria um segundo reembolso: o gatilho `pagamento_depois_cancelar` (20261216970000) já cria o reembolso pendente do valor todo e avisa o financeiro. Também não sai o aviso de «pedido expirado». Para encomendas não canceladas nada muda.
