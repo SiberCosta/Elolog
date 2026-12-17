@@ -6,6 +6,7 @@
 // Deploy: supabase functions deploy seguimento --no-verify-jwt
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { erro, lerJson, preflight, resposta } from '../_shared/http.ts';
+import { ipDoPedido } from '../_shared/validar.ts';
 import { pedidoAgendado } from '../_shared/cofre.ts';
 import { limitar, seguro } from '../_shared/seguranca.ts';
 import { type Dados, type Email, emailSeguimento } from './modelo.ts';
@@ -67,7 +68,7 @@ Deno.serve(seguro('seguimento', async (req: Request) => {
   }
   if (c.acao === 'sair') {
     const t = typeof c.t === 'string' ? c.t.trim() : '';
-    const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'sem-ip';
+    const ip = ipDoPedido(req.headers);
     if (!(await limitar(admin, 'seg-sair:' + ip.slice(0, 60), 20, 60))) return erro(429, 'limite', 'Demasiados pedidos. Tente daqui a pouco.');
     if (!UUID.test(t)) return erro(400, 'ligacao', 'Esta ligação não está completa. Abra-a de novo a partir do email.');
     const { error } = await admin.rpc('servico_seguimento_sair', { p_token: t });

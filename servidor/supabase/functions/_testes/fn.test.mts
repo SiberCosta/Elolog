@@ -29,7 +29,10 @@ ok(!validarAlteracoes({ permissoes: ['delete_everything'] }).ok && validarAltera
 ok(!validarNovoFuncionario({ nome: 'X Y', email: 'x@y.pt', papel: 'operador', senha: 'Abcdef12', permissoes: ['xpto'] }).ok, 'novo funcionário com permissão inventada recusado');
 const h1 = await hashChave('reg:email:a@b.pt');
 ok(h1.length === 64 && !h1.includes('a@b') && h1 === await hashChave('reg:email:a@b.pt'), 'chave de limite é SHA-256 estável (sem e-mail em claro)');
-ok(ipDoPedido(new Headers({ 'x-forwarded-for': '1.2.3.4, 5.6.7.8' })) === '1.2.3.4' && ipDoPedido(new Headers()) === 'desconhecido', 'IP: 1.º do x-forwarded-for ou "desconhecido"');
+ok(ipDoPedido(new Headers({ 'cf-connecting-ip': '203.0.113.7', 'x-forwarded-for': '1.2.3.4' })) === '203.0.113.7', 'IP: usa o cf-connecting-ip da rede e ignora o x-forwarded-for (AUD-028)');
+ok(ipDoPedido(new Headers({ 'x-real-ip': '2001:db8::1' })) === '2001:db8::1', 'IP: sem cf-connecting-ip usa o x-real-ip');
+ok(ipDoPedido(new Headers({ 'x-forwarded-for': '9.9.9.9' })) === 'desconhecido' && ipDoPedido(new Headers()) === 'desconhecido', 'IP: só x-forwarded-for (escrito pelo cliente) não conta → "desconhecido"');
+ok(ipDoPedido(new Headers({ 'cf-connecting-ip': 'x'.repeat(80) })) === 'desconhecido', 'IP: valor que não parece um IP é ignorado');
 
 // ============================================================ registar-prestador
 function depsReg(sobre: Partial<DepsRegisto> = {}) {

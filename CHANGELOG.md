@@ -2,7 +2,14 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
-## [Por publicar] — 17/12/2026 · Correções da auditoria, fase C2: histórico do cliente e ecrã da reconciliação (AUD-025, AUD-082)
+## [Por publicar] — 17/12/2026 · Correções da auditoria, fase C3: limites por IP e webhooks (AUD-028, AUD-032)
+- `_shared/validar.ts` `ipDoPedido`: o IP para os limites vem só de `cf-connecting-ip` (ou `x-real-ip`), escritos pela rede da Supabase/Cloudflare; o `x-forwarded-for` deixa de contar, porque o cliente podia escrever um IP diferente em cada pedido e fugir ao limite. `seguimento`, `validar-documento`, `recuperar-acesso` e `entrar-funcionario` passam a usar a mesma função (como já fazia `registar-prestador`). Testes em `_testes/fn.test.mts`.
+- Novo `_shared/destino-webhook.ts` (AUD-032): antes de cada entrega o nome do destino é resolvido (A e AAAA) e recusado se algum endereço for interno (privado, loopback, link-local, CGNAT, multicast, ULA, IPv4 mapeado/NAT64/6to4) ou se o DNS não responder (falha fechada); IP literal e formas numéricas estranhas também são verificados. Lista opcional de anfitriões permitidos no segredo `WEBHOOKS_DESTINOS_PERMITIDOS` (ex.: `erp.cliente.pt,*.parceiro.com`). Continua sem seguir redirecionamentos. Risco residual: DNS rebinding entre a verificação e a ligação (a lista de permitidos reduz). Novo `_testes/webhooks.test.mts` (48).
+- Ecrã da reconciliação: os meses e o «hoje» passam a ser os de Lisboa (como `reconciliacao_mensal`), e a lista usa a data de criação quando o pagamento não tem `pago_em`, como o resumo.
+- Migração `20261217970000_funcoes_sem_cr_3`: tira os CR que o SQL Editor deixou em `historico_cliente` (script 40). Script 41.
+- Publicar as Edge Functions `seguimento`, `validar-documento`, `recuperar-acesso`, `entrar-funcionario`, `registar-prestador` e `webhooks` só com OK do Siber.
+
+## [Publicado na produção 17/12, script 40] — 17/12/2026 · Correções da auditoria, fase C2: histórico do cliente e ecrã da reconciliação (AUD-025, AUD-082)
 - Migração `20261217960000_historico_cliente`: o cliente deixa de ler `encomenda_historico` diretamente (política `enc_historico_empresa` só para a equipa da empresa, com as regras de `encomendas`); lê pela função `historico_cliente(encomendas)`, que devolve só estado anterior/novo, responsável, observação e data (sem `motivo_excecao`, funcionário nem documentos). A observação continua visível ao cliente, como até aqui. Teste 85 (6). Script 40, a correr ANTES do merge (a app antiga só deixa de mostrar o último passo ao cliente).
 - `app/cliente/sincronizar.js` usa `historico_cliente`.
 - Novo ecrã Financeiro › Reconciliação (`app/prestador/reconciliacao-servidor.js`): resumo do mês por moeda e conferência de cada pagamento/reembolso com a referência e a data do extrato (`reconciliar_pagamento`). Só com sessão real.

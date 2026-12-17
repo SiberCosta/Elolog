@@ -5,6 +5,7 @@
 // Deploy: supabase functions deploy validar-documento --no-verify-jwt
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { erro, lerJson, preflight, resposta } from '../_shared/http.ts';
+import { ipDoPedido } from '../_shared/validar.ts';
 import { limitar, seguro } from '../_shared/seguranca.ts';
 
 const env = (k: string) => Deno.env.get(k) ?? '';
@@ -17,7 +18,7 @@ Deno.serve(seguro('validar-documento', async (req: Request) => {
   const lido = await lerJson(req, 500);
   if (!lido.ok) return lido.resp;
   const c = String(((lido.valor ?? {}) as Record<string, unknown>).c ?? '').trim().toLowerCase();
-  const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'sem-ip';
+  const ip = ipDoPedido(req.headers);
   if (!(await limitar(admin, 'validar-doc:' + ip.slice(0, 60), 60, 60))) return erro(429, 'limite', 'Demasiadas validações seguidas. Tente daqui a pouco.');
   if (!CODIGO.test(c)) return resposta(200, { encontrado: false });
   const { data, error } = await admin.rpc('servico_validar_documento', { p_codigo: c });
