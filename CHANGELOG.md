@@ -2,6 +2,17 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 17/12/2026 · AUD-014 Anular a fatura mensal da comissão
+- Recomendação 4 do Conselho ao PR 118. Nova função `anular_fatura_comissao(fatura, motivo)`:
+  - só administradores da ELOLog, com motivo obrigatório (mínimo 5 caracteres);
+  - só faturas de comissão no estado «emitida»; uma fatura já paga corrige-se com nota de crédito no programa de faturação;
+  - passa a fatura a «anulada», desliga-lhe os lançamentos (voltam a «Por emitir») e regista auditoria e aviso à empresa;
+  - o número anulado fica guardado e não pode ser reutilizado.
+- `private.so_acrescentar`: o `fatura_id` de um lançamento só se limpa quando a fatura ligada já está anulada.
+- Políticas de `faturas_plataforma`: as faturas de comissão já não se criam, alteram nem apagam diretamente pela API, só pelas duas funções.
+- Ecrã: botão «Anular fatura» nas linhas com fatura emitida, com motivo e lembrete para anular também no programa de faturação.
+- Migração `20261217300000_anular_fatura_comissao`; script `elolog-producao/27_anular_fatura_comissao.sql`. Testes: novo `72_anular_fatura_comissao.sql` (18).
+
 ## [Por publicar] — 17/12/2026 · AUD-014 Fatura mensal da comissão (registo manual)
 - Decisão do Siber (16/12, 23:34; D3): a fatura mensal da comissão emite-se à mão no programa de faturação atual, com base no resumo mensal do servidor. A ligação ao InvoiceXpress fica para depois, porque ainda faltam a conta, a chave da API e as regras de IVA e de STP.
 - Nova função `registar_fatura_comissao(empresa, mês, moeda, número)`:
