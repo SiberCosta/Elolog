@@ -23,9 +23,9 @@ const stages=["Simulação","Cotação","Aprovação","Recolha","Pagamento","Arm
 const state=i<current?"done":i===current?"current":"";return`<div class="client-order-stage ${state}"><span class="client-order-stage-dot">${i+1}</span><span class="client-order-stage-label">${stage}</span></div>`}).join("")};
 const clientOps=operations.filter(o=>!o.client||o.client===currentUser.name).sort((a,b)=>String(b.createdAt||b.created||b.date||"").localeCompare(String(a.createdAt||a.created||a.date||"")));const estadosFinais=["levantado",
 "concluída","concluido","concluído","entregue","cancelada","cancelado"];const activeOps=clientOps.filter(o=>!estadosFinais.includes(String(o.status||o.stage||"").trim().toLowerCase()));const orders=document.getElementById("clientOrdersList");
-const history=document.getElementById("clientHistoryList");if(orders){orders.innerHTML=activeOps.length?activeOps.map((o,
+const history=document.getElementById("clientHistoryList");/* v-abertas: a atualização automática (60 s) não fecha a encomenda aberta */const abertas=new Set([...(orders?.querySelectorAll(".client-order-card.expanded")||[])].map(c=>c.dataset.codigo));if(orders){orders.innerHTML=activeOps.length?activeOps.map((o,
 index)=>`
-                <article class="client-order-card" data-order-index="${index}">
+                <article class="client-order-card" data-order-index="${index}" data-codigo="${String(o.id||"").replace(/[^\w-]/g,"")}">
                     <div class="client-order-summary client-order-summary-clickable" onclick="toggleClientOrderDetails(this.closest('.client-order-card'))" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleClientOrderDetails(this.closest('.client-order-card'))}">
                         <div class="client-order-summary-item">
                             <small>Código da encomenda</small>
@@ -130,6 +130,7 @@ index)=>`
                     </div>
                 </article>
             `).join(""):'<p class="client-active-empty" style="color:#64748b">Não existem envios ativos neste momento.</p>'}
+if(orders&&abertas.size)orders.querySelectorAll(".client-order-card").forEach(c=>{if(c.dataset.codigo&&abertas.has(c.dataset.codigo)&&!c.classList.contains("expanded"))toggleClientOrderDetails(c)});
 if(history){history.className="client-history-table";
 history.innerHTML=clientOps.length?`<div class="client-history-table-head"><span>Código</span><span>Rota</span><span>Data</span><span>Estado</span></div>`+clientOps.map(o=>`
                 <div class="client-history-row">
