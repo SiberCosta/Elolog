@@ -7,15 +7,18 @@
 const P=()=>window.elologProducao;
 const erro=e=>String(e?.message||e||"Erro inesperado.").replace(/^.*?ERROR:\s*/,"");
 const valor=(v,m)=>window.elologMoeda?.fmt?window.elologMoeda.fmt(v,m||"EUR"):Number(v||0).toLocaleString("pt-PT",{style:"currency",currency:m||"EUR"});
-const hojeISO=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const hojeISO=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Lisbon"}).format(new Date());
 const dataPT=d=>d?new Date(d).toLocaleDateString("pt-PT"):"—";
-const mesAtual=()=>hojeISO().slice(0,7);
-const limites=mes=>{const[a,m]=mes.split("-").map(Number);const ini=new Date(a,m-1,1),fim=new Date(a,m,1);return{ini:ini.toISOString(),fim:fim.toISOString(),dia1:`${mes}-01`}};
+const mesAtual=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Lisbon",year:"numeric",month:"2-digit"}).format(new Date()).slice(0,7);
+/* meses civis de Lisboa, como reconciliacao_mensal no servidor (não a hora do computador) */
+const desvioLx=t=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Lisbon",hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}).formatToParts(t).map(x=>[x.type,x.value]));return Date.UTC(+p.year,p.month-1,+p.day,+p.hour,+p.minute)-t};
+const inicioMesLx=(a,m)=>{const g=Date.UTC(a,m,1);return new Date(g-desvioLx(g)).toISOString()};
+const limites=mes=>{const[a,m]=mes.split("-").map(Number);return{ini:inicioMesLx(a,m-1),fim:inicioMesLx(a,m),dia1:`${mes}-01`}};
 
 async function carregar(mes){const c=await P().sb(),{ini,fim,dia1}=limites(mes);
   const[r,l]=await Promise.all([c.rpc("reconciliacao_mensal",{p_mes:dia1}),
     c.from("pagamentos").select("id,codigo,tipo,valor,moeda,metodo,referencia,pago_em,reconciliado,extrato_referencia,extrato_data,encomendas(codigo)")
-      .eq("estado","pago").gte("pago_em",ini).lt("pago_em",fim).order("pago_em",{ascending:true}).limit(500)]);
+      .eq("estado","pago").or(`and(pago_em.gte.${ini},pago_em.lt.${fim}),and(pago_em.is.null,created_at.gte.${ini},created_at.lt.${fim})`).order("pago_em",{ascending:true}).limit(500)]);
   if(r.error)throw r.error;if(l.error)throw l.error;return{resumo:r.data||{},linhas:l.data||[]}}
 
 function htmlResumo(resumo){const esc=P().esc,ms=resumo.moedas||[];

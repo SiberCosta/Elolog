@@ -173,10 +173,13 @@ export async function hashChave(valor: string): Promise<string> {
   return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** Melhor esforço: o 1.º IP de x-forwarded-for pode ser influenciado pelo cliente, por isso o limite por IP
- *  é só uma camada; os limites por NIF e por e-mail não dependem dele. */
+/** IP do cliente para os limites por IP. Só confia nos cabeçalhos que a rede da Supabase/Cloudflare escreve
+ *  (cf-connecting-ip, depois x-real-ip). O x-forwarded-for é ignorado: o 1.º valor pode ser escrito pelo próprio
+ *  cliente, que assim mudaria de «IP» a cada pedido e fugiria ao limite (AUD-028). */
 export function ipDoPedido(h: Headers): string {
-  const xff = h.get('x-forwarded-for');
-  if (xff) return xff.split(',')[0].trim().slice(0, 64) || 'desconhecido';
-  return (h.get('cf-connecting-ip') ?? 'desconhecido').slice(0, 64);
+  for (const k of ['cf-connecting-ip', 'x-real-ip']) {
+    const v = (h.get(k) ?? '').trim();
+    if (v && /^[0-9a-fA-F:.]{2,45}$/.test(v)) return v;
+  }
+  return 'desconhecido';
 }

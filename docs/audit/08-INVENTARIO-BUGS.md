@@ -16,8 +16,8 @@ Este inventário **continua** a lista central da auditoria de 16/12/2026 (`AUD-0
 |---|---|---|---|---|---|
 | Registados (68 de 16/12 + 14 novos de 17/12) | 2 | 24 | 35 | 21 | 82 |
 | Corrigidos, decididos ou mitigados | 2 | 14 | 8 | 1 | 25 |
-| Parciais | 0 | 5 | 4 | 2 | 11 |
-| **Abertos** (inclui 1 NV) | **0** | **5** | **23** | **18** | **46** |
+| Parciais | 0 | 5 | 6 | 2 | 13 |
+| **Abertos** (inclui 1 NV) | **0** | **5** | **21** | **18** | **44** |
 
 **Não há nenhum P0 aberto.** Os P1 abertos são AUD-019 (testes das Edge Functions), AUD-069 (funções em produção sem código no repositório), AUD-070 (provas operacionais apagáveis sem rasto) AUD-074 (limites do plano Free do Supabase, decisão de custo do Siber) e AUD-081 (tarifas W/M e contentor calculadas como volume). Os P1 parciais são AUD-004, 013, 014, 017 e 020. Ver `09-PLANO-CORRECOES.md`.
 
@@ -145,11 +145,11 @@ Este inventário **continua** a lista central da auditoria de 16/12/2026 (`AUD-0
 | AUD-025 | P2 | Privacidade | Cliente lê comissão, líquido, hash do PIN e notas internas | Corrigido (produção 17/12): migração 20261217930000, script 37 (comissão e PIN fora da API, teste 82); migração 20261217960000, script 40 (histórico do cliente só por `historico_cliente`, sem `motivo_excecao`/`user_id`/documentos, teste 85). Decisão E6 = «não» (Siber 17/12 13:02) | `enc_cliente_ver` linha inteira; `enc_historico_ver` |
 | AUD-026 | P2 | Administração | Papéis da plataforma sem distinção | Corrigido | PR 105/106 |
 | AUD-027 | P2 | Autenticação | `validar_empresa` executável por anónimos; bloqueio por terceiros | Corrigido (produção 17/12): migração 20261217940000, script 38 (bloqueio por utilizador; `validar_empresa` só service_role; funcionário só testa a sua empresa), teste 83 | advisor `anon_security_definer_function_executable` (hoje) |
-| AUD-028 | P2 | Limites | Limites por IP com `x-forwarded-for` | **Aberto** | `seguimento`, `validar-documento`, `recuperar-acesso`, `entrar-funcionario`; `B:5126` |
+| AUD-028 | P2 | Limites | Limites por IP com `x-forwarded-for` | **Parcial** (código + testes; falta publicar as 5 funções) | `seguimento`, `validar-documento`, `recuperar-acesso`, `entrar-funcionario`; `B:5126` |
 | AUD-029 | P2 | Pagamentos online | Chaves ifthenpay em texto | **Aberto** (latente) | `B:7517`; prod 0 chaves configuradas |
 | AUD-030 | P2 | CI | Workflow de cópias sem SHA | Corrigido | PR 125 |
 | AUD-031 | P2 | Migrações | Duas árvores; cron fora de `supabase/migrations` | Corrigido (A2; produção 17/12): migração 20261217700000 com as 8 tarefas, script 32 | 104 ficheiros legados; prod 8 tarefas cron, só 4 nas migrações atuais (faltam seguimento, webhooks, terreno, automacao) |
-| AUD-032 | P2 | Webhooks | SSRF cego | **Aberto** | `webhooks/index.ts:19` valida o nome, não o IP |
+| AUD-032 | P2 | Webhooks | SSRF cego | **Parcial** (DNS + IPs internos + lista opcional, testes; falta publicar `webhooks`) | `webhooks/index.ts:19` valida o nome, não o IP |
 | AUD-033 | P2 | Postgres | Privilégios por omissão totais para `authenticated` | Corrigido (B; produção 17/12): migração 20261217920000 (omissões retiradas; DELETE retirado onde não há política), teste 81, script 36. Antes: | `B:14003-14006`; prod: 40 tabelas com DELETE concedido |
 | AUD-034 | P2 | Armazéns | Receção sem armazém | Corrigido | PR 111; teste 65 |
 | AUD-035 | P2 | Comissões | Regra desligada antes do pagamento total | Decidido + corrigido | decisão 16/12 21:18; PR 111 |
