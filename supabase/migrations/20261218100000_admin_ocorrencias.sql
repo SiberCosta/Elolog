@@ -33,15 +33,16 @@ begin
        and (v_txt is null or o.codigo ilike v_txt or e.codigo ilike v_txt or o.descricao ilike v_txt
             or coalesce(em.nome_comercial, em.nome) ilike v_txt))
   select (select count(*) from base),
-         coalesce((select jsonb_agg(x) from (
+         coalesce((select jsonb_agg(s.x order by s.n) from (
            select jsonb_build_object('id', b.id, 'codigo', b.codigo, 'encomenda', b.encomenda_codigo, 'origem', b.origem,
                     'destino', b.destino, 'prestador', b.prestador, 'tipo', b.tipo, 'gravidade', b.gravidade, 'estado', b.estado,
                     'descricao', b.descricao, 'resolucao', b.resolucao, 'suspendeu', b.suspendeu, 'do_cliente', b.aberta_por_cliente,
                     'visivel_cliente', b.visivel_cliente, 'responsavel', (select f.nome from public.funcionarios f where f.id = b.responsavel_id),
-                    'criada', b.created_at, 'atualizada', b.updated_at, 'encerrada', b.encerrada_em) x
+                    'criada', b.created_at, 'atualizada', b.updated_at, 'encerrada', b.encerrada_em) x,
+                  row_number() over (order by (b.estado in ('aberta', 'em_resolucao')) desc,
+                     array_position(array['critica', 'alta', 'media', 'baixa'], b.gravidade), b.created_at desc, b.codigo desc) n
              from base b
-            order by (b.estado in ('aberta', 'em_resolucao')) desc,
-                     array_position(array['critica', 'alta', 'media', 'baixa'], b.gravidade), b.created_at desc, b.codigo desc
+            order by n
             limit v_lim offset v_des) s), '[]'::jsonb)
     into v_total, v_linhas;
 

@@ -27,7 +27,9 @@ async function carregar({filtros:f,ordem,pagina,porPagina}){const c=await C().sb
   const de=(pagina-1)*porPagina,r=C().resposta(await q.range(de,de+porPagina-1));
   return{linhas:r.data||[],total:r.count||0}}
 
-function valor(k,v){if(v==null)return"—";if(SENSIVEL.test(k))return"[oculto]";const s=typeof v==="object"?JSON.stringify(v):String(v);return s.length>300?s.slice(0,300)+"…":s}
+/* esconde campos sensíveis a qualquer profundidade (objetos e listas aninhados), antes de mostrar o valor */
+const tapar=(v,n=0)=>n>8||v==null||typeof v!=="object"?v:Array.isArray(v)?v.map(x=>tapar(x,n+1)):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,SENSIVEL.test(k)?"[oculto]":tapar(x,n+1)]));
+function valor(k,v){if(v==null)return"—";if(SENSIVEL.test(k))return"[oculto]";v=tapar(v);const s=typeof v==="object"?JSON.stringify(v):String(v);return s.length>300?s.slice(0,300)+"…":s}
 async function detalhe(r){const cc=C(),esc=cc.esc;let x=r;
   try{const c=await cc.sb();x=cc.resposta(await c.from("auditoria").select("antes,depois").eq("id",r.id).single()).data||{}}catch(e){x={}}
   const a=x.antes&&typeof x.antes==="object"?x.antes:{},d=x.depois&&typeof x.depois==="object"?x.depois:{};

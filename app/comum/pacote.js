@@ -7462,7 +7462,8 @@ function botao(f){if(!f||f.demo||f.encomenda?.estado==="cancelada"||!EQUIPA.incl
 
 /* Vista do cliente (p = EloUI.lerPagamento(pagamento_resumo)). */
 function botaoCliente(codigo,p,estado){if(!p||estado==="cancelada"||!(p.falta>0))return"";const cal=p.calendario||[];if(cal.length&&p.pago>0)return"";
-  return`<div class="fo-acoes"><button type="button" class="btn-secondary" data-plano-cliente="${esc(codigo)}">${cal.length?"Mudar plano de prestações":"Pagar em prestações"}</button></div>`}
+  const lembrete=cal.length?"":`<p class="fo-nota">Ainda não escolheu se quer pagar em prestações. Se escolher, as datas das prestações contam a partir do dia da escolha. O pagamento total é sempre preciso antes da Expedição.</p>`;
+  return`${lembrete}<div class="fo-acoes"><button type="button" class="btn-secondary" data-plano-cliente="${esc(codigo)}">${cal.length?"Mudar plano de prestações":"Pagar em prestações"}</button></div>`}
 
 /* minimo = mínimo de cada pagamento (25 % / 10 €): se a 1.ª prestação ficar abaixo, o 1.º pagamento tem de ser maior. */
 function opcao(o,m,atual,minimo){const l=o.prestacoes||[],baixo=minimo>0&&l[0]&&Number(l[0].valor)<minimo-0.005;
@@ -7476,7 +7477,7 @@ async function abrir(ref,papel,depois){if(!P()?.janela||!ref)return;let o;
   if(!o.pode_mudar){aviso("Depois do 1.º pagamento, só o administrador da empresa ou o financeiro podem mudar o plano.","info");return}
   const m=o.moeda||"EUR",cliente=papel==="cliente",motivo=!cliente&&o.escolhido!=null;
   const j=P().janela({eyebrow:"Encomenda",titulo:"Plano de prestações"});
-  j.mostrar(`<p class="ed-intro">Total ${esc(din(o.total,m))}. Escolha em quantas prestações ${cliente?"quer pagar":"o cliente paga"}. As datas são as do prestador${o.origem==="geral"?" (condição geral da ELOLog)":""}.
+  j.mostrar(`<p class="ed-intro">Total ${esc(din(o.total,m))}. Escolha em quantas prestações ${cliente?"quer pagar":"o cliente paga"}. As datas são as do prestador${o.origem==="geral"?" (condição geral da ELOLog)":""}${o.escolhido==null?" e contam a partir de hoje, o dia da escolha":", a contar do dia em que o plano foi escolhido pela 1.ª vez"}.
       O calendário só informa: o pagamento total continua a ser preciso antes da Expedição.</p>
     <fieldset class="pp-opcoes"><legend class="sr-only">Planos disponíveis</legend>${(o.opcoes||[]).map(x=>opcao(x,m,o.escolhido,Number(o.minimo)||0)).join("")}</fieldset>
     ${motivo?`<div class="pc-campo ed-largo"><label for="ppMotivo">Motivo <small>(obrigatório se já houver pagamentos)</small></label><textarea id="ppMotivo" rows="2" maxlength="300"></textarea></div>`:""}
@@ -12042,7 +12043,9 @@ async function carregar({filtros:f,ordem,pagina,porPagina}){const c=await C().sb
   const de=(pagina-1)*porPagina,r=C().resposta(await q.range(de,de+porPagina-1));
   return{linhas:r.data||[],total:r.count||0}}
 
-function valor(k,v){if(v==null)return"—";if(SENSIVEL.test(k))return"[oculto]";const s=typeof v==="object"?JSON.stringify(v):String(v);return s.length>300?s.slice(0,300)+"…":s}
+/* esconde campos sensíveis a qualquer profundidade (objetos e listas aninhados), antes de mostrar o valor */
+const tapar=(v,n=0)=>n>8||v==null||typeof v!=="object"?v:Array.isArray(v)?v.map(x=>tapar(x,n+1)):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,SENSIVEL.test(k)?"[oculto]":tapar(x,n+1)]));
+function valor(k,v){if(v==null)return"—";if(SENSIVEL.test(k))return"[oculto]";v=tapar(v);const s=typeof v==="object"?JSON.stringify(v):String(v);return s.length>300?s.slice(0,300)+"…":s}
 async function detalhe(r){const cc=C(),esc=cc.esc;let x=r;
   try{const c=await cc.sb();x=cc.resposta(await c.from("auditoria").select("antes,depois").eq("id",r.id).single()).data||{}}catch(e){x={}}
   const a=x.antes&&typeof x.antes==="object"?x.antes:{},d=x.depois&&typeof x.depois==="object"?x.depois:{};
