@@ -270,7 +270,7 @@ const el=document.getElementById(page);if(el)el.style.display=page===id?"block":
 role:"admin",name:u.nome,profile:{id:u.id},providerFunction:null,providerCompany:null,authenticatedBy:"servidor"};sessionStorage.setItem("th_user",JSON.stringify(currentUser));localStorage.removeItem("th_user");startApp()}function pedirMfa(m){
 const $=id=>document.getElementById(id),registo=m.tipo==="registar",botao=$("adminMfaButton"),campo=$("adminMfaCode");$("directLoginGroup").style.display="none";$("adminMfaGroup").style.display="block";$("adminMfaRegisto").hidden=!registo;if(registo){
 $("adminMfaQr").src=m.qr;$("adminMfaSegredo").textContent=m.segredo}$("adminMfaTitle").textContent=registo?"Registar a aplicação de autenticação":"Código da aplicação de autenticação";let t=$("adminMfaTexto");if(!t){t=document.createElement("p");t.id="adminMfaTexto";t.className="mfa-info";
-$("adminMfaTitle").after(t)}t.textContent=registo?"":`Abra a aplicação de autenticação no telemóvel e escreva o código de 6 dígitos da entrada ${m.email||"da sua conta"}. Não é um código enviado por email.`;t.hidden=registo;campo.placeholder="Código da aplicação (6 dígitos)";campo.value="";campo.focus();botao.onclick=async()=>{const codigo=campo.value.trim();
+$("adminMfaTitle").after(t)}t.textContent=registo?"":`Abra a aplicação de autenticação no telemóvel e escreva o código de 6 dígitos da entrada ${m.email||"da sua conta"}. Não é um código enviado por email.`;t.hidden=registo;campo.placeholder="Código da aplicação (6 dígitos)";campo.value="";campo.focus();setTimeout(()=>{$("adminMfaCode-erro")?.remove();campo.removeAttribute("aria-invalid")},60);botao.onclick=async()=>{const codigo=campo.value.trim();
 if(!/^\d{6}$/.test(codigo)){alert("Introduza o código de 6 dígitos.");return}botao.disabled=true;const u=await window.ELOLogServidor.verificarMfa(m.fator,codigo);botao.disabled=false;if(u){await window.elologReserva?.depoisDoTelemovel();entrarAdmin(u)}else campo.value=""}}
 document.getElementById("deleteLocalAdminButton")?.addEventListener("click",deleteLocalAdminAccount);document.getElementById("forgotClientPasswordButton")?.addEventListener("click",
 ()=>openClientPasswordRecovery(document.getElementById("directLoginEmail")?.value||"","client"));document.getElementById("directLoginButton")?.addEventListener("click",async()=>{
@@ -5500,6 +5500,7 @@ card.querySelector("#providerEmployeePage")?.insertAdjacentHTML("afterend",`<div
     <img id="mfaQr" alt="Código QR para a aplicação de autenticação" width="170" height="170"><p class="mfa-segredo">Sem câmara? Escreva esta chave na aplicação: <code id="mfaSegredo"></code></p></div>
   <div id="mfaEscolha" class="mfa-escolha" hidden role="group" aria-label="Como quer receber o código"></div>
   <div class="form-group" id="mfaGrupoCodigo"><label for="mfaCodigo" id="mfaRotulo">Código de 6 dígitos</label><input id="mfaCodigo" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"></div>
+  <label class="reserva-trocar" id="mfaReporCaixa" hidden><input type="checkbox" id="mfaReporApp"> Depois deste código, configurar de novo a aplicação de autenticação (telemóvel novo, ou os códigos dela deixaram de ser aceites)</label>
   <p id="mfaErro" class="func-erro" role="alert"></p><p id="mfaInfo" class="mfa-info" role="status"></p>
   <button type="button" id="mfaVerificar" class="btn-primary full">Verificar e entrar</button>
   <div class="mfa-alternativas"><button type="button" id="mfaReenviar" class="mfa-lig" hidden>Enviar outro código</button>
@@ -5522,7 +5523,7 @@ function ecra(m){modo=m;const reg=m==="registar",app=m==="app"||reg,sms=canal===
   if(m==="app")$("mfaTexto").textContent=`Abra a aplicação de autenticação no telemóvel (Google Authenticator, Microsoft Authenticator ou Authy) e escreva o código de 6 dígitos que aparece na entrada${conta?" "+conta:" da Elolog"}. Não é um código enviado por email.`;
   if(reg)$("mfaTexto").textContent="Leia o código QR com a aplicação e escreva o código que ela mostrar. Só é preciso fazer isto uma vez.";
   const esc=m==="escolher";$("mfaEscolha").hidden=!esc;$("mfaGrupoCodigo").hidden=esc;$("mfaVerificar").hidden=esc;
-  $("mfaReenviar").hidden=m!=="email";$("mfaPorEmail").hidden=esc||(m==="email"&&canal==="email");$("mfaPorSms").hidden=esc||!canais?.smsDisponivel||(m==="email"&&canal==="sms");$("mfaPorApp").hidden=m!=="email";
+  $("mfaReenviar").hidden=m!=="email";$("mfaReporCaixa").hidden=m!=="email"||!temApp;$("mfaReporApp").checked=false;$("mfaPorEmail").hidden=esc||(m==="email"&&canal==="email");$("mfaPorSms").hidden=esc||!canais?.smsDisponivel||(m==="email"&&canal==="sms");$("mfaPorApp").hidden=m!=="email";
   $("mfaCodigo").value="";if(!esc)setTimeout(()=>$("mfaCodigo").focus(),60)}
 
 /** Pede ao servidor que envie o código pelo canal escolhido (email pessoal ou SMS para o telemóvel registado). v118 */
@@ -5563,7 +5564,8 @@ window.elologMfaEmpresa=async function(c){cred=c;erro("");info("");$("mfaTexto")
 async function verificar(){const codigo=$("mfaCodigo").value.trim(),b=$("mfaVerificar");if(!/^\d{6}$/.test(codigo))return erro("Escreva os 6 dígitos do código.");b.disabled=true;erro("");
   try{const sb=await S().cliente();
     if(modo==="email"){const{data,error}=await sb.rpc("confirmar_codigo_email",{p_codigo:codigo});if(error)throw error;
-      if(data!==true)return erro("Código errado ou expirado. Confirme os 6 dígitos ou peça outro código.");}
+      if(data!==true)return erro("Código errado ou expirado. Confirme os 6 dígitos ou peça outro código.");
+      if($("mfaReporApp").checked){await window.elologReserva.reporApp(pag);return}}
     else{const{data:ch,error}=await sb.auth.mfa.challenge({factorId:fator});if(error)throw error;
       const{error:e2}=await sb.auth.mfa.verify({factorId:fator,challengeId:ch.id,code:codigo});if(e2)return erro(`A aplicação de autenticação deu um código que não foi aceite. Confirme que usa a entrada${conta?" "+conta:" da Elolog"} (pode ter mais do que uma) e que a hora do telemóvel está em automático. Se continuar, carregue em «Receber um código por email».`);
       await window.elologReserva?.depoisDoTelemovel()}
@@ -5576,6 +5578,7 @@ async function concluir(){const sb=await S().cliente();if(!cred)throw new Error(
     if(!r?.ok){erro(r?.mensagem==="MFA_NECESSARIO"?"A verificação não ficou registada. Peça outro código e tente de novo.":(r?.mensagem||"Não foi possível abrir a sessão da empresa."));return false}
     currentUser={email:r.email,role:"prestador",name:r.funcionario_nome,providerFunction:FUNCAO[r.papel]||"operador",providerCompany:{id:r.empresa_id,name:r.empresa_nome,nif:cred.nif||"",server:true}};
     cred=null;sessionStorage.setItem("th_user",JSON.stringify(currentUser));localStorage.removeItem("th_user");startApp();return true}
+window.elologMfaEmpresaApp=async()=>{try{await prepararApp()}catch(e){erro(msg(e))}};
 window.elologMfaEmpresaConcluir=async()=>{try{await concluir()}catch(e){erro(msg(e))}};
 $("mfaVerificar").onclick=verificar;$("mfaCodigo").addEventListener("keydown",e=>{if(e.key==="Enter")verificar()});
 $("mfaReenviar").onclick=()=>enviarEmail(false);
@@ -5734,7 +5737,9 @@ function janela(html){return new Promise(fim=>{const d=document.createElement("d
     navigator.clipboard?.writeText(d.querySelector("code").textContent).then(()=>{e.target.textContent="Copiado ✓"}).catch(()=>{})})})}
 
 /** Chamado logo a seguir ao código do telemóvel estar certo. Gera e mostra o código se ainda não existir (ou se pediu um novo). */
-async function depoisDoTelemovel(){try{
+async function depoisDoTelemovel(){/* v301: a aplicação nova ficou confirmada nesta sessão → termina a reposição (migração 20261217980000) */
+  try{await rpc("confirmar_reposicao_autenticacao")}catch(_){}
+  try{
   const e=await rpc("estado_codigo_reserva"),tem=(Array.isArray(e)?e[0]:e)?.tem;if(tem&&!trocar)return;
   const codigo=await rpc("gerar_codigo_reserva");trocar=false;
   await janela(`<h2>O seu código de reserva</h2><p>Use-o para entrar se <strong>não tiver acesso ao telemóvel</strong>. Guarde-o num local seguro (papel, gestor de palavras-passe). <strong>Só é mostrado agora.</strong></p>
@@ -5749,21 +5754,34 @@ async function usar(codigo){const c=String(codigo||"").toUpperCase().replace(/[^
 
 /** Acrescenta ao painel do 2.º passo: «Sem telemóvel? Usar o código de reserva» e «Gerar um novo código de reserva». */
 function montar(painel,registoId,entrar){if(!painel||painel.querySelector(".reserva-opcoes"))return;
-  painel.insertAdjacentHTML("beforeend",`<div class="reserva-opcoes"><button type="button" class="reserva-link" data-abrir>Sem acesso ao telemóvel? Usar o código de reserva</button>
+  painel.insertAdjacentHTML("beforeend",`<div class="reserva-opcoes"><button type="button" class="reserva-link" data-abrir>Sem acesso ao telemóvel, ou a aplicação não aceita o código? Usar o código de reserva</button>
     <div class="reserva-form" hidden><label>Código de reserva<input type="text" maxlength="19" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label>
+      <label class="reserva-trocar"><input type="checkbox" data-reporapp> Configurar de novo a aplicação de autenticação (telemóvel novo, ou os códigos dela deixaram de ser aceites)</label>
       <p class="reserva-erro" role="alert"></p><button type="button" class="btn-primary full" data-usar>Entrar com o código de reserva</button></div>
     <label class="reserva-trocar"><input type="checkbox" data-trocar> Gerar um novo código de reserva ao entrar com o telemóvel</label></div>`);
   const caixa=painel.querySelector(".reserva-opcoes"),form=caixa.querySelector(".reserva-form"),campo=form.querySelector("input"),msg=form.querySelector(".reserva-erro"),botao=form.querySelector("[data-usar]");
   caixa.querySelector("[data-abrir]").onclick=()=>{if(registoId&&!document.getElementById(registoId)?.hidden){msg.textContent="Ainda não tem código de reserva: configure primeiro a aplicação de autenticação.";form.hidden=false;return}
     form.hidden=!form.hidden;msg.textContent="";if(!form.hidden)campo.focus()};
   caixa.querySelector("[data-trocar]").onchange=e=>{trocar=e.target.checked};
-  const ir=async()=>{botao.disabled=true;msg.textContent="";try{await usar(campo.value);campo.value="";await entrar()}catch(e){msg.textContent=e.message||"Não foi possível usar o código."}finally{botao.disabled=false}};
+  const repor=form.querySelector("[data-reporapp]");
+  const ir=async()=>{botao.disabled=true;msg.textContent="";try{await usar(campo.value);campo.value="";if(repor.checked){repor.checked=false;form.hidden=true;await reporApp(painel)}else await entrar()}catch(e){msg.textContent=e.message||"Não foi possível usar o código."}finally{botao.disabled=false}};
   botao.onclick=ir;campo.addEventListener("keydown",e=>{if(e.key==="Enter")ir()})}
 
 async function entrarAdmin(){const r=await rpc("sou_admin_plataforma"),a=Array.isArray(r)?r[0]:r;if(!a?.ok)throw new Error("Esta conta não tem acesso à administração.");
   const sb=await S().cliente(),{data:{user}}=await sb.auth.getUser();window.entrarAdmin?.({id:user.id,email:user.email,nome:a.nome})}
 
-window.elologReserva={depoisDoTelemovel,usar};
+/** v301: configura de novo a aplicação de autenticação (sessão já reforçada pelo código de reserva ou do email; migração
+    20261217980000). O servidor apaga o fator antigo, termina as outras sessões e marca a reposição como pendente; a app mostra
+    logo o QR novo. Com o código da aplicação nova, depoisDoTelemovel confirma a reposição e entra. */
+async function reporApp(painel){await rpc("repor_aplicacao_autenticacao");
+  if(painel?.id==="providerMfaPage")return window.elologMfaEmpresaApp?.();
+  const sb=await S().cliente(),{data:f}=await sb.auth.mfa.listFactors();
+  for(const x of(f?.all||[]).filter(x=>x.status!=="verified")){try{await sb.auth.mfa.unenroll({factorId:x.id})}catch(_){}}
+  const{data:e,error}=await sb.auth.mfa.enroll({factorType:"totp",friendlyName:"Elolog "+new Date().toISOString().slice(0,16)});
+  if(error)throw new Error("Não foi possível preparar a aplicação. Tente de novo.");const{data:{user}}=await sb.auth.getUser();
+  window.pedirMfa?.({tipo:"registar",fator:e.id,qr:e.totp.qr_code,segredo:e.totp.secret,email:user?.email})}
+
+window.elologReserva={depoisDoTelemovel,usar,reporApp};
 const iniciar=()=>{montar(document.getElementById("adminMfaGroup"),"adminMfaRegisto",entrarAdmin);
   montar(document.getElementById("providerMfaPage"),"mfaRegisto",()=>window.elologMfaEmpresaConcluir?.())};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar);else iniciar();

@@ -23,12 +23,16 @@ export async function registarBloqueio(admin: Rpc | null, funcao: string, motivo
   } catch { /* o registo é o melhor possível; o pedido já foi recusado */ }
 }
 
-/** Nível da sessão de um token JÁ validado (auth.getUser): 'aal2' com o código do telemóvel OU com o código de reserva
- *  usado nesta sessão (migração 00152). Qualquer falha = 'aal1' (fail closed). */
+/** Nível da sessão de um token JÁ validado (auth.getUser): 'aal2' com o código do telemóvel (sem reposição pendente da aplicação,
+ *  migração 20261217980000) OU com o código de reserva/email usado nesta sessão (migração 00152). Qualquer falha = 'aal1' (fail closed). */
 export async function nivelSessao(admin: Rpc, jwt: string): Promise<string> {
   try {
     const p = JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-    if (p.aal === 'aal2') return 'aal2';
+    // 20261217980000: com a aplicação de autenticação a ser configurada de novo, aal2 só vale com o código desta sessão
+    if (p.aal === 'aal2' && typeof p.sub === 'string') {
+      const r = await admin.rpc('servico_reposicao_pendente', { p_user: p.sub });
+      if (!r.error && r.data === false) return 'aal2';
+    }
     if (typeof p.sub !== 'string' || typeof p.session_id !== 'string') return 'aal1';
     const { data, error } = await admin.rpc('servico_sessao_reforcada', { p_user: p.sub, p_session: p.session_id });
     return !error && data === true ? 'aal2' : 'aal1';

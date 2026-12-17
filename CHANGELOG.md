@@ -2,6 +2,17 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 17/12/2026 · Recuperar a aplicação de autenticação sem SQL
+- Pedido do Siber (17/12): criar uma opção para recuperar o código quando a aplicação de autenticação deixa de funcionar (telemóvel novo ou entrada desatualizada, como a da Consola que exigiu o script 31).
+- Migração `20261217980000_repor_aplicacao_autenticacao`:
+  - `repor_aplicacao_autenticacao()` só com o código de reserva ou do email/SMS usado NESTA sessão. Apaga os fatores da aplicação da própria conta, termina as outras sessões e marca a reposição como pendente (`mfa_reposicoes`). Limite de 3 por hora, auditoria e aviso de segurança na conta, que também segue por email (`alerta_seguranca` → `emails_fila`).
+  - Correção E1 do Conselho: enquanto a reposição está pendente, a sessão aal2 não conta como reforçada (`private.sessao_reforcada`, `gerar_codigo_reserva`, Edge Functions via `servico_reposicao_pendente`). Assim, quem só sabe a palavra-passe não ganha acesso registando a sua própria aplicação nessa janela.
+  - `confirmar_reposicao_autenticacao()` termina a reposição: exige a aplicação nova confirmada (aal2) na mesma sessão que repôs, com o código ainda válido.
+- Edge Functions: `_shared/seguranca.ts` (`nivelSessao`) passa a ignorar aal2 com reposição pendente (fail closed); 3 testes novos.
+- Teste SQL `86_repor_aplicacao_autenticacao.sql` (11 verificações).
+- Ecrã: no código de reserva (Consola e empresa) há a caixa «Configurar de novo a aplicação de autenticação»; no código por email da empresa, «Depois deste código, configurar de novo a aplicação». Depois aparece logo o QR novo; o código da aplicação nova confirma a reposição e entra.
+- Produção: script `42_repor_aplicacao_autenticacao.sql`, depois publicar de novo gerir-equipa, criar-prestador, email-caixa e gerir-funcionarios.
+
 ## [Por publicar] — 17/12/2026 · Correções da auditoria, fase C3: limites por IP e webhooks (AUD-028, AUD-032)
 - `_shared/validar.ts` `ipDoPedido`: o IP para os limites vem só de `cf-connecting-ip` (ou `x-real-ip`), escritos pela rede da Supabase/Cloudflare; o `x-forwarded-for` deixa de contar, porque o cliente podia escrever um IP diferente em cada pedido e fugir ao limite. `seguimento`, `validar-documento`, `recuperar-acesso` e `entrar-funcionario` passam a usar a mesma função (como já fazia `registar-prestador`). Testes em `_testes/fn.test.mts`.
 - Novo `_shared/destino-webhook.ts` (AUD-032): antes de cada entrega o nome do destino é resolvido (A e AAAA) e recusado se algum endereço for interno (privado, loopback, link-local, CGNAT, multicast, ULA, IPv4 mapeado/NAT64/6to4) ou se o DNS não responder (falha fechada); IP literal e formas numéricas estranhas também são verificados. Lista opcional de anfitriões permitidos no segredo `WEBHOOKS_DESTINOS_PERMITIDOS` (ex.: `erp.cliente.pt,*.parceiro.com`). Continua sem seguir redirecionamentos. Risco residual: DNS rebinding entre a verificação e a ligação (a lista de permitidos reduz). Novo `_testes/webhooks.test.mts` (48).
