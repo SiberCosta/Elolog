@@ -58,7 +58,7 @@ begin
     (pg_temp.t('13 auditoria com o motivo e aviso à empresa', null,
        format($$select 1 from auditoria a where a.acao = 'anular_fatura_comissao' and a.entidade_id = %L and a.motivo = 'Valor errado na fatura'
                  and exists (select 1 from notificacoes n where n.referencia_id = %L and n.user_id = %L and n.titulo like 'Fatura da comissão anulada%%')$$, fid::text, fid, fa), 'linhas=1', 'postgres')),
-    (pg_temp.t('14 fatura paga não se anula aqui', null, $$update faturas_plataforma set estado = 'paga' where numero_fiscal = 'FT T72/2'$$, 'ok', 'postgres')),
+    (pg_temp.t('14 fatura paga não se anula aqui', null, $$update faturas_plataforma set estado = 'paga', paga_em = current_date, referencia_pagamento = 'TRF T72' where numero_fiscal = 'FT T72/2'$$, 'ok', 'postgres')),
     (pg_temp.t('14b recusa com nota de crédito', pa, $$select anular_fatura_comissao((select id from faturas_plataforma where numero_fiscal = 'FT T72/2'), 'Erro no valor')$$, 'erro:nota de crédito')),
     (pg_temp.t('15 anon sem execução', null, $$select 1 where not has_function_privilege('anon', 'public.anular_fatura_comissao(uuid, text)', 'execute')$$, 'linhas=1', 'postgres'))
   ) v(x) loop o := o || r.x || E'\n'; end loop;

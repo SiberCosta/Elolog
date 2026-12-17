@@ -44,12 +44,12 @@ begin
     (pg_temp.t('2 sem referência é recusado', pa, format($$select marcar_fatura_comissao_paga(%L, %L, ' ')$$, fid, hoje), 'erro:referência')),
     (pg_temp.t('3 sem data é recusado', pa, format($$select marcar_fatura_comissao_paga(%L, null, 'TRF 123')$$, fid), 'erro:data do pagamento')),
     (pg_temp.t('4 data futura recusada', pa, format($$select marcar_fatura_comissao_paga(%L, %L, 'TRF 123')$$, fid, hoje + 1), 'erro:futura')),
-    (pg_temp.t('5 data anterior à fatura recusada', pa, format($$select marcar_fatura_comissao_paga(%L, %L, 'TRF 123')$$, fid, hoje - 1), 'erro:anterior')),
+    (pg_temp.t('5 data dentro do mês da comissão recusada', pa, format($$select marcar_fatura_comissao_paga(%L, %L, 'TRF 123')$$, fid, (ant + interval '1 month' - interval '1 day')::date), 'erro:anterior')),
     (pg_temp.t('6 fatura anulada não se marca', pa, format($$select marcar_fatura_comissao_paga(%L, %L, 'TRF 123')$$, fan, hoje), 'erro:anulada')),
     (pg_temp.t('7 fatura que não é de comissão', pa, format($$select marcar_fatura_comissao_paga(%L, %L, 'TRF 123')$$, gen_random_uuid(), hoje), 'erro:não encontrada')),
-    (pg_temp.t('8 admin marca como paga', pa, format($$select marcar_fatura_comissao_paga(%L, %L, '  TRF 123  ')$$, fid, hoje), 'ok')),
+    (pg_temp.t('8 admin marca como paga no 1.º dia do mês seguinte (antes do registo)', pa, format($$select marcar_fatura_comissao_paga(%L, %L, '  TRF 123  ')$$, fid, (ant + interval '1 month')::date), 'ok')),
     (pg_temp.t('9 fatura paga com data e referência', null,
-       format($$select 1 from faturas_plataforma where id = %L and estado = 'paga' and paga_em = %L and referencia_pagamento = 'TRF 123'$$, fid, hoje), 'linhas=1', 'postgres')),
+       format($$select 1 from faturas_plataforma where id = %L and estado = 'paga' and paga_em = %L and referencia_pagamento = 'TRF 123'$$, fid, (ant + interval '1 month')::date), 'linhas=1', 'postgres')),
     (pg_temp.t('10 segunda vez recusada', pa, format($$select marcar_fatura_comissao_paga(%L, %L, 'TRF 124')$$, fid, hoje), 'erro:já está paga')),
     (pg_temp.t('11 paga não se anula aqui', pa, format($$select anular_fatura_comissao(%L, 'Erro no valor')$$, fid), 'erro:nota de crédito')),
     (pg_temp.t('12 resumo mostra paga', pa,
@@ -58,6 +58,7 @@ begin
     (pg_temp.t('14 auditoria com a referência e aviso à empresa', null,
        format($$select 1 from auditoria a where a.acao = 'marcar_fatura_comissao_paga' and a.entidade_id = %L and a.depois ->> 'referencia' = 'TRF 123'
                  and exists (select 1 from notificacoes n where n.referencia_id = %L and n.user_id = %L and n.titulo like 'Fatura da comissão paga%%')$$, fid::text, fid, fa), 'linhas=1', 'postgres')),
+    (pg_temp.t('15b paga sem referência viola o CHECK', null, format($$update faturas_plataforma set estado = 'paga' where id = %L$$, fan), 'erro:faturas_comissao_paga_dados', 'postgres')),
     (pg_temp.t('15 anon sem execução', null, $$select 1 where not has_function_privilege('anon', 'public.marcar_fatura_comissao_paga(uuid, date, text)', 'execute')$$, 'linhas=1', 'postgres'))
   ) v(x) loop o := o || r.x || E'\n'; end loop;
 

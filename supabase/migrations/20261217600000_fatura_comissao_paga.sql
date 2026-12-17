@@ -1,7 +1,8 @@
 -- Marcar a fatura mensal da comissão como paga (D3 / AUD-014; nota do Conselho ao PR 120).
 -- A fatura é emitida à mão no programa de faturação e registada com registar_fatura_comissao. Quando o prestador paga:
 --  marcar_fatura_comissao_paga(fatura, data, referência): só administradores da ELOLog (papel admin); só faturas de comissão
---  'emitida'; a data é obrigatória, não pode ser futura nem anterior à emissão; a referência do pagamento (ex.: transferência)
+--  'emitida'; a data é obrigatória, não pode ser futura nem anterior ao 1.º dia do mês seguinte ao da comissão (o prestador
+--  pode pagar antes de a fatura ser registada aqui); a referência do pagamento (ex.: transferência)
 --  é obrigatória (≥ 3 caracteres). Passa a fatura a 'paga' e guarda paga_em e referencia_pagamento. Uma fatura paga já não se
 --  anula aqui (anular_fatura_comissao recusa) e corrige-se com nota de crédito no programa de faturação.
 --  Auditoria com a referência e aviso ao administrador e ao financeiro da empresa.
@@ -9,6 +10,10 @@
 
 alter table public.faturas_plataforma add column if not exists paga_em date;
 alter table public.faturas_plataforma add column if not exists referencia_pagamento text;
+-- Coerência: uma fatura de comissão paga tem sempre data e referência do pagamento.
+alter table public.faturas_plataforma drop constraint if exists faturas_comissao_paga_dados;
+alter table public.faturas_plataforma add constraint faturas_comissao_paga_dados
+  check (estado <> 'paga' or origem is distinct from 'comissao' or (paga_em is not null and referencia_pagamento is not null));
 
 create or replace function public.marcar_fatura_comissao_paga(p_fatura uuid, p_data date, p_referencia text) returns jsonb
   language plpgsql security definer set search_path to 'public' as $$
@@ -25,9 +30,9 @@ begin
   if f.estado = 'paga' then raise exception 'Esta fatura já está paga.' using errcode = '22023'; end if;
   if f.estado <> 'emitida' then raise exception 'Uma fatura anulada não pode ser marcada como paga.' using errcode = '22023'; end if;
   if p_data > v_hoje then raise exception 'A data do pagamento não pode ser futura.' using errcode = '22023'; end if;
-  if p_data < (f.emitida_em at time zone 'Europe/Lisbon')::date then
-    raise exception 'A data do pagamento não pode ser anterior ao registo da fatura (%).', to_char((f.emitida_em at time zone 'Europe/Lisbon')::date, 'DD/MM/YYYY')
-      using errcode = '22023'; end if;
+  if p_data < (date_trunc('month', f.periodo) + interval '1 month')::date then
+    raise exception 'A data do pagamento não pode ser anterior a %, fim do mês da comissão.',
+      to_char((date_trunc('month', f.periodo) + interval '1 month')::date, 'DD/MM/YYYY') using errcode = '22023'; end if;
   update faturas_plataforma set estado = 'paga', paga_em = p_data, referencia_pagamento = v_ref where id = f.id;
   insert into auditoria (empresa_id, user_id, papel, acao, entidade, entidade_id, antes, depois, motivo)
     values (f.empresa_id, auth.uid(), 'plataforma', 'marcar_fatura_comissao_paga', 'faturas_plataforma', f.id::text,
