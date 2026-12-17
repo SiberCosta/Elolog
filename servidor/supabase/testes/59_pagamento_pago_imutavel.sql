@@ -38,8 +38,9 @@ begin
        format($$update pagamentos set estado = 'reembolsado' where id = %L$$, v_pago), 'erro:pagamento concluído', 'postgres')),
     (pg_temp.t('5 financeiro pode corrigir a referência de um pagamento pago', fa,
        format($$update pagamentos set referencia = 'REF-59-CORRIGIDA' where id = %L$$, v_pago), 'ok', 'postgres')),
+    -- desde 20261217950000 (AUD-082) reconciliar exige referência e data do extrato (CHECK pagamentos_reconciliado_dados)
     (pg_temp.t('6 financeiro pode reconciliar um pagamento pago', fa,
-       format($$update pagamentos set reconciliado = true, reconciliado_por = %L, reconciliado_em = now() where id = %L$$, fa, v_pago), 'ok', 'postgres')),
+       format($$update pagamentos set reconciliado = true, reconciliado_por = %L, reconciliado_em = now(), extrato_referencia = 'EXT-59', extrato_data = current_date where id = %L$$, fa, v_pago), 'ok', 'postgres')),
     (pg_temp.t('7 pendente continua a poder passar a pago', fa,
        format($$update pagamentos set estado = 'pago', pago_em = now() where id = %L$$, v_pend), 'ok', 'postgres')),
     (pg_temp.t('8 depois de pago também fica fechado', fa,
