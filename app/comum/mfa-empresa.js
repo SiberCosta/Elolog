@@ -15,7 +15,7 @@ card.querySelector("#providerEmployeePage")?.insertAdjacentHTML("afterend",`<div
     <li>Na aplicação, escolha «Adicionar conta» e leia este código QR.</li><li>Escreva abaixo o código de 6 dígitos que a aplicação mostrar.</li></ol>
     <img id="mfaQr" alt="Código QR para a aplicação de autenticação" width="170" height="170"><p class="mfa-segredo">Sem câmara? Escreva esta chave na aplicação: <code id="mfaSegredo"></code></p></div>
   <div id="mfaEscolha" class="mfa-escolha" hidden role="group" aria-label="Como quer receber o código"></div>
-  <div class="form-group" id="mfaGrupoCodigo"><label for="mfaCodigo">Código de 6 dígitos</label><input id="mfaCodigo" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"></div>
+  <div class="form-group" id="mfaGrupoCodigo"><label for="mfaCodigo" id="mfaRotulo">Código de 6 dígitos</label><input id="mfaCodigo" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"></div>
   <p id="mfaErro" class="func-erro" role="alert"></p><p id="mfaInfo" class="mfa-info" role="status"></p>
   <button type="button" id="mfaVerificar" class="btn-primary full">Verificar e entrar</button>
   <div class="mfa-alternativas"><button type="button" id="mfaReenviar" class="mfa-lig" hidden>Enviar outro código</button>
@@ -25,13 +25,17 @@ card.querySelector("#providerEmployeePage")?.insertAdjacentHTML("afterend",`<div
   <button type="button" id="mfaCancelar" class="btn-secondary full" style="margin-top:8px">Voltar ao início</button></div>`);
 const pag=$("providerMfaPage");if(!pag)return;
 const orig=window.showAuthPage;window.showAuthPage=function(){pag.style.display="none";return orig.apply(this,arguments)};
-let cred=null,fator=null,modo="email",temApp=false,espera=null,canal="email",canais=null;
+let cred=null,fator=null,modo="email",temApp=false,espera=null,canal="email",canais=null,conta="";
 const erro=m=>{$("mfaErro").textContent=m||""},info=m=>{$("mfaInfo").textContent=m||""};
 const msg=e=>S()?.mensagem?S().mensagem(e):(e?.message||"Não foi possível concluir.");
 
-function ecra(m){modo=m;const reg=m==="registar";$("mfaRegisto").hidden=!reg;erro("");
-  $("mfaTitulo").textContent=reg?"Configurar a aplicação de autenticação":"Código de verificação";
-  if(m==="app")$("mfaTexto").textContent="Abra a aplicação de autenticação no telemóvel e escreva o código de 6 dígitos da Elolog.";
+/* v300: cada ecrã diz de onde vem o código. O 1.º código de quem tem a aplicação é o da APLICAÇÃO (não do email);
+   o email/SMS só é pedido quando a pessoa carrega em «Receber um código por email/SMS». */
+function ecra(m){modo=m;const reg=m==="registar",app=m==="app"||reg,sms=canal==="sms";$("mfaRegisto").hidden=!reg;erro("");
+  $("mfaTitulo").textContent=reg?"Configurar a aplicação de autenticação":app?"Código da aplicação de autenticação":sms?"Código enviado por SMS":"Código enviado por email";
+  $("mfaRotulo").textContent=app?"Código da aplicação (6 dígitos)":sms?"Código do SMS (6 dígitos)":"Código do email (6 dígitos)";
+  $("mfaPorEmail").textContent=m==="app"?"Não consegue usar a aplicação? Receber um código por email":"Receber o código por email";
+  if(m==="app")$("mfaTexto").textContent=`Abra a aplicação de autenticação no telemóvel (Google Authenticator, Microsoft Authenticator ou Authy) e escreva o código de 6 dígitos que aparece na entrada${conta?" "+conta:" da Elolog"}. Não é um código enviado por email.`;
   if(reg)$("mfaTexto").textContent="Leia o código QR com a aplicação e escreva o código que ela mostrar. Só é preciso fazer isto uma vez.";
   const esc=m==="escolher";$("mfaEscolha").hidden=!esc;$("mfaGrupoCodigo").hidden=esc;$("mfaVerificar").hidden=esc;
   $("mfaReenviar").hidden=m!=="email";$("mfaPorEmail").hidden=esc||(m==="email"&&canal==="email");$("mfaPorSms").hidden=esc||!canais?.smsDisponivel||(m==="email"&&canal==="sms");$("mfaPorApp").hidden=m!=="email";
@@ -55,13 +59,14 @@ async function prepararApp(){const sb=await S().cliente();const{data:f}=await sb
   if(error)throw new Error("Não foi possível preparar a aplicação. Tente novamente ou use o código por email.");
   fator=e.id;$("mfaQr").src=e.totp.qr_code;$("mfaSegredo").textContent=e.totp.secret;ecra("registar")}
 
-window.elologMfaEmpresa=async function(c){cred=c;erro("");info("");
+window.elologMfaEmpresa=async function(c){cred=c;erro("");info("");$("mfaTexto").textContent="A preparar a verificação…";
   ["authPage1","providerCompanyPage","providerEmployeePage","providerFuncPage"].forEach(id=>{const el=$(id);if(el)el.style.display="none"});pag.style.display="block";
   temApp=false;fator=null;
   /* v153: dispositivo de confiança (30 dias) — entra sem pedir código */
   /* v277: se o servidor não aceitar o dispositivo, segue para o código (antes parava em «Peça outro código» sem enviar nada) */
   if(await window.elologDispositivo?.reconhecer?.()){$("mfaTexto").textContent="Dispositivo reconhecido. A entrar…";try{if(await concluir())return}catch(_){}erro("")}
-  try{const sb=await S().cliente(),{data:f}=await sb.auth.mfa.listFactors(),v=(f?.totp||[]).find(x=>x.status==="verified");if(v){temApp=true;fator=v.id}}catch(_){}
+  try{const sb=await S().cliente(),{data:f}=await sb.auth.mfa.listFactors(),v=(f?.totp||[]).find(x=>x.status==="verified");if(v){temApp=true;fator=v.id}
+    conta=(await sb.auth.getUser())?.data?.user?.email||""}catch(_){}
   canais=null;try{canais=await S().chamarFuncao("recuperar-acesso",{acao:"canais_codigo"})}catch(_){}
   if(temApp)return ecra("app");   // quem já usa a aplicação continua a usá-la (e pode pedir o código por email ou SMS)
   /* v175: o código segue logo, sem passo de escolha — pelo último canal usado (email por omissão). Antes, com SMS disponível,
@@ -76,7 +81,7 @@ async function verificar(){const codigo=$("mfaCodigo").value.trim(),b=$("mfaVeri
     if(modo==="email"){const{data,error}=await sb.rpc("confirmar_codigo_email",{p_codigo:codigo});if(error)throw error;
       if(data!==true)return erro("Código errado ou expirado. Confirme os 6 dígitos ou peça outro código.");}
     else{const{data:ch,error}=await sb.auth.mfa.challenge({factorId:fator});if(error)throw error;
-      const{error:e2}=await sb.auth.mfa.verify({factorId:fator,challengeId:ch.id,code:codigo});if(e2)return erro("Código errado ou expirado. Use o código que está agora na aplicação.");
+      const{error:e2}=await sb.auth.mfa.verify({factorId:fator,challengeId:ch.id,code:codigo});if(e2)return erro(`A aplicação de autenticação deu um código que não foi aceite. Confirme que usa a entrada${conta?" "+conta:" da Elolog"} (pode ter mais do que uma) e que a hora do telemóvel está em automático. Se continuar, carregue em «Receber um código por email».`);
       await window.elologReserva?.depoisDoTelemovel()}
     await window.elologDispositivo?.lembrarSePedido?.();
     await concluir()}
