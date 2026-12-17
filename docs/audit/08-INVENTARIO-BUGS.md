@@ -23,7 +23,7 @@ Este inventário **continua** a lista central da auditoria de 16/12/2026 (`AUD-0
 
 ## Problemas novos (17/12/2026)
 
-### AUD-069 · Infraestrutura / Edge Functions · P1 · Em correção (fase A2)
+### AUD-069 · Infraestrutura / Edge Functions · P1 · Corrigido (fase A2; produção 17/12)
 - **Ficheiro/localização:** produção, Edge Functions `navios-ais` (v29) e `navios-mst` (v9); não existem em `servidor/supabase/functions/`.
 - **Descrição:** duas funções ativas na produção, com `verify_jwt=false`, não têm código no GitHub. O repositório tem 18 funções; a produção tem 20.
 - **Causa provável:** publicadas à mão antes da linha de base de 05/12 (seguimento de navios, AIS/MarineTraffic).
@@ -33,7 +33,7 @@ Este inventário **continua** a lista central da auditoria de 16/12/2026 (`AUD-0
 - **Dependências:** AUD-031 (deriva entre produção e repositório).
 - **Correção (17/12, fase A2):** código das duas funções copiado da produção sem alterações para `servidor/supabase/functions/navios-ais` e `navios-mst`; teste `_testes/navios.test.mts` (24 verificações das funções puras). Falta a verificação automática da lista de funções no CI (fase C).
 
-### AUD-070 · Operações / Logs · P1 · Em correção (fase A3)
+### AUD-070 · Operações / Logs · P1 · Corrigido (fase A3; produção 17/12)
 - **Ficheiro/localização:** políticas `entregas_gerir`, `recibos_gerir`, `decl_gerir`, `manif_gerir`, `manif_enc_gerir`, `terreno_gerir` (FOR ALL), prod e `B`.
 - **Descrição:** administrador da empresa, operador, operador de terreno ou armazém podem **apagar** pela API provas de entrega, recibos de armazém, declarações de carga, manifestos e trabalhos de terreno. Estas tabelas não têm gatilho de auditoria em DELETE (prod: `delete_triggers = null`).
 - **Causa provável:** políticas `FOR ALL` herdadas do modo local; a auditoria só foi ligada a encomendas, pagamentos e regras.
@@ -42,14 +42,14 @@ Este inventário **continua** a lista central da auditoria de 16/12/2026 (`AUD-0
 - **Teste:** como operador, `delete from entregas …` → recusado; a anulação por função fica em `auditoria`.
 - **Correção (17/12, fase A3):** migração `20261217800000_provas_sem_apagar` (políticas INSERT/UPDATE em vez de FOR ALL; só se retira encomenda de manifesto em rascunho; gatilho `auditar_prova` com antes/depois), teste 78 (14), script 33. Decisão E3 tomada pela opção recomendada (sem apagar pela API).
 
-### AUD-071 · Encomendas / Logs · P2 · Em correção (fase A5)
+### AUD-071 · Encomendas / Logs · P2 · Corrigido (fase A5; produção 17/12)
 - **Ficheiro/localização:** `B:9695` (gatilho `auditar_estado`), `B:12170-12242` (GRANT UPDATE por coluna).
 - **Descrição:** origem, destino, nome/NIF/telefone do cliente, destinatário, valor declarado e observações podem ser alterados por UPDATE direto em qualquer estado, e o gatilho de auditoria só regista estado, preço, suspensão, empresa e cliente.
 - **Impacto:** mudar o destino depois da Expedição não deixa rasto. **Dependências:** AUD-023.
 - **Solução:** bloquear estas colunas a partir de Expedição e alargar a lista do gatilho. **Teste:** UPDATE de `destino` em `em_transito` → recusado; em `aprovacao` → linha em `auditoria`.
 - **Correção (17/12, fase A5):** migração `20261217910000_encomendas_estados_finais` (gatilho `encomenda_proteger`, `auditar_estado` alargado), teste 80 (15), script 35.
 
-### AUD-072 · Documentos · P2 · Em correção (fase D)
+### AUD-072 · Documentos · P2 · Corrigido (fase D; produção 17/12)
 - **Ficheiro/localização:** `app/prestador/manifestos.js:59-61` (`cargoDeclarationQr`, `cargoDeclarationRows`).
 - **Descrição:** a declaração de carga impressa mostra um «QR» desenhado com um gerador pseudoaleatório e o título «Validar na Elolog», que não codifica nada nem valida nada. O valor declarado é sempre formatado em EUR, mesmo em encomendas em STN.
 - **Impacto:** documento enganador para alfândega/terceiros; valor em moeda errada.
@@ -78,12 +78,12 @@ Este inventário **continua** a lista central da auditoria de 16/12/2026 (`AUD-0
 - **Descrição:** cópias de dados (incluindo pessoais) da limpeza de 16/12 e do histórico de migrações, sem prazo de apagamento registado. Não estão expostas à API (sem `USAGE` para `authenticated`, verificado).
 - **Impacto:** RGPD (limitação da conservação) e 25 avisos no Security Advisor. **Solução:** definir prazo (p. ex. 30 dias) e apagar com autorização do Siber. **Teste:** advisor sem `copia_limpeza_*`.
 
-### AUD-077 · Base de dados · P3 · Em correção (fase B)
+### AUD-077 · Base de dados · P3 · Corrigido (fase B; produção 17/12)
 - **Localização:** prod, 68 funções em `public`/`private` com CR (`\r`) no corpo.
 - **Descrição:** restos de execuções pelo SQL Editor no Windows. Não altera o comportamento, mas faz falhar comparações `md5(prosrc)` com o repositório e esconde deriva real.
 - **Solução:** migração de limpeza como `20261216800000` (sem mudança de lógica). **Teste:** `count(*) where prosrc like '%\r%' = 0`.
 
-### AUD-078 · Base de dados · P3 · Em correção (fase B)
+### AUD-078 · Base de dados · P3 · Corrigido (fase B; produção 17/12)
 - **Localização:** prod, `private.viatura_info` (advisor `function_search_path_mutable`).
 - **Solução:** `set search_path to 'public'`. **Teste:** advisor sem o aviso.
 - **Correção (17/12, fase B, com AUD-077):** migração `20261217920000_higiene_privilegios`, teste 81 (8), script 36.
@@ -96,7 +96,7 @@ Este inventário **continua** a lista central da auditoria de 16/12/2026 (`AUD-0
 - **Descrição:** o Storage da produção tem **0 ficheiros** (prod: `storage.objects` vazio). Nenhum carregamento real de documentos (comprovativos, faturas licenciadas, anexos) foi feito em produção; o caminho completo (upload → verificação `verificar-ficheiro` → leitura pelo cliente) só está testado em SQL, não ponta a ponta.
 - **Solução:** ensaio real com uma conta de teste antes de abrir a clientes. **Teste:** documento carregado pelo prestador visível ao cliente só depois de verificado.
 
-### AUD-081 · Tarifação · P1 · Em correção (fase A4)
+### AUD-081 · Tarifação · P1 · Corrigido (fase A4; produção 17/12)
 - **Ficheiro/localização:** `private.tarifa_medida` (`B:2260-2266`), usada por `motor_preco_d` e `motor_preco_v`.
 - **Descrição:** os métodos `wm` (peso/medida) e `contentor` caem no ramo `else` e são cobrados como **metros cúbicos**. W/M deve cobrar o maior entre toneladas e m³; contentor deve cobrar por contentor (unidade de equipamento). Defeito registado a 04/12 pela equipa de Backend/QA e ainda presente.
 - **Causa provável:** função escrita só para unidade/peso/volume/fixo; o enum ganhou métodos sem lógica.
@@ -106,12 +106,13 @@ Este inventário **continua** a lista central da auditoria de 16/12/2026 (`AUD-0
 - **Dependências:** ADR-006 (tarifação de viaturas), AUD-042 (rotas).
 - **Correção (17/12, fase A4):** migração `20261217900000_tarifa_wm_contentor` (W/M = maior de toneladas ou m³, equivalência configurável `regras.wmKgPorM3`; contentor = unidades; `preco_com_tarifa` passa a usar a mesma medida), teste 79 (16), script 34. Decisão E4 tomada pela opção recomendada. Nota: o formulário de tarifas da app ainda não cria tarifas W/M nem por contentor (só peso, volume, quantidade e fixo); ao editar mostra-as como «Por volume»/«Por quantidade».
 
-### AUD-082 · Financeiro / Reconciliação · P2 · Aberto
+### AUD-082 · Financeiro / Reconciliação · P2 · Em correção (PR seguinte ao 128)
 - **Ficheiro/localização:** colunas `pagamentos.reconciliado`, `reconciliado_em`, `reconciliado_por` (`B`); `M/20261216940000` (sem UPDATE para utilizadores).
 - **Descrição:** desde 16/12 os pagamentos só mudam por funções, mas não existe função nem ecrã para marcar um pagamento como reconciliado com o extrato (banco/ifthenpay) nem para corrigir uma referência. Não há relatório que compare o recebido pelo prestador com o livro de comissões e as faturas da ELOLog.
 - **Impacto:** a reconciliação financeira faz-se fora da plataforma; erros de referência não se corrigem; o financeiro não tem prova de conferência.
 - **Solução:** `reconciliar_pagamento(id, referência, data)` (financeiro/admin da empresa, auditado) e relatório mensal por prestador (recebido, reembolsado, comissão devida, faturada, paga).
 - **Teste:** reconciliar → colunas preenchidas e linha em `auditoria`; outro papel → recusado.
+- **Correção (17/12):** migração `20261217950000_reconciliacao_pagamentos`: `reconciliar_pagamento(pagamento, referência do extrato, data)` (admin da empresa/financeiro, só movimentos pagos, uma vez, auditado; colunas novas `extrato_referencia`, `extrato_data`; CHECK `pagamentos_reconciliado_dados`) e `reconciliacao_mensal(mês, empresa)` (recebido, reembolsado, líquido, reconciliados, comissão devida/faturada/paga). Teste 84 (10), script 39. Falta o ecrã (PR seguinte).
 
 ## Problemas de 16/12 — estado a 17/12/2026
 
@@ -139,17 +140,17 @@ Este inventário **continua** a lista central da auditoria de 16/12/2026 (`AUD-0
 | AUD-020 | P1 | RLS | Sem matriz de isolamento | Parcial | teste 57 + **teste 76 novo (este PR)**; falta perfil × RPC completo |
 | AUD-021 | P1 | DEMO | Encomendas DEMO geravam emails e comissão | Corrigido | PR 105; teste 60 |
 | AUD-022 | P1 | Cópias | Restauro nunca ensaiado | Corrigido | PR 125; ensaio semanal (0 diferenças, 146 tabelas); Storage manual |
-| AUD-023 | P2 | Encomendas | Estados finais alteráveis | **Em correção (A5)**: migração 20261217910000 (entregue/cancelada sem mudar preço nem carga; receção só até Armazenamento), teste 80, script 35. Antes: | cancelada protegida (PR 113); **entregue** ainda aceita preço (`20261209600000:147` só recusa cancelada), receção de armazém (sem verificação de estado em `20261216950000`) e edição de origem/destino |
-| AUD-024 | P2 | Terreno | PIN/assinatura graváveis por UPDATE direto | **Em correção (A5)**: REVOKE UPDATE das 2 colunas; portão aceita o comprovativo de recolha assinado; teste 80, script 35. Antes: | `B:12170+` GRANT UPDATE em `pin_validacao_hash`, `assinatura_documento_id`; o portão (`M/20261216700000:57`) só testa «não nulo» |
-| AUD-025 | P2 | Privacidade | Cliente lê comissão, líquido, hash do PIN e notas internas | **Aberto** | `enc_cliente_ver` linha inteira; `enc_historico_ver` |
+| AUD-023 | P2 | Encomendas | Estados finais alteráveis | Corrigido (A5; produção 17/12): migração 20261217910000 (entregue/cancelada sem mudar preço nem carga; receção só até Armazenamento), teste 80, script 35. Antes: | cancelada protegida (PR 113); **entregue** ainda aceita preço (`20261209600000:147` só recusa cancelada), receção de armazém (sem verificação de estado em `20261216950000`) e edição de origem/destino |
+| AUD-024 | P2 | Terreno | PIN/assinatura graváveis por UPDATE direto | Corrigido (A5; produção 17/12): REVOKE UPDATE das 2 colunas; portão aceita o comprovativo de recolha assinado; teste 80, script 35. Antes: | `B:12170+` GRANT UPDATE em `pin_validacao_hash`, `assinatura_documento_id`; o portão (`M/20261216700000:57`) só testa «não nulo» |
+| AUD-025 | P2 | Privacidade | Cliente lê comissão, líquido, hash do PIN e notas internas | **Em correção**: migração 20261217930000 (SELECT por colunas: `preco_detalhe` e `pin_validacao_hash` fora da API para todos; a equipa vê a comissão pelas funções do servidor), teste 82, script 37. Decisão E6 = «não» (Siber 17/12 13:02). Notas internas do histórico: por tratar | `enc_cliente_ver` linha inteira; `enc_historico_ver` |
 | AUD-026 | P2 | Administração | Papéis da plataforma sem distinção | Corrigido | PR 105/106 |
-| AUD-027 | P2 | Autenticação | `validar_empresa` executável por anónimos; bloqueio por terceiros | **Aberto** | advisor `anon_security_definer_function_executable` (hoje) |
+| AUD-027 | P2 | Autenticação | `validar_empresa` executável por anónimos; bloqueio por terceiros | **Em correção**: migração 20261217940000 (bloqueio por utilizador com sessão, não pela empresa; `validar_empresa` sem anon; a app verifica a palavra-passe da empresa só depois da entrada do funcionário), teste 83, script 38 | advisor `anon_security_definer_function_executable` (hoje) |
 | AUD-028 | P2 | Limites | Limites por IP com `x-forwarded-for` | **Aberto** | `seguimento`, `validar-documento`, `recuperar-acesso`, `entrar-funcionario`; `B:5126` |
 | AUD-029 | P2 | Pagamentos online | Chaves ifthenpay em texto | **Aberto** (latente) | `B:7517`; prod 0 chaves configuradas |
 | AUD-030 | P2 | CI | Workflow de cópias sem SHA | Corrigido | PR 125 |
-| AUD-031 | P2 | Migrações | Duas árvores; cron fora de `supabase/migrations` | **Em correção (A2)**: migração 20261217700000 com as 8 tarefas, script 32 | 104 ficheiros legados; prod 8 tarefas cron, só 4 nas migrações atuais (faltam seguimento, webhooks, terreno, automacao) |
+| AUD-031 | P2 | Migrações | Duas árvores; cron fora de `supabase/migrations` | Corrigido (A2; produção 17/12): migração 20261217700000 com as 8 tarefas, script 32 | 104 ficheiros legados; prod 8 tarefas cron, só 4 nas migrações atuais (faltam seguimento, webhooks, terreno, automacao) |
 | AUD-032 | P2 | Webhooks | SSRF cego | **Aberto** | `webhooks/index.ts:19` valida o nome, não o IP |
-| AUD-033 | P2 | Postgres | Privilégios por omissão totais para `authenticated` | **Em correção (B)**: migração 20261217920000 (omissões retiradas; DELETE retirado onde não há política), teste 81, script 36. Antes: | `B:14003-14006`; prod: 40 tabelas com DELETE concedido |
+| AUD-033 | P2 | Postgres | Privilégios por omissão totais para `authenticated` | Corrigido (B; produção 17/12): migração 20261217920000 (omissões retiradas; DELETE retirado onde não há política), teste 81, script 36. Antes: | `B:14003-14006`; prod: 40 tabelas com DELETE concedido |
 | AUD-034 | P2 | Armazéns | Receção sem armazém | Corrigido | PR 111; teste 65 |
 | AUD-035 | P2 | Comissões | Regra desligada antes do pagamento total | Decidido + corrigido | decisão 16/12 21:18; PR 111 |
 | AUD-036 | P2 | Comissões | `apresentacao 'separada'` | Corrigido | CHECK; formulário (PR 124); ramo morto mantido |
