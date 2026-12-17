@@ -174,7 +174,9 @@ begin
   if tg_table_name = 'site_definicoes' then
     if new.chave <> 'prestadores' then return new; end if;
     novos := array(select jsonb_array_elements_text(coalesce(new.valor->'escolhidos', '[]'::jsonb))
-                   except select jsonb_array_elements_text(case when tg_op = 'UPDATE' then coalesce(old.valor->'escolhidos', '[]'::jsonb) else '[]'::jsonb end));
+                   except select jsonb_array_elements_text(coalesce(case when tg_op = 'UPDATE' then old.valor->'escolhidos'
+                     -- INSERT … ON CONFLICT (upsert do ecrã antigo e desta função) dispara primeiro o gatilho de INSERT: compara com a linha atual
+                     else (select d.valor->'escolhidos' from public.site_definicoes d where d.chave = new.chave) end, '[]'::jsonb)));
     -- primeiro o formato (sem conversão), só depois a disponibilidade: assim nunca sai um erro de cast
     if exists (select 1 from unnest(novos) n where n !~ '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$') then
       raise exception 'Só prestadores aprovados e com subscrição ativa podem ser destacados no site.' using errcode = '23514';
