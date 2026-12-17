@@ -44,7 +44,7 @@ jobs:
         with:
           version: 3.5.0   # a mesma versão do CI e do ensaio de reposição
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 20
 
@@ -127,7 +127,10 @@ jobs:
           psql "$LOCAL" -X -q --single-transaction -v ON_ERROR_STOP=1 \
             --file roles.sql --file schema.sql \
             --command 'SET session_replication_role = replica' \
-            --file data.sql > /tmp/repor.log 2>&1 || { tail -n 30 /tmp/repor.log | grep -v '^COPY'; echo "::error::A reposição falhou"; exit 1; }
+            --file data.sql > /tmp/repor.log 2>&1 || {
+              # Só a linha ERROR, sem DETAIL/CONTEXT (trazem valores reais) e com valores entre parênteses ou aspas tapados.
+              grep -E '^(psql:.*)?ERROR' /tmp/repor.log | sed -E 's/\([^)]*\)=\([^)]*\)/(…)=(…)/g; s/"[^"]*"/"…"/g' | head -5
+              echo "::error::A reposição falhou"; exit 1; }
 
       - name: Comparar contagens
         if: env.CORRER == '1'
