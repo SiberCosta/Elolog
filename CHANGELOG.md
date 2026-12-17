@@ -14,6 +14,11 @@ Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (
 - Produção: script `42_repor_aplicacao_autenticacao.sql` corrido pelo Siber; gerir-equipa v30, criar-prestador v23, email-caixa v27 e gerir-funcionarios v32 publicadas do main. Conselho: conforme.
 - Migração `20261217990000_funcoes_sem_cr_4` (script 43, por correr): tira os CR que o SQL Editor deixou nas 4 funções da 980000; não muda comportamento.
 
+## [Por publicar] — 17/12/2026 · Lembrete ao cliente para escolher o plano de prestações
+- Recomendação do Conselho ao PR 136, pedida pelo Siber («sim», 22:16): em «Ver estado do pedido», enquanto não há plano e falta pagar, o cliente vê uma nota: ainda não escolheu se quer pagar em prestações; se escolher, as datas contam do dia da escolha; o pagamento total é preciso antes da Expedição.
+- Janela do plano: diz que as datas contam a partir de hoje (sem plano) ou do dia da 1.ª escolha (com plano).
+- Só ecrã (`app/comum/plano-prestacoes.js`); sem migração nem script de produção.
+
 ## [Por publicar] — 17/12/2026 · Prestações contam da escolha do plano
 - Decisão do Siber (17/12 22:03): as prestações contam a partir da data em que o plano é escolhido, não da aceitação nem da criação da encomenda. No teste real (ELO_DEMO-000003) uma encomenda aceite a 02/12 ficava com prestações já vencidas no dia da escolha.
 - Migração `20261218000000_prestacoes_desde_escolha`: `opcoes_prestacoes` e `escolher_plano_prestacoes` usam âncora = momento da 1.ª escolha (`now()`); mudar de plano depois mantém a âncora da 1.ª escolha. Planos já escolhidos não mudam. Só muda a linha da âncora nos dois corpos.
