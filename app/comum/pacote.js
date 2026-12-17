@@ -1320,9 +1320,9 @@ const stages=["Simulação","Cotação","Aprovação","Recolha","Pagamento","Arm
 const state=i<current?"done":i===current?"current":"";return`<div class="client-order-stage ${state}"><span class="client-order-stage-dot">${i+1}</span><span class="client-order-stage-label">${stage}</span></div>`}).join("")};
 const clientOps=operations.filter(o=>!o.client||o.client===currentUser.name).sort((a,b)=>String(b.createdAt||b.created||b.date||"").localeCompare(String(a.createdAt||a.created||a.date||"")));const estadosFinais=["levantado",
 "concluída","concluido","concluído","entregue","cancelada","cancelado"];const activeOps=clientOps.filter(o=>!estadosFinais.includes(String(o.status||o.stage||"").trim().toLowerCase()));const orders=document.getElementById("clientOrdersList");
-const history=document.getElementById("clientHistoryList");if(orders){orders.innerHTML=activeOps.length?activeOps.map((o,
+const history=document.getElementById("clientHistoryList");/* v-abertas: a atualização automática (60 s) não fecha a encomenda aberta */const abertas=new Set([...(orders?.querySelectorAll(".client-order-card.expanded")||[])].map(c=>c.dataset.codigo));if(orders){orders.innerHTML=activeOps.length?activeOps.map((o,
 index)=>`
-                <article class="client-order-card" data-order-index="${index}">
+                <article class="client-order-card" data-order-index="${index}" data-codigo="${String(o.id||"").replace(/[^\w-]/g,"")}">
                     <div class="client-order-summary client-order-summary-clickable" onclick="toggleClientOrderDetails(this.closest('.client-order-card'))" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleClientOrderDetails(this.closest('.client-order-card'))}">
                         <div class="client-order-summary-item">
                             <small>Código da encomenda</small>
@@ -1427,6 +1427,7 @@ index)=>`
                     </div>
                 </article>
             `).join(""):'<p class="client-active-empty" style="color:#64748b">Não existem envios ativos neste momento.</p>'}
+if(orders&&abertas.size)orders.querySelectorAll(".client-order-card").forEach(c=>{if(c.dataset.codigo&&abertas.has(c.dataset.codigo)&&!c.classList.contains("expanded"))toggleClientOrderDetails(c)});
 if(history){history.className="client-history-table";
 history.innerHTML=clientOps.length?`<div class="client-history-table-head"><span>Código</span><span>Rota</span><span>Data</span><span>Estado</span></div>`+clientOps.map(o=>`
                 <div class="client-history-row">
@@ -2864,6 +2865,14 @@ const{error}=await sb.rpc("seguimento_simulacao",{p_simulacao:id,p_aceito:true})
       const h=l.uid&&historico[l.uid];if(h)o.lastStatusChange={datetime:h.created_at,employee:h.responsavel||"",previous:ETAPA[h.de]||h.de,next:ETAPA[h.para]||h.para,note:h.nota||""}});
     return linhas}
 
+  /* v-limpar (17/12): encomendas e pagamentos que vieram do servidor e já lá não existem (ex.: apagados na limpeza de 16/12)
+     saem do navegador; antes ficavam para sempre, com um «pagamento por fazer» que não existia. Só com as listas completas. */
+  function limpar(sims,encs){if(sims.length>=100||encs.length>=200)return;
+    const vivos=new Set([...sims.map(x=>x.codigo),...encs.map(x=>x.codigo)]),saiu=new Set(),meu=o=>!o.client||o.client===currentUser.name;
+    for(let i=operations.length-1;i>=0;i--){const o=operations[i];if(o?.servidor===true&&meu(o)&&!vivos.has(String(o.id))){saiu.add(String(o.id));operations.splice(i,1)}}
+    if(saiu.size&&typeof payments!=="undefined"&&Array.isArray(payments))for(let i=payments.length-1;i>=0;i--)if(payments[i]?.servidor===true&&saiu.has(String(payments[i].operationId)))payments.splice(i,1);
+    return saiu.size}
+
   function avisar(linhas){const agora={};linhas.forEach(l=>agora[l.codigo]=l.estado);
     if(estados)linhas.forEach(l=>{const antes=estados[l.codigo];if(antes&&antes!==l.estado&&NOME[l.estado])showPlatformNotice?.(`Encomenda ${l.codigo}: ${NOME[l.estado]}.`,"success");
       else if(!antes&&l.antigo&&estados[l.antigo])showPlatformNotice?.(`O prestador aceitou o seu pedido: encomenda ${l.codigo} criada.`,"success")});
@@ -2879,7 +2888,7 @@ const{error}=await sb.rpc("seguimento_simulacao",{p_simulacao:id,p_aceito:true})
       historico={};const ids=e.data.map(x=>x.id);if(ids.length){const{data:hs}=await c.rpc("historico_cliente",{p_encomendas:ids});/* AUD-025: o cliente lê o histórico pela função, sem campos internos */
         (hs||[]).forEach(x=>{if(!historico[x.encomenda_id])historico[x.encomenda_id]=x})}
       const nova=JSON.stringify([s.data.map(x=>[x.codigo,x.estado,x.updated_at]),e.data.map(x=>[x.codigo,x.estado,x.updated_at])]);
-      if(!forcar&&nova===assinatura)return;assinatura=nova;const linhas=juntar(s.data,e.data);avisar(linhas);try{saveAll?.()}catch(_){}redesenhar()}
+      if(!forcar&&nova===assinatura)return;assinatura=nova;const linhas=juntar(s.data,e.data);limpar(s.data,e.data);avisar(linhas);try{saveAll?.()}catch(_){}redesenhar()}
     catch(err){console.warn("Elolog: atualização das encomendas falhou.",err?.message||err)}finally{ocupado=false}}
 
   function iniciar(){clearInterval(temporizador);if(!ativo())return;atualizar(true);temporizador=setInterval(()=>{if(document.visibilityState==="visible")atualizar(false)},3e4)}
