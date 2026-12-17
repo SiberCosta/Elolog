@@ -58,6 +58,10 @@ ok((await nivelSessao(rpcRes(false), jwt({ aal: 'aal1', sub: 'u', session_id: 's
 ok((await nivelSessao(rpcRes(null, { message: 'x' }), jwt({ aal: 'aal1', sub: 'u', session_id: 's' }))) === 'aal1', 'serviço com erro: aal1 (fail closed)');
 ok((await nivelSessao({ rpc: () => { throw new Error('rede'); } }, jwt({ aal: 'aal1', sub: 'u', session_id: 's' }))) === 'aal1', 'serviço indisponível: aal1');
 ok((await nivelSessao(rpcRes(true), 'lixo')) === 'aal1', 'token ilegível: aal1');
+const porNome = (m: Record<string, unknown>) => ({ rpc: async (n: string) => ({ data: m[n], error: null }) });
+ok((await nivelSessao(porNome({ servico_reposicao_pendente: true, servico_sessao_reforcada: false }), jwt({ aal: 'aal2', sub: 'u', session_id: 's' }))) === 'aal1', 'aplicação a ser reposta, sem código nesta sessão: aal1');
+ok((await nivelSessao(porNome({ servico_reposicao_pendente: true, servico_sessao_reforcada: true }), jwt({ aal: 'aal2', sub: 'u', session_id: 's' }))) === 'aal2', 'aplicação a ser reposta, com código nesta sessão: aal2');
+ok((await nivelSessao(porNome({ servico_reposicao_pendente: null, servico_sessao_reforcada: false }), jwt({ aal: 'aal2', sub: 'u', session_id: 's' }))) === 'aal1', 'reposição desconhecida: aal1 (fail closed)');
 
 console.log(falhas ? `\n${falhas} FALHA(S)` : '\nTodos os testes passaram.');
 if (falhas) (globalThis as any).process.exit(1);

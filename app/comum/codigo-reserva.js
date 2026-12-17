@@ -13,7 +13,9 @@ function janela(html){return new Promise(fim=>{const d=document.createElement("d
     navigator.clipboard?.writeText(d.querySelector("code").textContent).then(()=>{e.target.textContent="Copiado ✓"}).catch(()=>{})})})}
 
 /** Chamado logo a seguir ao código do telemóvel estar certo. Gera e mostra o código se ainda não existir (ou se pediu um novo). */
-async function depoisDoTelemovel(){try{
+async function depoisDoTelemovel(){/* v301: a aplicação nova ficou confirmada nesta sessão → termina a reposição (migração 20261217980000) */
+  try{await rpc("confirmar_reposicao_autenticacao")}catch(_){}
+  try{
   const e=await rpc("estado_codigo_reserva"),tem=(Array.isArray(e)?e[0]:e)?.tem;if(tem&&!trocar)return;
   const codigo=await rpc("gerar_codigo_reserva");trocar=false;
   await janela(`<h2>O seu código de reserva</h2><p>Use-o para entrar se <strong>não tiver acesso ao telemóvel</strong>. Guarde-o num local seguro (papel, gestor de palavras-passe). <strong>Só é mostrado agora.</strong></p>
@@ -45,7 +47,8 @@ async function entrarAdmin(){const r=await rpc("sou_admin_plataforma"),a=Array.i
   const sb=await S().cliente(),{data:{user}}=await sb.auth.getUser();window.entrarAdmin?.({id:user.id,email:user.email,nome:a.nome})}
 
 /** v301: configura de novo a aplicação de autenticação (sessão já reforçada pelo código de reserva ou do email; migração
-    20261217980000). Apaga o fator antigo no servidor e mostra logo o QR novo; ao confirmar o código da aplicação nova, entra. */
+    20261217980000). O servidor apaga o fator antigo, termina as outras sessões e marca a reposição como pendente; a app mostra
+    logo o QR novo. Com o código da aplicação nova, depoisDoTelemovel confirma a reposição e entra. */
 async function reporApp(painel){await rpc("repor_aplicacao_autenticacao");
   if(painel?.id==="providerMfaPage")return window.elologMfaEmpresaApp?.();
   const sb=await S().cliente(),{data:f}=await sb.auth.mfa.listFactors();

@@ -4,9 +4,14 @@ Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (
 
 ## [Por publicar] — 17/12/2026 · Recuperar a aplicação de autenticação sem SQL
 - Pedido do Siber (17/12): criar uma opção para recuperar o código quando a aplicação de autenticação deixa de funcionar (telemóvel novo ou entrada desatualizada, como a da Consola que exigiu o script 31).
-- Migração `20261217980000_repor_aplicacao_autenticacao`: função `repor_aplicacao_autenticacao()`. Só funciona numa sessão já reforçada (código de reserva, código por email/SMS ou a própria aplicação) e apaga só os fatores da aplicação da própria conta. Limite de 3 pedidos por hora, registo na auditoria e aviso de segurança na conta. Teste `86_repor_aplicacao_autenticacao.sql` (7 verificações).
-- Ecrã: no código de reserva (Consola e empresa) há a caixa «Configurar de novo a aplicação de autenticação»; no código por email da empresa, «Depois deste código, configurar de novo a aplicação». Depois do código, aparece logo o QR novo; ao confirmar o código da aplicação nova, entra.
-- Produção: script `42_repor_aplicacao_autenticacao.sql` (corre o Siber, depois do Conselho e do merge).
+- Migração `20261217980000_repor_aplicacao_autenticacao`:
+  - `repor_aplicacao_autenticacao()` só com o código de reserva ou do email/SMS usado NESTA sessão. Apaga os fatores da aplicação da própria conta, termina as outras sessões e marca a reposição como pendente (`mfa_reposicoes`). Limite de 3 por hora, auditoria e aviso de segurança na conta, que também segue por email (`alerta_seguranca` → `emails_fila`).
+  - Correção E1 do Conselho: enquanto a reposição está pendente, a sessão aal2 não conta como reforçada (`private.sessao_reforcada`, `gerar_codigo_reserva`, Edge Functions via `servico_reposicao_pendente`). Assim, quem só sabe a palavra-passe não ganha acesso registando a sua própria aplicação nessa janela.
+  - `confirmar_reposicao_autenticacao()` termina a reposição: exige a aplicação nova confirmada (aal2) na mesma sessão que repôs, com o código ainda válido.
+- Edge Functions: `_shared/seguranca.ts` (`nivelSessao`) passa a ignorar aal2 com reposição pendente (fail closed); 3 testes novos.
+- Teste SQL `86_repor_aplicacao_autenticacao.sql` (11 verificações).
+- Ecrã: no código de reserva (Consola e empresa) há a caixa «Configurar de novo a aplicação de autenticação»; no código por email da empresa, «Depois deste código, configurar de novo a aplicação». Depois aparece logo o QR novo; o código da aplicação nova confirma a reposição e entra.
+- Produção: script `42_repor_aplicacao_autenticacao.sql`, depois publicar de novo gerir-equipa, criar-prestador, email-caixa e gerir-funcionarios.
 
 ## [Por publicar] — 17/12/2026 · Correções da auditoria, fase C2: histórico do cliente e ecrã da reconciliação (AUD-025, AUD-082)
 - Migração `20261217960000_historico_cliente`: o cliente deixa de ler `encomenda_historico` diretamente (política `enc_historico_empresa` só para a equipa da empresa, com as regras de `encomendas`); lê pela função `historico_cliente(encomendas)`, que devolve só estado anterior/novo, responsável, observação e data (sem `motivo_excecao`, funcionário nem documentos). A observação continua visível ao cliente, como até aqui. Teste 85 (6). Script 40, a correr ANTES do merge (a app antiga só deixa de mostrar o último passo ao cliente).
