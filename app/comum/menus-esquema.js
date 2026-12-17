@@ -6,7 +6,9 @@
 (function(){"use strict";
 const $=id=>document.getElementById(id);
 const SVG=d=>`<svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const ICONE={com:'<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>',criar:'<path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="3"/>',pagar:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
+const ICONE={enc:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',cli:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  rede:'<circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8M18 8l-5 8"/>',
+  alerta:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',com:'<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>',criar:'<path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="3"/>',pagar:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
   doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',conf:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
 /* troca o texto visível de um botão sem mexer no ícone */
 function rotulo(b,novo){if(!b)return;const alvo=b.querySelector(".mi-l")||b;const t=[...alvo.childNodes].reverse().find(n=>n.nodeType===3&&n.textContent.trim());
@@ -29,7 +31,7 @@ function cliente(){if(typeof currentUser==="undefined"||currentUser?.role!=="cli
 /* ---------- administração ---------- */
 function admin(){const m=$("adminMenuStructure");if(!m||typeof currentUser==="undefined"||currentUser?.role!=="admin")return;
   const grupo=id=>$(id)?.closest(".provider-menu-group")?.querySelector(".provider-menu-main");
-  rotulo(grupo("adminGrpFin"),"Subscrições");rotulo(grupo("adminGrpOp"),"Operações");
+  rotulo(grupo("adminGrpFin"),"Financeiro");rotulo(grupo("adminGrpOp"),"Operações");
   rotulo(porTexto($("adminGrpPrest"),"Prestadores ativos"),"Ativos");rotulo(porTexto($("adminGrpFin"),"Planos e subscrições"),"Planos");
   const op=$("adminGrpOp");if(op){rotulo(porAcao(op,/elologPedidoContacto/),"Criar encomenda");rotulo(op.querySelector("#adminMenuTerreno"),"Acompanhamento");
     [porAcao(op,/adminOperations/),porAcao(op,/adminClients/),porAcao(op,/elologPedidoContacto/),porAcao(op,/elologEncDiretasGestao/),op.querySelector("#adminMenuTerreno")].forEach(b=>{if(b)op.appendChild(b)})}
@@ -44,7 +46,37 @@ function admin(){const m=$("adminMenuStructure");if(!m||typeof currentUser==="un
     if(soltos.length>1){const g=document.createElement("div");g.className="provider-menu-group";
       g.innerHTML=`<button type="button" class="provider-menu-main" aria-expanded="false" onclick="toggleAdminGroup('adminGrpCom',this)"><span class="mi-l">${SVG(ICONE.com)}Comunicação</span><span>⌄</span></button><div id="adminGrpCom" class="provider-submenu"></div>`;
       soltos[0].before(g);const sub=g.querySelector("#adminGrpCom");
-      soltos.forEach(b=>{const t=b.textContent.replace(/\s+/g," ").trim();b.className="";b.textContent=t;sub.appendChild(b)})}}}
+      soltos.forEach(b=>{const t=b.textContent.replace(/\s+/g," ").trim();b.className="";b.textContent=t;sub.appendChild(b)})}}
+  try{areas(m)}catch(e){console.warn("menu em 9 áreas",e)}}
+
+/* v300 (redesign enterprise, fase 2): menu da administração em 9 áreas — Centro de comando (fora deste bloco), Encomendas,
+   Clientes, Prestadores, Operações, Rede logística, Financeiro, Alertas e ocorrências, Auditoria e segurança — e depois
+   Comunicação, Relatórios, Site público e Configurações. Os botões antigos continuam a abrir as mesmas páginas; só mudam de sítio.
+   As páginas novas abrem-se com elologCC.abrir (app/administracao/cc-*.js). Idempotente: pode correr várias vezes. */
+function areas(m){const cc=k=>`window.elologCC&&elologCC.abrir('${k}',this)`;
+  const topo=(id,txt,ic,acao,k)=>{let b=$(id);if(!b){b=document.createElement("button");b.type="button";b.id=id;b.className="provider-menu-main";
+    b.innerHTML=`<span class="mi-l">${SVG(ICONE[ic])}${txt}</span>`;b.setAttribute("onclick",acao);if(k)b.dataset.cc=k}return b};
+  const item=(sub,id,txt,k)=>{let b=$(id);if(!b){b=document.createElement("button");b.type="button";b.id=id;b.textContent=txt;b.setAttribute("onclick",cc(k));b.dataset.cc=k}sub.prepend(b);return b};
+  const g=id=>$(id)?.closest(".provider-menu-group");
+  /* Encomendas: a tabela global, as diretas e criar encomenda (saem de Operações) */
+  if(!$("adminGrpEnc")){const d=document.createElement("div");d.className="provider-menu-group";
+    d.innerHTML=`<button type="button" class="provider-menu-main" aria-expanded="false" onclick="toggleAdminGroup('adminGrpEnc',this);this.setAttribute('aria-expanded',document.getElementById('adminGrpEnc').classList.contains('open'))"><span class="mi-l">${SVG(ICONE.enc)}Encomendas</span><span>⌄</span></button><div id="adminGrpEnc" class="provider-submenu"></div>`;m.prepend(d)}
+  const enc=$("adminGrpEnc"),op=$("adminGrpOp");
+  [porAcao(m,/elologEncDiretasGestao/),porAcao(m,/elologPedidoContacto/)].forEach(b=>{if(b&&b.parentElement!==enc)enc.appendChild(b)});
+  item(enc,"adminCcMenuEnc","Todas as encomendas","encomendas");
+  /* Clientes passa a entrada própria */
+  const cli=porAcao(m,/showAdminPage\('adminClients'/);if(cli&&!cli.classList.contains("provider-menu-main")){cli.className="provider-menu-main";cli.innerHTML=`<span class="mi-l">${SVG(ICONE.cli)}Clientes</span>`}
+  /* Operações: a vista por prestador e o acompanhamento no terreno */
+  if(op){rotulo(porAcao(op,/showAdminPage\('adminOperations'/),"Por prestador")}
+  /* Prestadores: junta a auditoria do prestador (estava em Relatórios) */
+  const aud=porAcao(m,/abrirAuditoria/),pr=$("adminGrpPrest");if(aud&&pr&&aud.parentElement!==pr)pr.appendChild(aud);
+  /* Auditoria e segurança: o registo completo primeiro */
+  const conf=$("adminGrpConf");if(conf){rotulo(g("adminGrpConf")?.querySelector(".provider-menu-main"),"Auditoria e segurança");
+    rotulo(porAcao(conf,/showAdminPage\('adminSecurity'/),"Sessões e bloqueios");item(conf,"adminCcMenuAud","Registo de auditoria","auditoria")}
+  const ordem=[g("adminGrpEnc"),cli,g("adminGrpPrest"),g("adminGrpOp"),topo("adminCcMenuRede","Rede logística","rede",cc("rede"),"rede"),g("adminGrpFin"),
+    topo("adminCcMenuOcorr","Alertas e ocorrências","alerta",cc("ocorrencias"),"ocorrencias"),g("adminGrpConf"),g("adminGrpCom"),g("adminGrpSis"),
+    $("adminSiteGrupo"),porAcao(m,/showAdminPage\('adminSettings'/)].filter(Boolean);
+  ordem.forEach(e=>{if(e.parentElement!==m||m.lastElementChild!==e)m.appendChild(e)})}
 
 function aplicar(){try{cliente()}catch(e){console.warn("menu do cliente",e)}try{admin()}catch(e){console.warn("menu da administração",e)}}
 const conf=window.configureRole;if(typeof conf==="function"&&!conf.__esq){const n=function(){const r=conf.apply(this,arguments);aplicar();setTimeout(aplicar,0);setTimeout(aplicar,900);return r};n.__esq=1;window.configureRole=n}

@@ -2,6 +2,18 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 17/12/2026 · Centro de Comando, fases 1 e 2 (redesign enterprise)
+- Pedido do Siber (17/12 22:25, opção «Começar pelo Centro de Comando»): plano em https://claude.ai/artifact/DoRps4owDReRAqSDUZpFv7.
+- Fase 1, componente `EloUI.tabela` (`app/comum/tabela.js`): pesquisa com espera de 300 ms, filtros, ordenação (aria-sort), paginação e exportação CSV (com proteção contra fórmulas) feitas no servidor; estados a carregar, vazio e erro com «Tentar de novo»; no telemóvel cada linha é um cartão, «Mais filtros» e «Ordenar por». `EloUI.ficha` = ficha lateral em `<dialog>` (Esc e foco nativos). Estilos em `app/administracao/centro-comando.css` (só tokens `--ds-*`, nada em `partilhado/`).
+- Fase 2, páginas novas da administração (`app/administracao/cc-*.js`), todas só de leitura:
+  - **Encomendas**: todas as encomendas de todos os prestadores (antes era preciso escolher a empresa), filtros por estado, prestador, suspensas e datas; «Ver ficha» abre a ficha da operação. Lê `encomendas` com a política `admin_plataforma_le` e as colunas autorizadas.
+  - **Alertas e ocorrências**: função nova `admin_ocorrencias` (migração `20261218100000`, script 45), só administração com MFA, filtros e paginação no servidor, abertas e mais graves primeiro. O tratamento continua na ficha da encomenda.
+  - **Registo de auditoria**: a tabela `auditoria` inteira (antes só os últimos 50), com filtros; «Ver» mostra antes → depois campo a campo, com campos sensíveis como «[oculto]».
+  - **Rede logística**: saídas marítimas e armazéns de todos os prestadores.
+  - Em demonstração, Encomendas usa os dados locais e diz que são de exemplo; as outras dizem «Disponível com sessão real» em vez de mostrar números.
+- Menu da administração em 9 áreas (`menus-esquema.js`): Encomendas, Clientes, Prestadores, Operações, Rede logística, Financeiro (era «Subscrições»), Alertas e ocorrências, Auditoria e segurança; depois Comunicação, Relatórios, Site público e Configurações. Os botões antigos abrem as mesmas páginas. `pedido-contacto.js` e `encomendas-diretas.js` deixam de duplicar o botão quando ele muda de grupo.
+- Teste SQL `88_admin_ocorrencias.sql` (9 verificações, incluindo recusa a funcionário, cliente, administrador sem MFA e anónimo).
+
 ## [Publicado na produção 17/12, script 42 + Edge Functions] — 17/12/2026 · Recuperar a aplicação de autenticação sem SQL
 - Pedido do Siber (17/12): criar uma opção para recuperar o código quando a aplicação de autenticação deixa de funcionar (telemóvel novo ou entrada desatualizada, como a da Consola que exigiu o script 31).
 - Migração `20261217980000_repor_aplicacao_autenticacao`:

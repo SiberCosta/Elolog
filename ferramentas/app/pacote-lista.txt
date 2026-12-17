@@ -173,6 +173,12 @@ prestador/manifestos-servidor.js
 comum/apoio-servidor.js
 prestador/extras-servidor.js
 administracao/extras-servidor.js
+comum/tabela.js
+administracao/cc-base.js
+administracao/cc-encomendas.js
+administracao/cc-ocorrencias.js
+administracao/cc-auditoria.js
+administracao/cc-rede.js
 cliente/simulacao-site.js
 cliente/simulacao-fluxo.js
 cliente/sim-barra.js

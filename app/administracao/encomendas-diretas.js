@@ -47,7 +47,7 @@ async function desenhar(){const s=pagina();if(!s)return;const adm=papel()==="adm
 function abrir(btn){pagina();if(papel()==="admin")showAdminPage("adminDirectOrders",btn);else showProviderPage("providerDirectOrders",btn);desenhar()}
 
 /* ---------- entradas no menu ---------- */
-function menu(){const r=papel();if(r==="admin"){const g=document.getElementById("adminGrpOp");if(g&&!g.querySelector("[data-ed-menu]"))
+function menu(){const r=papel();if(r==="admin"){const g=document.getElementById("adminGrpOp");if(g&&!document.querySelector("#adminMenuStructure [data-ed-menu]"))
     g.insertAdjacentHTML("beforeend",'<button type="button" data-ed-menu onclick="elologEncDiretasGestao.abrir(this)">Encomendas diretas</button>')}
   if(r==="prestador"){const m=document.getElementById("providerMenuStructure"),g=m?.querySelector("#pm-op");/* só dentro de «Encomendas»: quem não tem essa área não recebe a entrada noutra área (antes caía em «Propostas») */if(g&&!m.querySelector("[data-ed-menu]")){const ref=g.querySelector('[onclick*="providerAprovacao"]'),b='<button type="button" data-ed-menu onclick="elologEncDiretasGestao.abrir(this)">Encomendas diretas</button>';
     ref?ref.insertAdjacentHTML("beforebegin",b):g.insertAdjacentHTML("afterbegin",b)}}}   /* v135: no grupo «Encomendas», antes de «Aprovar pedidos» */
