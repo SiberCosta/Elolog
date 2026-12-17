@@ -8,6 +8,14 @@ Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (
 - O CLI do Supabase fica fixado na versão 3.5.0 (era `latest`), a mesma do CI. As ações também ficam fixadas por SHA, porque este workflow tem segredos de produção.
 - Documentação atualizada: o repositório é privado e o ensaio passa a ser automático. Os ficheiros do Storage continuam a ensaiar-se à mão uma vez por trimestre.
 
+## [Por publicar] — 17/12/2026 · Revisão de botões, ligações e textos inacabados
+- Teste automático de ~1 560 botões nos 4 perfis (modo de demonstração): nenhum erro de JavaScript nem botão sem reação.
+- Centro de comando (administração): o aviso «Decidir sobre as encomendas» abria um ecrã em branco quando a página «Encomendas diretas» ainda não tinha sido aberta pelo menu. Agora abre-a sempre (`elologEncDiretasGestao.abrir()`).
+- Administração (sessão real): o aviso ao entrar dizia que «as restantes páginas são dados locais de demonstração», o que já não é verdade. Passa a «Administração ligada ao servidor.».
+- Prestador › Aprovação (sessão real): a lista «Outras encomendas (servidor)» dizia «Só leitura nesta fase: o acompanhamento… ainda não está ligado ao servidor», também já falso. Agora explica que cada uma se acompanha pela «Ficha» (botão que já existia em cada cartão).
+- Botões (só CSS da plataforma, `app/comum/visual-v19.css`; o site público não muda): ações dos cartões com raio de 6 px como os outros botões; «Bloquear» (clientes) em vermelho de risco; «Avançar estado» em verde; «Ver estado do pedido» e as etiquetas do painel com alvo mínimo de 24 px.
+- Sem migração nem script de produção.
+
 ## [Por publicar] — 17/12/2026 · AUD-036 Formulário de comissão só com «Incluída no preço»
 - O formulário de regra de comissão (Tarifários › Regras de cobrança › Comissões) ainda oferecia «Taxa de serviço à parte», que o servidor recusa desde a migração `20261216950000` (CHECK `regras_comissao_apresentacao`). Agora mostra só «Incluída no preço do prestador» e grava sempre `incluida`.
 - Servidor: o ramo `separada` dos motores de preço (7 funções) fica como está. Nunca é executado (0 regras, 0 encomendas e 0 simulações com `separada` na produção a 17/12) e reescrever as funções de preço só para o tirar traz mais risco do que ganho.

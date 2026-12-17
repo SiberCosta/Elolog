@@ -48,7 +48,7 @@ function proximo(papel){
     const R=[[ap.escalados,n=>n===1?"Um cliente precisa da sua ajuda":`${n} clientes precisam da sua ajuda`,"Responder aos pedidos","showAdminPage('adminSupport')","urgente"],
       [pr.pendentes_mais_48h,n=>`${pl(n,"empresa espera","empresas esperam")} resposta há mais de 2 dias`,"Rever pedidos de inscrição","showAdminPage('adminProviderRequests')","urgente"],
       [sub.pagamentos_por_confirmar,n=>n===1?"Um prestador já pagou e espera confirmação":`${n} prestadores já pagaram e esperam confirmação`,"Confirmar pagamentos agora","showAdminPage('adminProviderRequests')","agora"],
-      [diretas,n=>`${pl(n,"encomenda direta espera","encomendas diretas esperam")} a sua decisão`,"Decidir sobre as encomendas","showAdminPage('adminDirectOrders')","agora"],
+      [diretas,n=>`${pl(n,"encomenda direta espera","encomendas diretas esperam")} a sua decisão`,"Decidir sobre as encomendas","elologEncDiretasGestao.abrir()","agora"],
       [Math.max(pr.pendentes||0,pend),n=>pl(n,"empresa espera validação","empresas esperam validação"),"Rever os documentos e decidir","showAdminPage('adminProviderRequests')","agora"],
       [en.paradas_mais_7d,n=>`${pl(n,"encomenda parada","encomendas paradas")} há mais de uma semana`,"Ver o que está parado","showAdminPage('adminOperations')","normal"],
       [ap.abertos,n=>`${pl(n,"pedido de apoio","pedidos de apoio")} por responder`,"Responder aos pedidos","showAdminPage('adminSupport')","normal"]];

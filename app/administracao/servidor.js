@@ -6,8 +6,8 @@
    - Confirmar o pagamento declarado, autorizar, recusar, suspender e reativar empresas (decisões gravadas e auditadas)
    - Faturação: lista os recibos criados ao confirmar pagamentos (só leitura)
    - Notificações da administração (novos registos, pedidos): vêm do servidor
-   As restantes páginas (planos, comissões, conformidade, apoio, clientes, operações...) continuam a ser dados locais
-   de demonstração: a interface avisa. */
+   As outras páginas ligam-se ao servidor nos seus próprios módulos (*-servidor.js, so-servidor*.js). Os botões ainda sem
+   ligação estão em NAO_LIGADAS (fim deste ficheiro) e só mostram um aviso. */
 (function(){const S=window.ELOLogServidor;if(!S||!S.ativo())return;const sessaoAdmin=()=>currentUser?.role==="admin"&&currentUser?.authenticatedBy==="servidor";const aviso=(texto,tipo)=>typeof showPlatformNotice==="function"?showPlatformNotice(texto,
 tipo||"info"):alert(texto);const e=v=>escapeHtml(v==null||v===""?"—":String(v));const euros=v=>Number(v||0).toFixed(2).replace(".",",")+" €";const dia=d=>d?new Date(d).toLocaleDateString("pt-PT"):"—";let empresas=[],recibos=[],notificacoes=[];
 let assinatura="",temporizador=null,emCurso=null,repetir=false;const ESTADO={pendente:["pending","Pendente"],aprovada:["approved","Ativo"],suspensa:["suspended","Suspenso"],rejeitada:["rejected","Recusado"]};const ESTADO_SUB={ativa:"Ativa",pendente:"Pendente",
@@ -22,7 +22,7 @@ if(!sessaoAdmin())return Promise.resolve();if(emCurso){repetir=true;return emCur
 const nova=JSON.stringify([brutas,rec,not.map(n=>[n.id,n.lida_em])]);empresas=brutas.map(daEmpresa);recibos=rec;notificacoes=not.map(daNotificacao);if(forcar||nova!==assinatura){assinatura=nova;redesenhar()}}while(repetir)}catch(err){
 console.warn("Atualização do painel falhou.",err);if(!await S.sessaoAdminAtiva()){clearInterval(temporizador);aviso("A sessão da administração expirou. Inicie sessão novamente.","warning");setTimeout(()=>logout(),1500)}}finally{emCurso=null}})();
 return emCurso}function iniciarAdmin(){clearInterval(temporizador);atualizarAdmin(true);temporizador=setInterval(()=>{if(document.visibilityState==="visible")atualizarAdmin(false)},3e4);
-aviso("Painel ligado ao servidor: empresas, pagamentos, recibos e notificações. As restantes páginas são dados locais de demonstração.","info")}document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")atualizarAdmin(false)});
+aviso("Administração ligada ao servidor.","info")}document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")atualizarAdmin(false)});
 const originalStartApp=startApp;startApp=async function(){if(sessaoAdmin()){if(!await S.sessaoAdminAtiva()){sessionStorage.removeItem("th_user");localStorage.removeItem("th_user");currentUser=null;const login=document.getElementById("loginScreen"),
 app=document.getElementById("app");if(login)login.style.display="";if(app)app.style.display="none";aviso("A sessão da administração terminou. Inicie sessão novamente.","warning");return}}const r=await originalStartApp.apply(this,arguments);
 if(sessaoAdmin())iniciarAdmin();return r};const originalShowAdminPage=showAdminPage;showAdminPage=function(){const r=originalShowAdminPage.apply(this,arguments);if(sessaoAdmin())atualizarAdmin(false);return r};const originalPerfis=getProviderProfiles;
