@@ -9249,7 +9249,7 @@ function carregar(nome){const[url,obter]=LIBS[nome];if(obter())return Promise.re
 const qr=()=>carregar("qr").catch(()=>null);   // sem QR o documento abre na mesma, com o código escrito por extenso
 
 const absoluto=u=>new URL(u,location.href).href;
-const css=()=>absoluto("comum/centro-doc-folha.css?v=204");
+const css=()=>absoluto("comum/centro-doc-folha.css?v=205");
 const imagensProntas=raiz=>Promise.all([...raiz.querySelectorAll("img")].map(i=>i.complete&&i.naturalWidth?null:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,4000)})));
 
 /* imprimir: uma moldura escondida só com as folhas A4; o diálogo de impressão do navegador também permite «Guardar como PDF» */
@@ -13065,7 +13065,24 @@ function diretos(){const sb=document.getElementById("sidebar");if(!sb)return;con
     if(so){if(!h.dataset.grupoOrig)h.dataset.grupoOrig=h.getAttribute("onclick")||"";const acao=so.getAttribute("onclick");if(h.getAttribute("onclick")!==acao)h.setAttribute("onclick",acao);
       if(!h.classList.contains("menu-direto")){h.classList.add("menu-direto");h.removeAttribute("aria-expanded");sub.classList.add("menu-direto-sub")}}
     else if(h.dataset.grupoOrig!==undefined){h.setAttribute("onclick",h.dataset.grupoOrig);delete h.dataset.grupoOrig;h.classList.remove("menu-direto");sub.classList.remove("menu-direto-sub")}})}
-function aplicar(){try{cliente()}catch(e){console.warn("menu do cliente",e)}try{admin()}catch(e){console.warn("menu da administração",e)}try{diretos()}catch(e){console.warn("submenus diretos",e)}}
+/* v205 (pedido da ana, 18/12: «um modelo que combina com um painel de administração»): o menu da administração passa a ter
+   secções com título, como num painel de gestão: Operação (o dia a dia), Negócio (clientes, prestadores e dinheiro) e
+   Plataforma (comunicação, segurança, relatórios, site e configurações). Os grupos continuam a abrir um de cada vez;
+   o grupo da página aberta fica aberto. Só muda a ordem e junta os títulos: os botões são os mesmos. */
+const SECOES=[["Operação",[()=>g("adminGrpEnc"),()=>g("adminGrpOp"),()=>$("adminCcMenuRede"),()=>$("adminCcMenuOcorr")]],
+  ["Negócio",[()=>g("adminGrpCli"),()=>g("adminGrpPrest"),()=>g("adminGrpFin")]],
+  ["Plataforma",[()=>g("adminGrpCom"),()=>g("adminGrpConf"),()=>g("adminGrpSis"),()=>$("adminSiteGrupo"),()=>porAcao($("adminMenuStructure"),/showAdminPage\('adminSettings'/)]]];
+function g(id){return $(id)?.closest(".provider-menu-group")||null}
+function secoes(){const m=$("adminMenuStructure");if(!m||typeof currentUser==="undefined"||currentUser?.role!=="admin")return;
+  SECOES.forEach(([nome,its],i)=>{const els=its.map(f=>{try{return f()}catch(_){return null}}).filter(e=>e&&e.parentElement===m);if(!els.length)return;
+    let t=m.querySelector(`:scope>.adm-secao[data-s="${i}"]`);if(!t){t=document.createElement("div");t.className="adm-secao";t.dataset.s=String(i);t.setAttribute("role","presentation");t.textContent=nome}
+    [t,...els].forEach(e=>{if(m.lastElementChild!==e)m.appendChild(e)})});
+  /* o que não entrou numa secção (entradas que outros módulos juntem) fica no fim, como antes */
+  [...m.children].filter(e=>!e.classList.contains("adm-secao")&&!SECOES.some(([,its])=>its.some(f=>{try{return f()===e}catch(_){return false}}))).forEach(e=>{if(m.lastElementChild!==e)m.appendChild(e)});
+  /* o grupo da opção ativa fica aberto (os outros fechados), para se ver onde se está */
+  const at=m.querySelector(".provider-submenu button.active");const sub=at?.closest(".provider-submenu");
+  if(sub&&!sub.classList.contains("open")&&!sub.classList.contains("menu-direto-sub")){m.querySelectorAll(".provider-submenu.open").forEach(x=>x.classList.remove("open"));sub.classList.add("open")}}
+function aplicar(){try{cliente()}catch(e){console.warn("menu do cliente",e)}try{admin()}catch(e){console.warn("menu da administração",e)}try{diretos()}catch(e){console.warn("submenus diretos",e)}try{secoes()}catch(e){console.warn("secções da administração",e)}}
 const conf=window.configureRole;if(typeof conf==="function"&&!conf.__esq){const n=function(){const r=conf.apply(this,arguments);aplicar();setTimeout(aplicar,0);setTimeout(aplicar,900);return r};n.__esq=1;window.configureRole=n}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",aplicar);else aplicar();
 window.addEventListener("load",()=>setTimeout(aplicar,300));
