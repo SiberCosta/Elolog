@@ -57,11 +57,17 @@ begin
   select count(*) into n from pg_db_role_setting s join pg_roles ro on ro.oid = s.setrole
    where ro.rolname = 'authenticator' and 'pgrst.db_pre_request=public.verificar_pedido' = any (s.setconfig);
   o := o || E'\n9 pré-pedido configurado: ' || n; if n = 1 then ok := ok + 1; else falhas := falhas + 1; o := o || ' FALHA'; end if;
-  -- 10: permissões
+  -- 10: a função do pré-pedido existe e tem EXECUTE para anon e authenticated (senão a API inteira falharia); storage protegido
+  if to_regprocedure('public.verificar_pedido()') is not null
+     and has_function_privilege('anon', 'public.verificar_pedido()', 'EXECUTE')
+     and has_function_privilege('authenticated', 'public.verificar_pedido()', 'EXECUTE')
+     and exists (select 1 from pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname = 'storage_cliente_ativo' and permissive = 'RESTRICTIVE')
+  then ok := ok + 1; else falhas := falhas + 1; o := o || E'\n10 FALHA pré-pedido/storage'; end if;
+  -- 11: permissões
   if has_function_privilege('anon', 'public.verificar_pedido()', 'EXECUTE')
      and not has_function_privilege('anon', 'public.admin_cliente_estado(uuid,boolean,text)', 'EXECUTE')
      and not has_function_privilege('anon', 'private.cliente_ativo(uuid)', 'EXECUTE')
-  then ok := ok + 1; else falhas := falhas + 1; o := o || E'\n10 FALHA permissões'; end if;
+  then ok := ok + 1; else falhas := falhas + 1; o := o || E'\n11 FALHA permissões'; end if;
   raise exception 'RELATORIO ok=% falhas=% %', ok, falhas, o;
 end $teste$;
 rollback;

@@ -5,8 +5,9 @@ Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (
 ## [Por publicar] — 18/12/2026 · Cliente bloqueado recusado pelo servidor (Conselho, revisão do PR 140)
 - Antes, «Bloquear» só fechava a app: o cliente continuava a chamar as RPC e a escrever com o token que tinha.
 - Migração `20261218400000_cliente_bloqueado` (script 48): `private.cliente_ativo`, pré-pedido `public.verificar_pedido` (`pgrst.db_pre_request`, HTTP 403 em todos os pedidos de cliente bloqueado ou eliminado), gatilho em `pedidos_pagamento` (Edge Function «pagamentos») e `admin_cliente_estado(p_cliente, p_bloquear, p_motivo)` com motivo obrigatório na auditoria (papéis admin e operador).
+- Storage: política restritiva `storage_cliente_ativo` em `storage.objects`. Edge Functions `verificar-ficheiro` e `mapas-here` recusam cliente bloqueado (`_shared/cliente-ativo.ts`, modo fechado; publicar com OK do Siber).
 - App: a ficha 360° do cliente pede o motivo e usa a função nova; `perfil-servidor.js` termina a sessão do cliente quando o servidor responde «conta bloqueada».
-- Teste SQL `91_cliente_bloqueado.sql` (10 verificações).
+- Teste SQL `91_cliente_bloqueado.sql` (11 verificações) e 5 verificações novas em `seguranca.test.mts`.
 
 ## [Por publicar] — 18/12/2026 · Clientes 360°, fase 4 (redesign enterprise)
 - Migração `20261218300000_clientes_ficha` (script 47):

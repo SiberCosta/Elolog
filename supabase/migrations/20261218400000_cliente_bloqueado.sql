@@ -11,6 +11,10 @@
 --     bloqueado deixa de poder criar pedidos de pagamento.
 --  4. admin_cliente_estado(p_cliente, p_bloquear, p_motivo) (recomendação R2): bloquear/desbloquear com motivo obrigatório,
 --     só a coluna estado, papéis admin e operador da ELOLog. O motivo fica na auditoria. A ficha 360° passa a usá-la.
+--  5. Storage (não passa pelo PostgREST): política restritiva em storage.objects com cliente_ativo (Conselho E2).
+--     Edge Functions que recebem o token do cliente e escrevem com service_role verificam o estado no código
+--     (_shared/cliente-ativo.ts em verificar-ficheiro e mapas-here; pagamentos já fica coberto pelo ponto 3).
+--     Realtime: o cliente só lê os próprios dados; com a conta bloqueada a app termina a sessão (perfil-servidor.js).
 -- Para desfazer o ponto 2: alter role authenticator reset pgrst.db_pre_request; notify pgrst, 'reload config';
 
 create function private.cliente_ativo(p_uid uuid)
@@ -26,6 +30,9 @@ alter function private.cliente_ativo(uuid) owner to postgres;
 revoke all on function private.cliente_ativo(uuid) from public, anon;
 grant execute on function private.cliente_ativo(uuid) to authenticated, service_role;
 
+-- ATENÇÃO: o PostgREST chama esta função antes de cada pedido (pgrst.db_pre_request). Não a apagar, renomear nem mudar a
+-- assinatura sem antes fazer «alter role authenticator reset pgrst.db_pre_request; notify pgrst, 'reload config';»:
+-- sem ela a API inteira deixa de responder.
 create function public.verificar_pedido()
  returns void
  language plpgsql
@@ -87,3 +94,7 @@ end $function$;
 alter function public.admin_cliente_estado(uuid, boolean, text) owner to postgres;
 revoke all on function public.admin_cliente_estado(uuid, boolean, text) from public, anon;
 grant execute on function public.admin_cliente_estado(uuid, boolean, text) to authenticated, service_role;
+
+-- Storage: um cliente bloqueado ou eliminado não lê, envia, altera nem apaga ficheiros (as outras políticas mantêm-se)
+create policy storage_cliente_ativo on storage.objects as restrictive for all to authenticated
+  using (private.cliente_ativo(auth.uid())) with check (private.cliente_ativo(auth.uid()));
