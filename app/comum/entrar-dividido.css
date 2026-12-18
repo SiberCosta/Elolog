@@ -1,0 +1,54 @@
+/* Elolog — ecrã de entrada dividido (v211, escolha da ana 18/12, prancha «Entrar · alternativa A: dividido»).
+   À esquerda a foto do site público com véu escuro, o logótipo e uma frase; à direita o formulário em branco.
+   Só tokens do sistema (partilhado/estilos/sistema/tokens.css): campos e botões 44 px com raio 6, cartão sem sombra,
+   título 28 px. Os separadores usam o componente [role=tablist] de controlos.css. Só vale com .ent-dividido
+   (posto por entrar-separadores.js; a Consola fica como estava). Carrega depois de entrada-v19.css. */
+html:not(#ent) body #loginScreen.login-screen.ent-dividido{background:var(--ds-fundo)!important}
+html:not(#ent) body #loginScreen.ent-dividido .auth-shell{max-width:1120px!important;grid-template-columns:1fr 520px!important;border:1px solid var(--ds-fio)!important;border-radius:var(--ds-r-4)!important;box-shadow:none!important}
+
+/* painel da foto */
+html:not(#ent) body #loginScreen.ent-dividido .auth-brand-panel{min-height:640px!important;background:var(--ds-tinta-900) url(../../partilhado/imagens/hero-logistica-internacional.webp) center/cover no-repeat!important}
+html:not(#ent) body #loginScreen.ent-dividido .auth-brand-overlay{background:rgba(14,31,45,.48)!important}
+html:not(#ent) body #loginScreen.ent-dividido :is(.ent-rota,.auth-brand-copy p,.auth-brand-trust){display:none!important}
+html:not(#ent) body #loginScreen.ent-dividido .auth-brand-copy h2{font:700 28px/1.2 var(--ds-letra)!important;max-width:400px}
+
+/* formulário */
+html:not(#ent) body #loginScreen.ent-dividido .login-card{justify-content:flex-start!important;padding:48px 56px 36px!important}
+html:not(#ent) body #loginScreen.ent-dividido .login-card>div{max-width:400px}
+html:not(#ent) body #loginScreen.ent-dividido .ent-separadores{display:flex!important;width:100%;margin:0 auto 32px!important}
+html:not(#ent) body #loginScreen.ent-dividido .ent-separadores>[role=tab]{flex:1 1 0;min-height:36px!important;cursor:pointer}
+html:not(#ent) body #loginScreen.ent-dividido .ent-separadores>[role=tab]:focus-visible{outline:2px solid var(--ds-marca)!important;outline-offset:1px}
+html:not(#ent) body #loginScreen.ent-dividido .login-card h1{font:700 28px/1.2 var(--ds-letra)!important;margin:0 0 24px!important}
+html:not(#ent) body #loginScreen.ent-dividido .login-card h1::after{content:none!important;display:none!important}
+html:not(#ent) body #loginScreen.ent-dividido :is(.auth-welcome,#authPage1>p,#directLoginTitle,#providerFuncPage>.auth-step-label,#providerFuncPage>p:not(.func-erro),#entradaNif,#entradaEmail){display:none!important}
+html:not(#ent) body #loginScreen.ent-dividido :is(.ent-rotulo,.login-card .form-group>label:not(.porta-lembrar)){display:block;margin:16px 0 6px!important;color:var(--ds-tinta-900)!important;font:500 13px/1.3 var(--ds-letra)!important;letter-spacing:0!important;text-transform:none!important}
+html:not(#ent) body #loginScreen.ent-dividido #entRotEmail{margin-top:0!important}
+html:not(#ent) body #loginScreen.ent-dividido .login-card :is(input[type=text],input[type=email],input[type=password],input[type=tel],input[type=number],select){height:var(--ds-altura-g)!important;border-radius:var(--ds-r-2)!important;font-size:14px!important}
+html:not(#ent) body #loginScreen.ent-dividido .auth-password-wrap{margin-top:0!important}
+html:not(#ent) body #loginScreen.ent-dividido .auth-password-toggle{border-radius:var(--ds-r-2)!important}
+html:not(#ent) body #loginScreen.ent-dividido #directLoginGroup>:is(#entRotEmail,#entRotSenha){order:-2}
+html:not(#ent) body #loginScreen.ent-dividido :is(#forgotClientPasswordButton,#funcEsqueci){align-self:flex-end;display:block!important;float:none!important;width:fit-content!important;margin:8px 0 0 auto!important;padding:0!important;min-height:0!important;width:auto!important;border:0!important;background:none!important;color:var(--ds-marca)!important;font:500 13px/1.3 var(--ds-letra)!important;box-shadow:none!important}
+html:not(#ent) body #loginScreen.ent-dividido :is(#forgotClientPasswordButton,#funcEsqueci):hover{text-decoration:underline}
+html:not(#ent) body #loginScreen.ent-dividido .login-card :is(.btn-primary,.btn-secondary){min-height:var(--ds-altura-g)!important;border-radius:var(--ds-r-2)!important;font-size:14px!important}
+html:not(#ent) body #loginScreen.ent-dividido .login-card .btn-primary{margin-top:20px!important}
+html:not(#ent) body #loginScreen.ent-dividido .login-card .btn-primary:focus-visible{outline:2px solid var(--ds-marca)!important;outline-offset:2px}
+
+html:not(#ent) body #loginScreen.ent-dividido .porta-lembrar{display:flex!important;align-items:center;gap:8px;margin:12px 0 0!important;color:var(--ds-tinta-700)!important;font:400 13px/1.4 var(--ds-letra)!important}
+/* criar conta e termos */
+html:not(#ent) body #loginScreen.ent-dividido .auth-register-actions{justify-content:flex-start!important;margin-top:32px!important}
+html:not(#ent) body #loginScreen.ent-dividido .auth-register-actions small{display:none!important}
+html:not(#ent) body #loginScreen.ent-dividido .ent-legal{margin:16px auto 0!important;max-width:400px;width:100%;color:var(--ds-tinta-500);font:400 12px/1.5 var(--ds-letra)}
+html:not(#ent) body #loginScreen.ent-dividido .ent-legal a{color:var(--ds-tinta-500)!important;text-decoration:underline;text-underline-offset:2px}
+html:not(#ent) body #loginScreen.ent-dividido .ent-legal a:hover{color:var(--ds-tinta-900)!important}
+
+/* telemóvel e tablet: a foto vira uma faixa curta no topo, só com o logótipo */
+@media (max-width:900px){
+  html:not(#ent) body #loginScreen.ent-dividido .auth-shell{grid-template-columns:1fr!important;max-width:480px!important}
+  html:not(#ent) body #loginScreen.ent-dividido .auth-brand-panel{min-height:120px!important}
+  html:not(#ent) body #loginScreen.ent-dividido .auth-brand-content{padding:20px!important;justify-content:flex-start!important}
+  html:not(#ent) body #loginScreen.ent-dividido .auth-brand-logo{display:block!important;width:120px!important}
+  html:not(#ent) body #loginScreen.ent-dividido .auth-brand-copy{display:none!important}
+  html:not(#ent) body #loginScreen.ent-dividido .login-card{padding:24px 20px!important}
+  html:not(#ent) body #loginScreen.ent-dividido .ent-separadores{margin-bottom:24px!important}
+  html:not(#ent) body #loginScreen.ent-dividido .login-card h1{font-size:22px!important;margin-bottom:20px!important}
+}

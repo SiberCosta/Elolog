@@ -83,6 +83,7 @@ comum/mfa-empresa.js
 comum/reenviar-confirmacao.js
 comum/senha-segura.js
 comum/entrada-email.js
+comum/entrar-separadores.js
 comum/codigo-reserva.js
 comum/producao-1.js
 comum/email-1.js

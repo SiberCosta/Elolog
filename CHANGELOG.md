@@ -2,6 +2,14 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 18/12/2026 · Ecrã de entrada dividido
+Escolha da ana (18/12, prancha «Entrar · alternativa A: dividido» do canvas de redesign). Só aspeto e texto; ids, campos e fluxos de entrada ficam iguais; sem mudanças no Supabase.
+- **`comum/entrar-dividido.css`** (depois de `entrada-v19.css`): à esquerda a foto do site público (`hero-logistica-internacional.webp`) com véu escuro, logótipo e uma frase; à direita o formulário em branco. Sem gradiente, sem círculos nem percurso; cartão sem sombra; campos e botões 44 px com raio 6; título 28 px. No telemóvel a foto vira uma faixa curta com o logótipo.
+- **`comum/entrar-separadores.js`** (depois de `entrada-email.js`): separadores E-mail / NIF de funcionário (componente `[role=tablist]` do sistema, setas do teclado), rótulos por cima dos campos, «Esqueceu-se?» por baixo da palavra-passe, «Termos de utilização · Política de privacidade» no fim. Os separadores navegam como a antiga ligação «Entrar com NIF…».
+- A Consola (`?acesso=administracao`) fica como estava.
+- Textos em inglês acrescentados em `idioma-app.js`.
+- Versão dos ficheiros 210 → 211; cache do service worker v303 → v304.
+
 ## [Por publicar] — 18/12/2026 · Centro de comando: arquitetura CSS própria e isolada
 Pedido da ana (18/12): arquitetura CSS profissional, identidade empresarial («Architectural Hybrid + Enterprise Operations»), isolada no centro de comando da administração. Mesmo PR 154.
 - **Auditoria**: 21 folhas do pacote tocavam no centro de comando (cerca de 1 600 `!important`; as maiores: centro.css, painel-vivo*.css, visual-v19.css). A camada anterior `centro-v4.css` e as regras mortas da frase de destaque em `ecras-limpos.css` saem.
