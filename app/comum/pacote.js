@@ -74,10 +74,12 @@ const pronta=()=>window.supabase&&typeof window.supabase.createClient==="functio
 if(pronta())return}throw new Error(config().cdn?"Não foi possível carregar a biblioteca do servidor.":"Falta o ficheiro app/comum/supabase.js (ver app/LEIA-ME.md).")}function cliente(){if(!ativo())return Promise.reject(new Error("Servidor não configurado."));
 if(!promessaCliente){promessaCliente=carregarBiblioteca().then(()=>{const c=config();return window.supabase.createClient(c.url,c.chave,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}})}).catch(e=>{
 promessaCliente=null;throw e})}return promessaCliente}async function garantirCliente(sb,utilizador){const campos="id,nome,nif,telefone,morada";const{data,error}=await sb.from("clientes").select(campos).eq("id",utilizador.id).maybeSingle();if(error)throw error;
-if(data)return data;const m=utilizador.user_metadata||{};const novo={id:utilizador.id,nome:m.nome||utilizador.email||utilizador.phone,email:utilizador.email||"",nif:m.nif||null,telefone:m.telefone||(utilizador.phone?"+"+String(utilizador.phone).replace(/^\+/,""):null)};const{data:criado,error:erro2}
-=await sb.from("clientes").insert(novo).select(campos).single();if(erro2)throw erro2;return criado}async function loginCliente(email,password){let sb=null;try{sb=await cliente();const{data,error}=await sb.auth.signInWithPassword(/@/.test(email)?{email,password}:{phone:email,password});
-if(error)throw error;const{data:tipo}=await sb.rpc("tipo_conta");if(tipo==="equipa"||tipo==="funcionario"){const cont=await window.elologEntrada?.continuar?.({sb,tipo,email:data.user.email||email});if(cont&&cont.user)return cont.user;if(cont&&cont.pendente)return null}if(tipo==="equipa"||tipo==="funcionario")throw new Error(tipo==="equipa"?"Esta conta é da equipa Elolog. Entre pelo acesso da administração (www.elolog.pt/app/area-cliente.html?acesso=administracao).":"Esta conta é de um funcionário de prestador. Entre pelo «Acesso do prestador», com os dados da empresa.");const perfil=await garantirCliente(sb,data.user);return{email:data.user.email||email,role:"cliente",name:perfil.nome||"Cliente",profile:{nif:perfil.nif||"",phone:perfil.telefone||"",address:perfil.morada||""},providerFunction:null,
-providerCompany:null}}catch(e){try{if(sb)await sb.auth.signOut()}catch(_){}aviso(mensagem(e),"error");if(/Email not confirmed/i.test(String(e&&e.message||""))&&/@/.test(email))window.elologReenviarConfirmacao?.(email);return false}}async function registarCliente(d){const sb=await cliente();const{data,error}=await sb.auth.signUp({email:d.email,password:d.password,options:{emailRedirectTo:/^https?:$/.test(location.protocol)?location.origin+location.pathname+"?confirmado=1":undefined,
+if(data)return data;const m=utilizador.user_metadata||{};const novo={id:utilizador.id,nome:m.nome||m.full_name||m.name||utilizador.email||utilizador.phone,email:utilizador.email||"",nif:m.nif||null,telefone:m.telefone||(utilizador.phone?"+"+String(utilizador.phone).replace(/^\+/,""):null)};const{data:criado,error:erro2}
+=await sb.from("clientes").insert(novo).select(campos).single();if(erro2)throw erro2;return criado}/* v211: o que acontece depois de provar quem é (palavra-passe ou Google) é igual: o servidor diz que conta é e abre a área certa. */
+async function concluirEntrada(sb,utilizador,email){const{data:tipo}=await sb.rpc("tipo_conta");if(tipo==="equipa"||tipo==="funcionario"){const cont=await window.elologEntrada?.continuar?.({sb,tipo,email:utilizador.email||email});if(cont&&cont.user)return cont.user;if(cont&&cont.pendente)return null}if(tipo==="equipa"||tipo==="funcionario")throw new Error(tipo==="equipa"?"Esta conta é da equipa Elolog. Entre pelo acesso da administração (www.elolog.pt/app/area-cliente.html?acesso=administracao).":"Esta conta é de um funcionário de prestador. Entre pelo «Acesso do prestador», com os dados da empresa.");const perfil=await garantirCliente(sb,utilizador);return{email:utilizador.email||email,role:"cliente",name:perfil.nome||"Cliente",profile:{nif:perfil.nif||"",phone:perfil.telefone||"",address:perfil.morada||""},providerFunction:null,
+providerCompany:null}}
+async function loginCliente(email,password){let sb=null;try{sb=await cliente();const{data,error}=await sb.auth.signInWithPassword(/@/.test(email)?{email,password}:{phone:email,password});
+if(error)throw error;return await concluirEntrada(sb,data.user,email)}catch(e){try{if(sb)await sb.auth.signOut()}catch(_){}aviso(mensagem(e),"error");if(/Email not confirmed/i.test(String(e&&e.message||""))&&/@/.test(email))window.elologReenviarConfirmacao?.(email);return false}}async function registarCliente(d){const sb=await cliente();const{data,error}=await sb.auth.signUp({email:d.email,password:d.password,options:{emailRedirectTo:/^https?:$/.test(location.protocol)?location.origin+location.pathname+"?confirmado=1":undefined,
 data:{nome:d.name,nif:d.nif||"",telefone:d.phone||"",tipo_conta:d.tipoConta||"",contacto:d.contacto||""}}});if(error)throw error;if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0)throw new Error("already registered");
 if(data.session){await garantirCliente(sb,data.user);await sb.auth.signOut();return{confirmar:false}}return{confirmar:true}}async function sair(){try{const sb=await cliente();try{await sb.rpc("terminar_sessao_empresa")}catch(_){}await sb.auth.signOut()}
 catch(_){}for(let i=sessionStorage.length-1;i>=0;i--){const k=sessionStorage.key(i);if(k&&/^sb-.*-auth-token/.test(k))sessionStorage.removeItem(k)}}async function calcularPropostas(d){const sb=await cliente();const vt=window.elologViatura?.dados?.()||null;/* v189: comparação com recomendação (precos_comparar); sem ela no servidor, a lista simples de sempre */
@@ -100,7 +102,7 @@ funcao:FUNCAO[r.papel]||"operador",empresaId:r.empresa_id,empresaNome:r.empresa_
 =await sb.from("encomendas").select("id,codigo,empresa_id,cliente_id,cliente_nome,cliente_nif,cliente_telefone,simulacao_id,proposta_id,origem,destino,tipo_carga,descricao,quantidade,peso_kg,volume_m3,volumes,estado,criada_no_terreno,preco_total,moeda,data_prevista,assinatura_documento_id,criado_por,created_at,updated_at,morada_recolha,remetente,destinatario,valor_declarado,observacoes,suspensa,suspensa_motivo,suspensa_em,navio,viagem,partida_prevista,chegada_prevista,viatura, clientes(nome,telefone,email)").order("created_at",{ascending:false}).limit(100);if(error)throw error;return data||[]}async function aceitarSimulacao(id,preco){const sb=await cliente();const{data,error}
 =await sb.rpc("aceitar_simulacao",preco>0?{p_simulacao:id,p_preco:preco}:{p_simulacao:id});if(error)throw error;return um(data)}async function recusarSimulacao(id,motivo){const sb=await cliente();const{data,error}=await sb.rpc("recusar_simulacao",{p_simulacao:id,p_motivo:motivo});
 if(error)throw error;return um(data)}window.__ELOLOG_INTERNO=window.__ELOLOG_INTERNO||{};window.__ELOLOG_INTERNO["servidor-adaptador@comum"]=Object.assign(window.__ELOLOG_INTERNO["servidor-adaptador@comum"]||{},{BIBLIOTECA_LOCAL,BIBLIOTECA_CDN,config,ativo,
-aviso,mensagem,promessaCliente,carregarScript,carregarBiblioteca,cliente,garantirCliente,loginCliente,registarCliente,sair,calcularPropostas,enviarSimulacao,FUNCAO,um,loginFuncionario,sessaoEmpresaAtiva,listarCotacoes,listarEncomendas,
+aviso,mensagem,promessaCliente,carregarScript,carregarBiblioteca,cliente,garantirCliente,concluirEntrada,loginCliente,registarCliente,sair,calcularPropostas,enviarSimulacao,FUNCAO,um,loginFuncionario,sessaoEmpresaAtiva,listarCotacoes,listarEncomendas,
 aceitarSimulacao,recusarSimulacao,registarSimulacao})})();(function(){"use strict";if(!(window.__ELOLOG_INTERNO&&window.__ELOLOG_INTERNO["servidor-adaptador@comum"]))return;const{registarSimulacao,cliente,um,aviso,mensagem,ativo,loginCliente,registarCliente,sair,calcularPropostas,
 enviarSimulacao,loginFuncionario,sessaoEmpresaAtiva,listarCotacoes,listarEncomendas,aceitarSimulacao,recusarSimulacao}=window.__ELOLOG_INTERNO["servidor-adaptador@comum"];async function transitarEncomenda(id,para,nota){const sb=await cliente();
 if(para==="cancelada"){const{error}=await sb.rpc("cancelar_encomenda",{p_encomenda:id,p_motivo:nota&&nota.trim().length>=5?nota:"Rejeitada pelo prestador.",p_retido:0});if(error)throw error;return null}/* AUD-015: cancelar só por cancelar_encomenda */
@@ -5788,6 +5790,72 @@ window.elologEntrada={continuar};
 })();
 
 ;
+/* ===== comum/entrada-google.js ===== */
+/* Elolog — entrar com Google (v211, pedido da ana 18/12).
+   O Google só prova quem é a pessoa; o perfil continua a ser decidido pelo servidor, como na entrada por email
+   (concluirEntrada em servidor-adaptador.js → tipo_conta / entrar_por_email):
+   · cliente → área de cliente (conta nova: a ficha de cliente nasce com o nome e o email do Google);
+   · funcionário → área do prestador, com as mesmas verificações;
+   · administrador da empresa → continua a pedir a palavra-passe da empresa e o código de verificação;
+   · equipa Elolog → termina a sessão e vai para a Consola, onde entra com palavra-passe e código.
+   O Supabase liga a conta Google à conta que já existe quando o email é o mesmo e está confirmado.
+   Fluxo PKCE: o Google devolve um código no endereço (?google=1&code=…), nunca os tokens. A verificação fica em
+   sessionStorage, no mesmo separador, e o cliente principal troca-a pela sessão (exchangeCodeForSession).
+   O botão só aparece com o servidor ativo e na entrada geral (não na Consola nem na entrada por NIF). */
+(function(){"use strict";
+const $=id=>document.getElementById(id),I=()=>window.__ELOLOG_INTERNO?.["servidor-adaptador@comum"];
+const ret=window.ELOLOG_RETORNO||location,q=new URLSearchParams(ret.search||""),h=new URLSearchParams(String(ret.hash||"").replace(/^#/,""));
+const porta=q.get("acesso")||"cliente",modoNif=q.has("nif");
+const aviso=(m,t)=>{const a=I()?.aviso;if(a)a(m,t);else if(typeof showPlatformNotice==="function")showPlatformNotice(m,t)};
+const G='<svg class="entrada-google-g" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62Z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18Z"/><path fill="#FBBC05" d="M3.97 10.72a5.4 5.4 0 0 1 0-3.44V4.95H.96a9 9 0 0 0 0 8.1l3.01-2.33Z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58Z"/></svg>';
+const disponivel=()=>!!I()?.ativo?.()&&/^https?:$/.test(location.protocol)&&porta!=="administracao"&&!modoNif;
+
+/* ---- botão ---- */
+function botao(){if(!disponivel()||$("entradaGoogle"))return;const grupo=$("directLoginGroup");if(!grupo)return;
+  grupo.insertAdjacentHTML("beforebegin",`<div id="entradaGoogle" class="entrada-google">
+    <button type="button" id="entradaGoogleBotao" class="entrada-google-botao">${G}<span>Continuar com Google</span></button>
+    <p class="entrada-google-nota">Ao continuar com o Google, aceita a <a href="../site/legal.html#privacidade" target="_blank" rel="noopener">política de privacidade</a>.</p>
+    <p class="entrada-google-ou"><span>ou</span></p></div>`);
+  $("entradaGoogleBotao").addEventListener("click",e=>entrar(e.currentTarget))}
+
+async function entrar(b){if(!b||b.disabled)return;b.disabled=true;
+  try{const sa=I();await sa.carregarBiblioteca();const c=sa.config();
+    /* cliente só para o arranque: o mesmo armazenamento e a mesma chave do cliente principal, mas em PKCE */
+    const pkce=window.supabase.createClient(c.url,c.chave,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:false,detectSessionInUrl:false,flowType:"pkce"}});
+    const{error}=await pkce.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname+"?google=1",queryParams:{prompt:"select_account"}}});
+    if(error)throw error}
+  catch(e){b.disabled=false;aviso(I()?.mensagem?.(e)||"Não foi possível abrir a entrada com Google.","error")}}
+
+/* ---- regresso do Google ---- */
+async function regresso(){if(q.get("google")!=="1")return;
+  const erro=q.get("error")||h.get("error"),desc=q.get("error_description")||h.get("error_description")||"";
+  if(erro){aviso(erro==="access_denied"&&!/signups? not allowed/i.test(desc)?"Entrada com Google cancelada.":"Não foi possível entrar com o Google. Tente de novo ou entre com email e palavra-passe.","error");return}
+  const codigo=q.get("code");if(!codigo||!I()?.ativo?.())return;
+  let sb=null;
+  try{sb=await I().cliente();const{data,error}=await sb.auth.exchangeCodeForSession(codigo);if(error)throw error;
+    const u=await I().concluirEntrada(sb,data.user,data.user.email||"");if(!u)return;
+    currentUser=u;sessionStorage.setItem("th_user",JSON.stringify(currentUser));localStorage.removeItem("th_user");startApp()}
+  catch(e){try{if(sb)await sb.auth.signOut()}catch(_){}
+    aviso(/code verifier|flow state|invalid.*grant/i.test(String(e?.message||""))?"A entrada com Google expirou. Carregue outra vez em «Continuar com Google».":(I()?.mensagem?.(e)||"Não foi possível entrar com o Google."),"error")}}
+
+/* ---- «Criar perfil»: só para conta pessoal de cliente (empresas e prestadores seguem o formulário, com NIF e validação) ---- */
+const pessoal=()=>$("profileType")?.value==="cliente"&&(document.querySelector("input[name=regTipo]:checked")?.value||"particular")==="particular";
+function botaoRegisto(){if(!disponivel())return;const grelha=$("regVia")&&$("profileEmail")?.closest(".profile-form-grid");if(!grelha)return;
+  if(!$("registoGoogle")){grelha.insertAdjacentHTML("afterbegin",`<div id="registoGoogle" class="entrada-google full">
+    <button type="button" class="entrada-google-botao" data-entrada-google>${G}<span>Criar conta com Google</span></button>
+    <p class="entrada-google-nota">Ao continuar com o Google, aceita a <a href="../site/legal.html#privacidade" target="_blank" rel="noopener">política de privacidade</a>.</p>
+    <p class="entrada-google-ou"><span>ou preencha os dados</span></p></div>`);
+    $("registoGoogle").querySelector("[data-entrada-google]").addEventListener("click",e=>entrar(e.currentTarget))}
+  $("registoGoogle").hidden=!pessoal()}
+document.addEventListener("change",e=>{if(e.target.id==="profileType"||e.target.name==="regTipo")botaoRegisto()});
+document.addEventListener("click",()=>setTimeout(botaoRegisto,0));
+
+function arrancar(){botao();setTimeout(botao,300);setTimeout(botao,1200);botaoRegisto();regresso()}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",arrancar);else arrancar();
+window.elologEntradaGoogle={disponivel,entrar:()=>entrar($("entradaGoogleBotao"))};
+})();
+
+;
 /* ===== comum/entrar-separadores.js ===== */
 /* Elolog — ecrã de entrada dividido (v212, escolha da ana 18/12, prancha «Entrar · alternativa A: dividido»).
    Só estrutura e texto: separadores E-mail / NIF de funcionário no topo do formulário (o componente de separadores do sistema,
@@ -5974,6 +6042,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   /* v135: «Navios em tempo real» retirado da plataforma (pedido do dono). As tabelas navios_* ficam no servidor, sem uso. */
   /* ---------- regresso do email de confirmação da conta ---------- */
   function confirmacao(){const r=window.ELOLOG_RETORNO||location,h=new URLSearchParams(String(r.hash||"").replace(/^#/,"")),q=new URLSearchParams(r.search||"");
+    if(q.get("google")==="1")return; /* v211: regresso da entrada com Google, tratado em entrada-google.js */
     if(h.get("error")||h.get("error_code"))aviso(/expired/i.test(h.get("error_code")||h.get("error_description")||"")?"O link de confirmação expirou. Peça um novo email ao iniciar sessão.":"Não foi possível confirmar a conta com este link.","error");
     else if(q.get("confirmado")==="1"||h.get("type")==="signup")aviso("Email confirmado. Já pode iniciar sessão com o seu email e palavra-passe.","success");else return;
     if(location.search||location.hash)history.replaceState(null,"",location.pathname)}

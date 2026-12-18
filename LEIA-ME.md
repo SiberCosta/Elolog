@@ -122,7 +122,7 @@ Cada pasta da aplicação junta o JS e o CSS do mesmo assunto. Os pormenores est
 - Pesquisar uma encomenda mostra tudo no chat, sem mudar de página: estado, percurso, chegada prevista e as 6 fases com datas (✓ feita, ● atual, ○ por fazer). Serve para visitantes (seguimento público), clientes, prestadores e administração — `rastrear_encomenda`, só dados de seguimento.
 - «A minha última encomenda» responde no chat. O ELO só muda de página quando a pessoa pede («abrir encomendas», «abrir pagamentos») ou quando não consegue responder.
 - Simulador e Legal passam a carregar a configuração do servidor (para o ELO consultar o seguimento).
-- Service worker v210.
+- Service worker v211.
 
 ## v164 (auditoria do ELO)
 - Auditoria do ELO (`documentacao/AUDITORIA_ELO_v163.md`): códigos ELO_<REF>-000000 reconhecidos, sem pesquisa por dados de destinatários, seguimento público para visitantes, respostas atualizadas, Esc/foco/aria, 16 px no campo, máx. 4 atalhos.

@@ -43,6 +43,8 @@ html:not(#ent) body #loginScreen.ent-dividido .login-card .btn-primary{margin-to
 html:not(#ent) body #loginScreen.ent-dividido .login-card .btn-primary:focus-visible{outline:2px solid var(--ds-marca)!important;outline-offset:2px}
 
 html:not(#ent) body #loginScreen.ent-dividido .porta-lembrar{display:flex!important;align-items:center;gap:8px;margin:12px 0 0!important;color:var(--ds-tinta-700)!important;font:400 13px/1.4 var(--ds-letra)!important}
+/* botão do Google (PR 156): mesma altura e raio dos outros botões deste ecrã */
+html:not(#ent) body #loginScreen.ent-dividido .entrada-google-botao{min-height:var(--ds-altura-g)!important;height:var(--ds-altura-g)!important;border-radius:var(--ds-r-2)!important}
 /* criar conta e termos */
 html:not(#ent) body #loginScreen.ent-dividido .auth-register-actions{justify-content:flex-start!important;margin-top:32px!important}
 html:not(#ent) body #loginScreen.ent-dividido .auth-register-actions small{display:none!important}
