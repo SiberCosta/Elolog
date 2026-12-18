@@ -19,7 +19,7 @@ html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .topbar :is(.idioma-btn,.la
 html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .topbar :is(button,a,input):focus-visible{outline:2px solid var(--acc-foco)!important;outline-offset:2px!important}
 
 /* menu lateral: hierarquia (secções, grupos, opções) e estado ativo com régua */
-html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo #sidebar#sidebar#sidebar .adm-secao{color:rgba(255,255,255,.55)!important;font:var(--acc-peso-s) var(--acc-t-11)/1 var(--acc-letra)!important;letter-spacing:var(--acc-sobre-espaco)!important;text-transform:uppercase!important}
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo #sidebar#sidebar#sidebar .adm-secao{color:rgba(255,255,255,.55)!important;font:var(--acc-peso-s) var(--acc-t-11)/1 var(--acc-letra)!important;letter-spacing:var(--acc-sobre-espaco)!important;text-transform:none!important}
 html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo #sidebar#sidebar#sidebar .menu>button{font-size:var(--acc-t-14)!important;letter-spacing:0!important}
 html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo #sidebar#sidebar#sidebar .menu>button:is(.active,.client-menu-active,[aria-current="page"]):not(.client-group){position:relative;background:rgba(255,255,255,.1)!important;box-shadow:inset 3px 0 0 #fff!important;border-radius:var(--acc-canto-2)!important}
 html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo #sidebar#sidebar#sidebar .menu>button:focus-visible{outline:2px solid #fff!important;outline-offset:-2px!important}

@@ -15,9 +15,9 @@ html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-nu
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num:first-child{border-left:0!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num:hover{background:var(--acc-superficie-2)!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num:active{background:var(--acc-superficie-3)!important}
-html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num>span{display:flex;align-items:center;gap:6px;max-width:100%;overflow:hidden;white-space:nowrap;color:var(--acc-tinta-3);font:var(--acc-peso-s) var(--acc-t-11)/1.3 var(--acc-letra);letter-spacing:var(--acc-sobre-espaco);text-transform:uppercase}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num>span{display:flex;align-items:center;gap:6px;max-width:100%;overflow:hidden;white-space:nowrap;color:var(--acc-tinta-3);font:var(--acc-peso-s) var(--acc-t-11)/1.3 var(--acc-letra);letter-spacing:var(--acc-sobre-espaco);text-transform:none}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num[data-tom]>span::before{content:"";width:7px;height:7px;flex:none}
-html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num[data-tom="aviso"]>span::before{background:#C7871A}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num[data-tom="aviso"]>span::before{background:var(--acc-aviso)}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num[data-tom="erro"]>span::before{background:var(--acc-erro)}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num strong{display:flex;align-items:baseline;gap:var(--acc-e-2);color:var(--acc-tinta);font:var(--acc-peso-s) var(--acc-t-28)/1.1 var(--acc-letra);letter-spacing:-.02em;white-space:nowrap}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num small{color:var(--acc-tinta-3);font-size:var(--acc-t-12);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
@@ -67,7 +67,7 @@ html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-et
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-etapas button:hover{background:var(--acc-superficie-2)!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-etapas li.on button{background:var(--acc-marca-f)!important;box-shadow:inset 0 -2px 0 var(--acc-marca)!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-etapas li.on .cv-et-n{color:var(--acc-tinta-2)}
-html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-et-n{color:var(--acc-tinta-3);font:var(--acc-peso-s) var(--acc-t-11)/1.2 var(--acc-letra);letter-spacing:var(--acc-sobre-espaco);text-transform:uppercase;white-space:nowrap}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-et-n{color:var(--acc-tinta-3);font:var(--acc-peso-s) var(--acc-t-11)/1.2 var(--acc-letra);letter-spacing:var(--acc-sobre-espaco);text-transform:none;white-space:nowrap}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-etapas b{color:var(--acc-tinta);font:var(--acc-peso-s) var(--acc-t-22)/1.1 var(--acc-letra);letter-spacing:-.01em}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center :is(.cv-et-b,.cv-prog){display:block;width:100%;height:4px;border-radius:0;background:var(--acc-superficie-3);overflow:hidden}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center :is(.cv-et-b,.cv-prog) i{display:block;height:100%;background:var(--acc-marca);transition:width var(--acc-mov-lento)}
@@ -91,8 +91,8 @@ html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-ta
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-tab{width:100%!important;border-collapse:collapse!important;border:0!important;background:none!important;font-size:var(--acc-t-13)!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-tab th{padding:0 var(--acc-e-5)!important;height:36px;background:var(--acc-superficie-2)!important;border:0!important;border-top:1px solid var(--acc-linha)!important;border-bottom:1px solid var(--acc-linha-forte)!important;text-align:left!important;white-space:nowrap}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-th{display:inline-flex!important;align-items:center;gap:6px;min-height:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--acc-tinta-3)!important;
-  font:var(--acc-peso-s) var(--acc-t-11)/1 var(--acc-letra)!important;letter-spacing:var(--acc-sobre-espaco)!important;text-transform:uppercase!important;cursor:pointer}
-html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-th span{color:var(--acc-tinta-4);font-size:10px}
+  font:var(--acc-peso-s) var(--acc-t-11)/1 var(--acc-letra)!important;letter-spacing:var(--acc-sobre-espaco)!important;text-transform:none!important;cursor:pointer}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-th span{color:var(--acc-tinta-4);font-size:var(--acc-t-12)}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-th:hover{color:var(--acc-tinta)!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp th[aria-sort="ascending"] .pv-th,html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp th[aria-sort="descending"] .pv-th{color:var(--acc-tinta)!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-tab td{height:52px;padding:var(--acc-e-2) var(--acc-e-5)!important;border:0!important;border-bottom:1px solid var(--acc-linha)!important;background:transparent!important;color:var(--acc-tinta-2)!important;vertical-align:middle!important}
@@ -130,7 +130,7 @@ html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-co
 
 /* carregamento: a mesma composição em blocos */
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-esqueleto{display:flex;flex-direction:column;gap:var(--acc-e-8)}
-html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-esqueleto i{display:block;background:linear-gradient(90deg,var(--acc-superficie-3) 0,#F7F6F3 40%,var(--acc-superficie-3) 80%);background-size:300% 100%;animation:accBrilho 1.4s linear infinite}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-esqueleto i{display:block;background:linear-gradient(90deg,var(--acc-superficie-3) 0,var(--acc-superficie) 40%,var(--acc-superficie-3) 80%);background-size:300% 100%;animation:accBrilho 1.4s linear infinite}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-esq-topo{display:flex;flex-direction:column;gap:var(--acc-e-2)}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-esq-topo i:first-child{width:180px;height:11px}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-esq-topo i:last-child{width:min(420px,80%);height:30px}
@@ -145,3 +145,19 @@ html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-es
 @keyframes accMudou{0%,40%{background:var(--acc-aviso-f)}100%{background:transparent}}
 @keyframes accAbre{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 @keyframes accBrilho{from{background-position:100% 0}to{background-position:-200% 0}}
+
+/* v219 — padrão do sistema (auditoria de 18/12; a ana decidiu que o Centro de comando também o segue):
+   sem quadrados nem pontos de cor antes de estados e títulos, sem ponto a pulsar, sem barra lateral colorida nas decisões
+   e sem linha cronológica com pontos: o estado diz-se pela etiqueta e pelo texto. */
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center :is(.pv-pill,.cv-num[data-tom]>span,.cv-dec,.cv-feed,.cv-feed li)::before{content:none!important;display:none!important}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center :is(.cv-ao-vivo i,.cv-pulso){display:none!important;animation:none!important}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-feed li{padding-left:var(--acc-e-4)!important}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-nv-s::before{content:none!important;display:none!important}
+/* cartões: moldura do sistema (fio de 1 px e raio 8) em vez da régua só em cima */
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center :is(.cv-cartao,.cv-numeros){border:1px solid var(--acc-linha)!important;border-radius:var(--acc-canto-3)!important;overflow:hidden;box-shadow:none!important}
+/* atividade: sem a coluna da linha cronológica, o texto começa junto à margem */
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-feed li{padding-left:0!important}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-feed button{padding-left:var(--acc-e-5)!important}
+/* ação principal em contorno, preenche com o rato (regra da casa) */
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-bt-p{background:var(--acc-superficie)!important;border-color:var(--acc-marca)!important;color:var(--acc-marca)!important}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-bt-p:hover{background:var(--acc-marca)!important;border-color:var(--acc-marca)!important;color:#fff!important}

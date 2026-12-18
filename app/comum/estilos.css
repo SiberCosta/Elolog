@@ -5730,28 +5730,30 @@ html:not(#el):not(#el2) body .et-cartao .et-barra span{position:absolute;width:1
    O prefixo html:not(#acc1)… dá a força necessária para vencer as folhas antigas sem depender de !important em tudo.
    Pontos de quebra (as variáveis CSS não servem em @media): 1280 largo · 1024 tablet horizontal · 768 tablet · 560 telemóvel. */
 html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo,html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center{
-  /* cor institucional: tinta, superfícies e linhas */
-  --acc-tinta:#0F2231;--acc-tinta-2:#34485A;--acc-tinta-3:#5F7184;--acc-tinta-4:#8A99A8;
-  --acc-papel:#F5F4F0;--acc-superficie:#FFFFFF;--acc-superficie-2:#FAF9F7;--acc-superficie-3:#F0EEEA;
-  --acc-linha:#E6E3DD;--acc-linha-forte:#CFCBC3;--acc-regua:#0F2231;
-  /* marca (azul Elolog, menos saturado) e foco */
-  --acc-marca:#1B4F72;--acc-marca-2:#245F88;--acc-marca-3:#153E5A;--acc-marca-f:#E9EFF4;--acc-foco:#2E7DB5;
-  /* estados e alertas: cor só com significado */
-  --acc-ok:#2D6A4F;--acc-ok-f:#E8F1EC;--acc-aviso:#8C5A0B;--acc-aviso-f:#FBF2E1;--acc-erro:#A3261B;--acc-erro-f:#F8EAE8;--acc-info:#1B4F72;--acc-info-f:#E9EFF4;
-  /* letra: Work Sans da aplicação; escala de 1,125 com números tabulares */
-  --acc-letra:var(--ds-letra,"Work Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif);
-  --acc-t-11:11px;--acc-t-12:12px;--acc-t-13:13px;--acc-t-14:14px;--acc-t-16:16px;--acc-t-18:18px;--acc-t-22:22px;--acc-t-28:28px;--acc-t-32:32px;
-  --acc-peso-n:400;--acc-peso-m:500;--acc-peso-s:600;--acc-peso-f:650;--acc-entrelinha:1.45;--acc-sobre-espaco:.07em;
+  /* v219 (auditoria de padrão, 18/12: a ana decidiu que o Centro de comando segue o sistema de design como os outros ecrãs).
+     Os nomes --acc-* mantêm-se para não mexer nas regras; os valores passam a ser os tokens do sistema (partilhado/estilos/sistema/tokens.css). */
+  /* cor: tinta, superfícies e linhas do sistema */
+  --acc-tinta:var(--ds-tinta-900);--acc-tinta-2:var(--ds-tinta-700);--acc-tinta-3:var(--ds-tinta-500);--acc-tinta-4:var(--ds-tinta-400);
+  --acc-papel:var(--ds-fundo);--acc-superficie:var(--ds-superficie);--acc-superficie-2:var(--ds-afundado);--acc-superficie-3:var(--ds-afundado);
+  --acc-linha:var(--ds-fio);--acc-linha-forte:var(--ds-fio-forte);--acc-regua:var(--ds-fio-forte);
+  /* marca e foco */
+  --acc-marca:var(--ds-marca);--acc-marca-2:var(--ds-marca);--acc-marca-3:var(--ds-marca-forte);--acc-marca-f:var(--ds-marca-suave);--acc-foco:var(--ds-foco);
+  /* estados */
+  --acc-ok:var(--ds-ok);--acc-ok-f:var(--ds-ok-fundo);--acc-aviso:var(--ds-aviso);--acc-aviso-f:var(--ds-aviso-fundo);--acc-erro:var(--ds-erro);--acc-erro-f:var(--ds-erro-fundo);--acc-info:var(--ds-info);--acc-info-f:var(--ds-info-fundo);
+  /* letra do sistema; 12 px é o mínimo (o antigo 11 passa a 12) e não há maiúsculas espaçadas */
+  --acc-letra:var(--ds-letra);
+  --acc-t-11:var(--ds-t-12);--acc-t-12:var(--ds-t-12);--acc-t-13:var(--ds-t-13);--acc-t-14:var(--ds-t-14);--acc-t-16:var(--ds-t-16);--acc-t-18:var(--ds-t-18);--acc-t-22:var(--ds-t-22);--acc-t-28:var(--ds-t-28);--acc-t-32:var(--ds-t-28);
+  --acc-peso-n:var(--ds-peso-normal);--acc-peso-m:var(--ds-peso-medio);--acc-peso-s:var(--ds-peso-forte);--acc-peso-f:var(--ds-peso-forte);--acc-entrelinha:1.45;--acc-sobre-espaco:0;
   /* espaço: grelha de 4 */
-  --acc-e-1:4px;--acc-e-2:8px;--acc-e-3:12px;--acc-e-4:16px;--acc-e-5:20px;--acc-e-6:24px;--acc-e-8:32px;--acc-e-10:40px;--acc-e-14:56px;
-  /* cantos contidos (arquitetura: quase retos) */
-  --acc-canto-1:3px;--acc-canto-2:4px;--acc-canto-3:6px;
-  /* sombras discretas: só para o que flutua */
-  --acc-sombra-1:0 1px 2px rgba(15,34,49,.06);--acc-sombra-2:0 10px 30px rgba(15,34,49,.12),0 2px 6px rgba(15,34,49,.06);
+  --acc-e-1:var(--ds-e-1);--acc-e-2:var(--ds-e-2);--acc-e-3:var(--ds-e-3);--acc-e-4:var(--ds-e-4);--acc-e-5:var(--ds-e-5);--acc-e-6:var(--ds-e-6);--acc-e-8:var(--ds-e-8);--acc-e-10:var(--ds-e-10);--acc-e-14:56px;
+  /* cantos do sistema: etiqueta 4, botão e campo 6, cartão 8 */
+  --acc-canto-1:var(--ds-r-1);--acc-canto-2:var(--ds-r-2);--acc-canto-3:var(--ds-r-3);
+  /* sombras: cartões sem sombra; só o que flutua tem a do sistema */
+  --acc-sombra-1:none;--acc-sombra-2:var(--ds-sombra-2);
   /* movimento */
-  --acc-mov:160ms cubic-bezier(.2,.6,.2,1);--acc-mov-lento:600ms cubic-bezier(.2,.6,.2,1);
-  /* alturas de controlo */
-  --acc-controlo:36px;--acc-controlo-p:30px;
+  --acc-mov:var(--ds-rapido) var(--ds-curva);--acc-mov-lento:600ms var(--ds-curva);
+  /* alturas de controlo do sistema */
+  --acc-controlo:var(--ds-altura);--acc-controlo-p:var(--ds-altura-p);
 }
 
 /* ===== administracao/centro-comando/02-base.css ===== */
@@ -5784,8 +5786,8 @@ html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center :is(.c
 /* terciário: ligação de ação */
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center :is(.cv-lig,.pv-lig){display:inline-flex!important;align-items:center;gap:var(--acc-e-1);min-height:0!important;height:auto!important;margin:0!important;padding:var(--acc-e-1) 0!important;border:0!important;border-radius:0!important;
   background:none!important;box-shadow:none!important;color:var(--acc-marca)!important;font:var(--acc-peso-s) var(--acc-t-13)/1.3 var(--acc-letra)!important;white-space:nowrap;cursor:pointer;
-  text-decoration:none!important;background-image:linear-gradient(currentColor,currentColor)!important;background-size:0 1px!important;background-repeat:no-repeat!important;background-position:0 100%!important;transition:background-size var(--acc-mov)}
-html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center :is(.cv-lig,.pv-lig):hover{background-size:100% 1px!important;color:var(--acc-marca-3)!important}
+  text-decoration:none!important;background-image:none!important;text-underline-offset:3px;transition:color var(--acc-mov)}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center :is(.cv-lig,.pv-lig):hover{text-decoration:underline!important;color:var(--acc-marca-3)!important}
 
 /* texto de apoio e marcas de estado (quadrado de 7 px, cor só com significado) */
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-erro{color:var(--acc-erro)}
@@ -5797,7 +5799,7 @@ html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-pi
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-pill::before{content:"";width:7px;height:7px;flex:none;background:var(--acc-tinta-4)}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-pill:is(.pv-azul)::before{background:var(--acc-marca)}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-pill:is(.pv-ok)::before{background:var(--acc-ok)}
-html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-pill:is(.pv-amb)::before{background:#C7871A}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-pill:is(.pv-amb)::before{background:var(--acc-aviso)}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-pill:is(.pv-verm){color:var(--acc-erro)!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-pill:is(.pv-verm)::before{background:var(--acc-erro)}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-pill+.pv-pill{margin-left:var(--acc-e-3)}
@@ -5826,7 +5828,7 @@ html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .topbar :is(.idioma-btn,.la
 html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .topbar :is(button,a,input):focus-visible{outline:2px solid var(--acc-foco)!important;outline-offset:2px!important}
 
 /* menu lateral: hierarquia (secções, grupos, opções) e estado ativo com régua */
-html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo #sidebar#sidebar#sidebar .adm-secao{color:rgba(255,255,255,.55)!important;font:var(--acc-peso-s) var(--acc-t-11)/1 var(--acc-letra)!important;letter-spacing:var(--acc-sobre-espaco)!important;text-transform:uppercase!important}
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo #sidebar#sidebar#sidebar .adm-secao{color:rgba(255,255,255,.55)!important;font:var(--acc-peso-s) var(--acc-t-11)/1 var(--acc-letra)!important;letter-spacing:var(--acc-sobre-espaco)!important;text-transform:none!important}
 html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo #sidebar#sidebar#sidebar .menu>button{font-size:var(--acc-t-14)!important;letter-spacing:0!important}
 html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo #sidebar#sidebar#sidebar .menu>button:is(.active,.client-menu-active,[aria-current="page"]):not(.client-group){position:relative;background:rgba(255,255,255,.1)!important;box-shadow:inset 3px 0 0 #fff!important;border-radius:var(--acc-canto-2)!important}
 html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo #sidebar#sidebar#sidebar .menu>button:focus-visible{outline:2px solid #fff!important;outline-offset:-2px!important}
@@ -5868,7 +5870,7 @@ html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-ab
 /* cabeçalho editorial do ecrã */
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-topo{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:var(--acc-e-4) var(--acc-e-8);margin:0;padding:0}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-topo-t{min-width:0}
-html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-sobre{margin:0 0 var(--acc-e-2)!important;color:var(--acc-tinta-3)!important;font:var(--acc-peso-s) var(--acc-t-11)/1 var(--acc-letra)!important;letter-spacing:var(--acc-sobre-espaco);text-transform:uppercase}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-sobre{margin:0 0 var(--acc-e-2)!important;color:var(--acc-tinta-3)!important;font:var(--acc-peso-s) var(--acc-t-11)/1 var(--acc-letra)!important;letter-spacing:var(--acc-sobre-espaco);text-transform:none}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-topo h2{color:var(--acc-tinta)!important;font:var(--acc-peso-s) var(--acc-t-28)/1.15 var(--acc-letra)!important;letter-spacing:-.02em!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--acc-e-2);margin:var(--acc-e-2) 0 0!important;color:var(--acc-tinta-3)!important;font-size:var(--acc-t-13)!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-topo-a{display:flex;flex-wrap:wrap;align-items:center;gap:var(--acc-e-2)}
@@ -5895,9 +5897,9 @@ html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-nu
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num:first-child{border-left:0!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num:hover{background:var(--acc-superficie-2)!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num:active{background:var(--acc-superficie-3)!important}
-html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num>span{display:flex;align-items:center;gap:6px;max-width:100%;overflow:hidden;white-space:nowrap;color:var(--acc-tinta-3);font:var(--acc-peso-s) var(--acc-t-11)/1.3 var(--acc-letra);letter-spacing:var(--acc-sobre-espaco);text-transform:uppercase}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num>span{display:flex;align-items:center;gap:6px;max-width:100%;overflow:hidden;white-space:nowrap;color:var(--acc-tinta-3);font:var(--acc-peso-s) var(--acc-t-11)/1.3 var(--acc-letra);letter-spacing:var(--acc-sobre-espaco);text-transform:none}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num[data-tom]>span::before{content:"";width:7px;height:7px;flex:none}
-html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num[data-tom="aviso"]>span::before{background:#C7871A}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num[data-tom="aviso"]>span::before{background:var(--acc-aviso)}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num[data-tom="erro"]>span::before{background:var(--acc-erro)}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num strong{display:flex;align-items:baseline;gap:var(--acc-e-2);color:var(--acc-tinta);font:var(--acc-peso-s) var(--acc-t-28)/1.1 var(--acc-letra);letter-spacing:-.02em;white-space:nowrap}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num small{color:var(--acc-tinta-3);font-size:var(--acc-t-12);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
@@ -5947,7 +5949,7 @@ html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-et
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-etapas button:hover{background:var(--acc-superficie-2)!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-etapas li.on button{background:var(--acc-marca-f)!important;box-shadow:inset 0 -2px 0 var(--acc-marca)!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-etapas li.on .cv-et-n{color:var(--acc-tinta-2)}
-html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-et-n{color:var(--acc-tinta-3);font:var(--acc-peso-s) var(--acc-t-11)/1.2 var(--acc-letra);letter-spacing:var(--acc-sobre-espaco);text-transform:uppercase;white-space:nowrap}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-et-n{color:var(--acc-tinta-3);font:var(--acc-peso-s) var(--acc-t-11)/1.2 var(--acc-letra);letter-spacing:var(--acc-sobre-espaco);text-transform:none;white-space:nowrap}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-etapas b{color:var(--acc-tinta);font:var(--acc-peso-s) var(--acc-t-22)/1.1 var(--acc-letra);letter-spacing:-.01em}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center :is(.cv-et-b,.cv-prog){display:block;width:100%;height:4px;border-radius:0;background:var(--acc-superficie-3);overflow:hidden}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center :is(.cv-et-b,.cv-prog) i{display:block;height:100%;background:var(--acc-marca);transition:width var(--acc-mov-lento)}
@@ -5971,8 +5973,8 @@ html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-ta
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-tab{width:100%!important;border-collapse:collapse!important;border:0!important;background:none!important;font-size:var(--acc-t-13)!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-tab th{padding:0 var(--acc-e-5)!important;height:36px;background:var(--acc-superficie-2)!important;border:0!important;border-top:1px solid var(--acc-linha)!important;border-bottom:1px solid var(--acc-linha-forte)!important;text-align:left!important;white-space:nowrap}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-th{display:inline-flex!important;align-items:center;gap:6px;min-height:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--acc-tinta-3)!important;
-  font:var(--acc-peso-s) var(--acc-t-11)/1 var(--acc-letra)!important;letter-spacing:var(--acc-sobre-espaco)!important;text-transform:uppercase!important;cursor:pointer}
-html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-th span{color:var(--acc-tinta-4);font-size:10px}
+  font:var(--acc-peso-s) var(--acc-t-11)/1 var(--acc-letra)!important;letter-spacing:var(--acc-sobre-espaco)!important;text-transform:none!important;cursor:pointer}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-th span{color:var(--acc-tinta-4);font-size:var(--acc-t-12)}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-th:hover{color:var(--acc-tinta)!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp th[aria-sort="ascending"] .pv-th,html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp th[aria-sort="descending"] .pv-th{color:var(--acc-tinta)!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-tab td{height:52px;padding:var(--acc-e-2) var(--acc-e-5)!important;border:0!important;border-bottom:1px solid var(--acc-linha)!important;background:transparent!important;color:var(--acc-tinta-2)!important;vertical-align:middle!important}
@@ -6010,7 +6012,7 @@ html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-co
 
 /* carregamento: a mesma composição em blocos */
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-esqueleto{display:flex;flex-direction:column;gap:var(--acc-e-8)}
-html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-esqueleto i{display:block;background:linear-gradient(90deg,var(--acc-superficie-3) 0,#F7F6F3 40%,var(--acc-superficie-3) 80%);background-size:300% 100%;animation:accBrilho 1.4s linear infinite}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-esqueleto i{display:block;background:linear-gradient(90deg,var(--acc-superficie-3) 0,var(--acc-superficie) 40%,var(--acc-superficie-3) 80%);background-size:300% 100%;animation:accBrilho 1.4s linear infinite}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-esq-topo{display:flex;flex-direction:column;gap:var(--acc-e-2)}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-esq-topo i:first-child{width:180px;height:11px}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-esq-topo i:last-child{width:min(420px,80%);height:30px}
@@ -6025,6 +6027,22 @@ html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-es
 @keyframes accMudou{0%,40%{background:var(--acc-aviso-f)}100%{background:transparent}}
 @keyframes accAbre{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 @keyframes accBrilho{from{background-position:100% 0}to{background-position:-200% 0}}
+
+/* v219 — padrão do sistema (auditoria de 18/12; a ana decidiu que o Centro de comando também o segue):
+   sem quadrados nem pontos de cor antes de estados e títulos, sem ponto a pulsar, sem barra lateral colorida nas decisões
+   e sem linha cronológica com pontos: o estado diz-se pela etiqueta e pelo texto. */
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center :is(.pv-pill,.cv-num[data-tom]>span,.cv-dec,.cv-feed,.cv-feed li)::before{content:none!important;display:none!important}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center :is(.cv-ao-vivo i,.cv-pulso){display:none!important;animation:none!important}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-feed li{padding-left:var(--acc-e-4)!important}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-nv-s::before{content:none!important;display:none!important}
+/* cartões: moldura do sistema (fio de 1 px e raio 8) em vez da régua só em cima */
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center :is(.cv-cartao,.cv-numeros){border:1px solid var(--acc-linha)!important;border-radius:var(--acc-canto-3)!important;overflow:hidden;box-shadow:none!important}
+/* atividade: sem a coluna da linha cronológica, o texto começa junto à margem */
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-feed li{padding-left:0!important}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-feed button{padding-left:var(--acc-e-5)!important}
+/* ação principal em contorno, preenche com o rato (regra da casa) */
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-bt-p{background:var(--acc-superficie)!important;border-color:var(--acc-marca)!important;color:var(--acc-marca)!important}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-bt-p:hover{background:var(--acc-marca)!important;border-color:var(--acc-marca)!important;color:#fff!important}
 
 /* ===== administracao/centro-comando/06-analise.css ===== */
 /* Elolog — Centro de comando · 6/7 ANÁLISE E SIMULAÇÕES: gráficos de barras, tabela de prestadores, negócio do período */
@@ -6047,7 +6065,7 @@ html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .v19-v
 /* tabela de prestadores */
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .v19-top{width:100%!important;border-collapse:collapse!important;font-size:var(--acc-t-13)!important;background:none!important;border:0!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .v19-top th{height:36px;padding:0 var(--acc-e-5)!important;background:var(--acc-superficie-2)!important;border:0!important;border-bottom:1px solid var(--acc-linha-forte)!important;color:var(--acc-tinta-3)!important;
-  font:var(--acc-peso-s) var(--acc-t-11)/1 var(--acc-letra)!important;letter-spacing:var(--acc-sobre-espaco)!important;text-transform:uppercase!important;text-align:left!important}
+  font:var(--acc-peso-s) var(--acc-t-11)/1 var(--acc-letra)!important;letter-spacing:var(--acc-sobre-espaco)!important;text-transform:none!important;text-align:left!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .v19-top td{height:46px;padding:0 var(--acc-e-5)!important;border:0!important;border-bottom:1px solid var(--acc-linha)!important;color:var(--acc-tinta-2)!important;background:none!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .v19-top tr:last-child td{border-bottom:0!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .v19-top :is(th,td).n{text-align:right!important}
@@ -6063,19 +6081,19 @@ html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-ne
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-neg{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:var(--acc-e-1)!important;min-height:0!important;margin:0!important;padding:var(--acc-e-4) var(--acc-e-5)!important;border:0!important;border-left:1px solid var(--acc-linha)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-align:left!important;cursor:pointer}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-neg:first-child{border-left:0!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-neg:hover{background:var(--acc-superficie-2)!important}
-html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-neg span{color:var(--acc-tinta-3)!important;font:var(--acc-peso-s) var(--acc-t-11)/1.3 var(--acc-letra)!important;letter-spacing:var(--acc-sobre-espaco)!important;text-transform:uppercase!important}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-neg span{color:var(--acc-tinta-3)!important;font:var(--acc-peso-s) var(--acc-t-11)/1.3 var(--acc-letra)!important;letter-spacing:var(--acc-sobre-espaco)!important;text-transform:none!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-neg strong{color:var(--acc-tinta)!important;font:var(--acc-peso-s) var(--acc-t-22)/1.15 var(--acc-letra)!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-delta{display:inline-block!important;padding:0!important;border-radius:0!important;background:none!important;font:var(--acc-peso-s) var(--acc-t-12)/1 var(--acc-letra)!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-delta.pv-ok{color:var(--acc-ok)!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-delta.pv-verm{color:var(--acc-erro)!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-delta.pv-cinza{color:var(--acc-tinta-3)!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-neg-g{margin:0!important;padding:var(--acc-e-4) var(--acc-e-5) var(--acc-e-5)!important;background:none!important}
-html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-neg-g h4{margin:0 0 var(--acc-e-3)!important;color:var(--acc-tinta-3)!important;font:var(--acc-peso-s) var(--acc-t-11)/1 var(--acc-letra)!important;letter-spacing:var(--acc-sobre-espaco)!important;text-transform:uppercase!important}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-neg-g h4{margin:0 0 var(--acc-e-3)!important;color:var(--acc-tinta-3)!important;font:var(--acc-peso-s) var(--acc-t-11)/1 var(--acc-letra)!important;letter-spacing:var(--acc-sobre-espaco)!important;text-transform:none!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-serie{display:grid!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;align-items:end!important;gap:var(--acc-e-3)!important;height:180px!important;margin:0!important;padding:0 0 0!important;list-style:none!important;border-bottom:1px solid var(--acc-linha-forte)!important;
   background-image:linear-gradient(var(--acc-linha) 1px,transparent 1px)!important;background-size:100% 45px!important;background-position:0 0!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-serie li{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-end!important;height:100%!important;gap:var(--acc-e-1)!important;position:relative}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-serie b{color:var(--acc-tinta-2)!important;font:var(--acc-peso-s) var(--acc-t-12)/1 var(--acc-letra)!important;text-align:center!important}
-html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-serie i{display:block!important;border-radius:0!important;background:#B9C9D6!important;min-height:2px}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-serie i{display:block!important;border-radius:0!important;background:var(--acc-linha-forte)!important;min-height:2px}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-serie li.atual i{background:var(--acc-marca)!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-serie small{position:absolute;bottom:-20px;left:0;right:0;color:var(--acc-tinta-3)!important;font-size:var(--acc-t-11)!important;text-align:center!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-nota{margin:28px 0 0!important;color:var(--acc-tinta-3)!important;font-size:var(--acc-t-12)!important}
@@ -6091,6 +6109,13 @@ html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center #paSim
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center #paSimulacoes .sa-lista :is(b,span){color:var(--acc-tinta)!important;font-weight:var(--acc-peso-s)}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center #paSimulacoes .sa-lista small{display:block;color:var(--acc-tinta-3)!important;font-size:var(--acc-t-12)!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center #paSimulacoes .estado-pill{justify-self:end;padding:0!important;border:0!important;background:none!important;color:var(--acc-tinta-2)!important;font:var(--acc-peso-m) var(--acc-t-13)/1 var(--acc-letra)!important}
+
+/* v219 — padrão do sistema: painéis da Análise com a moldura dos cartões (fio de 1 px, raio 8, sem sombra) */
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center :is(.v19-painel,.pv-negocio,#paSimulacoes){border:1px solid var(--acc-linha)!important;border-radius:var(--acc-canto-3)!important;overflow:hidden;box-shadow:none!important}
+/* período 7/30/90 dias: separador segmentado do sistema (ativo em branco sobre fundo afundado, não preenchido a escuro) */
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-pers{display:inline-flex!important;gap:2px!important;padding:3px!important;background:var(--ds-afundado)!important;border:0!important;border-radius:var(--ds-r-3)!important}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-per{min-height:30px!important;height:30px!important;padding:0 var(--ds-e-3)!important;border:0!important;border-radius:var(--ds-r-2)!important;background:transparent!important;color:var(--ds-tinta-700)!important;font:var(--ds-peso-medio) 13px/1 var(--ds-letra)!important}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-per.on{background:var(--ds-superficie)!important;color:var(--ds-tinta-900)!important;font-weight:var(--ds-peso-forte)!important;box-shadow:var(--ds-sombra-1)!important}
 
 /* ===== administracao/centro-comando/07-responsivo.css ===== */
 /* Elolog — Centro de comando · 7/7 RESPONSIVO. Não é o computador encolhido: cada largura reorganiza os módulos.
@@ -6159,7 +6184,7 @@ html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center #paSim
   html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .v19-barras li{grid-template-columns:96px minmax(0,1fr) 40px!important}
   html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-esc-cab{flex-wrap:wrap!important}
   html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-serie{height:150px!important;gap:var(--acc-e-1)!important}
-  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-serie b{font-size:10px!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-serie b{font-size:var(--acc-t-12)!important}
   html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-serie small{font-size:9.5px!important}
   html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center #paSimulacoes .sa-topo{flex-direction:column!important;align-items:stretch!important}
   html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center #paSimulacoes .sa-filtros{overflow-x:auto;max-width:100%}
@@ -6587,4 +6612,28 @@ html:not(#pd):not(#pd2) body:not(#pd3) .perfil-capa h3{color:var(--ds-tinta-900)
 html:not(#pd):not(#pd2) body:not(#pd3) .perfil-capa p{color:var(--ds-tinta-500)!important}
 html:not(#pd):not(#pd2) body:not(#pd3) .perfil-capa small{font:var(--ds-rotulo)!important;letter-spacing:0!important;opacity:1!important;color:var(--ds-tinta-500)!important}
 html:not(#pd):not(#pd2) body:not(#pd3) .perfil-capa .av-enorme{border-color:var(--ds-fio)!important}
+
+/* ---------- 11. fase 4 (administração; o Centro de comando segue o sistema pelos tokens em administracao/centro-comando/01-tokens.css) ---------- */
+/* janela «Recuperar palavra-passe»: campos e fecho do sistema, cabeçalho com fio normal (havia régua escura de 3 px) */
+html:not(#pd):not(#pd2) body:not(#pd3) .password-recovery-dialog{border-radius:var(--ds-r-4)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .password-recovery-dialog>header{border-bottom:1px solid var(--ds-fio)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .password-recovery-dialog>header>button{width:var(--ds-altura)!important;height:var(--ds-altura)!important;min-height:0!important;border-radius:var(--ds-r-2)!important;box-shadow:none!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .password-recovery-dialog :is(input:not([type=checkbox]):not([type=radio]),select,textarea){min-height:var(--ds-altura)!important;border-radius:var(--ds-r-2)!important;box-shadow:none!important}
+/* ações de risco e de linha: 38 px, sem gradiente por trás */
+html:not(#pd):not(#pd2) body:not(#pd3) :is(.admin-action-menu,.tf-acoes) :is(.btn-primary,.btn-secondary,.btn-danger,.btn-success){min-height:var(--ds-altura)!important;height:var(--ds-altura)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .tf-acoes{background:var(--ds-superficie)!important;background-image:none!important}
+/* blocos de documentação, operações e regras de cobrança: cartão do sistema */
+html:not(#pd):not(#pd2) body:not(#pd3) :is(.admin-operation-provider-intro,.admin-provider-dossier,.admin-provider-document-status>div,.rp-caixa){border-radius:var(--ds-r-3)!important;box-shadow:none!important;background-image:none!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .admin-operation-provider-intro{background:var(--ds-afundado)!important;border:0!important;color:var(--ds-tinta-900)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .admin-operation-provider-intro :is(h3,h4,p,strong,small,span){color:inherit}
+html:not(#pd):not(#pd2) body:not(#pd3) .admin-operation-provider-intro span[class=""],html:not(#pd):not(#pd2) body:not(#pd3) .admin-operation-provider-intro>span,html:not(#pd):not(#pd2) body:not(#pd3) .admin-operation-provider-intro>div>span{border-radius:var(--ds-r-1)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .admin-provider-dossier>header{background:var(--ds-superficie)!important;background-image:none!important;color:var(--ds-tinta-900)!important;border-bottom:1px solid var(--ds-fio)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .admin-provider-dossier>header :is(h3,h4,p,small,strong,span:not([class*=etiqueta])){color:inherit!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .eq-avatar{background:var(--ds-marca-suave)!important;background-image:none!important;color:var(--ds-marca)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .report-format{border-radius:var(--ds-r-1)!important}
+/* vazios «disponível com sessão real»: fundo afundado, sem tracejado */
+html:not(#pd):not(#pd2) body:not(#pd3) .cc-vazio-pagina{border:0!important;background:var(--ds-afundado)!important;border-radius:var(--ds-r-3)!important}
+/* regras de cobrança: histórico sem pontos, ajuda a 12 px */
+html:not(#pd):not(#pd2) body:not(#pd3) .tf-hist li::before{display:none!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .tf-teste small{font-size:12px!important}
 
