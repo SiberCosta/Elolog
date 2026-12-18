@@ -2,6 +2,13 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 18/12/2026 · Gestor de conteúdos do site, fase 5 (redesign enterprise)
+- Migração `20261218500000_cms_publicacoes` (script 49): `site_publicacoes` ganha `estado` (rascunho/publicado), `fixado` e `imagem` (só do armazenamento `site-publico/publicacoes/`). `inicio`/`fim` passam a data e hora, sem perder dados (o dia «até» continua incluído). `site_conteudo` e `plataforma_avisos` só mostram o que está publicado e dentro das horas; fixadas primeiro. A novidade leva `id`, `empresa_id` (só de prestadores aprovados), `imagem` e `fixado`.
+- `site_conteudo_previa(p_id)`: o site como ficaria com esta publicação, mesmo em rascunho. Só administração com MFA.
+- Consola, Site público → Novidades e avisos (`app/administracao/site-publicacoes.js`): lista com estado (rascunho, agendada, publicada, terminada, escondida), filtros e pesquisa; editor com imagem, fixar no topo, «Mostrar de»/«Até» com hora, «Guardar rascunho», «Publicar»/agendar e «Pré-visualizar no site». As novas começam em rascunho.
+- Site: imagem opcional no cartão; selo de verificado pelo id do prestador; modo de pré-visualização (`?previa=`) com faixa «Só a administração vê esta versão».
+- Teste SQL `92_cms_publicacoes.sql` (10 verificações). Versão dos ficheiros 198 → 199.
+
 ## [Por publicar] — 18/12/2026 · Novidades do site público com o design novo (pedido do Siber)
 - `site/scripts/site-conteudo.js` e `site/estilos/site-conteudo.css`: cada novidade num cartão escuro (verde Elolog; saídas a azul, novos parceiros a azul-noite; o fundo escolhido na administração substitui a cor), avatar com anel, selo de verificado, «há quanto tempo» com relógio, etiqueta no canto, linha sob o título, assinatura «— quem publica» e botão «Saber mais» em pílula.
 - O selo de verificado só aparece na Equipa Elolog e nos prestadores aprovados que o site já mostra. Não há indicador «em linha» (não temos esse dado). O botão só aparece quando a novidade tem ligação (ou é saída/parceiro).
