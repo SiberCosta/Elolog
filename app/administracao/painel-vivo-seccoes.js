@@ -63,5 +63,5 @@ function kpis(P){if(!P)return"";const s=P.subscricoes||{},e=P.encomendas||{},pr=
     ["Apoio escalado",num(a.escalados),pl(a.abertos,"aberto","abertos"),"adminSupport"]];
   return`<section class="pv-kpis" aria-label="Indicadores da plataforma">${K.map(k=>`<button type="button" class="pv-kpi" data-pv-ir="${k[3]}"><span>${k[0]}</span><strong>${k[1]}</strong><small>${k[2]}</small></button>`).join("")}</section>`}
 
-window.elologPVS={corrente,atencao,negocio,frases,tend,kpis};
+window.elologPVS={corrente,atencao,negocio,frases,tend,kpis,alertas:alertasVisiveis};
 })();

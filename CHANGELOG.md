@@ -2,6 +2,13 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 18/12/2026 · Centro de comando redesenhado e painel de notificações
+Pedido da ana (18/12): «modificar o centro de comando, ecrã ideal para o fluxo Elolog, CSS humanizado, cartões de raiz, painel de notificações em condições». Assenta no PR 153.
+- `administracao/centro-v4.js` + `centro-v4.css` (novos): o separador **Hoje** segue a ordem do trabalho: resumo e ações no topo, régua de 5 números, **Para decidir** (uma ação por linha) ao lado de **Encomendas por etapa** (barras finas), **Encomendas a acompanhar** (tabela; no telemóvel linhas compactas) e **Navios em viagem** (uma linha por navio, toque mostra os códigos). Sai a faixa escura e a frase rotativa; cartões brancos com linha fina, um só azul, vermelho só para problemas. Mesmos dados e mesmas ações (`data-pv-*`); o desenho antigo fica como recurso (`htmlAntigo`) se o módulo novo faltar.
+- **Análise**: o bloco «Negócio» deixa de ser escuro; separadores sublinhados.
+- `comum/notificacoes.js` + `notificacoes-v4.css` (novo): cabeçalho com «Marcar como lidas» e botão de fechar, filtros Todas / Por ler / Urgentes com contagem, cada notificação com título, mensagem (2 linhas), «categoria · empresa» e a ação; por ler = ponto azul, urgente = filete vermelho. Sem ícones coloridos nem pílulas. No telemóvel ocupa o ecrã inteiro. O ⚙ de preferências deixa de aparecer a quem não é prestador (já estava marcado como escondido). Avisos temporários passam a abrir abaixo da barra de cima.
+- Versão dos ficheiros 207 → 208; cache do service worker v300 → v301.
+
 ## [Por publicar] — 18/12/2026 · Cliente: menu realçado errado e separadores trocados (fase 5)
 Pedido da ana (18/12), fase 5 (ecrãs do cliente). Assenta no PR 152.
 - **Erro corrigido** (`menu-areas.js`, `limparAtivos`): depois de abrir Documentos e Apoio, a página Pagamentos ficava com 3 opções do menu realçadas e mostrava os separadores «Documentos | Centro documental» (o mesmo em Encomendas). As opções do cliente que abrem outra página deixam de ficar marcadas.

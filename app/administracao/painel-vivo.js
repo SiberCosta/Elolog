@@ -66,7 +66,9 @@ function tabela(rs){const f=q.trim().toLowerCase();let l=rs.filter(r=>!f||[r.cod
 
 
 const S=()=>window.elologPVS,P=()=>window.__ELOLOG_INTERNO?.painelDados?.(),PA=()=>window.__ELOLOG_INTERNO?.painelAnterior?.(),DIAS=()=>window.__ELOLOG_INTERNO?.painelDias?.()||30;
-function html(){const d=dados,k=d.kpis||{},p=P(),hora=new Date(d.gerado_em||Date.now()).toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"});
+function html(){const d=dados,p=P();if(window.elologCV4)return window.elologCV4.html({d,P:p,ed,erro,exc:exc(),tabela,aberto,alertas:S().alertas?.(p)||[],paradas:Number(p?.encomendas?.paradas_mais_7d||0)})+(window.elologPV19?.html(p,DIAS())||"")+S().negocio(p,PA(),DIAS());
+  return htmlAntigo()}
+function htmlAntigo(){const d=dados,k=d.kpis||{},p=P(),hora=new Date(d.gerado_em||Date.now()).toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"});
   return`<section class="pv-escuro pv-heroi" aria-label="Estado do negócio agora">
     <div class="pv-barra-sup"><span class="pv-vivo"><i></i>${d.demo?"Demonstração":"Ao vivo"}, ${hora}</span>${erro?`<span class="pv-erro">Não foi possível atualizar (${esc(erro)}).</span>`:""}
       <div class="pv-acoes"><button type="button" class="btn-primary pv-bt" data-pv-acao="contacto">${ico("M12 5v14M5 12h14",15)}Pedido por contacto</button><button type="button" class="btn-secondary pv-bt" data-pv-acao="auditoria">${ico("M9 4h6v3H9zM7 5H5v16h14V5h-2M9 13l2 2 4-4",15)}Auditoria de prestador</button>
@@ -101,7 +103,7 @@ function nomeMenu(){const b=document.getElementById("menuDashboard");if(!b||type
   b.querySelectorAll(".mi-l,span").forEach(x=>{if(x.childElementCount===0&&x.textContent.trim()==="Dashboard")x.textContent="Centro de comando"});
   const pm=document.getElementById("menuPersonalizar");if(pm&&pm.style.display!=="none")pm.style.display="none"/* o ecrã único tem composição fixa */}
 function desenhar(){const p=seccao();nomeMenu();if(!p)return;const c=p.querySelector(".pv-corpo");if(!dados){c.innerHTML=`<p class="pv-vazio">${erro?esc(erro):"A carregar o centro de comando…"}</p>`;return}
-  c.innerHTML=html();simulacoes();if(!fT)rodarFrases()}
+  c.innerHTML=html();simulacoes();if(!fT&&!window.elologCV4)rodarFrases()}
 function clique(ev){const b=ev.target.closest("[data-pv-ir],[data-pv-viagem],[data-pv-zoom],[data-pv-ecra],[data-pv-acao],[data-pv-ord],[data-pv-periodo],[data-pv-frase],[data-pv-rolar],[data-pv-fechar-mapa]");if(!b)return;
   if(b.hasAttribute("data-pv-fechar-mapa")){mapa=false;zoom=1;ecra=false;desenhar();return document.getElementById("pvMapa")?.scrollIntoView({behavior:"smooth",block:"nearest"})}
   if(b.dataset.pvIr==="adminDirectOrders")return window.elologEncDiretasGestao?.abrir(document.querySelector("#sidebar [data-ed-menu]"));

@@ -85,3 +85,5 @@ administracao/cc-prestadores.css
 comum/recolhas-v3.css
 comum/menus-simples.css
 comum/ecras-limpos.css
+administracao/centro-v4.css
+comum/notificacoes-v4.css
