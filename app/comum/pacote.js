@@ -4055,7 +4055,9 @@ const FORA='nav,#sidebar,.sidebar,header,footer,form,dialog,[role=dialog],.pm-fu
   '.pv-abas,.pv-pers,.fs-filtros,.client-payment-tabs,.provider-history-tabs,.paginacao,.pagination,.acoes-mais,.pr-mais,.ds-varias-acoes,'+
   '.client-sim-section,.field-dashboard-actions,.atalhos,.quick-actions,[class*="quick-action"],.vz,.employee-empty,.v19-abas';
 const PRINC=/(^|\s)(btn-primary|btn-success|primary-btn|primary|principal|bt-urgente|btn-client|btn-simulate)(\s|$)/;
-const PERIGO=/elimin|apagar|remov|cancel|rejeit|recus|delete/i,MAX=4;
+/* v204 (pedido da ana, 18/12: «diminuindo… os botões»): com mais de 3 ações, ficam à vista a principal e mais uma; as outras
+   (incluindo as de risco) vão para «⋯». Antes eram 4 à vista. */
+const PERIGO=/elimin|apagar|remov|cancel|rejeit|recus|delete/i,MAX=3;
 const txt=e=>(e.textContent||"").replace(/\s+/g," ").trim();
 const visivel=b=>!!(b.offsetWidth||b.offsetHeight||b.getClientRects().length)&&getComputedStyle(b).visibility!=="hidden";
 const mosaico=b=>/tile|atalho|mosaico/.test(b.className)||!!b.querySelector("div,p,h2,h3,h4,small");
@@ -4068,7 +4070,17 @@ const risco=b=>PERIGO.test(txt(b)+" "+(b.getAttribute("onclick")||""));
 function desfazer(g){const d=g.querySelector(":scope>details.ds-mais");if(!d)return;
   [...d.querySelectorAll("[role=menuitem]")].forEach(b=>{b.removeAttribute("role");g.insertBefore(b,d)});d.remove()}
 
-function grupo(g){if(g.dataset.acoesVista||g.closest(FORA)||!g.closest(CARTAO))return;
+/* v204: botões que outros módulos juntam depois (ex.: «Ficha», «Ocorrências») vão para o «⋯» quando o cartão já tem
+   a principal e mais uma à vista; antes ficavam soltos ao lado e o cartão voltava a ter 5 ou 6 botões. */
+function tardios(g){const ja=c=>/(^|\s)ac-(principal|sec|perigo|mais)(\s|$)/.test(c.className);
+  const novos=[...g.children].filter(b=>acao(b)&&visivel(b)&&!ja(b));if(!novos.length)return;
+  const vistos=[...g.children].filter(b=>acao(b)&&visivel(b)&&ja(b)).length;
+  let mais=g.querySelector(":scope>details.ac-mais");if(!mais&&vistos+novos.length<=MAX){novos.forEach(b=>b.classList.add(risco(b)?"ac-perigo":"ac-sec"));return}
+  if(!mais){mais=document.createElement("details");mais.className="acoes-mais ds-mais ac-mais";
+    mais.innerHTML='<summary aria-label="Outras ações" title="Outras ações">⋯</summary><div role="menu"></div>';
+    mais.addEventListener("click",e=>{if(e.target.closest("[role=menuitem]"))mais.open=false});g.appendChild(mais)}
+  const menu=mais.lastElementChild;novos.forEach(b=>{b.classList.add(risco(b)?"ac-perigo":"ac-sec");b.setAttribute("role","menuitem");menu.appendChild(b)})}
+function grupo(g){if(g.dataset.acoesVista){if(!g.closest(FORA))tardios(g);return}if(g.closest(FORA)||!g.closest(CARTAO))return;
   const filhos=[...g.children];if(filhos.some(x=>/^(INPUT|SELECT|TEXTAREA)$/.test(x.tagName)))return;
   if(filhos.some(x=>x.tagName==="BUTTON"&&mosaico(x)))return;
   const bs=filhos.filter(acao),vis=bs.filter(visivel);if(vis.length<2)return;
@@ -4079,7 +4091,7 @@ function grupo(g){if(g.dataset.acoesVista||g.closest(FORA)||!g.closest(CARTAO))r
   sec.forEach(b=>b.classList.add("ac-sec"));perigo.forEach(b=>b.classList.add("ac-perigo"));
   perigo.forEach(b=>g.appendChild(b));   // as de risco passam para o fim; as outras mantêm a ordem
   if(vis.length<=MAX)return;
-  const sobra=[...sec.slice(MAX-2),...perigo];if(!sobra.length)return;   // ficam à vista a principal e mais 2
+  const sobra=[...sec.slice(MAX-2),...perigo];if(!sobra.length)return;   // ficam à vista a principal e mais 1 (MAX-2)
   const mais=document.createElement("details");mais.className="acoes-mais ds-mais ac-mais";
   mais.innerHTML='<summary aria-label="Outras ações" title="Outras ações">⋯</summary><div role="menu"></div>';
   mais.addEventListener("click",e=>{if(e.target.closest("[role=menuitem]"))mais.open=false});
@@ -9237,7 +9249,7 @@ function carregar(nome){const[url,obter]=LIBS[nome];if(obter())return Promise.re
 const qr=()=>carregar("qr").catch(()=>null);   // sem QR o documento abre na mesma, com o código escrito por extenso
 
 const absoluto=u=>new URL(u,location.href).href;
-const css=()=>absoluto("comum/centro-doc-folha.css?v=203");
+const css=()=>absoluto("comum/centro-doc-folha.css?v=204");
 const imagensProntas=raiz=>Promise.all([...raiz.querySelectorAll("img")].map(i=>i.complete&&i.naturalWidth?null:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,4000)})));
 
 /* imprimir: uma moldura escondida só com as folhas A4; o diálogo de impressão do navegador também permite «Guardar como PDF» */
@@ -13401,6 +13413,26 @@ window.addEventListener("online",()=>atualizar(false));window.addEventListener("
 const st=window.startApp;if(typeof st==="function")window.startApp=function(){const r=st.apply(this,arguments);setTimeout(()=>{ultima=Date.now();desenhar()},1500);return r};
 window.elologDadosFrescos={atualizar,desenhar};
 document.addEventListener("DOMContentLoaded",()=>setTimeout(desenhar,1500));
+})();
+
+;
+/* ===== comum/ecras-limpos.js ===== */
+/* Elolog — ecrãs mais limpos (v204, fase 2 do pedido da ana a 18/12). Estilos em ecras-limpos.css.
+   1. O título de um cartão igual ao título da página (ex.: «Em trânsito» por baixo de «Em trânsito») fica escondido.
+   2. No cartão da etapa, o texto de ajuda passa para o title (o CSS esconde o parágrafo para caber numa linha).
+   Não muda dados nem ações. */
+(function(){"use strict";
+const norm=v=>String(v||"").replace(/\s+/g," ").trim().toLowerCase();
+function limpar(){const main=document.querySelector("#app main");if(!main)return;const tit=norm(document.getElementById("pageTitle")?.textContent);
+  const ativa=main.querySelector(":is(.page,.provider-page).active");if(!ativa)return;
+  ativa.querySelectorAll(":scope>.card>.card-title").forEach(t=>{const h=t.querySelector(":scope>h3:only-child");const rep=!!h&&!!tit&&norm(h.textContent)===tit;
+    if(t.classList.contains("el-titulo-repetido")!==rep)t.classList.toggle("el-titulo-repetido",rep)});
+  ativa.querySelectorAll(".et-cartao:not([title])").forEach(c=>{const p=c.querySelector(":scope>p:not(.et-seguinte)");if(p)c.title=p.textContent.trim()})}
+let pedido=0;const agendar=()=>{if(pedido)return;pedido=requestAnimationFrame(()=>{pedido=0;try{limpar()}catch(_){}})};
+function vigiar(){const mn=document.querySelector("#app main"),t=document.getElementById("pageTitle");if(!mn)return setTimeout(vigiar,500);
+  new MutationObserver(agendar).observe(mn,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
+  if(t)new MutationObserver(agendar).observe(t,{childList:true,characterData:true,subtree:true});agendar()}
+document.readyState==="loading"?document.addEventListener("DOMContentLoaded",vigiar):vigiar();
 })();
 
 ;

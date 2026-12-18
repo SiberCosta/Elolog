@@ -2,6 +2,13 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 18/12/2026 · Ecrãs mais limpos, fase 2 (prestador e regras gerais)
+Pedido da ana (18/12), fase 2 do plano por fases. Assenta no PR 149.
+- **Menos botões por cartão** (`acoes-cartao.js`): com mais de 3 ações ficam à vista a principal e mais uma; as outras vão para «⋯» (antes ficavam 4 à vista). Botões que outros módulos acrescentam depois (ex.: «Ficha», «Ocorrências») também vão para «⋯» em vez de ficarem soltos. Ex.: Aprovar pedidos passa de 7 botões soltos a Editar, Ficheiro de análise, «⋯», Aprovar e Rejeitar.
+- **Cartão da etapa** («Etapa 8 de 11…»): uma linha com a etapa, o que fazer e a seguinte, e uma barra fina; o texto de ajuda passa para o title.
+- **Sem espaço vazio** entre os separadores do topo e o 1.º cartão; **título do cartão igual ao da página** deixa de se repetir (`app/comum/ecras-limpos.js` e `.css`, novos).
+- Versão dos ficheiros 203 → 204; cache do service worker v296 → v297. Auditoria: 0 problemas. E2E de fumo: 13 OK. Altura somada dos 63 ecrãs do prestador: 38 314 → 36 107 px.
+
 ## [Por publicar] — 18/12/2026 · Submenus mais simples, fase 1 (cliente, prestador, administração)
 Pedido da ana (18/12: «alterações em todos os ecrãs… e melhorar as opções dos submenus»). Fase 1 de um plano por fases; assenta no PR 148.
 - **Prestador, ordem pelo trabalho** (`menu-lateral.js`): em Encomendas, «Aprovar pedidos» passa a 1.º (é o que abre ao tocar na área), depois Quadro, Atualizar estados e Histórico; «Criar encomenda», «Simular» e «Encomendas diretas» no fim (`encomendas-diretas.js` deixa de a pôr antes de «Aprovar pedidos»). Em Recolhas e entregas: «Por agendar» (era «Programar recolhas»), Recolhas, Entregas, Ocorrências e só depois as duas vistas ao vivo.
