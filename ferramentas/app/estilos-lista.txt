@@ -82,3 +82,4 @@ comum/visual-v19.css
 comum/entrada-v19.css
 administracao/centro-comando.css
 administracao/cc-prestadores.css
+comum/recolhas-v3.css

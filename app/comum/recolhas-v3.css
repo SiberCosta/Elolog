@@ -1,0 +1,95 @@
+/* Elolog — ecrã de Recolhas e Entregas, versão limpa (v202, pedido da ana a 18/12).
+   Uma tabela compacta em vez de cartões grandes com ícones em cada campo; filtros pequenos e o botão «Agendar» na mesma linha;
+   menos espaço vazio por cima. Só mexe no que o renderFieldServicePanel desenha (.rq-v3) e no topo da página do terreno.
+   No telemóvel (até 760px) cada linha passa a um bloco curto com rótulos. Fica no fim de estilos-lista.txt para ganhar à cascata antiga. */
+html:not(#rc) body #app main #providerFieldTeam{padding-top:0}
+html:not(#rc) body #app main #providerFieldTeam .field-team-card{padding:16px 18px}
+html:not(#rc) body #app main #providerFieldTeam .provider-section-top{margin-bottom:12px!important;padding-bottom:0!important;border-bottom:0!important;min-height:0}
+html:not(#rc) body #app main #providerFieldTeam #providerFieldSubtitle{margin:0;color:var(--ds-tinta-500,#5B6E7D);font-size:13.5px;line-height:1.4}
+
+html:not(#rc) body #app .rq-v3{margin:0;padding:0;border:0;background:none;box-shadow:none}
+html:not(#rc) body #app .rq-v3 .rq-barra{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+html:not(#rc) body #app .rq-v3 .rq-filtros{display:flex;gap:4px;flex-wrap:wrap;padding:3px;border-radius:8px;background:var(--ds-superficie-2,#F1F4F7)}
+html:not(#rc) body #app .rq-v3 .rq-filtro{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 10px;border:0;border-radius:6px;background:none;box-shadow:none;
+  color:var(--ds-tinta-500,#5B6E7D);font:600 13px/1 "Work Sans",Arial,sans-serif;cursor:pointer}
+html:not(#rc) body #app .rq-v3 .rq-filtro b{font-weight:600;color:var(--ds-tinta-400,#7A8B98)}
+html:not(#rc) body #app .rq-v3 .rq-filtro:hover{color:var(--ds-tinta-900,#13293D)}
+html:not(#rc) body #app .rq-v3 .rq-filtro.on{background:#fff;color:var(--ds-tinta-900,#13293D);box-shadow:0 1px 2px rgba(19,41,61,.12)}
+html:not(#rc) body #app .rq-v3 .rq-filtro.on b{color:var(--ds-marca,#1F5F8B)}
+html:not(#rc) body #app .rq-v3 .rq-filtro.aviso b{color:#B45309}
+html:not(#rc) body #app .rq-v3 .rq-filtro:focus-visible,html:not(#rc) body #app .rq-v3 .rq-btn:focus-visible,html:not(#rc) body #app .rq-v3 .rq-agendar:focus-visible{outline:2px solid var(--ds-marca,#1F5F8B);outline-offset:2px}
+html:not(#rc) body #app .rq-v3 .rq-agendar{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 14px;border:1px solid var(--ds-marca,#1F5F8B);border-radius:8px;
+  background:var(--ds-marca,#1F5F8B);color:#fff;font:600 13px/1 "Work Sans",Arial,sans-serif;cursor:pointer;box-shadow:none}
+html:not(#rc) body #app .rq-v3 .rq-agendar:hover{filter:brightness(1.08)}
+
+html:not(#rc) body #app .rq-v3 .rq-tabela-wrap{border:1px solid var(--ds-fio,#E2E8ED);border-radius:8px;overflow:hidden;background:#fff}
+html:not(#rc) body #app .rq-v3 .rq-tabela{width:100%;border-collapse:collapse;table-layout:auto;font:400 13.5px/1.35 "Work Sans",Arial,sans-serif;color:var(--ds-tinta-900,#13293D)}
+html:not(#rc) body #app .rq-v3 .rq-tabela th{padding:9px 12px;border-bottom:1px solid var(--ds-fio,#E2E8ED);background:var(--ds-superficie-2,#F7F9FB);text-align:left;
+  color:var(--ds-tinta-500,#5B6E7D);font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;white-space:nowrap}
+html:not(#rc) body #app .rq-v3 .rq-tabela td{padding:10px 12px;border-bottom:1px solid var(--ds-fio,#EEF2F5);vertical-align:middle}
+html:not(#rc) body #app .rq-v3 .rq-tabela tr:last-child td{border-bottom:0}
+html:not(#rc) body #app .rq-v3 .rq-linha:hover td{background:#FAFBFC}
+html:not(#rc) body #app .rq-v3 .rq-linha.fechado td{color:var(--ds-tinta-500,#5B6E7D)}
+html:not(#rc) body #app .rq-v3 .rq-tabela td b{display:block;font-weight:600}
+html:not(#rc) body #app .rq-v3 .rq-tabela td small{display:block;margin-top:2px;color:var(--ds-tinta-500,#5B6E7D);font-size:12px}
+html:not(#rc) body #app .rq-v3 .rq-cod{font:600 12.5px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ds-tinta-500,#5B6E7D);white-space:nowrap}
+html:not(#rc) body #app .rq-v3 .rq-morada{max-width:260px}
+html:not(#rc) body #app .rq-v3 .rq-vazio{color:var(--ds-tinta-400,#98A6B1)}
+html:not(#rc) body #app .rq-v3 .rq-falta{color:#B45309;font-weight:600}
+html:not(#rc) body #app .rq-v3 .rq-acao{width:1%;text-align:right;white-space:nowrap}
+html:not(#rc) body #app .rq-v3 .rq-btn{min-height:30px;padding:0 12px;border:1px solid var(--ds-fio,#D5DDE4);border-radius:6px;background:#fff;box-shadow:none;
+  color:var(--ds-tinta-900,#13293D);font:600 13px/1 "Work Sans",Arial,sans-serif;cursor:pointer}
+html:not(#rc) body #app .rq-v3 .rq-btn:hover{border-color:var(--ds-marca,#1F5F8B);color:var(--ds-marca,#1F5F8B)}
+html:not(#rc) body #app .rq-v3 .rq-btn.forte{border-color:var(--ds-marca,#1F5F8B);color:var(--ds-marca,#1F5F8B)}
+
+html:not(#rc) body #app .rq-v3 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* estado: ponto de cor + texto, sem pílula grande */
+html:not(#rc):not(#rc2) body :is(.rq-v3,.rq-resumo) .rq-estado{display:inline-flex;align-items:center;gap:6px;padding:0;border:0;background:none;color:var(--ds-tinta-700,#2E4251);font-size:13px;font-weight:500;white-space:nowrap}
+html:not(#rc):not(#rc2) body :is(.rq-v3,.rq-resumo) .rq-estado::before{content:"";width:7px;height:7px;border-radius:50%;background:#98A6B1;flex:none}
+html:not(#rc):not(#rc2) body :is(.rq-v3,.rq-resumo) .rq-estado.agendado::before{background:#1F5F8B}
+html:not(#rc):not(#rc2) body :is(.rq-v3,.rq-resumo) .rq-estado.curso::before{background:#2563EB}
+html:not(#rc):not(#rc2) body :is(.rq-v3,.rq-resumo) .rq-estado.feito::before{background:#1F7A5C}
+html:not(#rc):not(#rc2) body :is(.rq-v3,.rq-resumo) .rq-estado.pendente::before,html:not(#rc):not(#rc2) body :is(.rq-v3,.rq-resumo) .rq-estado.aviso::before{background:#D97706}
+html:not(#rc):not(#rc2) body :is(.rq-v3,.rq-resumo) .rq-estado.cancelado::before{background:#B91C1C}
+
+/* resumo só de leitura (concluídos e cancelados) */
+html:not(#rc):not(#rc2) body .rq-resumo{font-size:14px;color:var(--ds-tinta-900,#13293D)}
+html:not(#rc):not(#rc2) body .rq-resumo .rq-resumo-estado{margin:0 0 12px}
+html:not(#rc):not(#rc2) body .rq-resumo .rq-dados{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;margin:0 0 16px}
+html:not(#rc):not(#rc2) body .rq-resumo .rq-dados dt{margin:0 0 2px;color:var(--ds-tinta-500,#5B6E7D);font-size:12px;font-weight:600}
+html:not(#rc):not(#rc2) body .rq-resumo .rq-dados dd{margin:0;overflow-wrap:anywhere}
+html:not(#rc):not(#rc2) body .rq-resumo .rq-resumo-t{margin:0 0 6px;font-size:13px;color:var(--ds-tinta-500,#5B6E7D)}
+html:not(#rc):not(#rc2) body .rq-resumo .rq-hist{margin:0 0 16px;padding:0;list-style:none;border-top:1px solid var(--ds-fio,#E2E8ED)}
+html:not(#rc):not(#rc2) body .rq-resumo .rq-hist li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--ds-fio,#EEF2F5);font-size:13px}
+html:not(#rc):not(#rc2) body .rq-resumo .rq-hist b{font-weight:600}
+html:not(#rc):not(#rc2) body .rq-resumo .rq-hist small{color:var(--ds-tinta-500,#5B6E7D);text-align:right}
+
+/* contador nos separadores do topo (ex.: «Programar recolhas 5»), à parte do nome */
+html body #app .v19-abas .v19-conta{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:6px;padding:0 5px;border-radius:9px;background:#D6452F;color:#fff;font:600 11px/1 "Work Sans",Arial,sans-serif;vertical-align:1px}
+
+/* o botão do ELO fica por cima do conteúdo: espaço no fim para a última linha não ficar tapada */
+html body.modo-lat #app main .content{padding-bottom:96px}
+
+@media (max-width:760px){
+  html:not(#rc) body #app .rq-v3 .rq-barra{align-items:stretch}
+  html:not(#rc) body #app .rq-v3 .rq-filtros{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none;max-width:100%}
+  html:not(#rc) body #app .rq-v3 .rq-filtro{flex:none}
+  html:not(#rc) body #app .rq-v3 .rq-agendar{justify-content:center;width:100%}
+  html:not(#rc) body #app .rq-v3 .rq-tabela-wrap{border:0;background:none;overflow:visible}
+  html:not(#rc) body #app .rq-v3 .rq-tabela thead{display:none}
+  html:not(#rc) body #app .rq-v3 .rq-tabela,html:not(#rc) body #app .rq-v3 .rq-tabela tbody{display:block}
+  html:not(#rc) body #app main #providerFieldTeam .field-team-card{padding:12px}
+  html:not(#rc) body #app .rq-v3 .rq-tabela tr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0 0 8px;padding:12px;border:1px solid var(--ds-fio,#E2E8ED);border-radius:8px;background:#fff}
+  html:not(#rc) body #app .rq-v3 .rq-tabela td{display:block!important;padding:0!important;border:0!important;max-width:none;min-height:0!important;text-align:left!important;font-size:13.5px}
+  html:not(#rc) body #app .rq-v3 .rq-tabela td[data-r="Cliente"],html:not(#rc) body #app .rq-v3 .rq-tabela td[data-r="Morada"],html:not(#rc) body #app .rq-v3 .rq-tabela td[data-r="Data"],html:not(#rc) body #app .rq-v3 .rq-tabela td[data-r="Responsável"]{grid-column:1/-1}
+  html:not(#rc) body #app .rq-v3 .rq-tabela td[data-r="Morada"]::before,html:not(#rc) body #app .rq-v3 .rq-tabela td[data-r="Data"]::before,html:not(#rc) body #app .rq-v3 .rq-tabela td[data-r="Responsável"]::before{content:attr(data-r) " · ";color:var(--ds-tinta-500,#5B6E7D);font-size:12px}
+  html:not(#rc) body #app .rq-v3 .rq-tabela td[data-r="Responsável"] b,html:not(#rc) body #app .rq-v3 .rq-tabela td[data-r="Responsável"] small{display:inline}
+  html:not(#rc) body #app .rq-v3 .rq-tabela td[data-r="Responsável"] small::before{content:" · "}
+  html:not(#rc) body #app .rq-v3 .rq-tabela td[data-r="Estado"]{grid-column:2;grid-row:1;justify-self:end}
+  html:not(#rc) body #app .rq-v3 .rq-tabela td[data-r="Serviço"]{grid-column:1;grid-row:1}
+  html:not(#rc) body #app .rq-v3 .rq-acao{grid-column:1/-1;width:auto;text-align:left;margin-top:6px}
+  html:not(#rc) body #app .rq-v3 .rq-btn{width:100%;min-height:36px}
+  html:not(#rc) body #app .rq-v3 .rq-tabela td[data-r="Cliente"]{margin-top:2px}
+  html:not(#rc):not(#rc2) body .rq-resumo .rq-dados{grid-template-columns:1fr}
+}
