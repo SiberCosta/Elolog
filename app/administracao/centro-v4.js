@@ -26,7 +26,7 @@ function decisoes(ctx){const l=[];
 
 function topo(ctx){const n=ctx.decisoes.length,hora=new Date(ctx.d.gerado_em||Date.now()).toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"});
   return`<header class="cv-topo"><div class="cv-topo-t"><h2>${n?pl(n,"assunto espera","assuntos esperam")+" por si":"Nada à espera de uma decisão sua"}</h2>
-      <p>${ctx.d.demo?"Dados de demonstração":"Dados reais"} · atualizado às ${hora}${ctx.erro?` · <span class="cv-erro">não foi possível atualizar (${esc(ctx.erro)})</span>`:""}</p></div>
+      <p><span class="cv-ao-vivo"><i aria-hidden="true"></i>${ctx.d.demo?"Demonstração":"Ao vivo"}</span> · <span class="cv-relogio" data-t="${esc(ctx.d.gerado_em||new Date().toISOString())}" title="Atualizado às ${hora}; atualiza sozinho de 30 em 30 s">atualizado às ${hora}</span>${ctx.erro?` · <span class="cv-erro">não foi possível atualizar (${esc(ctx.erro)})</span>`:""}</p></div>
     <div class="cv-topo-a"><button type="button" class="cv-bt cv-bt-p" data-pv-acao="contacto">${ic(IC.mais,15)}Pedido por contacto</button>
       <button type="button" class="cv-bt" data-pv-acao="auditoria">${ic(IC.lista,15)}Auditoria de prestador</button>
       <button type="button" class="cv-bt cv-bt-i" data-pv-acao="atualizar" aria-label="Atualizar agora" title="Atualizar agora">${ic(IC.atualizar)}</button>
@@ -46,12 +46,11 @@ function decidir(ctx){const l=ctx.decisoes;
     :`<p class="cv-vazio">${ctx.paradas?`Nenhuma decisão espera por si. ${ctx.paradas===1?"Uma encomenda está parada":num(ctx.paradas)+" encomendas estão paradas"} há mais de uma semana (ver «Encomendas a acompanhar»).`:"Tudo em ordem. Quando algo precisar de si, aparece aqui."}</p>`;
   return cartao("pvAt","Para decidir",l.length?`<span class="cv-conta">${num(l.length)}</span>`:"",corpo,"cv-decidir")}
 
-function etapas(P){const pl2=P?.pipeline||{},tot=ETAPAS.reduce((t,[k])=>t+(pl2[k]||0),0),max=Math.max(1,...ETAPAS.map(([k])=>pl2[k]||0));
-  const corpo=tot?`<ul class="cv-etapas">${ETAPAS.map(([k,n])=>`<li><button type="button" data-pv-ir="adminOperations" title="Abrir as operações"><span class="cv-et-n">${n}</span>
-      <span class="cv-et-b" aria-hidden="true"><i style="width:${pl2[k]?Math.max(3,Math.round(pl2[k]*100/max)):0}%"></i></span><b>${num(pl2[k])}</b></button></li>`).join("")}</ul>
-      <p class="cv-rodape">${pl(tot,"encomenda em curso","encomendas em curso")} · ${pl(pl2.entregue,"levantada","levantadas")}</p>`
+function etapas(P,recs){const pl2=P?.pipeline||{},tot=ETAPAS.reduce((t,[k])=>t+(pl2[k]||0),0),max=Math.max(1,...ETAPAS.map(([k])=>pl2[k]||0)),V=window.elologCV4Vivo;
+  const corpo=tot?`<ul class="cv-etapas">${ETAPAS.map(([k,n])=>`<li><button type="button" data-cv-etapa="${k}" aria-pressed="false" title="Ver as encomendas em ${n}"><span class="cv-et-n">${n}</span>
+      <b>${num(pl2[k])}</b><span class="cv-et-b" aria-hidden="true"><i style="width:${pl2[k]?Math.max(3,Math.round(pl2[k]*100/max)):0}%"></i></span></button></li>`).join("")}</ul>${V?.detalhe(recs)||""}`
     :'<p class="cv-vazio">Ainda não há encomendas em curso.</p>';
-  return cartao("pvCor","Encomendas por etapa",`<button type="button" class="cv-lig" data-pv-ir="adminOperations">Operações</button>`,corpo,"cv-etapas-c")}
+  return cartao("pvCor","Encomendas por etapa",`<span class="cv-cab-n">${pl(tot,"em curso","em curso")} · ${pl(pl2.entregue,"levantada","levantadas")} · escolha uma etapa</span>`,corpo,"cv-etapas-c")}
 
 function acompanhar(ctx){const l=ctx.exc;
   return cartao("pvEncC","Encomendas a acompanhar",`<button type="button" class="cv-lig" data-pv-ir="adminOperations">Ver todas as operações</button>`,
@@ -69,8 +68,8 @@ function navios(ctx){const vs=ctx.d.viagens||[],M=window.elologPVMapa;
       ${on?`<div class="cv-codigos"><small>${esc((v.prestadores||[]).join(", "))}</small>${(v.codigos||[]).slice(0,8).map(c=>`<button type="button" class="cv-cod" data-ficha="${esc(c)}">${esc(c)}</button>`).join("")}</div>`:""}</li>`}).join("");
   return cartao("pvMapa","Navios em viagem",`<span class="cv-cab-n">Toque num navio para ver as encomendas</span>`,`<ul class="cv-lista-navios">${linhas}</ul>`,"cv-navios")}
 
-/* ctx: d (painel_vivo), P (painel_administracao), ed, erro, exc, tabela, aberto, alertas, paradas */
+/* ctx: d (painel_vivo), P (painel_administracao), ed, erro, exc, recs, tabela, aberto, alertas, paradas */
 function html(ctx){ctx.decisoes=decisoes(ctx);
-  return`${topo(ctx)}${numeros(ctx.P)}<div class="cv-duas">${decidir(ctx)}${etapas(ctx.P)}</div>${acompanhar(ctx)}${navios(ctx)}`}
+  return`${topo(ctx)}${numeros(ctx.P)}<div class="cv-duas">${decidir(ctx)}${window.elologCV4Vivo?.atividade(ctx.recs)||""}</div>${etapas(ctx.P,ctx.recs)}${acompanhar(ctx)}${navios(ctx)}`}
 window.elologCV4={html};
 })();

@@ -2,6 +2,13 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 18/12/2026 · Centro de comando dinâmico
+Pedido da ana (18/12): «criar um ecrã dinâmico». Mesmo PR 154.
+- `administracao/centro-v4-vivo.js` (novo): ponto «ao vivo» e relógio «atualizado há X s» que anda sozinho (o painel continua a atualizar de 30 em 30 s); números que mudaram desde a última atualização ficam assinalados uns segundos com a diferença (↑ 3); bloco **Atividade ao vivo** com os 6 últimos movimentos das encomendas (os novos entram em destaque; toque abre a ficha).
+- **Encomendas por etapa** passa a 7 colunas clicáveis: escolher uma etapa mostra, no próprio ecrã, as encomendas recentes nessa etapa (toque abre a ficha; «Ver todas em Operações» e × para fechar). No telemóvel as etapas deslizam na horizontal.
+- Animações curtas e desligadas para quem pede «reduzir movimento». Só apresentação, com os dados já carregados.
+- Versão dos ficheiros 208 → 209; cache do service worker v301 → v302.
+
 ## [Por publicar] — 18/12/2026 · Centro de comando redesenhado e painel de notificações
 Pedido da ana (18/12): «modificar o centro de comando, ecrã ideal para o fluxo Elolog, CSS humanizado, cartões de raiz, painel de notificações em condições». Assenta no PR 153.
 - `administracao/centro-v4.js` + `centro-v4.css` (novos): o separador **Hoje** segue a ordem do trabalho: resumo e ações no topo, régua de 5 números, **Para decidir** (uma ação por linha) ao lado de **Encomendas por etapa** (barras finas), **Encomendas a acompanhar** (tabela; no telemóvel linhas compactas) e **Navios em viagem** (uma linha por navio, toque mostra os códigos). Sai a faixa escura e a frase rotativa; cartões brancos com linha fina, um só azul, vermelho só para problemas. Mesmos dados e mesmas ações (`data-pv-*`); o desenho antigo fica como recurso (`htmlAntigo`) se o módulo novo faltar.

@@ -57,15 +57,54 @@ html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-dec-t strong{font-size:14p
 html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-dec-t small{font-size:13px;line-height:1.4;color:var(--cv-sec)}
 html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-dec-a{display:inline-flex;align-items:center;gap:2px;flex:none;font-size:13px;font-weight:600;color:var(--cv-azul);white-space:nowrap}
 
-/* Encomendas por etapa: barras finas de uma só cor */
-html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-etapas{list-style:none;margin:0;padding:6px 0}
-html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-etapas button{display:grid!important;grid-template-columns:104px minmax(0,1fr) 40px;align-items:center;gap:12px;width:100%;min-height:0!important;margin:0!important;padding:6px 16px!important;
-  border:0!important;border-radius:0!important;background:#fff!important;box-shadow:none!important;font:inherit;color:inherit;text-align:left;cursor:pointer;transform:none!important}
+/* Encomendas por etapa: 7 colunas clicáveis; a escolhida abre as encomendas logo abaixo */
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-etapas{list-style:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:0;padding:0}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-etapas li+li{border-left:1px solid var(--cv-fio)}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-etapas button{display:flex!important;flex-direction:column;align-items:flex-start;gap:4px;width:100%;min-height:0!important;margin:0!important;padding:12px 14px 14px!important;
+  border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:#fff!important;box-shadow:none!important;font:inherit;color:inherit;text-align:left;cursor:pointer;transform:none!important}
 html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-etapas button:hover{background:var(--cv-fundo)!important}
-html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-et-n{font-size:13px;color:var(--cv-sec)}
-html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel :is(.cv-et-b,.cv-prog){display:block;height:6px;border-radius:3px;background:#EDF1F5;overflow:hidden}
-html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel :is(.cv-et-b,.cv-prog) i{display:block;height:100%;border-radius:3px;background:var(--cv-azul)}
-html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-etapas b{font-size:14px;font-weight:600;text-align:right}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-etapas li.on button{background:var(--cv-azul-f)!important;border-bottom-color:var(--cv-azul)!important}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-et-n{font-size:12.5px;color:var(--cv-sec);white-space:nowrap}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-etapas b{font-size:20px;font-weight:650;line-height:1.2}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel :is(.cv-et-b,.cv-prog){display:block;width:100%;height:6px;border-radius:3px;background:#EDF1F5;overflow:hidden}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel :is(.cv-et-b,.cv-prog) i{display:block;height:100%;border-radius:3px;background:var(--cv-azul);transition:width .6s ease}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-et-det{border-top:1px solid var(--cv-fio);animation:cvAbre .2s ease-out}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-et-det-c{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--cv-fundo)}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-et-det-c strong{font-size:14px}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-et-det-c>span{flex:1;font-size:13px;color:var(--cv-sec)}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-x{min-height:0!important;width:28px;height:28px;padding:0!important;border:0!important;border-radius:6px!important;background:none!important;color:var(--cv-sec)!important;font-size:20px!important;line-height:1;cursor:pointer}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-x:hover{background:#E7ECF1!important}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-et-det ul{list-style:none;margin:0;padding:0}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-et-det li+li{border-top:1px solid var(--cv-fio)}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-et-det li button{display:grid!important;grid-template-columns:110px minmax(0,1fr) minmax(0,1fr) 90px;gap:12px;align-items:center;width:100%;min-height:0!important;margin:0!important;padding:9px 16px!important;
+  border:0!important;border-radius:0!important;background:#fff!important;box-shadow:none!important;font:inherit;font-size:13.5px;color:inherit;text-align:left;cursor:pointer}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-et-det li button:hover{background:var(--cv-fundo)!important}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-et-det li span,html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-et-det time{color:var(--cv-sec);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-et-det time{text-align:right;font-size:12.5px}
+
+/* Ao vivo: ponto que pulsa, relógio, atividade e números que mudaram */
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-ao-vivo{display:inline-flex;align-items:center;gap:6px;color:#1F7A5C;font-weight:600}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-ao-vivo i,html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-pulso{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1F7A5C;animation:cvPulso 2s ease-out infinite}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-atividade .cv-cab h3{gap:8px}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-feed{list-style:none;margin:0;padding:0}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-feed li+li{border-top:1px solid var(--cv-fio)}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-feed button{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;min-height:0!important;margin:0!important;padding:10px 16px!important;border:0!important;border-radius:0!important;
+  background:#fff!important;box-shadow:none!important;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background .2s}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-feed button:hover{background:var(--cv-fundo)!important}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-feed-t{font-size:13.5px;line-height:1.35}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-feed-t b{font-weight:600}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-feed-s{grid-column:1;font-size:12.5px;color:var(--cv-sec);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-feed time{grid-column:2;grid-row:1;font-size:12px;color:var(--cv-sec);white-space:nowrap}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-feed li.novo button{animation:cvNovo 3s ease-out}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-num.mudou{animation:cvMudou 6s ease-out}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-num em{margin-left:4px;font-style:normal;font-size:13px;font-weight:600;vertical-align:middle}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-num em.sobe{color:#1F7A5C}
+html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-num em.desce{color:var(--cv-verm)}
+@keyframes cvPulso{0%{box-shadow:0 0 0 0 rgba(31,122,92,.45)}70%{box-shadow:0 0 0 7px rgba(31,122,92,0)}100%{box-shadow:0 0 0 0 rgba(31,122,92,0)}}
+@keyframes cvNovo{0%{background:#FFF6DB}100%{background:#fff}}
+@keyframes cvMudou{0%,40%{background:#FFF6DB}100%{background:#fff}}
+@keyframes cvAbre{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel *{animation:none!important;transition:none!important}}
 
 /* Encomendas a acompanhar: a tabela existente, sem etiquetas pesadas */
 html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-tab-w{padding:6px 0 0!important;margin:0!important;border:0!important;background:none!important;overflow-x:auto}
@@ -129,7 +168,12 @@ html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .pv-abas-topo button.on{color:
   html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-num:last-child{grid-column:1 / -1}
   html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-num strong{font-size:19px}
   html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-dec{flex-direction:column;align-items:flex-start;gap:6px}
-  html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-etapas button{grid-template-columns:96px minmax(0,1fr) 36px}
+  html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-etapas{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:108px;overflow-x:auto;scrollbar-width:thin}
+  html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-et-det li button{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}
+  html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-et-det li button span:nth-of-type(2){display:none}
+  html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-et-det time{grid-column:2;grid-row:1}
+  html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-et-det-c>span{display:none}
+  html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-et-det-c strong{flex:1}
   html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-cab-n{display:none}
   html:not(#cv1):not(#cv2):not(#cv3) body #pvPainel .cv-lig{white-space:nowrap}
   /* tabela em linhas compactas: código e estado em cima, destino e chegada em baixo */
