@@ -2,8 +2,8 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
-## [Por publicar] — 18/12/2026 · Correções da análise técnica de 18/12 (N-01 a N-06)
-Pedido da ana (18/12, «autorizo», depois do relatório da análise inicial). Nada foi publicado.
+## [Publicado na produção 18/12 ~12:00: migrações 20261218600000 e 20261218700000, Edge Functions localizar-recolha e pagamentos-aviso, merge do PR 146] — 18/12/2026 · Correções da análise técnica de 18/12 (N-01 a N-06)
+Pedido da ana (18/12, «autorizo», depois do relatório da análise inicial). Publicado a 18/12 com autorização da ana («tens autorização»), pela ordem de `documentacao/ORDEM_DE_PUBLICACAO.md`.
 - **N-01 (publicação):** `documentacao/ORDEM_DE_PUBLICACAO.md` (base de dados → Edge Functions → site) e `ferramentas/supabase/migracoes-em-falta.mjs`, que escreve uma consulta só de leitura com as migrações que a produção ainda não tem. `servidor-adaptador.js`: quando o site sai antes da migração (função ou coluna em falta: PGRST202, PGRST204, 42883, 42703), a aplicação mostra «Esta opção ainda não está ativa no servidor…» em vez do erro técnico. `PRODUCAO.md` passa a indicar `supabase/migrations` num projeto novo.
 - **N-02 (preço da recolha), decisão da ana: «morada deve ser localizada no servidor».** Migração `20261218700000_recolha_localizada_servidor`: colunas `recolha_lat_srv`, `recolha_lon_srv`, `recolha_morada_srv` e `recolha_localizada_em`, que só o servidor escreve (`servico_recolha_localizada`, só service_role); gatilho `recolha_servidor`: `recolha_lat`/`recolha_lon` passam a ser sempre as do servidor, e só enquanto a morada não mudar; ao enviar, um pedido com recolha sem morada localizada (e prestador com armazéns ativos) chega sem preço automático, como pedido de cotação. Edge Function nova `localizar-recolha` (HERE, com o teto mensal partilhado; sem chave ou acima do teto usa o Photon), chamada por `servidor-adaptador.js` antes de `enviar_simulacao`. O cartão do pedido no prestador avisa quando a morada não foi localizada. Teste SQL `94_recolha_localizada_servidor.sql` (7) e `_testes/recolha.test.mts` (16).
 - **N-03 (aviso da ifthenpay):** `pagamentos-aviso` com limite por IP (300 em 10 min) e por orderId (10 por hora); chave errada, encomenda desconhecida e valor diferente têm a mesma resposta (400 «recusado»), o motivo fica só no registo. 4 verificações novas em `producao.test.mts`. Publicar a função com OK.
@@ -12,39 +12,39 @@ Pedido da ana (18/12, «autorizo», depois do relatório da análise inicial). N
 - **N-06 (pré-pedido do PostgREST):** regra 11 em `ferramentas/auditoria.cjs`: falha se uma migração apagar ou renomear `public.verificar_pedido` sem `reset pgrst.db_pre_request`. A configuração já era confirmada pelo teste 91.
 - Versão dos ficheiros 200 → 201; cache do service worker v293 → v294.
 
-## [Por publicar] — 18/12/2026 · Página inicial empresarial, fase 6 (redesign enterprise)
+## [Publicado na produção 18/12 (site, com o main)] — 18/12/2026 · Página inicial empresarial, fase 6 (redesign enterprise)
 - `site/inicio.html` + `site/estilos/inicio-empresa.css` (novo, só no site; não mexe em `partilhado/estilos`): faixa de garantias sob a capa (prestadores verificados, pagamento por etapas, acompanhamento até ao fim, rota Portugal ⇄ São Tomé e Príncipe); secção «Destinos e rotas» (rota Lisboa → São Tomé com «Simular esta rota» já preenchido, guias de São Tomé e atalhos para outros destinos do simulador); secção «Para prestadores» (registo da empresa na Área do prestador); «Perguntas frequentes» com 6 respostas tiradas das regras atuais (pagamento por etapas e prestações, verificação de prestadores, estados da encomenda).
 - Menu: Destinos, Prestadores e Apoio; «Como funciona» sai do menu de cima (continua logo abaixo da capa e no rodapé). Rodapé com «Destinos e rotas» e «Perguntas frequentes».
 - Sem números nem prestadores inventados: saídas, prestadores e novidades continuam a vir só do gestor de conteúdos (`site_conteudo`). Botões em contorno (regra da casa). Traduções em inglês em `idioma-en.js`.
 - Versão dos ficheiros 199 → 200 (cache).
 
-## [Por publicar] — 18/12/2026 · Gestor de conteúdos do site, fase 5 (redesign enterprise)
+## [Publicado na produção 18/12: migração 20261218500000 aplicada; site com o main] — 18/12/2026 · Gestor de conteúdos do site, fase 5 (redesign enterprise)
 - Migração `20261218500000_cms_publicacoes` (script 49): `site_publicacoes` ganha `estado` (rascunho/publicado), `fixado` e `imagem` (só do armazenamento `site-publico/publicacoes/`). `inicio`/`fim` passam a data e hora, sem perder dados (o dia «até» continua incluído). `site_conteudo` e `plataforma_avisos` só mostram o que está publicado e dentro das horas; fixadas primeiro. A novidade leva `id`, `empresa_id` (só de prestadores aprovados), `imagem` e `fixado`.
 - `site_conteudo_previa(p_id)`: o site como ficaria com esta publicação, mesmo em rascunho. Só administração com MFA.
 - Consola, Site público → Novidades e avisos (`app/administracao/site-publicacoes.js`): lista com estado (rascunho, agendada, publicada, terminada, escondida), filtros e pesquisa; editor com imagem, fixar no topo, «Mostrar de»/«Até» com hora, «Guardar rascunho», «Publicar»/agendar e «Pré-visualizar no site». As novas começam em rascunho.
 - Site: imagem opcional no cartão; selo de verificado pelo id do prestador; modo de pré-visualização (`?previa=`) com faixa «Só a administração vê esta versão».
 - Teste SQL `92_cms_publicacoes.sql` (10 verificações). Versão dos ficheiros 198 → 199.
 
-## [Por publicar] — 18/12/2026 · Novidades do site público com o design novo (pedido do Siber)
+## [Publicado na produção 18/12 (site, com o main)] — 18/12/2026 · Novidades do site público com o design novo (pedido do Siber)
 - `site/scripts/site-conteudo.js` e `site/estilos/site-conteudo.css`: cada novidade num cartão escuro (verde Elolog; saídas a azul, novos parceiros a azul-noite; o fundo escolhido na administração substitui a cor), avatar com anel, selo de verificado, «há quanto tempo» com relógio, etiqueta no canto, linha sob o título, assinatura «— quem publica» e botão «Saber mais» em pílula.
 - O selo de verificado só aparece na Equipa Elolog e nos prestadores aprovados que o site já mostra. Não há indicador «em linha» (não temos esse dado). O botão só aparece quando a novidade tem ligação (ou é saída/parceiro).
 - Versão dos ficheiros 197 → 198 (cache).
 
-## [Por publicar] — 18/12/2026 · Cliente bloqueado recusado pelo servidor (Conselho, revisão do PR 140)
+## [Publicado na produção 18/12: migração 20261218400000 aplicada; verificar-ficheiro e mapas-here publicadas às 08:15] — 18/12/2026 · Cliente bloqueado recusado pelo servidor (Conselho, revisão do PR 140)
 - Antes, «Bloquear» só fechava a app: o cliente continuava a chamar as RPC e a escrever com o token que tinha.
 - Migração `20261218400000_cliente_bloqueado` (script 48): `private.cliente_ativo`, pré-pedido `public.verificar_pedido` (`pgrst.db_pre_request`, HTTP 403 em todos os pedidos de cliente bloqueado ou eliminado), gatilho em `pedidos_pagamento` (Edge Function «pagamentos») e `admin_cliente_estado(p_cliente, p_bloquear, p_motivo)` com motivo obrigatório na auditoria (papéis admin e operador).
 - Storage: política restritiva `storage_cliente_ativo` em `storage.objects`. Edge Functions `verificar-ficheiro` e `mapas-here` recusam cliente bloqueado (`_shared/cliente-ativo.ts`, modo fechado; publicar com OK do Siber).
 - App: a ficha 360° do cliente pede o motivo e usa a função nova; `perfil-servidor.js` termina a sessão do cliente quando o servidor responde «conta bloqueada».
 - Teste SQL `91_cliente_bloqueado.sql` (11 verificações) e 5 verificações novas em `seguranca.test.mts`.
 
-## [Por publicar] — 18/12/2026 · Clientes 360°, fase 4 (redesign enterprise)
+## [Publicado na produção 18/12: migração 20261218300000 aplicada; site com o main] — 18/12/2026 · Clientes 360°, fase 4 (redesign enterprise)
 - Migração `20261218300000_clientes_ficha` (script 47):
   - `admin_cliente_ficha(p_cliente)`: perfil, encomendas, simulações e propostas, pagamentos, documentos, ocorrências, tickets, pedidos do cliente e atividade, numa só leitura. Só administração com MFA; sem `preco_detalhe`, `pin_validacao_hash`, nem antes/depois da auditoria.
   - Gatilho `auditar_estado` em `clientes`: bloquear e desbloquear passam a ficar no registo de auditoria (antes só INSERT e DELETE), sem empresa_id.
 - Ecrã: Clientes passa a grupo no menu, com «Todos os clientes» (`cc-clientes.js`: contagem por estado, pesquisa, filtros, CSV) e «Pedidos e contas» (página antiga, sem mudanças). Ficha 360° (`cc-cliente-ficha.js`) com separadores Resumo, Encomendas, Simulações, Pagamentos, Documentos, Apoio e Atividade; «Bloquear conta»/«Desbloquear» com confirmação.
 - Teste SQL `90_clientes_ficha.sql` (8 verificações).
 
-## [Por publicar] — 17/12/2026 · Prestadores, fase 3 (redesign enterprise)
+## [Publicado na produção 18/12: migração 20261218200000 aplicada; site com o main] — 17/12/2026 · Prestadores, fase 3 (redesign enterprise)
 - Pedido do Siber (17/12 22:56, «Seguir» depois da fase 2). Migração `20261218200000_prestadores_ficha` (script 46):
   - `admin_prestador_ficha(p_empresa)`: uma leitura com dados, subscrição, classificação, equipa, armazéns, documentos, tarifas, encomendas, desempenho (avaliações e ocorrências) e apresentação no site. Só administração da ELOLog com MFA.
   - `site_prestador_apresentacao(p_empresa, p_acao, p_valor)`: destacar, retirar, subir, descer, ocultar, mostrar e texto de destaque. Só o papel admin; recusa prestadores sem aprovação e subscrição ativa.
@@ -53,7 +53,7 @@ Pedido da ana (18/12, «autorizo», depois do relatório da análise inicial). N
 - Ecrã: Prestadores > «Todos os prestadores» (`cc-prestadores.js`): lista única com contagem por estado, pesquisa, filtros e CSV; ficha 360° (`cc-prestador-ficha.js`) com separadores Resumo, Documentos, Armazéns, Serviços, Encomendas, Desempenho e Site. Aprovar, recusar, suspender e reativar usam `decidir_empresa` (motivo obrigatório para recusar e suspender). As páginas antigas de prestadores continuam no menu.
 - Teste SQL `89_prestadores_ficha.sql` (13 verificações).
 
-## [Por publicar] — 17/12/2026 · Centro de Comando, fases 1 e 2 (redesign enterprise)
+## [Publicado na produção 18/12: migração 20261218100000 aplicada; site com o main] — 17/12/2026 · Centro de Comando, fases 1 e 2 (redesign enterprise)
 - Pedido do Siber (17/12 22:25, opção «Começar pelo Centro de Comando»): plano em https://claude.ai/artifact/DoRps4owDReRAqSDUZpFv7.
 - Fase 1, componente `EloUI.tabela` (`app/comum/tabela.js`): pesquisa com espera de 300 ms, filtros, ordenação (aria-sort), paginação e exportação CSV (com proteção contra fórmulas) feitas no servidor; estados a carregar, vazio e erro com «Tentar de novo»; no telemóvel cada linha é um cartão, «Mais filtros» e «Ordenar por». `EloUI.ficha` = ficha lateral em `<dialog>` (Esc e foco nativos). Estilos em `app/administracao/centro-comando.css` (só tokens `--ds-*`, nada em `partilhado/`).
 - Fase 2, páginas novas da administração (`app/administracao/cc-*.js`), todas só de leitura:
@@ -75,21 +75,21 @@ Pedido da ana (18/12, «autorizo», depois do relatório da análise inicial). N
 - Teste SQL `86_repor_aplicacao_autenticacao.sql` (11 verificações).
 - Ecrã: no código de reserva (Consola e empresa) há a caixa «Configurar de novo a aplicação de autenticação»; no código por email da empresa, «Depois deste código, configurar de novo a aplicação». Depois aparece logo o QR novo; o código da aplicação nova confirma a reposição e entra.
 - Produção: script `42_repor_aplicacao_autenticacao.sql` corrido pelo Siber; gerir-equipa v30, criar-prestador v23, email-caixa v27 e gerir-funcionarios v32 publicadas do main. Conselho: conforme.
-- Migração `20261217990000_funcoes_sem_cr_4` (script 43, por correr): tira os CR que o SQL Editor deixou nas 4 funções da 980000; não muda comportamento.
+- Migração `20261217990000_funcoes_sem_cr_4` (script 43, aplicada na produção): tira os CR que o SQL Editor deixou nas 4 funções da 980000; não muda comportamento.
 
-## [Por publicar] — 17/12/2026 · Lembrete ao cliente para escolher o plano de prestações
+## [Publicado na produção 18/12 (site, com o main)] — 17/12/2026 · Lembrete ao cliente para escolher o plano de prestações
 - Recomendação do Conselho ao PR 136, pedida pelo Siber («sim», 22:16): em «Ver estado do pedido», enquanto não há plano e falta pagar, o cliente vê uma nota: ainda não escolheu se quer pagar em prestações; se escolher, as datas contam do dia da escolha; o pagamento total é preciso antes da Expedição.
 - Janela do plano: diz que as datas contam a partir de hoje (sem plano) ou do dia da 1.ª escolha (com plano).
 - Só ecrã (`app/comum/plano-prestacoes.js`); sem migração nem script de produção.
 
-## [Por publicar] — 17/12/2026 · Prestações contam da escolha do plano
+## [Publicado na produção 18/12: migração 20261218000000 aplicada; site com o main] — 17/12/2026 · Prestações contam da escolha do plano
 - Decisão do Siber (17/12 22:03): as prestações contam a partir da data em que o plano é escolhido, não da aceitação nem da criação da encomenda. No teste real (ELO_DEMO-000003) uma encomenda aceite a 02/12 ficava com prestações já vencidas no dia da escolha.
 - Migração `20261218000000_prestacoes_desde_escolha`: `opcoes_prestacoes` e `escolher_plano_prestacoes` usam âncora = momento da 1.ª escolha (`now()`); mudar de plano depois mantém a âncora da 1.ª escolha. Planos já escolhidos não mudam. Só muda a linha da âncora nos dois corpos.
 - Ecrã do prestador (Regras de cobrança › Prestações): coluna «Dias desde a escolha do plano» (era «desde a aceitação»).
 - Teste SQL `87_prestacoes_desde_escolha.sql` (7 verificações).
 - Produção: script `44_prestacoes_desde_escolha.sql`.
 
-## [Por publicar] — 17/12/2026 · Correções da auditoria, fase C3: limites por IP e webhooks (AUD-028, AUD-032)
+## [Publicado na produção: migração 20261217970000 aplicada; Edge Functions publicadas a 17/12 às 18:47] — 17/12/2026 · Correções da auditoria, fase C3: limites por IP e webhooks (AUD-028, AUD-032)
 - `_shared/validar.ts` `ipDoPedido`: o IP para os limites vem só de `cf-connecting-ip` (ou `x-real-ip`), escritos pela rede da Supabase/Cloudflare; o `x-forwarded-for` deixa de contar, porque o cliente podia escrever um IP diferente em cada pedido e fugir ao limite. `seguimento`, `validar-documento`, `recuperar-acesso` e `entrar-funcionario` passam a usar a mesma função (como já fazia `registar-prestador`). Testes em `_testes/fn.test.mts`.
 - Novo `_shared/destino-webhook.ts` (AUD-032): antes de cada entrega o nome do destino é resolvido (A e AAAA) e recusado se algum endereço for interno (privado, loopback, link-local, CGNAT, multicast, ULA, IPv4 mapeado/NAT64/6to4) ou se o DNS não responder (falha fechada); IP literal e formas numéricas estranhas também são verificados. Lista opcional de anfitriões permitidos no segredo `WEBHOOKS_DESTINOS_PERMITIDOS` (ex.: `erp.cliente.pt,*.parceiro.com`). Continua sem seguir redirecionamentos. Risco residual: DNS rebinding entre a verificação e a ligação (a lista de permitidos reduz). Novo `_testes/webhooks.test.mts` (48).
 - Ecrã da reconciliação: os meses e o «hoje» passam a ser os de Lisboa (como `reconciliacao_mensal`), e a lista usa a data de criação quando o pagamento não tem `pago_em`, como o resumo.
