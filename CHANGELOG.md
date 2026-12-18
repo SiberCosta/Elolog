@@ -2,6 +2,13 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 18/12/2026 · Submenus mais simples, fase 1 (cliente, prestador, administração)
+Pedido da ana (18/12: «alterações em todos os ecrãs… e melhorar as opções dos submenus»). Fase 1 de um plano por fases; assenta no PR 148.
+- **Prestador, ordem pelo trabalho** (`menu-lateral.js`): em Encomendas, «Aprovar pedidos» passa a 1.º (é o que abre ao tocar na área), depois Quadro, Atualizar estados e Histórico; «Criar encomenda», «Simular» e «Encomendas diretas» no fim (`encomendas-diretas.js` deixa de a pôr antes de «Aprovar pedidos»). Em Recolhas e entregas: «Por agendar» (era «Programar recolhas»), Recolhas, Entregas, Ocorrências e só depois as duas vistas ao vivo.
+- **Nomes curtos dentro da área** (os separadores já dizem a área): «Quadro de encomendas» → «Quadro», «Simular encomenda» → «Simular», «Pedidos concluídos» → «Concluídas». Nenhuma opção saiu.
+- **Grupos com uma só opção** (`menus-esquema.js`, `diretos`): deixam de abrir uma lista com a opção repetida (ex.: Relatórios → Relatórios); o botão do grupo abre logo a página e perde a seta. Se o grupo voltar a ter 2 ou mais opções visíveis, volta ao normal. Estilos em `app/comum/menus-simples.css`.
+- Traduções: «Por agendar», «Quadro». Versão dos ficheiros 202 → 203; cache do service worker v295 → v296. Auditoria: 0 problemas. E2E de fumo: 13 OK.
+
 ## [Por publicar] — 18/12/2026 · Ecrã de Recolhas e Entregas mais limpo e ELO no prestador
 Pedido da ana (18/12, captura do ecrã de Recolhas): rever os erros visíveis e o ELO, ecrã com menos informação, cartões e botões, sem bloqueios.
 - **Separadores do topo:** o contador do menu colava-se ao nome («Programar recolhas5», «Aprovar pedidos1»). `menu-areas.js` usa o nome sem o `.nv-conta` e mostra o número à parte, num círculo pequeno, só quando há alguma coisa (vale para todas as áreas).

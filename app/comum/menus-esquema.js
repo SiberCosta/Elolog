@@ -83,7 +83,18 @@ function areas(m){const cc=k=>`window.elologCC&&elologCC.abrir('${k}',this)`;
     $("adminSiteGrupo"),porAcao(m,/showAdminPage\('adminSettings'/)].filter(Boolean);
   ordem.forEach(e=>{if(e.parentElement!==m||m.lastElementChild!==e)m.appendChild(e)})}
 
-function aplicar(){try{cliente()}catch(e){console.warn("menu do cliente",e)}try{admin()}catch(e){console.warn("menu da administração",e)}}
+/* v203 (pedido da ana, 18/12: «melhorar as opções dos submenus»): um grupo com uma só opção visível deixa de abrir uma lista
+   com essa opção repetida (ex.: Documentos → Documentos, Relatórios → Relatórios, Operações → Por prestador). O botão do grupo
+   passa a abrir logo a página; se o grupo voltar a ter 2 ou mais opções (permissões, módulos que acrescentam entradas), volta ao normal. */
+function diretos(){const sb=document.getElementById("sidebar");if(!sb)return;const vis=b=>!b.hidden&&getComputedStyle(b).display!=="none";
+  const pares=[...sb.querySelectorAll("button.client-group")].map(h=>[h,$(((h.dataset.grupoOrig||h.getAttribute("onclick")||"").match(/toggleClientGroup\('([^']+)'/)||[])[1])])
+    .concat([...sb.querySelectorAll("#adminMenuStructure .provider-menu-group>.provider-menu-main")].map(h=>[h,h.nextElementSibling]));
+  pares.forEach(([h,sub])=>{if(!h||!sub||!sub.matches(".client-submenu,.provider-submenu"))return;const its=[...sub.querySelectorAll(":scope>button")].filter(vis);
+    const so=its.length===1&&its[0].getAttribute("onclick")?its[0]:null;
+    if(so){if(!h.dataset.grupoOrig)h.dataset.grupoOrig=h.getAttribute("onclick")||"";const acao=so.getAttribute("onclick");if(h.getAttribute("onclick")!==acao)h.setAttribute("onclick",acao);
+      if(!h.classList.contains("menu-direto")){h.classList.add("menu-direto");h.removeAttribute("aria-expanded");sub.classList.add("menu-direto-sub")}}
+    else if(h.dataset.grupoOrig!==undefined){h.setAttribute("onclick",h.dataset.grupoOrig);delete h.dataset.grupoOrig;h.classList.remove("menu-direto");sub.classList.remove("menu-direto-sub")}})}
+function aplicar(){try{cliente()}catch(e){console.warn("menu do cliente",e)}try{admin()}catch(e){console.warn("menu da administração",e)}try{diretos()}catch(e){console.warn("submenus diretos",e)}}
 const conf=window.configureRole;if(typeof conf==="function"&&!conf.__esq){const n=function(){const r=conf.apply(this,arguments);aplicar();setTimeout(aplicar,0);setTimeout(aplicar,900);return r};n.__esq=1;window.configureRole=n}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",aplicar);else aplicar();
 window.addEventListener("load",()=>setTimeout(aplicar,300));

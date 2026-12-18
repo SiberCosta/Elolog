@@ -1,0 +1,4 @@
+/* Elolog — submenus mais simples (v203, pedido da ana a 18/12). Ver menus-esquema.js (diretos) e menu-lateral.js. */
+/* v203: grupo do menu com uma só opção abre logo a página (menus-esquema.js, diretos): sem seta nem lista repetida */
+html:not(#md):not(#md2) body #sidebar#sidebar#sidebar .menu-direto-sub{display:none!important}
+html:not(#md):not(#md2) body #sidebar#sidebar#sidebar .menu-direto>span:not(.mi-l):not(.nv-conta){display:none!important}

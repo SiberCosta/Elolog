@@ -49,8 +49,8 @@ function abrir(btn){pagina();if(papel()==="admin")showAdminPage("adminDirectOrde
 /* ---------- entradas no menu ---------- */
 function menu(){const r=papel();if(r==="admin"){const g=document.getElementById("adminGrpOp");if(g&&!document.querySelector("#adminMenuStructure [data-ed-menu]"))
     g.insertAdjacentHTML("beforeend",'<button type="button" data-ed-menu onclick="elologEncDiretasGestao.abrir(this)">Encomendas diretas</button>')}
-  if(r==="prestador"){const m=document.getElementById("providerMenuStructure"),g=m?.querySelector("#pm-op");/* só dentro de «Encomendas»: quem não tem essa área não recebe a entrada noutra área (antes caía em «Propostas») */if(g&&!m.querySelector("[data-ed-menu]")){const ref=g.querySelector('[onclick*="providerAprovacao"]'),b='<button type="button" data-ed-menu onclick="elologEncDiretasGestao.abrir(this)">Encomendas diretas</button>';
-    ref?ref.insertAdjacentHTML("beforebegin",b):g.insertAdjacentHTML("afterbegin",b)}}}   /* v135: no grupo «Encomendas», antes de «Aprovar pedidos» */
+  if(r==="prestador"){const m=document.getElementById("providerMenuStructure"),g=m?.querySelector("#pm-op");/* só dentro de «Encomendas»: quem não tem essa área não recebe a entrada noutra área (antes caía em «Propostas») */if(g&&!m.querySelector("[data-ed-menu]")){const b='<button type="button" data-ed-menu onclick="elologEncDiretasGestao.abrir(this)">Encomendas diretas</button>';
+    g.insertAdjacentHTML("beforeend",b)}}}   /* v203: no fim do grupo «Encomendas»; o 1.º separador (o que abre ao tocar na área) fica «Aprovar pedidos» */
 const conf=window.configureRole;if(typeof conf==="function")window.configureRole=function(){const x=conf.apply(this,arguments);setTimeout(()=>{try{menu()}catch(_){}},0);return x};
 const perm=window.applyProviderPermissions;if(typeof perm==="function")window.applyProviderPermissions=function(){const x=perm.apply(this,arguments);setTimeout(()=>{try{menu()}catch(_){}},0);return x};
 window.elologEncDiretasGestao={abrir,desenhar,menu};
