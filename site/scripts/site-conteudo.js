@@ -27,20 +27,28 @@ function prestadores(l){if(!l?.length)return"";
   return secao("prestadores-verificados","Rede Elolog","Prestadores verificados",`<div class="sc-prest">${l.map(p=>`<article class="sc-cartao"><span class="sc-avatar${p.logo?" com-logo":""}" aria-hidden="true">${p.logo?`<img src="${esc(p.logo)}" alt="">`:esc(iniciais(p.nome))}</span>
     <div>${p.nivel&&NIVEL[p.nivel]?`<span class="sc-nivel ${esc(p.nivel)}">${NIVEL[p.nivel]}</span>`:""}<strong>${esc(p.nome)}</strong>${p.avaliacoes>0?`<span class="sc-aval" aria-label="${p.media} de 5, ${p.avaliacoes} avaliações"><i>${"★".repeat(Math.floor(p.media+.25))}${"☆".repeat(5-Math.floor(p.media+.25))}</i> ${Number(p.media).toLocaleString("pt-PT",{minimumFractionDigits:1})} · ${p.avaliacoes} ${p.avaliacoes===1?"avaliação":"avaliações"}</span>`:""}<small>${esc([p.cidade,p.pais].filter(Boolean).join(", "))}</small>${p.texto?`<p>${esc(p.texto)}</p>`:""}
     ${p.saidas>0?`<span class="sc-tag">${p.saidas} ${p.saidas===1?"saída prevista":"saídas previstas"}</span>`:""}</div></article>`).join("")}</div>`,'<p>Empresas aprovadas pela Elolog, com documentos verificados. Peça preço a todas de uma vez no simulador.</p>')}
-/* v173: novidades em cartões mais próximos — quem publica (logótipo ou iniciais), há quanto tempo, frase de boas-vindas ou de saída, e o título na cor escolhida */
+/* v173: novidades em cartões — quem publica, há quanto tempo, título na cor escolhida.
+   v198 (Siber, 18/12): cada novidade num cartão escuro (verde por omissão, ou o fundo escolhido), com selo de verificado,
+   etiqueta no canto, linha a separar o título, assinatura e botão «Saber mais». O selo só aparece na Equipa Elolog e nos
+   prestadores aprovados (os que site_conteudo devolve em «prestadores»). */
 const ha=v=>{const d=data(v);if(!d)return"";const dias=Math.floor((Date.now()-d)/864e5);return dias<=0?"Hoje":dias===1?"Ontem":dias<7?`Há ${dias} dias`:dias<14?"Há uma semana":dias<60?`Há ${Math.floor(dias/7)} semanas`:curta(v)};
-const ICONE={saida:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l2 3h14l2-3"/><path d="M5 17V11h14v6M12 4v7M8 11V7h8v4"/></svg>',
-  prestador:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M17 8v6M14 11h6"/></svg>',
-  novidade:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13V9l11-5v16L4 15z"/><path d="M15 9a4 4 0 0 1 0 6M7 15l1.5 5"/></svg>'};
-const FRASE={saida:"Há um novo barco a sair",prestador:"Damos as boas-vindas a um novo parceiro",novidade:"Novidade"};
-function feed(l,prest){if(!l?.length)return"";const logo=n=>(prest||[]).find(p=>p.nome===n)?.logo;
-  return secao("novidades","Novidades","O que se passa na Elolog",`<div class="sc-novs">${l.map(f=>{const t=FRASE[f.tipo]?f.tipo:"novidade",lg=f.prestador&&logo(f.prestador);
-    const quem=f.tipo==="novidade"?(f.prestador||"Equipa Elolog"):(f.prestador||"Elolog");
-    const avatar=lg?`<img src="${esc(lg)}" alt="">`:f.tipo==="novidade"&&!f.prestador?'<b>E</b>':`<i class="sc-nov-ic">${ICONE[t]}</i>`;
+const svg=(d,w=22)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICONE={saida:svg('<path d="M3 17l2 3h14l2-3"/><path d="M5 17V11h14v6M12 4v7M8 11V7h8v4"/>'),
+  prestador:svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M17 8v6M14 11h6"/>'),
+  novidade:svg('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.3-.7-.7-2.3z"/>')+svg('<path d="M4 20L20 4M7 17l2 2M10 14l2 2M13 11l2 2M16 8l2 2M18 15l.6 1.4L20 17l-1.4.6L18 19l-.6-1.4L16 17l1.4-.6z"/>')};
+const SELO='<svg class="sc-nov-selo" viewBox="0 0 24 24" width="20" height="20" role="img" aria-label="Verificado pela Elolog"><path fill="currentColor" d="M12 1.5l2.6 1.9 3.2-.1 1 3 2.6 1.9-1 3 1 3-2.6 1.9-1 3-3.2-.1L12 22.5l-2.6-1.9-3.2.1-1-3L2.6 15.8l1-3-1-3 2.6-1.9 1-3 3.2.1z"/><path d="M8 12.3l2.6 2.6L16.2 9.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const RELOGIO=svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',15);
+const ETIQUETA={saida:"Nova saída",prestador:"Novo parceiro",novidade:"Novidade"};
+function feed(l,prest){if(!l?.length)return"";const pr=n=>(prest||[]).find(p=>p.nome===n);
+  return secao("novidades","Novidades","O que se passa na Elolog",`<div class="sc-novs">${l.map(f=>{const t=ETIQUETA[f.tipo]?f.tipo:"novidade",p=f.prestador&&pr(f.prestador),lg=p?.logo;
+    const quem=f.prestador||"Equipa Elolog",verificado=!f.prestador||!!p;
+    const avatar=lg?`<img src="${esc(lg)}" alt="">`:`<b>${esc(f.prestador?iniciais(f.prestador):"E")}</b>`;
+    const mais=f.ligacao&&seguro(f.ligacao)?[f.ligacao,"Saber mais"]:t==="saida"?["simulador.html","Pedir preço"]:t==="prestador"?["#prestadores-verificados","Conhecer"]:null;
     return`<article class="sc-nov sc-nov-${t}${f.cor?" sc-c-"+esc(f.cor):""}${f.fundo?" sc-com-fundo":""}"${fundo(f.fundo)}>
-      <header><span class="sc-nov-avatar" aria-hidden="true">${avatar}</span><span class="sc-nov-quem"><strong>${esc(quem)}</strong><time datetime="${esc(String(f.data||""))}">${esc(ha(f.data))}</time></span></header>
-      <span class="sc-nov-frase">${FRASE[t]}</span><h3${/^#[0-9a-f]{6}$/i.test(f.cor_titulo||"")?` style="color:${f.cor_titulo}"`:""}>${esc(f.titulo)}</h3>${f.texto?`<p>${esc(f.texto)}</p>`:""}
-      ${f.ligacao&&seguro(f.ligacao)?`<a class="sc-nov-mais" href="${esc(f.ligacao)}">Saber mais <span aria-hidden="true">→</span></a>`:t==="saida"?'<a class="sc-nov-mais" href="simulador.html">Pedir preço <span aria-hidden="true">→</span></a>':t==="prestador"?'<a class="sc-nov-mais" href="#prestadores-verificados">Conhecer <span aria-hidden="true">→</span></a>':""}</article>`}).join("")}</div>`,
+      <header><span class="sc-nov-avatar${lg?" com-logo":""}" aria-hidden="true">${avatar}</span><span class="sc-nov-quem"><strong>${esc(quem)}${verificado?SELO:""}</strong><time datetime="${esc(String(f.data||""))}">${RELOGIO}${esc(ha(f.data))}</time></span>
+      <span class="sc-nov-etiqueta"><i aria-hidden="true"></i>${ETIQUETA[t]}</span></header>
+      <h3${/^#[0-9a-f]{6}$/i.test(f.cor_titulo||"")?` style="color:${f.cor_titulo}"`:""}>${esc(f.titulo)}</h3>${f.texto?`<p>${esc(f.texto)}</p>`:""}<small class="sc-nov-assina">— ${esc(quem)}</small>
+      <footer>${mais?`<a class="sc-nov-mais" href="${esc(mais[0])}">${mais[1]} <span aria-hidden="true">→</span></a>`:"<span></span>"}<span class="sc-nov-ic">${ICONE[t]}</span></footer></article>`}).join("")}</div>`,
     '<p>Novas rotas, barcos a sair e parceiros que se juntam à rede, contados por quem trabalha com eles.</p>')}
 function avisos(l){if(!l?.length)return"";
   return`<div class="sc-aviso sc-c-${esc(l[0].cor||"amarelo")}${l[0].fundo?" sc-com-fundo":""}"${fundo(l[0].fundo)} role="${l[0].cor==="vermelho"?"alert":"status"}"><button type="button" class="sc-fechar" aria-label="Fechar aviso">×</button>${l.map(a=>`<p><strong${/^#[0-9a-f]{6}$/i.test(a.cor_titulo||"")?` style="color:${a.cor_titulo}"`:""}>${esc(a.titulo)}</strong>${a.texto?` ${esc(a.texto)}`:""}${a.ligacao&&seguro(a.ligacao)?` <a href="${esc(a.ligacao)}">Saber mais</a>`:""}</p>`).join("")}</div>`}

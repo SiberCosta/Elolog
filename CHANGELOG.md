@@ -2,6 +2,11 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 18/12/2026 · Novidades do site público com o design novo (pedido do Siber)
+- `site/scripts/site-conteudo.js` e `site/estilos/site-conteudo.css`: cada novidade num cartão escuro (verde Elolog; saídas a azul, novos parceiros a azul-noite; o fundo escolhido na administração substitui a cor), avatar com anel, selo de verificado, «há quanto tempo» com relógio, etiqueta no canto, linha sob o título, assinatura «— quem publica» e botão «Saber mais» em pílula.
+- O selo de verificado só aparece na Equipa Elolog e nos prestadores aprovados que o site já mostra. Não há indicador «em linha» (não temos esse dado). O botão só aparece quando a novidade tem ligação (ou é saída/parceiro).
+- Versão dos ficheiros 197 → 198 (cache).
+
 ## [Por publicar] — 18/12/2026 · Cliente bloqueado recusado pelo servidor (Conselho, revisão do PR 140)
 - Antes, «Bloquear» só fechava a app: o cliente continuava a chamar as RPC e a escrever com o token que tinha.
 - Migração `20261218400000_cliente_bloqueado` (script 48): `private.cliente_ativo`, pré-pedido `public.verificar_pedido` (`pgrst.db_pre_request`, HTTP 403 em todos os pedidos de cliente bloqueado ou eliminado), gatilho em `pedidos_pagamento` (Edge Function «pagamentos») e `admin_cliente_estado(p_cliente, p_bloquear, p_motivo)` com motivo obrigatório na auditoria (papéis admin e operador).
