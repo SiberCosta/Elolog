@@ -2,6 +2,15 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 17/12/2026 · Prestadores, fase 3 (redesign enterprise)
+- Pedido do Siber (17/12 22:56, «Seguir» depois da fase 2). Migração `20261218200000_prestadores_ficha` (script 46):
+  - `admin_prestador_ficha(p_empresa)`: uma leitura com dados, subscrição, classificação, equipa, armazéns, documentos, tarifas, encomendas, desempenho (avaliações e ocorrências) e apresentação no site. Só administração da ELOLog com MFA.
+  - `site_prestador_apresentacao(p_empresa, p_acao, p_valor)`: destacar, retirar, subir, descer, ocultar, mostrar e texto de destaque. Só o papel admin; recusa prestadores sem aprovação e subscrição ativa.
+  - Gatilho `so_disponiveis` em `site_definicoes` e `site_publicacoes`: a base de dados recusa acrescentar aos destaques, ou publicar sobre, um prestador fora de `empresas_disponiveis`, venha a escrita de onde vier (ecrã antigo «Site público» incluído). Um destacado que foi suspenso depois não impede guardar o resto.
+  - Auditoria (`auditar`) em `site_definicoes`, `site_publicacoes` e `prestador_classificacao`, que não tinham.
+- Ecrã: Prestadores > «Todos os prestadores» (`cc-prestadores.js`): lista única com contagem por estado, pesquisa, filtros e CSV; ficha 360° (`cc-prestador-ficha.js`) com separadores Resumo, Documentos, Armazéns, Serviços, Encomendas, Desempenho e Site. Aprovar, recusar, suspender e reativar usam `decidir_empresa` (motivo obrigatório para recusar e suspender). As páginas antigas de prestadores continuam no menu.
+- Teste SQL `89_prestadores_ficha.sql` (13 verificações).
+
 ## [Por publicar] — 17/12/2026 · Centro de Comando, fases 1 e 2 (redesign enterprise)
 - Pedido do Siber (17/12 22:25, opção «Começar pelo Centro de Comando»): plano em https://claude.ai/artifact/DoRps4owDReRAqSDUZpFv7.
 - Fase 1, componente `EloUI.tabela` (`app/comum/tabela.js`): pesquisa com espera de 300 ms, filtros, ordenação (aria-sort), paginação e exportação CSV (com proteção contra fórmulas) feitas no servidor; estados a carregar, vazio e erro com «Tentar de novo»; no telemóvel cada linha é um cartão, «Mais filtros» e «Ordenar por». `EloUI.ficha` = ficha lateral em `<dialog>` (Esc e foco nativos). Estilos em `app/administracao/centro-comando.css` (só tokens `--ds-*`, nada em `partilhado/`).

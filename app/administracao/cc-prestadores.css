@@ -1,0 +1,43 @@
+/* Elolog — Centro de Comando, fase 3: lista «Prestadores» e ficha 360° do prestador (cc-prestadores.js, cc-prestador-ficha.js).
+   Só tokens --ds-*; a ficha larga reaproveita o diálogo lateral .cc-ficha. */
+dialog.cc-ficha.cc-ficha-larga{width:min(880px,100vw)}
+
+.cc-contagens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--ds-e-3);margin-bottom:var(--ds-e-4)}
+.cc-contagem{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:var(--ds-e-3) var(--ds-e-4);border:1px solid var(--ds-fio);border-radius:var(--ds-r-3);background:var(--ds-superficie);cursor:pointer;text-align:left;min-height:44px}
+.cc-contagem strong{font:var(--ds-titulo-secao);font-size:22px;color:var(--ds-tinta-900)}
+.cc-contagem span{font:var(--ds-texto-pequeno);color:var(--ds-tinta-500)}
+.cc-contagem:hover,.cc-contagem:focus-visible{border-color:var(--ds-marca)}
+
+.cc-pr-abas{display:flex;gap:var(--ds-e-1);border-bottom:1px solid var(--ds-fio);margin:0 0 var(--ds-e-4);overflow-x:auto;scrollbar-width:thin}
+.cc-pr-abas [role=tab]{flex:0 0 auto;border:0;background:none;padding:var(--ds-e-2) var(--ds-e-3);min-height:40px;font:var(--ds-rotulo);color:var(--ds-tinta-500);border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.cc-pr-abas [role=tab][aria-selected=true]{color:var(--ds-tinta-900);border-bottom-color:var(--ds-marca)}
+.cc-pr-abas [role=tab]:focus-visible{outline:2px solid var(--ds-marca);outline-offset:-2px}
+.cc-ficha [role=tabpanel]:focus-visible{outline:2px solid var(--ds-fio-forte);outline-offset:4px}
+
+.cc-pr-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--ds-e-2);margin:0 0 var(--ds-e-4)}
+.cc-pr-num{border:1px solid var(--ds-fio);border-radius:var(--ds-r-3);padding:var(--ds-e-2) var(--ds-e-3)}
+.cc-pr-num strong{display:block;font:var(--ds-titulo-secao);font-size:20px;color:var(--ds-tinta-900)}
+.cc-pr-num span{font:var(--ds-texto-pequeno);color:var(--ds-tinta-500)}
+
+.cc-pr-lista{list-style:none;margin:0 0 var(--ds-e-4);padding:0;border:1px solid var(--ds-fio);border-radius:var(--ds-r-3)}
+.cc-pr-lista li{display:flex;justify-content:space-between;align-items:center;gap:var(--ds-e-3);padding:var(--ds-e-2) var(--ds-e-3);border-top:1px solid var(--ds-fio)}
+.cc-pr-lista li:first-child{border-top:0}
+.cc-pr-lista li>div:first-child{min-width:0;overflow-wrap:anywhere}
+.cc-pr-dir{display:flex;flex-wrap:wrap;gap:var(--ds-e-2);align-items:center;justify-content:flex-end;flex:0 0 auto;max-width:55%}
+.cc-ficha .cc-sub{display:block}
+.cc-pr-vazio{font:var(--ds-texto);color:var(--ds-tinta-500);margin:0 0 var(--ds-e-4)}
+
+.cc-pr-botoes{display:flex;flex-wrap:wrap;gap:var(--ds-e-2);margin:var(--ds-e-3) 0}
+.cc-pr-campo,.cc-pr-decisao label{display:block;font:var(--ds-rotulo);color:var(--ds-tinta-700);margin:var(--ds-e-3) 0 var(--ds-e-1)}
+.cc-ficha textarea{width:100%;box-sizing:border-box;font:var(--ds-texto);padding:var(--ds-e-2);border:1px solid var(--ds-fio-forte);border-radius:var(--ds-r-2);resize:vertical}
+.cc-pr-decisao{border:1px solid var(--ds-fio-forte);border-radius:var(--ds-r-3);padding:var(--ds-e-3) var(--ds-e-4);margin:0 0 var(--ds-e-4);background:var(--ds-fundo)}
+.cc-pr-decisao p{margin:0;font:var(--ds-texto);color:var(--ds-tinta-900)}
+.cc-pr-msg{display:block;margin:0 0 var(--ds-e-3);padding:var(--ds-e-2) var(--ds-e-3);white-space:normal}
+.cc-pr-msg[hidden],.cc-pr-decisao[hidden]{display:none}
+
+@media (max-width:760px){
+  .cc-contagens,.cc-pr-nums{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cc-pr-lista li{flex-direction:column;align-items:flex-start}
+  .cc-pr-dir{max-width:none;justify-content:flex-start}
+  .cc-pr-botoes>.btn-secondary{flex:1 1 auto;min-height:var(--ds-altura-g)}
+}
