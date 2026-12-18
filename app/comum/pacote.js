@@ -6583,11 +6583,7 @@ fn=typeof providerFunction==="function"?providerFunction():null,mail=low(u.email
 if(role==="admin")return n.audience==="admin";if(role==="cliente")return n.audience==="client";if(role!=="prestador"||!(n.audience==="provider"||n.audience===fn&&fn!=="admin")||low(n.company)!==co)return false;const cat=n.categoria||classificar(n),
 roles=n.roles||ROLES[cat]||[];if(!n.to){if(fn==="field_operator"){const job=n.jobId&&getFieldJobs().find(j=>j.id===n.jobId),rec=currentProviderEmployeeRecord();if(!(job&&rec&&job.operatorId===rec.id))return false}
 else if(roles.length&&!roles.includes(fn))return false}return!(mute.includes(cat)&&!URG.includes(n.prioridade))})};
-const SV=d=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;const ICON={
-operacional:SV('<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>'),financeiro:SV('<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 15h2"/>'),
-documentos:SV('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>'),armazem:SV('<path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/>'),
-terreno:SV('<path d="M2 16V6h11v10M13 9h4l4 4v3h-8"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>'),sistema:SV('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'),
-urg:SV('<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>')};function quando(iso){const d=Date.parse(iso||0),m=Math.round((Date.now()-d)/6e4);if(m<1)return"agora";if(m<60)return`há ${m} min`;const h=Math.round(m/60);if(h<24)return`há ${h} h`;
+const SV=d=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;function quando(iso){const d=Date.parse(iso||0),m=Math.round((Date.now()-d)/6e4);if(m<1)return"agora";if(m<60)return`há ${m} min`;const h=Math.round(m/60);if(h<24)return`há ${h} h`;
 const dd=Math.round(h/24);return dd===1?"ontem":`há ${dd} dias`}function dia(iso){const a=new Date(iso),h=new Date,y=new Date(h-864e5),eq=(x,z)=>x.toDateString()===z.toDateString();return eq(a,h)?"Hoje":eq(a,y)?"Ontem":"Anteriores"}let tab="todas";
 /* v112: cada notificação diz o que fazer, com o mesmo verbo dos botões */
 function acaoDe(n,k,u){const t=String(n.targetPage||"");if(/ProviderRequests/.test(t))return"Rever o pedido";if(/Support/.test(t))return"Responder";if(/ActiveProviders/.test(t))return"Ver a empresa";
@@ -6595,17 +6591,18 @@ function acaoDe(n,k,u){const t=String(n.targetPage||"");if(/ProviderRequests/.te
 window.renderNotificationCenter=function(){const all=visibleOperationNotifications(),unread=all.filter(n=>!n.read),urg=unread.filter(n=>URG.includes(n.prioridade)),count=document.getElementById("notificationCount"),
 box=document.getElementById("notificationList"),bell=document.getElementById("notificationBell");if(count){count.textContent=unread.length>99?"99+":unread.length;count.hidden=!unread.length}bell?.classList.toggle("tem-urgente",!!urg.length);
 const cab=document.querySelector("#notificationPanel .notification-panel-head");if(cab&&!cab.dataset.nt){cab.dataset.nt=1;
-cab.innerHTML='<div><h3>Notificações</h3><span class="nt-sub"></span></div><button type="button" onclick="markAllNotificationsRead()">Marcar todas como lidas</button>'}const sub=cab?.querySelector(".nt-sub");
-if(sub)sub.textContent=urg.length?`${unread.length} por ler, ${urg.length} urgente${urg.length>1?"s":""}`:unread.length?`${unread.length} por ler`:"Tudo em dia";if(!box)return;if(!box.previousElementSibling?.classList.contains("nt-barra")){
+cab.innerHTML='<div class="nt-cab-t"><h3>Notificações</h3><span class="nt-sub"></span></div><div class="nt-cab-a"><button type="button" class="nt-marcar" onclick="markAllNotificationsRead()">Marcar como lidas</button><button type="button" class="nt-fechar" aria-label="Fechar as notificações" title="Fechar" onclick="toggleNotificationPanel(event)">×</button></div>'}const sub=cab?.querySelector(".nt-sub");
+if(sub)sub.textContent=urg.length?`${unread.length} por ler · ${urg.length} urgente${urg.length>1?"s":""}`:unread.length?`${unread.length} por ler`:"Tudo em dia";if(!box)return;if(!box.previousElementSibling?.classList.contains("nt-barra")){
 const bar2=document.createElement("div");bar2.className="nt-barra";
-bar2.innerHTML='<button type="button" data-t="todas">Todas</button><button type="button" data-t="nao">Não lidas</button><button type="button" data-t="urg">Urgentes</button><button type="button" class="nt-cfg" data-t="cfg" aria-label="Preferências de alertas" title="Preferências de alertas">⚙</button>';
+bar2.setAttribute("role","group");bar2.setAttribute("aria-label","Filtrar notificações");bar2.innerHTML='<button type="button" data-t="todas">Todas</button><button type="button" data-t="nao">Por ler</button><button type="button" data-t="urg">Urgentes</button><button type="button" class="nt-cfg" data-t="cfg" aria-label="Preferências de alertas" title="Preferências de alertas">⚙</button>';
 bar2.onclick=e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();tab=b.dataset.t==="cfg"?tab==="cfg"?"todas":"cfg":b.dataset.t;renderNotificationCenter()};box.before(bar2)}const bar=box.previousElementSibling;
 bar.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));bar.querySelector(".nt-cfg").hidden=me()?.role!=="prestador";bar.querySelector("[data-t=urg]").dataset.n=urg.length||"";
 bar.querySelector("[data-t=nao]").dataset.n=unread.length||"";if(tab==="cfg"){const m=mudas();
 box.innerHTML=`<div class="nt-prefs"><strong>Receber alertas de</strong><small>Os alertas urgentes chegam sempre.</small>${Object.entries(CATS).filter(([k])=>k!=="sistema").map(([k,
 t])=>`<label><input type="checkbox" ${m.includes(k)?"":"checked"} onchange="elologAlertas.pref(${jsArg(k)},this.checked)"> ${t}</label>`).join("")}</div>`;return}const list=all.filter(n=>tab==="nao"?!n.read:tab==="urg"?URG.includes(n.prioridade):true);let g="";
 box.innerHTML=list.length?list.map(n=>{const u=URG.includes(n.prioridade),k=n.categoria||classificar(n),dd=Math.floor((Date.now()-Date.parse(n.at||0))/864e5),parada=u&&!n.read&&dd>=2,cab2=dia(n.at)!==g?(g=dia(n.at),`<div class="nt-dia">${g}</div>`):"";
-return`${cab2}<button type="button" class="notification-item cat-${k} ${n.read?"":"unread"} ${u?"urgente":""} ${parada?"nt-parada":""}" onclick="openOperationNotification(${jsArg(n.id)})"><span class="notification-item-icon">${u?ICON.urg:ICON[k]}</span><span class="nt-corpo"><span class="nt-linha"><strong>${escapeHtml(n.title)}</strong><time>${quando(n.at)}</time></span><small>${escapeHtml(n.message)}</small><span class="nt-meta">${u?'<b class="nt-urg">Urgente</b>':""}<b class="nt-cat">${CATS[k]}</b>${me()?.role==="admin"&&n.company&&n.company!=="Elolog"?`<i>${escapeHtml(n.company)}</i>`:""}<i>${escapeHtml(n.actor)}</i></span><span class="nt-acao">${acaoDe(n,k,u)}${parada?`<small>há ${dd} dias</small>`:""}</span></span>${n.read?"":'<span class="nt-ponto" aria-label="Por ler"></span>'}</button>`}
+const co=me()?.role==="admin"&&n.company&&n.company!=="Elolog"?n.company:"",meta=[CATS[k],co||(n.actor&&!/^(Sistema|Elolog)$/i.test(n.actor)?n.actor:"")].filter(Boolean).map(escapeHtml).join(" · ");
+return`${cab2}<button type="button" class="notification-item nt4 cat-${k} ${n.read?"":"unread"} ${u?"urgente":""} ${parada?"nt-parada":""}" onclick="openOperationNotification(${jsArg(n.id)})"><span class="nt-corpo"><span class="nt-linha"><strong>${escapeHtml(n.title)}</strong><time>${quando(n.at)}</time></span><small>${escapeHtml(n.message)}</small><span class="nt-rodape"><span class="nt-meta">${u?'<b class="nt-urg">Urgente</b>':""}${meta}${parada?` · <b class="nt-urg">há ${dd} dias</b>`:""}</span><span class="nt-acao">${acaoDe(n,k,u)}</span></span></span>${n.read?"":'<span class="nt-ponto" aria-label="Por ler"></span>'}</button>`}
 ).join(""):`<div class="nt-vazio">${SV('<path d="M6 17V11a6 6 0 0112 0v6l2 2H4z"/><path d="M10 21a2 2 0 004 0"/>').replace('width="18" height="18"',
 'width="34" height="34"')}<strong>${tab==="urg"?"Nada urgente agora":tab==="nao"?"Já leu tudo":"Ainda não há novidades"}</strong><small>${tab==="urg"?"Quando algo precisar da sua ação imediata, aparece aqui.":"As novidades da sua operação aparecem aqui."}</small></div>`}
 ;function avisar(){if(!me())return;let vistos=[];try{vistos=JSON.parse(sessionStorage.getItem("elolog_notif_vistos")||"[]")}catch(e){}const novos=visibleOperationNotifications().filter(n=>!n.read&&URG.includes(n.prioridade)&&!vistos.includes(n.id));
@@ -7697,7 +7694,7 @@ function kpis(P){if(!P)return"";const s=P.subscricoes||{},e=P.encomendas||{},pr=
     ["Apoio escalado",num(a.escalados),pl(a.abertos,"aberto","abertos"),"adminSupport"]];
   return`<section class="pv-kpis" aria-label="Indicadores da plataforma">${K.map(k=>`<button type="button" class="pv-kpi" data-pv-ir="${k[3]}"><span>${k[0]}</span><strong>${k[1]}</strong><small>${k[2]}</small></button>`).join("")}</section>`}
 
-window.elologPVS={corrente,atencao,negocio,frases,tend,kpis};
+window.elologPVS={corrente,atencao,negocio,frases,tend,kpis,alertas:alertasVisiveis};
 })();
 
 ;
@@ -7773,6 +7770,150 @@ window.elologPV19={html};
 })();
 
 ;
+/* ===== administracao/centro-v4-vivo.js ===== */
+/* Elolog — Centro de comando dinâmico (v209, pedido da ana a 18/12: «criar um ecrã dinâmico»).
+   Acrescenta ao separador «Hoje» (centro-v4.js):
+   - relógio «atualizado há X s» que anda sozinho e um ponto «ao vivo» (o painel já se atualiza de 30 em 30 s);
+   - números que mudaram desde a última atualização ficam assinalados uns segundos, com a diferença (↑ 2 / ↓ 1);
+   - «Atividade ao vivo»: os últimos movimentos das encomendas, do mais recente para o mais antigo; os novos entram em destaque;
+   - etapas clicáveis: escolher uma etapa mostra as encomendas recentes nessa etapa no próprio ecrã, sem mudar de página.
+   Só apresentação e estado local: usa os dados que o painel já carregou (painel_vivo → recentes). */
+(function(){"use strict";
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const NOMES={aprovacao:"Aprovação",agendamento:"Agendamento",recolha:"Recolha",armazenamento:"Em armazém",expedicao:"Expedição",em_transito:"Em trânsito",
+  destino:"No destino",disponivel:"Disponível",entregue:"Levantada",cancelada:"Cancelada"};
+let etapa=null,antes=null,vistos=null,relogio=0;
+
+function ha(iso){const t=Date.parse(iso||0);if(!t)return"";const s=Math.max(0,Math.round((Date.now()-t)/1e3));if(s<60)return`há ${s} s`;const m=Math.round(s/60);if(m<60)return`há ${m} min`;
+  const h=Math.round(m/60);if(h<24)return`há ${h} h`;const d=Math.round(h/24);return d===1?"ontem":`há ${d} dias`}
+const ordem=l=>l.slice().sort((a,b)=>Date.parse(b.atualizada||0)-Date.parse(a.atualizada||0));
+const chave=r=>`${r.codigo}|${r.estado}|${r.atualizada}`;
+
+/* Atividade ao vivo: até 6 movimentos */
+function atividade(recs){const l=ordem(recs||[]).slice(0,6),novo=vistos?new Set(l.map(chave).filter(k=>!vistos.has(k))):new Set();
+  const corpo=l.length?`<ol class="cv-feed">${l.map(r=>`<li class="${novo.has(chave(r))?"novo":""}"><button type="button" data-ficha="${esc(r.codigo)}" title="Abrir a ficha da operação">
+      <span class="cv-feed-t"><strong>${esc(r.codigo)}</strong> ${r.atrasada?"está atrasada em":"passou a"} <b>${esc(NOMES[r.estado]||r.estado||"")}</b></span>
+      <span class="cv-feed-s">${esc([r.cliente,r.prestador].filter(Boolean).join(" · "))}</span><time data-cv-ha="${esc(r.atualizada||"")}">${ha(r.atualizada)}</time></button></li>`).join("")}</ol>`
+    :'<p class="cv-vazio">Ainda não há movimentos. Cada mudança de etapa aparece aqui.</p>';
+  return`<section class="cv-cartao cv-atividade" id="cvAtiv" aria-labelledby="cvAtivT" aria-live="polite"><header class="cv-cab"><h3 id="cvAtivT"><span class="cv-pulso" aria-hidden="true"></span>Atividade ao vivo</h3>
+    <button type="button" class="cv-lig" data-pv-ir="adminOperations">Operações</button></header>${corpo}</section>`}
+
+/* Encomendas da etapa escolhida, logo abaixo das etapas */
+function detalhe(recs){if(!etapa)return"";const l=ordem((recs||[]).filter(r=>r.estado===etapa)).slice(0,8),n=NOMES[etapa]||etapa;
+  return`<div class="cv-et-det" role="region" aria-label="Encomendas em ${esc(n)}"><div class="cv-et-det-c"><strong>${esc(n)}</strong><span>${l.length?"encomendas recentes nesta etapa":""}</span>
+      <button type="button" class="cv-lig" data-pv-ir="adminOperations">Ver todas em Operações</button><button type="button" class="cv-x" data-cv-etapa="" aria-label="Fechar">×</button></div>
+    ${l.length?`<ul>${l.map(r=>`<li><button type="button" data-ficha="${esc(r.codigo)}"><strong>${esc(r.codigo)}</strong><span>${esc(r.cliente||"")}</span><span>${esc(r.prestador||"")}</span>
+      <time data-cv-ha="${esc(r.atualizada||"")}">${ha(r.atualizada)}</time></button></li>`).join("")}</ul>`
+      :`<p class="cv-vazio">Nenhuma das encomendas atualizadas recentemente está nesta etapa. A lista completa está em Operações.</p>`}</div>`}
+
+/* Depois de cada desenho: diferenças nos números, relógio e memória do que já se viu */
+function depois(c){const agora={};c.querySelectorAll(".cv-num").forEach(b=>{const k=b.querySelector("span")?.textContent,v=b.querySelector("strong")?.textContent||"";agora[k]=v;
+    if(antes&&k in antes&&antes[k]!==v){const n=x=>Number(String(x).replace(/[^\d,-]/g,"").replace(",",".")),d=n(v)-n(antes[k]);b.classList.add("mudou");
+      if(Number.isFinite(d)&&d)b.querySelector("strong")?.insertAdjacentHTML("beforeend",` <em class="${d>0?"sobe":"desce"}" title="Diferença desde a última atualização">${d>0?"↑":"↓"} ${Math.abs(Math.round(d*100)/100).toLocaleString("pt-PT")}</em>`);
+      setTimeout(()=>b.classList.remove("mudou"),6e3)}});
+  antes=agora;const recs=window.elologPainelVivo?.dados?.()?.recentes||[];vistos=new Set(recs.map(chave));
+  c.querySelectorAll(".cv-etapas [data-cv-etapa]").forEach(b=>{const on=b.dataset.cvEtapa===etapa;b.setAttribute("aria-pressed",String(on));b.parentElement.classList.toggle("on",on);if(on){const ul=b.closest("ul");if(ul&&ul.scrollWidth>ul.clientWidth)ul.scrollLeft=b.parentElement.offsetLeft-16}});
+  if(!relogio)relogio=setInterval(tique,1e3);tique();ambito()}
+function tique(){const p=document.getElementById("pvPainel");if(!p||!p.offsetParent)return;
+  p.querySelectorAll("[data-cv-ha]").forEach(t=>{const v=ha(t.dataset.cvHa);if(t.textContent!==v)t.textContent=v});
+  const r=p.querySelector(".cv-relogio");if(r){const v="atualizado "+ha(r.dataset.t);if(r.textContent!==v)r.textContent=v}}
+
+document.addEventListener("click",ev=>{const b=ev.target.closest?.("#pvPainel [data-cv-etapa]");if(!b)return;ev.preventDefault();const k=b.dataset.cvEtapa||null;
+  etapa=etapa===k?null:k;window.elologPainelVivo?.desenhar?.();document.querySelector("#pvPainel .cv-et-det")?.scrollIntoView({behavior:"smooth",block:"nearest"})});
+
+/* Âmbito: a classe «acc-ativo» no body só existe enquanto a administração está no centro de comando.
+   Todo o CSS da moldura (cabeçalho, menu, modais) depende dela, por isso nenhum outro ecrã, perfil ou o site público muda. */
+function ambito(){const u=typeof currentUser!=="undefined"?currentUser:null,p=document.getElementById("pvPainel");
+  const on=!!(u&&u.role==="admin"&&p&&p.offsetParent!==null);if(document.body.classList.contains("acc-ativo")!==on)document.body.classList.toggle("acc-ativo",on)}
+(function ligar(){const o=window.showAdminPage;if(typeof o==="function"&&!o.__acc){const n=function(){const r=o.apply(this,arguments);requestAnimationFrame(ambito);return r};n.__acc=1;window.showAdminPage=n}
+  else if(typeof o!=="function")return setTimeout(ligar,500)})();
+setInterval(ambito,1200);document.addEventListener("visibilitychange",ambito);
+window.elologCV4Vivo={atividade,detalhe,depois,etapa:()=>etapa,ha,ambito};
+})();
+
+;
+/* ===== administracao/centro-v4.js ===== */
+/* Elolog — Centro de comando, separador «Hoje» (v208, pedido da ana a 18/12: ecrã pensado para o fluxo da Elolog,
+   cartões feitos de raiz e estilo sóbrio, sem faixas escuras, frases rotativas nem etiquetas coloridas em tudo).
+   A ordem segue o trabalho de quem gere a plataforma: 1) o que espera uma decisão, 2) os números do dia,
+   3) onde estão as encomendas, 4) as que precisam de acompanhamento, 5) os navios em viagem.
+   Só apresentação: usa os mesmos dados (painel_vivo e painel_administracao) e os mesmos botões (data-pv-*) que o
+   painel-vivo.js já trata. Nenhuma ação, permissão ou dado muda. Estilos em centro-v4.css (prefixo cv-). */
+(function(){"use strict";
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const num=v=>(Number(v)||0).toLocaleString("pt-PT");
+const eur=v=>(Number(v)||0).toLocaleString("pt-PT",{style:"currency",currency:"EUR",minimumFractionDigits:0,maximumFractionDigits:Math.abs(Number(v)||0)>=1e3?0:2});
+const dia=v=>v?new Date(v).toLocaleDateString("pt-PT",{day:"2-digit",month:"2-digit"}):"—";
+const pl=(n,um,v)=>`${num(n)} ${Number(n)===1?um:v}`;
+const ic=(p,s)=>`<svg width="${s||16}" height="${s||16}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`;
+const IC={mais:"M12 5v14M5 12h14",lista:"M9 4h6v3H9zM7 5H5v16h14V5h-2M9 13l2 2 4-4",ecra:"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+  atualizar:"M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7",seta:"M9 6l6 6-6 6"};
+const ETAPAS=[["aprovacao","Aprovação"],["agendamento","Agendamento"],["recolha","Recolha"],["armazenamento","Em armazém"],
+  ["expedicao","Expedição"],["em_transito","Em trânsito"],["destino","No destino"]];
+
+/* Lê os avisos que o painel da administração já calcula (painel.js → alertas) e devolve-os como dados simples */
+function decisoes(ctx){const l=[];
+  if(ctx.ed>0)l.push({t:ctx.ed===1?"Uma encomenda direta espera a sua decisão":`${num(ctx.ed)} encomendas diretas esperam a sua decisão`,
+    s:"Valide ou recuse para o cliente saber o que acontece a seguir.",a:"Decidir",ir:"adminDirectOrders",alta:true});
+  (ctx.alertas||[]).forEach(li=>{const m=r=>(li.match(r)||[])[1]||"",pg=m(/showAdminPage\((?:&quot;|")([^"&]+)/)||m(/data-pv-ir="([^"]+)"/);
+    l.push({t:m(/<strong>([\s\S]*?)<\/strong>/),s:m(/<small>([\s\S]*?)<\/small>/),a:m(/class="ct-ir2">([\s\S]*?)<\/span>/)||"Abrir",ir:pg||"adminOperations",alta:/class="alta/.test(li)})});
+  return l}
+
+function topo(ctx){const n=ctx.decisoes.length,hora=new Date(ctx.d.gerado_em||Date.now()).toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"});
+  const hoje=new Date().toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long"});
+  return`<header class="cv-topo"><div class="cv-topo-t"><p class="cv-sobre">${esc(hoje.charAt(0).toUpperCase()+hoje.slice(1))}</p><h2>${n?pl(n,"assunto espera","assuntos esperam")+" por si":"Nada à espera de uma decisão sua"}</h2>
+      <p class="cv-meta"><span class="cv-ao-vivo"><i aria-hidden="true"></i>${ctx.d.demo?"Demonstração":"Ao vivo"}</span> · <span class="cv-relogio" data-t="${esc(ctx.d.gerado_em||new Date().toISOString())}" title="Atualizado às ${hora}; atualiza sozinho de 30 em 30 s">atualizado às ${hora}</span>${ctx.erro?` · <span class="cv-erro">não foi possível atualizar (${esc(ctx.erro)})</span>`:""}</p></div>
+    <div class="cv-topo-a"><button type="button" class="cv-bt cv-bt-p" data-pv-acao="contacto">${ic(IC.mais,15)}Pedido por contacto</button>
+      <button type="button" class="cv-bt" data-pv-acao="auditoria">${ic(IC.lista,15)}Auditoria de prestador</button>
+      <button type="button" class="cv-bt cv-bt-i" data-pv-acao="atualizar" aria-label="Atualizar agora" title="Atualizar agora">${ic(IC.atualizar)}</button>
+      <button type="button" class="cv-bt cv-bt-i" data-pv-acao="ecra" aria-label="Modo apresentação (ecrã inteiro)" title="Modo apresentação">${ic(IC.ecra)}</button></div></header>`}
+
+function numeros(P){if(!P)return"";const s=P.subscricoes||{},e=P.encomendas||{},pr=P.prestadores||{},a=P.apoio||{};
+  const K=[["Receita recorrente",eur(s.mrr),pl(s.ativas,"subscrição ativa","subscrições ativas"),"adminBilling"],["Valor em curso",eur(e.valor_em_curso),pl(e.em_curso,"encomenda","encomendas"),"adminOperations"],
+    ["Pagamentos pendentes",num(s.pagamentos_por_confirmar),eur(s.valor_por_confirmar),"adminBilling",s.pagamentos_por_confirmar>0?"aviso":""],["Prestadores ativos",num(pr.ativos),pl(pr.pendentes,"pedido pendente","pedidos pendentes"),"adminProviderRequests"],
+    ["Apoio escalado",num(a.escalados),pl(a.abertos,"pedido aberto","pedidos abertos"),"adminSupport",a.escalados>0?"erro":""]];
+  return`<section class="cv-numeros" aria-label="Números da plataforma">${K.map(k=>`<button type="button" class="cv-num" data-pv-ir="${k[3]}"${k[4]?` data-tom="${k[4]}"`:""}><span>${k[0]}</span><strong>${k[1]}</strong><small>${k[2]}</small></button>`).join("")}</section>`}
+
+function cartao(id,titulo,extra,corpo,cls){return`<section class="cv-cartao ${cls||""}" id="${id}" aria-labelledby="${id}T"><header class="cv-cab"><h3 id="${id}T">${titulo}</h3>${extra||""}</header>${corpo}</section>`}
+
+function decidir(ctx){const l=ctx.decisoes;
+  const corpo=l.length?`<ul class="cv-decisoes">${l.map(x=>`<li><button type="button" class="cv-dec ${x.alta?"alta":""}" data-pv-ir="${esc(x.ir)}">
+      <span class="cv-dec-t"><strong>${x.t}</strong><small>${x.s}</small></span><span class="cv-dec-a">${x.a}${ic(IC.seta,14)}</span></button></li>`).join("")}</ul>`
+    :`<p class="cv-vazio">${ctx.paradas?`Nenhuma decisão espera por si. ${ctx.paradas===1?"Uma encomenda está parada":num(ctx.paradas)+" encomendas estão paradas"} há mais de uma semana (ver «Encomendas a acompanhar»).`:"Tudo em ordem. Quando algo precisar de si, aparece aqui."}</p>`;
+  return cartao("pvAt","Para decidir",l.length?`<span class="cv-conta">${num(l.length)}</span>`:"",corpo,"cv-decidir")}
+
+function etapas(P,recs){const pl2=P?.pipeline||{},tot=ETAPAS.reduce((t,[k])=>t+(pl2[k]||0),0),max=Math.max(1,...ETAPAS.map(([k])=>pl2[k]||0)),V=window.elologCV4Vivo;
+  const corpo=tot?`<ul class="cv-etapas">${ETAPAS.map(([k,n])=>`<li><button type="button" data-cv-etapa="${k}" aria-pressed="false" title="Ver as encomendas em ${n}"><span class="cv-et-n">${n}</span>
+      <b>${num(pl2[k])}</b><span class="cv-et-b" aria-hidden="true"><i style="width:${pl2[k]?Math.max(3,Math.round(pl2[k]*100/max)):0}%"></i></span></button></li>`).join("")}</ul>${V?.detalhe(recs)||""}`
+    :'<p class="cv-vazio">Ainda não há encomendas em curso.</p>';
+  return cartao("pvCor","Encomendas por etapa",`<span class="cv-cab-n">${pl(tot,"em curso","em curso")} · ${pl(pl2.entregue,"levantada","levantadas")} · escolha uma etapa</span>`,corpo,"cv-etapas-c")}
+
+function acompanhar(ctx){const l=ctx.exc;
+  return cartao("pvEncC","Encomendas a acompanhar",`<button type="button" class="cv-lig" data-pv-ir="adminOperations">Ver todas as operações</button>`,
+    `<p class="cv-nota">Com atraso, pagamento pendente ou suspensas.</p><div class="pv-tab-w cv-tab-w">${l.length?ctx.tabela(l).replace('<table class="pv-tab"','<table class="pv-tab sem-cartoes" data-cartoes="nao"'):'<p class="cv-vazio">Nenhuma encomenda com atraso, pagamento pendente ou suspensão.</p>'}</div>`,"cv-acomp")}
+
+function navios(ctx){const vs=ctx.d.viagens||[],M=window.elologPVMapa;
+  if(!vs.length)return cartao("pvMapa","Navios em viagem","",'<p class="cv-vazio">Nenhum navio leva carga Elolog neste momento. Aparece aqui quando um prestador expedir uma encomenda.</p>',"cv-navios");
+  const linhas=vs.map((v,i)=>{const p=Math.round((M?.progresso?.(v)||0)*100),on=i===ctx.aberto,est=v.atrasada?"Atrasado":v.em_transito?"Em rota":"No porto";
+    return`<li class="${on?"on":""}"><button type="button" class="cv-navio" data-pv-viagem="${i}" aria-expanded="${on}">
+        <span class="cv-nv-n"><strong>${esc(v.navio)}</strong>${v.viagem?`<small>viagem ${esc(v.viagem)}</small>`:""}</span>
+        <span class="cv-nv-r">${esc((v.origem||"").split(",")[0])} → ${esc((v.destino||"").split(",")[0])}</span>
+        <span class="cv-nv-e">${pl(v.encomendas,"encomenda","encomendas")}</span>
+        <span class="cv-nv-p"><span class="cv-prog" aria-hidden="true"><i style="width:${p}%"></i></span>${p} %</span>
+        <span class="cv-nv-c">Chega ${dia(v.chegada)}</span><span class="cv-nv-s ${v.atrasada?"mau":""}">${est}</span></button>
+      ${on?`<div class="cv-codigos"><small>${esc((v.prestadores||[]).join(", "))}</small>${(v.codigos||[]).slice(0,8).map(c=>`<button type="button" class="cv-cod" data-ficha="${esc(c)}">${esc(c)}</button>`).join("")}</div>`:""}</li>`}).join("");
+  return cartao("pvMapa","Navios em viagem",`<span class="cv-cab-n">Toque num navio para ver as encomendas</span>`,`<ul class="cv-lista-navios">${linhas}</ul>`,"cv-navios")}
+
+/* ctx: d (painel_vivo), P (painel_administracao), ed, erro, exc, recs, tabela, aberto, alertas, paradas */
+function html(ctx){ctx.decisoes=decisoes(ctx);
+  return`${topo(ctx)}${numeros(ctx.P)}<div class="cv-duas">${decidir(ctx)}${window.elologCV4Vivo?.atividade(ctx.recs)||""}</div>${etapas(ctx.P,ctx.recs)}${acompanhar(ctx)}${navios(ctx)}`}
+/* Estado de carregamento: a mesma composição, em blocos cinzentos (sem saltos quando os dados chegam) */
+function carregando(){const b=n=>Array.from({length:n},()=>"<i></i>").join("");
+  return`<div class="cv-esqueleto" aria-busy="true" aria-label="A carregar o centro de comando"><div class="cv-esq-topo">${b(2)}</div><div class="cv-esq-num">${b(5)}</div><div class="cv-esq-duas"><div>${b(4)}</div><div>${b(5)}</div></div></div>`}
+window.elologCV4={html,carregando};
+})();
+
+;
 /* ===== administracao/painel-vivo.js ===== */
 /* Elolog — Centro de comando (v103), para a administração: um só ecrã (o antigo «Indicadores e simulações» está aqui dentro).
    Dados reais pela função painel_vivo (só leitura) através da ligação Supabase existente (ELOLogServidor.cliente); atualiza a cada 30 s.
@@ -7842,7 +7983,9 @@ function tabela(rs){const f=q.trim().toLowerCase();let l=rs.filter(r=>!f||[r.cod
 
 
 const S=()=>window.elologPVS,P=()=>window.__ELOLOG_INTERNO?.painelDados?.(),PA=()=>window.__ELOLOG_INTERNO?.painelAnterior?.(),DIAS=()=>window.__ELOLOG_INTERNO?.painelDias?.()||30;
-function html(){const d=dados,k=d.kpis||{},p=P(),hora=new Date(d.gerado_em||Date.now()).toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"});
+function html(){const d=dados,p=P();if(window.elologCV4)return window.elologCV4.html({d,P:p,ed,erro,exc:exc(),recs:recs(),tabela,aberto,alertas:S().alertas?.(p)||[],paradas:Number(p?.encomendas?.paradas_mais_7d||0)})+(window.elologPV19?.html(p,DIAS())||"")+S().negocio(p,PA(),DIAS());
+  return htmlAntigo()}
+function htmlAntigo(){const d=dados,k=d.kpis||{},p=P(),hora=new Date(d.gerado_em||Date.now()).toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"});
   return`<section class="pv-escuro pv-heroi" aria-label="Estado do negócio agora">
     <div class="pv-barra-sup"><span class="pv-vivo"><i></i>${d.demo?"Demonstração":"Ao vivo"}, ${hora}</span>${erro?`<span class="pv-erro">Não foi possível atualizar (${esc(erro)}).</span>`:""}
       <div class="pv-acoes"><button type="button" class="btn-primary pv-bt" data-pv-acao="contacto">${ico("M12 5v14M5 12h14",15)}Pedido por contacto</button><button type="button" class="btn-secondary pv-bt" data-pv-acao="auditoria">${ico("M9 4h6v3H9zM7 5H5v16h14V5h-2M9 13l2 2 4-4",15)}Auditoria de prestador</button>
@@ -7876,8 +8019,8 @@ function nomeMenu(){const b=document.getElementById("menuDashboard");if(!b||type
   for(const n of b.childNodes)if(n.nodeType===3&&/Dashboard/.test(n.textContent))n.textContent=n.textContent.replace("Dashboard","Centro de comando");
   b.querySelectorAll(".mi-l,span").forEach(x=>{if(x.childElementCount===0&&x.textContent.trim()==="Dashboard")x.textContent="Centro de comando"});
   const pm=document.getElementById("menuPersonalizar");if(pm&&pm.style.display!=="none")pm.style.display="none"/* o ecrã único tem composição fixa */}
-function desenhar(){const p=seccao();nomeMenu();if(!p)return;const c=p.querySelector(".pv-corpo");if(!dados){c.innerHTML=`<p class="pv-vazio">${erro?esc(erro):"A carregar o centro de comando…"}</p>`;return}
-  c.innerHTML=html();simulacoes();if(!fT)rodarFrases()}
+function desenhar(){const p=seccao();nomeMenu();if(!p)return;const c=p.querySelector(".pv-corpo");p.classList.add("admin-command-center");if(!dados){c.innerHTML=!erro&&window.elologCV4?.carregando?window.elologCV4.carregando():`<p class="pv-vazio">${erro?esc(erro):"A carregar o centro de comando…"}</p>`;return}
+  c.innerHTML=html();window.elologCV4Vivo?.depois?.(c);simulacoes();if(!fT&&!window.elologCV4)rodarFrases()}
 function clique(ev){const b=ev.target.closest("[data-pv-ir],[data-pv-viagem],[data-pv-zoom],[data-pv-ecra],[data-pv-acao],[data-pv-ord],[data-pv-periodo],[data-pv-frase],[data-pv-rolar],[data-pv-fechar-mapa]");if(!b)return;
   if(b.hasAttribute("data-pv-fechar-mapa")){mapa=false;zoom=1;ecra=false;desenhar();return document.getElementById("pvMapa")?.scrollIntoView({behavior:"smooth",block:"nearest"})}
   if(b.dataset.pvIr==="adminDirectOrders")return window.elologEncDiretasGestao?.abrir(document.querySelector("#sidebar [data-ed-menu]"));
@@ -9265,7 +9408,7 @@ function carregar(nome){const[url,obter]=LIBS[nome];if(obter())return Promise.re
 const qr=()=>carregar("qr").catch(()=>null);   // sem QR o documento abre na mesma, com o código escrito por extenso
 
 const absoluto=u=>new URL(u,location.href).href;
-const css=()=>absoluto("comum/centro-doc-folha.css?v=207");
+const css=()=>absoluto("comum/centro-doc-folha.css?v=210");
 const imagensProntas=raiz=>Promise.all([...raiz.querySelectorAll("img")].map(i=>i.complete&&i.naturalWidth?null:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,4000)})));
 
 /* imprimir: uma moldura escondida só com as folhas A4; o diálogo de impressão do navegador também permite «Guardar como PDF» */

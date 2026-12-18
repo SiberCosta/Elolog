@@ -1,0 +1,46 @@
+/* Elolog — Centro de comando · 3/7 MOLDURA: cabeçalho da aplicação, menu lateral, notificações, modais e ficha lateral.
+   Só com body.acc-ativo (administração no centro de comando). Mantém a cor do menu dos outros ecrãs da administração para não
+   haver saltos ao navegar; refina tipografia, ritmo, estado ativo e o cabeçalho. */
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo #app main,html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo main.main,html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .main-content{background:var(--acc-papel)!important}
+
+/* cabeçalho */
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .topbar{background:var(--acc-superficie)!important;border-bottom:1px solid var(--acc-linha)!important;box-shadow:none!important}
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .topbar #pageTitle{color:var(--acc-tinta)!important;font:var(--acc-peso-s) var(--acc-t-18)/1.2 var(--acc-letra)!important;letter-spacing:-.01em!important}
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .topbar .ct-pesquisa{height:38px!important;border:1px solid var(--acc-linha-forte)!important;border-radius:var(--acc-canto-2)!important;background:var(--acc-superficie)!important;box-shadow:none!important;overflow:hidden}
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .topbar .ct-pesquisa:focus-within{border-color:var(--acc-foco)!important;box-shadow:0 0 0 3px rgba(46,125,181,.15)!important}
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .topbar .ct-pesquisa input{font:var(--acc-peso-n) var(--acc-t-14)/1 var(--acc-letra)!important;color:var(--acc-tinta)!important}
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .topbar .ct-pesquisa input::placeholder{color:var(--acc-tinta-4)!important}
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .topbar .ct-pesquisa button{width:40px!important;height:100%!important;border-radius:0!important;background:var(--acc-superficie-2)!important;border:0!important;border-left:1px solid var(--acc-linha)!important;color:var(--acc-tinta-2)!important;box-shadow:none!important}
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .topbar .ct-pesquisa button:hover{background:var(--acc-superficie-3)!important}
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .topbar :is(#notificationBell,.notification-bell){width:38px!important;height:38px!important;border:1px solid var(--acc-linha)!important;border-radius:var(--acc-canto-2)!important;background:var(--acc-superficie)!important;box-shadow:none!important;color:var(--acc-tinta-2)!important}
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .topbar :is(#notificationBell,.notification-bell):hover{background:var(--acc-superficie-2)!important;border-color:var(--acc-linha-forte)!important}
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .topbar #notificationCount{min-width:16px!important;height:16px!important;padding:0 4px!important;border:2px solid var(--acc-superficie)!important;border-radius:8px!important;background:var(--acc-erro)!important;font:700 10px/12px var(--acc-letra)!important}
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .topbar :is(.idioma-btn,.lang-switch,[class*="idioma"]) > button{border-radius:var(--acc-canto-2)!important;box-shadow:none!important}
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .topbar :is(button,a,input):focus-visible{outline:2px solid var(--acc-foco)!important;outline-offset:2px!important}
+
+/* menu lateral: hierarquia (secções, grupos, opções) e estado ativo com régua */
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo #sidebar#sidebar#sidebar .adm-secao{color:rgba(255,255,255,.55)!important;font:var(--acc-peso-s) var(--acc-t-11)/1 var(--acc-letra)!important;letter-spacing:var(--acc-sobre-espaco)!important;text-transform:uppercase!important}
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo #sidebar#sidebar#sidebar .menu>button{font-size:var(--acc-t-14)!important;letter-spacing:0!important}
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo #sidebar#sidebar#sidebar .menu>button:is(.active,.client-menu-active,[aria-current="page"]):not(.client-group){position:relative;background:rgba(255,255,255,.1)!important;box-shadow:inset 3px 0 0 #fff!important;border-radius:var(--acc-canto-2)!important}
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo #sidebar#sidebar#sidebar .menu>button:focus-visible{outline:2px solid #fff!important;outline-offset:-2px!important}
+
+/* notificações (o painel já tem desenho próprio em comum/notificacoes-v4.css; aqui só os tokens desta área) */
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo #notificationPanel{border-color:var(--acc-linha)!important;border-radius:var(--acc-canto-3)!important;box-shadow:var(--acc-sombra-2)!important}
+
+/* avisos temporários */
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo #platformToastStack .platform-toast{border:1px solid var(--acc-linha)!important;border-radius:var(--acc-canto-3)!important;box-shadow:var(--acc-sombra-2)!important}
+
+/* modais abertos a partir do centro (pedido por contacto, auditoria) */
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .pm-fundo{background:rgba(15,34,49,.42)!important;backdrop-filter:none!important}
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .pm-fundo>*{border-radius:var(--acc-canto-3)!important;box-shadow:var(--acc-sombra-2)!important;border:1px solid var(--acc-linha)!important}
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .pm-fundo :is(h2,h3){color:var(--acc-tinta)!important;letter-spacing:-.01em!important}
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .pm-fundo :is(input,select,textarea){border-radius:var(--acc-canto-2)!important;border-color:var(--acc-linha-forte)!important;box-shadow:none!important}
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .pm-fundo :is(input,select,textarea):focus{border-color:var(--acc-foco)!important;box-shadow:0 0 0 3px rgba(46,125,181,.15)!important;outline:none!important}
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .pm-fundo :is(button){border-radius:var(--acc-canto-2)!important}
+
+/* ficha lateral da operação */
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .fo-painel{border-left:1px solid var(--acc-linha)!important;box-shadow:var(--acc-sombra-2)!important;background:var(--acc-superficie)!important}
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .fo-painel .fo-topo{border-bottom:1px solid var(--acc-linha)!important;background:var(--acc-superficie)!important}
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .fo-painel .fo-abas{background:var(--acc-superficie-2)!important;border-bottom:1px solid var(--acc-linha)!important}
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .fo-painel :is(.fo-fechar){border-radius:var(--acc-canto-2)!important;box-shadow:none!important}
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo .fo-painel :is(.fo-passo,.fo-dl>div,.fo-linha){border-radius:var(--acc-canto-2)!important;box-shadow:none!important}

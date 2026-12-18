@@ -1,0 +1,38 @@
+/* Elolog — Centro de comando da administração · 1/7 TOKENS
+   Arquitetura (pedido da ana, 18/12): todo o estilo do centro de comando vive nesta pasta, por responsabilidade:
+     01-tokens      cores, letra, espaço, cantos, sombras, movimento (só variáveis)
+     02-base        raiz, tipografia, foco, botões, ligações, estados
+     03-moldura     cabeçalho da aplicação, menu lateral, notificações, modais e ficha lateral
+     04-layout      composição da página e das regiões
+     05-componentes indicadores, alertas, linha cronológica, etapas, tabelas, navios, vazios e carregamento
+     06-analise     separador Análise e Simulações (gráficos, funil, rotas)
+     07-responsivo  computador largo, tablet e telemóvel
+   ISOLAMENTO: cada regra começa por «html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center» (o painel) ou por «html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo» (a moldura).
+   A classe .admin-command-center só é posta no painel do centro de comando (painel-vivo.js) e .acc-ativo só está no body
+   enquanto a administração está nesse ecrã (centro-v4-vivo.js → ambito). Nenhuma regra usa body, button, input ou * soltos.
+   O prefixo html:not(#acc1)… dá a força necessária para vencer as folhas antigas sem depender de !important em tudo.
+   Pontos de quebra (as variáveis CSS não servem em @media): 1280 largo · 1024 tablet horizontal · 768 tablet · 560 telemóvel. */
+html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo,html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center{
+  /* cor institucional: tinta, superfícies e linhas */
+  --acc-tinta:#0F2231;--acc-tinta-2:#34485A;--acc-tinta-3:#5F7184;--acc-tinta-4:#8A99A8;
+  --acc-papel:#F5F4F0;--acc-superficie:#FFFFFF;--acc-superficie-2:#FAF9F7;--acc-superficie-3:#F0EEEA;
+  --acc-linha:#E6E3DD;--acc-linha-forte:#CFCBC3;--acc-regua:#0F2231;
+  /* marca (azul Elolog, menos saturado) e foco */
+  --acc-marca:#1B4F72;--acc-marca-2:#245F88;--acc-marca-3:#153E5A;--acc-marca-f:#E9EFF4;--acc-foco:#2E7DB5;
+  /* estados e alertas: cor só com significado */
+  --acc-ok:#2D6A4F;--acc-ok-f:#E8F1EC;--acc-aviso:#8C5A0B;--acc-aviso-f:#FBF2E1;--acc-erro:#A3261B;--acc-erro-f:#F8EAE8;--acc-info:#1B4F72;--acc-info-f:#E9EFF4;
+  /* letra: Work Sans da aplicação; escala de 1,125 com números tabulares */
+  --acc-letra:var(--ds-letra,"Work Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif);
+  --acc-t-11:11px;--acc-t-12:12px;--acc-t-13:13px;--acc-t-14:14px;--acc-t-16:16px;--acc-t-18:18px;--acc-t-22:22px;--acc-t-28:28px;--acc-t-32:32px;
+  --acc-peso-n:400;--acc-peso-m:500;--acc-peso-s:600;--acc-peso-f:650;--acc-entrelinha:1.45;--acc-sobre-espaco:.07em;
+  /* espaço: grelha de 4 */
+  --acc-e-1:4px;--acc-e-2:8px;--acc-e-3:12px;--acc-e-4:16px;--acc-e-5:20px;--acc-e-6:24px;--acc-e-8:32px;--acc-e-10:40px;--acc-e-14:56px;
+  /* cantos contidos (arquitetura: quase retos) */
+  --acc-canto-1:3px;--acc-canto-2:4px;--acc-canto-3:6px;
+  /* sombras discretas: só para o que flutua */
+  --acc-sombra-1:0 1px 2px rgba(15,34,49,.06);--acc-sombra-2:0 10px 30px rgba(15,34,49,.12),0 2px 6px rgba(15,34,49,.06);
+  /* movimento */
+  --acc-mov:160ms cubic-bezier(.2,.6,.2,1);--acc-mov-lento:600ms cubic-bezier(.2,.6,.2,1);
+  /* alturas de controlo */
+  --acc-controlo:36px;--acc-controlo-p:30px;
+}

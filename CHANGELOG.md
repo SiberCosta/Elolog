@@ -2,6 +2,30 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 18/12/2026 · Centro de comando: arquitetura CSS própria e isolada
+Pedido da ana (18/12): arquitetura CSS profissional, identidade empresarial («Architectural Hybrid + Enterprise Operations»), isolada no centro de comando da administração. Mesmo PR 154.
+- **Auditoria**: 21 folhas do pacote tocavam no centro de comando (cerca de 1 600 `!important`; as maiores: centro.css, painel-vivo*.css, visual-v19.css). A camada anterior `centro-v4.css` e as regras mortas da frase de destaque em `ecras-limpos.css` saem.
+- **Nova pasta `administracao/centro-comando/`**, por responsabilidade: `01-tokens` (cor, letra, espaço, cantos, sombras, movimento), `02-base` (foco, botões primário/secundário/terciário/ícone, estados), `03-moldura` (cabeçalho, menu, notificações, modais, ficha lateral), `04-layout`, `05-componentes` (indicadores, alertas, linha cronológica, etapas, tabela, navios, carregamento), `06-analise` (gráficos, funil, rotas, simulações), `07-responsivo`.
+- **Isolamento**: todas as regras começam por `#pvPainel.admin-command-center` ou `body.acc-ativo`; a classe do body só existe enquanto a administração está no centro de comando (`centro-v4-vivo.js → ambito`). Nenhum seletor solto (body, button, input, *).
+- **Responsivo por consulta de contentor** (largura do painel, não do ecrã, porque o menu lateral muda o espaço): >1100 · ≤1100 · ≤900 · ≤700 · ≤480.
+- Estado de carregamento em esqueleto; marcas de estado quadradas; régua de tinta no topo de cada módulo; números grandes tabulares; contraste AA verificado (texto secundário 5,0:1 em branco).
+- **Validação**: 14 comparações de imagem (site público, cliente, prestador e 3 ecrãs da administração, a 1440 e 390 px) contra a versão anterior: 0 píxeis diferentes.
+- Versão dos ficheiros 209 → 210; cache do service worker v302 → v303.
+
+## [Por publicar] — 18/12/2026 · Centro de comando dinâmico
+Pedido da ana (18/12): «criar um ecrã dinâmico». Mesmo PR 154.
+- `administracao/centro-v4-vivo.js` (novo): ponto «ao vivo» e relógio «atualizado há X s» que anda sozinho (o painel continua a atualizar de 30 em 30 s); números que mudaram desde a última atualização ficam assinalados uns segundos com a diferença (↑ 3); bloco **Atividade ao vivo** com os 6 últimos movimentos das encomendas (os novos entram em destaque; toque abre a ficha).
+- **Encomendas por etapa** passa a 7 colunas clicáveis: escolher uma etapa mostra, no próprio ecrã, as encomendas recentes nessa etapa (toque abre a ficha; «Ver todas em Operações» e × para fechar). No telemóvel as etapas deslizam na horizontal.
+- Animações curtas e desligadas para quem pede «reduzir movimento». Só apresentação, com os dados já carregados.
+- Versão dos ficheiros 208 → 209; cache do service worker v301 → v302.
+
+## [Por publicar] — 18/12/2026 · Centro de comando redesenhado e painel de notificações
+Pedido da ana (18/12): «modificar o centro de comando, ecrã ideal para o fluxo Elolog, CSS humanizado, cartões de raiz, painel de notificações em condições». Assenta no PR 153.
+- `administracao/centro-v4.js` + `centro-v4.css` (novos): o separador **Hoje** segue a ordem do trabalho: resumo e ações no topo, régua de 5 números, **Para decidir** (uma ação por linha) ao lado de **Encomendas por etapa** (barras finas), **Encomendas a acompanhar** (tabela; no telemóvel linhas compactas) e **Navios em viagem** (uma linha por navio, toque mostra os códigos). Sai a faixa escura e a frase rotativa; cartões brancos com linha fina, um só azul, vermelho só para problemas. Mesmos dados e mesmas ações (`data-pv-*`); o desenho antigo fica como recurso (`htmlAntigo`) se o módulo novo faltar.
+- **Análise**: o bloco «Negócio» deixa de ser escuro; separadores sublinhados.
+- `comum/notificacoes.js` + `notificacoes-v4.css` (novo): cabeçalho com «Marcar como lidas» e botão de fechar, filtros Todas / Por ler / Urgentes com contagem, cada notificação com título, mensagem (2 linhas), «categoria · empresa» e a ação; por ler = ponto azul, urgente = filete vermelho. Sem ícones coloridos nem pílulas. No telemóvel ocupa o ecrã inteiro. O ⚙ de preferências deixa de aparecer a quem não é prestador (já estava marcado como escondido). Avisos temporários passam a abrir abaixo da barra de cima.
+- Versão dos ficheiros 207 → 208; cache do service worker v300 → v301.
+
 ## [Por publicar] — 18/12/2026 · Cliente: menu realçado errado e separadores trocados (fase 5)
 Pedido da ana (18/12), fase 5 (ecrãs do cliente). Assenta no PR 152.
 - **Erro corrigido** (`menu-areas.js`, `limparAtivos`): depois de abrir Documentos e Apoio, a página Pagamentos ficava com 3 opções do menu realçadas e mostrava os separadores «Documentos | Centro documental» (o mesmo em Encomendas). As opções do cliente que abrem outra página deixam de ficar marcadas.

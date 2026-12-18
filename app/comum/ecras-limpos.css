@@ -19,11 +19,4 @@ html:not(#el):not(#el2) body .et-cartao .et-barra{flex:1 0 100%;gap:3px;margin:4
 html:not(#el):not(#el2) body .et-cartao .et-barra i{height:4px}
 html:not(#el):not(#el2) body .et-cartao .et-barra span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* v206: centro de comando da administração (painel-vivo-abas.js): separadores «Hoje / Análise / Simulações» no topo,
-   frase de destaque mais pequena (era 28px em 2 linhas) e menos espaço no cartão dos navios */
-html:not(#el):not(#el2) body #pvPainel .pv-abas-topo{margin:0 0 12px!important}
-html:not(#el):not(#el2) body #pvPainel .pv-heroi{padding:16px 18px!important}
-html:not(#el):not(#el2) body #pvPainel .pv-heroi-n{min-height:0!important;height:auto!important;margin:8px 0 10px!important}
-html:not(#el):not(#el2) body #pvPainel .pv-frases{min-height:0!important;height:auto!important}
-html:not(#el):not(#el2) body #pvPainel .pv-frase{font-size:19px!important;line-height:1.3!important;max-width:none!important}
-html:not(#el):not(#el2) body #pvPainel .pv-frases li:not(.on){display:none!important}
+/* v210: as regras do centro de comando passaram para administracao/centro-comando/ (sistema próprio e isolado). */
