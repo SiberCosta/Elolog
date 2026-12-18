@@ -2,6 +2,12 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 18/12/2026 · Centro de comando em separadores «Hoje / Análise» (fase 4)
+Pedido da ana (18/12), fase 4 (ecrãs da administração). Assenta no PR 151.
+- `painel-vivo-abas.js`: separadores no topo do centro de comando. **Hoje** (abre por omissão): navios, números, atenção necessária, encomendas a acompanhar e onde estão as encomendas. **Análise**: funil, rotas, prestadores com mais encomendas e negócio dos últimos 30 dias. **Simulações dos clientes** como antes. Nenhum bloco sai; só se vê um separador de cada vez. Altura do ecrã de entrada: 2 440 → 1 355 px.
+- `ecras-limpos.css`: frase de destaque a 19 px numa linha (era 28 px em duas), cartão dos navios mais compacto.
+- Versão dos ficheiros 205 → 206; cache do service worker v298 → v299. Auditoria: 0 problemas. E2E de fumo: 13 OK.
+
 ## [Por publicar] — 18/12/2026 · Menu da administração em modelo de painel de gestão (fase 3)
 Pedido da ana (18/12: «um modelo que combina com um painel de administração de modo a gerir o Elolog»). Assenta no PR 150.
 - `menus-esquema.js` (`secoes`): o menu da administração passa a ter três secções com título: **Operação** (Encomendas, Operações, Rede logística, Alertas e ocorrências), **Negócio** (Clientes, Prestadores, Financeiro) e **Plataforma** (Comunicação, Auditoria e segurança, Relatórios, Site público, Configurações). O grupo da página aberta fica aberto. Os botões e permissões são os mesmos; só mudam a ordem e os títulos.
