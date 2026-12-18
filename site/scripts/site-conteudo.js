@@ -39,12 +39,15 @@ const ICONE={saida:svg('<path d="M3 17l2 3h14l2-3"/><path d="M5 17V11h14v6M12 4v
 const SELO='<svg class="sc-nov-selo" viewBox="0 0 24 24" width="20" height="20" role="img" aria-label="Verificado pela Elolog"><path fill="currentColor" d="M12 1.5l2.6 1.9 3.2-.1 1 3 2.6 1.9-1 3 1 3-2.6 1.9-1 3-3.2-.1L12 22.5l-2.6-1.9-3.2.1-1-3L2.6 15.8l1-3-1-3 2.6-1.9 1-3 3.2.1z"/><path d="M8 12.3l2.6 2.6L16.2 9.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const RELOGIO=svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',15);
 const ETIQUETA={saida:"Nova saída",prestador:"Novo parceiro",novidade:"Novidade"};
-function feed(l,prest){if(!l?.length)return"";const pr=n=>(prest||[]).find(p=>p.nome===n);
-  return secao("novidades","Novidades","O que se passa na Elolog",`<div class="sc-novs">${l.map(f=>{const t=ETIQUETA[f.tipo]?f.tipo:"novidade",p=f.prestador&&pr(f.prestador),lg=p?.logo;
-    const quem=f.prestador||"Equipa Elolog",verificado=!f.prestador||!!p;
+const IMG=/^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/site-publico\//;
+/* fase 5: o selo compara pelo id do prestador (o servidor só devolve empresa_id de prestadores aprovados); o nome fica de recurso */
+function feed(l,prest){if(!l?.length)return"";const pr=f=>(prest||[]).find(p=>f.empresa_id?p.id===f.empresa_id:p.nome===f.prestador);
+  return secao("novidades","Novidades","O que se passa na Elolog",`<div class="sc-novs">${l.map(f=>{const t=ETIQUETA[f.tipo]?f.tipo:"novidade",p=f.prestador&&pr(f),lg=p?.logo;
+    const quem=f.prestador||"Equipa Elolog",verificado=!f.prestador||!!f.empresa_id||!!p;
     const avatar=lg?`<img src="${esc(lg)}" alt="">`:`<b>${esc(f.prestador?iniciais(f.prestador):"E")}</b>`;
     const mais=f.ligacao&&seguro(f.ligacao)?[f.ligacao,"Saber mais"]:t==="saida"?["simulador.html","Pedir preço"]:t==="prestador"?["#prestadores-verificados","Conhecer"]:null;
-    return`<article class="sc-nov sc-nov-${t}${f.cor?" sc-c-"+esc(f.cor):""}${f.fundo?" sc-com-fundo":""}"${fundo(f.fundo)}>
+    return`<article class="sc-nov sc-nov-${t}${f.cor?" sc-c-"+esc(f.cor):""}${f.fundo?" sc-com-fundo":""}${f.previa?" sc-nov-previa":""}"${fundo(f.fundo)}${f.id?` data-pub="${esc(f.id)}"`:""}>
+      ${f.imagem&&IMG.test(f.imagem)?`<img class="sc-nov-img" src="${esc(f.imagem)}" alt="" loading="lazy">`:""}
       <header><span class="sc-nov-avatar${lg?" com-logo":""}" aria-hidden="true">${avatar}</span><span class="sc-nov-quem"><strong>${esc(quem)}${verificado?SELO:""}</strong><time datetime="${esc(String(f.data||""))}">${RELOGIO}${esc(ha(f.data))}</time></span>
       <span class="sc-nov-etiqueta"><i aria-hidden="true"></i>${ETIQUETA[t]}</span></header>
       <h3${/^#[0-9a-f]{6}$/i.test(f.cor_titulo||"")?` style="color:${f.cor_titulo}"`:""}>${esc(f.titulo)}</h3>${f.texto?`<p>${esc(f.texto)}</p>`:""}<small class="sc-nov-assina">— ${esc(quem)}</small>
@@ -82,10 +85,17 @@ function ligarCal(c){const box=document.querySelector(".sc-cal");if(!box)return;
   box.addEventListener("click",e=>{const ir=e.target.closest("[data-mes-ir]");if(ir)return desenharCal(box,l,+box.dataset.mes+ +ir.dataset.mesIr);
     const b=e.target.closest("[data-dia]");if(!b)return;box.querySelectorAll(".tem.on").forEach(x=>x.classList.remove("on"));b.classList.add("on");
     out.innerHTML=`<h3>${esc(longa(b.dataset.dia))}</h3><ul>${l.filter(x=>String(x.partida).slice(0,10)===b.dataset.dia).map(x=>`<li><strong>${esc(x.origem)} → ${esc(x.destino)}</strong><span>${esc([x.navio,x.prestador].filter(Boolean).join(" · "))}${x.fecho_carga?` · fecho de carga a ${esc(curta(x.fecho_carga))}`:""}</span></li>`).join("")}</ul><a class="sc-botao" href="simulador.html">Simular envio</a>`})}
-async function mostrar(){let c;try{c=await pedir()}catch(_){return}if(!c)return;window.elologSiteConteudo=c;
+/* fase 5: pré-visualização da administração. A consola guarda neste navegador o resultado de site_conteudo_previa (só a
+   administração o consegue pedir ao servidor) e abre ?previa=<id>; quem não o tiver guardado vê o site normal. */
+function previa(){const id=new URLSearchParams(location.search).get("previa");if(!/^[0-9a-f-]{36}$/i.test(id||""))return null;
+  try{const p=JSON.parse(localStorage.getItem("elolog_previa")||"null");if(p&&p.id===id&&p.ate>Date.now()&&p.c&&p.c.previa===id)return p.c}catch(_){}return null}
+function faixaPrevia(c){document.body.insertAdjacentHTML("beforeend",`<div class="sc-previa" role="status"><strong>Pré-visualização</strong> <span>Só a administração vê esta versão, neste navegador.${c.previa_tipo==="aviso"?" O aviso aparece no topo da página.":""}</span> <a href="inicio.html">Ver o site publicado</a></div>`);
+  const el=document.querySelector(`[data-pub="${c.previa}"]`);if(el){el.classList.add("sc-nov-previa");setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"center"}),400)}}
+async function mostrar(){let c=previa();const pv=!!c;if(!c){try{c=await pedir()}catch(_){return}}if(!c)return;window.elologSiteConteudo=c;
   const ref=document.getElementById("rastrear")||document.getElementById("contacto");if(!ref)return;
   const fx=faixa(c);if(fx)colocarFaixa(fx);
   const html=saidas(c.saidas)+calendario(c)+prestadores(c.prestadores)+feed(c.feed,c.prestadores);if(html){ref.insertAdjacentHTML("beforebegin",html);ligarCal(c)}
-  const av=c.faixa===false?avisos(c.avisos):"";if(av){let fechado="";try{fechado=sessionStorage.getItem("elolog_aviso_fechado")||""}catch(_){}const chave=JSON.stringify(c.avisos).length+":"+(c.avisos[0]?.titulo||"");if(fechado!==chave){document.body.insertAdjacentHTML("beforeend",av);document.querySelector(".sc-aviso .sc-fechar")?.addEventListener("click",e=>{e.currentTarget.closest(".sc-aviso").remove();try{sessionStorage.setItem("elolog_aviso_fechado",chave)}catch(_){}})}}}
+  const av=c.faixa===false?avisos(c.avisos):"";if(av){let fechado="";try{fechado=sessionStorage.getItem("elolog_aviso_fechado")||""}catch(_){}const chave=JSON.stringify(c.avisos).length+":"+(c.avisos[0]?.titulo||"");if(fechado!==chave){document.body.insertAdjacentHTML("beforeend",av);document.querySelector(".sc-aviso .sc-fechar")?.addEventListener("click",e=>{e.currentTarget.closest(".sc-aviso").remove();try{sessionStorage.setItem("elolog_aviso_fechado",chave)}catch(_){}})}}
+  if(pv)faixaPrevia(c)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mostrar);else mostrar();
 })();

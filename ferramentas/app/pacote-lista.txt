@@ -150,6 +150,7 @@ administracao/comissoes-fatura.js
 comum/tarifas-viaturas.js
 administracao/recomendacao-pesos.js
 administracao/site-publico.js
+administracao/site-publicacoes.js
 administracao/classificacoes.js
 comum/atualizacoes-plataforma.js
 cliente/avaliar-prestador.js

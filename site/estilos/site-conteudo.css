@@ -94,3 +94,10 @@
 @media(max-width:480px){.sc-nov{padding:22px 18px 18px}.sc-nov header{gap:10px}.sc-nov-avatar{flex-basis:46px;height:46px}.sc-nov-quem strong{font-size:.98rem}.sc-nov-etiqueta{padding:6px 10px;font-size:.7rem}.sc-nov h3{font-size:1.25rem}}
 .sc-avatar.com-logo{background:#fff;border:1px solid #dbe4eb;overflow:hidden}.sc-avatar.com-logo img{width:100%;height:100%;object-fit:contain}
 .sc-nov-quem svg{flex:0 0 auto}
+/* fase 5: imagem opcional do cartão e pré-visualização da administração */
+.sc-nov-img{display:block;width:calc(100% + 52px);max-width:none;margin:-26px -26px 4px;aspect-ratio:16/9;object-fit:cover;background:rgba(0,0,0,.15)}
+@media(max-width:480px){.sc-nov-img{width:calc(100% + 36px);margin:-22px -18px 4px}}
+.sc-nov-previa{outline:3px dashed #F2B705;outline-offset:4px}
+.sc-previa{position:fixed;left:50%;bottom:16px;z-index:2147483000;transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;max-width:calc(100% - 32px);padding:12px 18px;border-radius:14px;background:#13293D;color:#fff;font-size:.92rem;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.sc-previa strong{padding:3px 10px;border-radius:99px;background:#F2B705;color:#13293D;font-size:.75rem;letter-spacing:.05em;text-transform:uppercase}
+.sc-previa a{color:#9cc7f2;font-weight:700}

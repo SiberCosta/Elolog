@@ -9197,7 +9197,7 @@ function carregar(nome){const[url,obter]=LIBS[nome];if(obter())return Promise.re
 const qr=()=>carregar("qr").catch(()=>null);   // sem QR o documento abre na mesma, com o código escrito por extenso
 
 const absoluto=u=>new URL(u,location.href).href;
-const css=()=>absoluto("comum/centro-doc-folha.css?v=198");
+const css=()=>absoluto("comum/centro-doc-folha.css?v=199");
 const imagensProntas=raiz=>Promise.all([...raiz.querySelectorAll("img")].map(i=>i.complete&&i.naturalWidth?null:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,4000)})));
 
 /* imprimir: uma moldura escondida só com as folhas A4; o diálogo de impressão do navegador também permite «Guardar como PDF» */
@@ -10133,24 +10133,8 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const dia=v=>v?new Date(String(v).length===10?v+"T12:00":v).toLocaleDateString("pt-PT",{day:"2-digit",month:"2-digit",year:"numeric"}):"—";
 const aviso=(t,k)=>typeof showPlatformNotice==="function"?showPlatformNotice(t,k||"info"):alert(t);
 const ESTADO={planeada:"Planeada",aberta:"Aberta a carga",lotada:"Lotada",atrasada:"Atrasada",partiu:"Partiu",chegou:"Chegou",cancelada:"Cancelada"};
-const COR={"":"Normal",azul:"Informação (azul)",verde:"Boa notícia (verde)",amarelo:"Atenção (amarelo)",vermelho:"Alerta (vermelho)"};
-const corSel=(attr,v)=>`<select ${attr}>${Object.entries(COR).map(([k,t])=>`<option value="${k}" ${(v||"")===k?"selected":""}>${t}</option>`).join("")}</select>`;
-const FUNDOS=[["","Sem fundo"],["#13293D","Azul-escuro Elolog"],["#1F5F8B","Azul"],["#1F7A5C","Verde"],["#A3271C","Vermelho"],["#F2B705","Amarelo"],["#EEF3F7","Cinzento claro"],["#FFFFFF","Branco"]];
-const TITULOS=[["","Automática"],["#13293D","Azul-escuro Elolog"],["#1F5F8B","Azul"],["#1F7A5C","Verde"],["#A3271C","Vermelho"],["#B85C00","Laranja"],["#FFFFFF","Branco"]];
-/* escolha de cor com cores prontas e «Outra cor…» (fundo e cor do título); data-campo diz que coluna grava */
-const escolhaCor=(attr,v,lista,campo)=>{const pre=lista.some(f=>f[0].toLowerCase()===(v||"").toLowerCase());return`<span class="sp-fundo" data-campo="${campo}"><i class="sp-amostra" style="background:${esc(v||"transparent")}"></i><select ${attr}>${lista.map(([k,t])=>`<option value="${k}" ${(v||"").toLowerCase()===k.toLowerCase()?"selected":""}>${t}</option>`).join("")}<option value="outra" ${pre?"":"selected"}>Outra cor…</option></select><input type="color" aria-label="Escolher cor" value="${esc(pre||!v?"#13293d":v)}" ${pre?"hidden":""}></span>`};
-const fundoSel=(attr,v)=>escolhaCor(attr,v,FUNDOS,"fundo"),tituloSel=(attr,v)=>escolhaCor(attr,v,TITULOS,"cor_titulo");
-const ONDE={site:"Site",plataforma:"Plataforma",ambos:"Site e plataforma"},PARA={todos:"Todos",clientes:"Clientes",prestadores:"Prestadores"};
 const ABAS=[["saidas","Saídas e calendário"],["prestadores","Prestadores"],["novidades","Novidades e avisos"],["auto","Automatização"]];
-let aba="saidas",d=null,emEdicao=null;
-/* v184: editar uma novidade ou aviso já publicado (antes era preciso apagar e publicar de novo) */
-function editar(id){const x=d?.pubs.find(p=>p.id===id);if(!x)return;emEdicao=id;const f=$("spForm");if(!f)return;const pos=(i,v)=>{const el=$(i);if(el)el.value=v??""};
-  pos("spTipo",x.tipo);pos("spEmp",x.empresa_id);pos("spTitulo",x.titulo);pos("spTexto",x.texto);pos("spCor",x.cor);pos("spOnde",x.publico||"site");pos("spPara",x.para||"todos");pos("spLig",x.ligacao);
-  pos("spIni",x.inicio?String(x.inicio).slice(0,10):"");pos("spFim",x.fim?String(x.fim).slice(0,10):"");
-  [["spFundo",x.fundo],["spCorTit",x.cor_titulo]].forEach(([i,v])=>{const w=$(i)?.closest(".sp-fundo");if(!w)return;const sel=w.querySelector("select"),cor=w.querySelector("input[type=color]"),pre=[...sel.options].some(o=>o.value&&o.value.toLowerCase()===(v||"").toLowerCase());
-    sel.value=!v?"":pre?[...sel.options].find(o=>o.value.toLowerCase()===v.toLowerCase()).value:"outra";if(v&&!pre){cor.value=v;cor.hidden=false}else cor.hidden=true;w.querySelector(".sp-amostra").style.background=v||"transparent"});
-  $("spPara").disabled=$("spOnde").value==="site";$("spSubmeter").textContent="Guardar alterações";$("spCancelarEd").hidden=false;f.scrollIntoView({behavior:"smooth",block:"start"});$("spTitulo").focus({preventScroll:true})}
-
+let aba="saidas",d=null;
 function pagina(){if($("adminSite"))return;const ref=$("adminSettings");if(!ref)return;
   const s=document.createElement("section");s.id="adminSite";s.className="page admin-platform-page";s.innerHTML='<div class="card sp-pagina"><div id="adminSiteContent"></div></div>';ref.before(s)}
 const GLOBO='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>';
@@ -10192,24 +10176,8 @@ function vPrest(){const p=d.def.prestadores||{},oc=p.ocultos||[],esc2=p.escolhid
     return`<div class="sp-linha sp-prest"><div><strong>${esc(e.nome)}</strong><small>${esc(e.cidade||"")}</small>
       <input class="sp-destaque" data-destaque="${e.id}" aria-label="Texto de destaque de ${esc(e.nome)}" maxlength="200" placeholder="Texto de destaque (opcional), ex.: Especialistas em São Tomé" value="${esc(txt(e.id))}"></div>
       ${lig("",on,"No site").replace('id=""',`data-prest="${e.id}" aria-label="Mostrar ${esc(e.nome)} no site"`)}</div>`}).join("")}</div>`:`<div class="sp-vazio">Ainda não há prestadores aprovados com subscrição ativa.</div>`}`}
-function vNov(){const ps=d.pubs.filter(x=>x.tipo!=="destaque");
-  return`<form id="spForm" class="sp-form"><div class="sp-grelha">
-    <label>Tipo<select id="spTipo"><option value="novidade">Novidade (no feed do site)</option><option value="aviso">Aviso (faixa no topo do site ou da plataforma)</option></select></label>
-    <label>Prestador (opcional)<select id="spEmp"><option value="">—</option>${d.empresas.map(e=>`<option value="${e.id}">${esc(e.nome)}</option>`).join("")}</select></label>
-    <label class="sp-largo">Título<input id="spTitulo" required minlength="3" maxlength="120" placeholder="Ex.: Nova rota para Cabo Verde"></label>
-    <label class="sp-largo">Texto<textarea id="spTexto" maxlength="600" rows="3" placeholder="O que muda para quem envia (curto)."></textarea></label>
-    <label>Cor${corSel('id="spCor"',"")}</label>
-    <label>Fundo${fundoSel('id="spFundo"',"")}</label>
-    <label>Cor do título${tituloSel('id="spCorTit"',"")}</label>
-    <label>Onde mostrar<select id="spOnde">${Object.entries(ONDE).map(([k,t])=>`<option value="${k}">${t}</option>`).join("")}</select></label>
-    <label>Para quem (plataforma)<select id="spPara" disabled title="Só conta quando o anúncio aparece na plataforma">${Object.entries(PARA).map(([k,t])=>`<option value="${k}">${t}</option>`).join("")}</select></label>
-    <label>Ligação (opcional)<input id="spLig" placeholder="/site/simulador.html"></label>
-    <label>Mostrar de<input id="spIni" type="date"></label><label>até<input id="spFim" type="date"></label></div>
-    <div class="sp-form-acoes"><button type="submit" class="btn-secondary" id="spSubmeter">Publicar</button><button type="button" class="btn-secondary" id="spCancelarEd" hidden>Cancelar edição</button></div></form>
-  ${ps.length?`<div class="sp-lista">${ps.map(x=>`<div class="sp-linha sp-cor-${x.cor||"normal"}"${x.fundo?` style="--sp-fundo:${esc(x.fundo)}"`:""}><div><strong${x.cor_titulo?` style="color:${esc(x.cor_titulo)};${x.fundo?`background:${esc(x.fundo)};`:(x.cor_titulo.toUpperCase()==="#FFFFFF"?"background:#13293D;":"")}padding:0 4px;border-radius:4px"`:""}>${x.tipo==="aviso"?"Aviso · ":""}${esc(x.titulo)}</strong>
-    <small><span class="sp-pill">${ONDE[x.publico||"site"]}${(x.publico||"site")!=="site"&&x.para&&x.para!=="todos"?" · "+PARA[x.para]:""}</span> ${esc(x.texto||"")}${x.inicio||x.fim?` · ${x.inicio?dia(x.inicio):"já"} a ${x.fim?dia(x.fim):"sem fim"}`:""}</small></div>
-    <span class="sp-acoes"><label class="sp-mini">Cor${corSel(`data-cor="${x.id}"`,x.cor)}</label><label class="sp-mini">Fundo${fundoSel(`data-alvo="${x.id}"`,x.fundo)}</label><label class="sp-mini">Título${tituloSel(`data-alvo="${x.id}"`,x.cor_titulo)}</label>${lig("",x.ativo,"Ativo").replace('id=""',`data-pub="${x.id}" aria-label="Publicação ativa: ${esc(x.titulo)}"`)}<button type="button" class="btn-secondary" data-editar="${x.id}">Editar</button><button type="button" class="btn-secondary" data-apagar="${x.id}">Apagar</button></span></div>`).join("")}</div>`
-   :`<div class="sp-vazio">Ainda não publicou novidades nem avisos.</div>`}`}
+/* fase 5: a aba «Novidades e avisos» é o gestor de conteúdos de site-publicacoes.js */
+const vNov=()=>window.elologSitePub?.vista(d)||'<div class="sp-vazio">A carregar o gestor de conteúdos…</div>';
 function vAuto(){const f=d.def.feed||{},s=d.site||{};
   return`<div class="sp-barra">${lig("spFeedMostrar",f.mostrar!==false,"Mostrar «Novidades» no site")}${maximo("spFeedMax",f.max||6,[3,4,6,8,12])}</div>
   ${lig("spFaixa",f.faixa!==false,"Faixa a correr no topo do site (avisos, saídas e novidades)")}
@@ -10218,7 +10186,7 @@ function vAuto(){const f=d.def.feed||{},s=d.site||{};
   <h4 class="sp-sub">O site mostra agora</h4><ul class="sp-resumo"><li>${pl((s.saidas||[]).length,"saída prevista","saídas previstas")}</li><li>${pl((s.prestadores||[]).length,"prestador","prestadores")}</li>
     <li>${pl((s.feed||[]).length,"novidade","novidades")}</li><li>${pl((s.avisos||[]).length,"aviso","avisos")}</li></ul><a class="btn-secondary" href="../site/inicio.html" target="_blank" rel="noopener">Ver o site</a>`}
 
-function desenhar(){const box=$("adminSiteContent");if(!box)return;emEdicao=null;/* ao redesenhar, o formulário volta a vazio: nunca fica a editar sem querer */
+function desenhar(){const box=$("adminSiteContent");if(!box)return;
   const cab=`<header class="sp-cab"><div><h3>Site público</h3><p>O que o site e o ELO mostram: saídas, prestadores, novidades e avisos.</p></div></header>
     <nav class="sp-abas" role="tablist">${ABAS.map(([k,t])=>`<button type="button" role="tab" aria-selected="${aba===k}" class="${aba===k?"on":""}" data-aba="${k}">${t}</button>`).join("")}</nav>`;
   if(!S()?.ativo?.())return box.innerHTML=cab+`<div class="sp-vazio">Disponível com o servidor ligado (fora do modo de demonstração).</div>`;
@@ -10228,10 +10196,7 @@ async function recarregar(){try{await ler()}catch(e){d=null;const box=$("adminSi
 async function acao(fn,ok){try{await fn();if(ok)aviso(ok,"success");await recarregar()}catch(e){aviso(S()?.mensagem?.(e)||e.message,"error")}}
 
 document.addEventListener("click",e=>{const box=$("adminSiteContent");if(!box||!box.contains(e.target))return;
-  const a=e.target.closest("[data-aba]");if(a){aba=a.dataset.aba;marcar();return desenhar()}
-  const ed=e.target.closest("[data-editar]");if(ed)return editar(ed.dataset.editar);
-  if(e.target.id==="spCancelarEd"){emEdicao=null;return desenhar()}
-  const ap=e.target.closest("[data-apagar]");if(ap&&confirm("Apagar esta publicação do site?"))acao(async()=>{const{error}=await(await S().cliente()).from("site_publicacoes").delete().eq("id",ap.dataset.apagar);if(error)throw error},"Publicação apagada.")});
+  const a=e.target.closest("[data-aba]");if(a){aba=a.dataset.aba;marcar();return desenhar()}});
 document.addEventListener("change",e=>{const box=$("adminSiteContent"),t=e.target;if(!box||!box.contains(t))return;const lista=(k,c,id,on)=>{const l=(d.def[k]?.[c]||[]).filter(x=>x!==id);if(on)l.push(id);return l};
   if(t.id==="spSaidasMostrar")return acao(()=>guardarDef("saidas",{mostrar:t.checked}),"Guardado.");
   if(t.id==="spSaidasMax")return acao(()=>guardarDef("saidas",{max:+t.value}),"Guardado.");
@@ -10244,24 +10209,12 @@ document.addEventListener("change",e=>{const box=$("adminSiteContent"),t=e.targe
     return acao(async()=>{const sb=await S().cliente();const r=ant?(v?await sb.from("site_publicacoes").update({texto:v,ativo:true,updated_at:new Date().toISOString()}).eq("id",ant.id):await sb.from("site_publicacoes").delete().eq("id",ant.id))
       :v?await sb.from("site_publicacoes").insert({tipo:"destaque",titulo:"Destaque",texto:v,empresa_id:id}):{error:null};if(r.error)throw r.error},"Destaque guardado.")}
   const fw=t.closest(".sp-fundo");if(fw){const sel=fw.querySelector("select"),cor=fw.querySelector("input[type=color]");if(t===sel)cor.hidden=sel.value!=="outra";
-    const val=sel.value==="outra"?cor.value:sel.value;fw.querySelector(".sp-amostra").style.background=val||"transparent";
-    if(sel.dataset.alvo&&(t===cor||sel.value!=="outra")){const campo=fw.dataset.campo;return acao(async()=>{const{error}=await(await S().cliente()).from("site_publicacoes").update({[campo]:val||null,updated_at:new Date().toISOString()}).eq("id",sel.dataset.alvo);if(error)throw error},campo==="fundo"?"Fundo guardado.":"Cor do título guardada.")}return}
-  if(t.dataset.cor)return acao(async()=>{const{error}=await(await S().cliente()).from("site_publicacoes").update({cor:t.value||null,updated_at:new Date().toISOString()}).eq("id",t.dataset.cor);if(error)throw error},"Cor guardada.");
+    const val=sel.value==="outra"?cor.value:sel.value;fw.querySelector(".sp-amostra").style.background=val||"transparent"; return}
   if(t.id==="spCal")return acao(()=>guardarDef("saidas",{calendario:t.checked}),t.checked?"O calendário aparece no site.":"O calendário deixou de aparecer no site.");
-  if(t.dataset.pub)return acao(async()=>{const{error}=await(await S().cliente()).from("site_publicacoes").update({ativo:t.checked,updated_at:new Date().toISOString()}).eq("id",t.dataset.pub);if(error)throw error},t.checked?"Publicação ativa.":"Publicação escondida.");
   if(t.id==="spFeedMostrar")return acao(()=>guardarDef("feed",{mostrar:t.checked}),"Guardado.");
   if(t.id==="spFeedMax")return acao(()=>guardarDef("feed",{max:+t.value}),"Guardado.");
   if(t.id==="spFaixa")return acao(()=>guardarDef("feed",{faixa:t.checked}),t.checked?"A faixa aparece no site.":"A faixa deixou de aparecer.");
-  if(t.id==="spOnde"){$("spPara").disabled=t.value==="site";return}
   if(t.id==="spFeedAuto")return acao(()=>guardarDef("feed",{auto:t.checked}),"Guardado.")});
-const fundoVal=(id="spFundo")=>{const w=$(id)?.closest(".sp-fundo");if(!w)return"";const s=w.querySelector("select").value;return s==="outra"?w.querySelector("input[type=color]").value:s};
-document.addEventListener("submit",e=>{if(e.target.id!=="spForm")return;e.preventDefault();const v=id=>$(id).value.trim();
-  const lig=v("spLig");if(lig&&!/^(https:\/\/(www\.)?elolog\.pt(\/|$)|\/|#|\.\.\/)/.test(lig))return aviso("A ligação tem de ser do site Elolog (ex.: /site/simulador.html).","warning");
-  if(v("spIni")&&v("spFim")&&v("spFim")<v("spIni")){$("spFim").setAttribute("aria-invalid","true");$("spFim").focus();return aviso("A data «até» não pode ser anterior a «Mostrar de».","warning")}
-  const reg={tipo:v("spTipo"),titulo:v("spTitulo"),texto:v("spTexto")||null,empresa_id:v("spEmp")||null,ligacao:lig||null,cor:v("spCor")||null,fundo:fundoVal()||null,cor_titulo:fundoVal("spCorTit")||null,
-    publico:v("spOnde")||"site",para:v("spOnde")==="site"?"todos":(v("spPara")||"todos"),inicio:v("spIni")||null,fim:v("spFim")||null},id=emEdicao;
-  acao(async()=>{const sb=await S().cliente();const{error}=id?await sb.from("site_publicacoes").update({...reg,updated_at:new Date().toISOString()}).eq("id",id):await sb.from("site_publicacoes").insert(reg);if(error)throw error;emEdicao=null},id?"Alterações guardadas.":"Publicado no site.")});
-
 const orig=window.showAdminPage;if(typeof orig==="function")window.showAdminPage=showAdminPage=function(page){const r=orig.apply(this,arguments);
   if(page==="adminSite"){const t=$("pageTitle");if(t)t.textContent="Site público";$("adminGrpSite")?.classList.add("open");marcar();desenhar();recarregar()}return r};
 /* v184: as abas dentro do ecrã também mudam o menu; o aria-current (posto pela navegação) ficava no botão antigo e o menu mostrava duas opções marcadas */
@@ -10269,6 +10222,125 @@ function marcar(){document.querySelectorAll("#adminGrpSite [data-site-aba]").for
 function ligar(){if(typeof currentUser==="undefined"||currentUser?.role!=="admin")return;pagina();botao()}
 const ini=window.startApp;if(typeof ini==="function")window.startApp=async function(){const r=await ini.apply(this,arguments);setTimeout(ligar,600);setTimeout(ligar,2000);return r};
 setTimeout(ligar,1500);window.elologSitePublico={recarregar,abrir:(k,btn)=>{if(k&&ABAS.some(x=>x[0]===k))aba=k;showAdminPage("adminSite",btn||$("adminSiteBtn"))}};
+})();
+
+;
+/* ===== administracao/site-publicacoes.js ===== */
+/* Elolog — «Novidades e avisos» do Site público como gestor de conteúdos (redesign enterprise, fase 5; migração 20261218500000).
+   Lista com estado de cada publicação (rascunho, agendada, publicada, terminada, escondida), filtros e pesquisa; editor com
+   imagem, fixar no topo, agendamento com hora e pré-visualização no site verdadeiro antes de publicar. As novas começam como
+   rascunho e só aparecem depois de «Publicar». As regras ficam no servidor (RLS só administração, prestadores aprovados,
+   imagem só do armazenamento site-publico, auditoria de cada alteração). Usado por site-publico.js (aba «novidades»). */
+(function(){"use strict";
+const $=id=>document.getElementById(id),S=()=>window.ELOLogServidor;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const aviso=(t,k)=>typeof showPlatformNotice==="function"?showPlatformNotice(t,k||"info"):alert(t);
+const quando=v=>v?new Date(v).toLocaleString("pt-PT",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Lisbon"}):"—";
+/* Horas sempre de Lisboa (o site é português), seja qual for o fuso do aparelho; o servidor guarda timestamptz */
+const lx=t=>Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Lisbon",hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}).formatToParts(t).map(x=>[x.type,x.value]));
+const desvio=t=>{const p=lx(t);return Date.UTC(+p.year,p.month-1,+p.day,+p.hour,+p.minute)-Math.floor(t/6e4)*6e4};
+const local=v=>{if(!v)return"";const d=new Date(v);if(isNaN(d))return"";const p=lx(d);return`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`};
+const iso=v=>{if(!v)return null;const u=Date.parse(v+":00Z");if(isNaN(u))return null;let t=u-desvio(u);t=u-desvio(t);return new Date(t).toISOString()};
+const COR={"":"Normal",azul:"Informação (azul)",verde:"Boa notícia (verde)",amarelo:"Atenção (amarelo)",vermelho:"Alerta (vermelho)"};
+const FUNDOS=[["","Sem fundo"],["#13293D","Azul-escuro Elolog"],["#1F5F8B","Azul"],["#1F7A5C","Verde"],["#A3271C","Vermelho"],["#F2B705","Amarelo"],["#EEF3F7","Cinzento claro"],["#FFFFFF","Branco"]];
+const TITULOS=[["","Automática"],["#13293D","Azul-escuro Elolog"],["#1F5F8B","Azul"],["#1F7A5C","Verde"],["#A3271C","Vermelho"],["#B85C00","Laranja"],["#FFFFFF","Branco"]];
+const ONDE={site:"Site",plataforma:"Plataforma",ambos:"Site e plataforma"},PARA={todos:"Todos",clientes:"Clientes",prestadores:"Prestadores"};
+const ESTADOS=[["","Todas"],["rascunho","Rascunhos"],["agendada","Agendadas"],["publicada","Publicadas"],["terminada","Terminadas"],["escondida","Escondidas"]];
+const NOME={rascunho:"Rascunho",agendada:"Agendada",publicada:"Publicada",terminada:"Terminada",escondida:"Escondida"};
+const IMG=/^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/site-publico\/publicacoes\/[A-Za-z0-9._-]+$/;
+let modo="lista",ed=null,filtro={estado:"",tipo:"",q:""},img=null,dados=null;
+/* estado de cada publicação visto da hora atual (o servidor aplica a mesma regra em site_conteudo) */
+function estado(x){const t=Date.now();if(x.estado==="rascunho")return"rascunho";if(!x.ativo)return"escondida";
+  if(x.inicio&&new Date(x.inicio)>t)return"agendada";if(x.fim&&new Date(x.fim)<=t)return"terminada";return"publicada"}
+const opcoes=(l,v)=>l.map(([k,t])=>`<option value="${esc(k)}" ${(v||"")===k?"selected":""}>${esc(t)}</option>`).join("");
+const cor=(id,v,lista)=>{const pre=!v||lista.some(f=>f[0].toLowerCase()===v.toLowerCase());
+  return`<span class="sp-fundo"><i class="sp-amostra" style="background:${esc(v||"transparent")}"></i><select id="${id}">${opcoes(lista,pre?(lista.find(f=>f[0].toLowerCase()===(v||"").toLowerCase())||[""])[0]:"")}<option value="outra" ${pre?"":"selected"}>Outra cor…</option></select><input type="color" aria-label="Escolher cor" value="${esc(pre||!v?"#13293d":v)}" ${pre?"hidden":""}></span>`};
+const corVal=id=>{const w=$(id)?.closest(".sp-fundo");if(!w)return"";const s=w.querySelector("select").value;return s==="outra"?w.querySelector("input[type=color]").value:s};
+const pubs=()=>(dados?.pubs||[]).filter(x=>x.tipo!=="destaque");
+
+function lista(){const l=pubs(),conta=k=>k?l.filter(x=>estado(x)===k).length:l.length,q=filtro.q.toLowerCase();
+  const vis=l.filter(x=>(!filtro.estado||estado(x)===filtro.estado)&&(!filtro.tipo||x.tipo===filtro.tipo)&&(!q||`${x.titulo} ${x.texto||""}`.toLowerCase().includes(q)));
+  return`<div class="spp-topo"><div class="spp-chips" role="group" aria-label="Filtrar por estado">${ESTADOS.map(([k,t])=>`<button type="button" class="spp-chip${filtro.estado===k?" on":""}" data-spp-estado="${k}" aria-pressed="${filtro.estado===k}">${t} <b>${conta(k)}</b></button>`).join("")}</div>
+    <button type="button" class="btn-secondary spp-nova" data-spp="nova">Nova publicação</button></div>
+  <div class="spp-filtros"><label>Tipo<select id="sppTipoF">${opcoes([["","Todas"],["novidade","Novidades"],["aviso","Avisos"]],filtro.tipo)}</select></label>
+    <label class="spp-q">Pesquisar<input id="sppQ" type="search" value="${esc(filtro.q)}" placeholder="Título ou texto" autocomplete="off"></label></div>
+  ${vis.length?`<table class="spp-tab sem-cartoes" data-cartoes="nao"><thead><tr><th scope="col">Publicação</th><th scope="col">Estado</th><th scope="col">Mostrar de</th><th scope="col">Até</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead><tbody>
+    ${vis.map(x=>{const e=estado(x);return`<tr><td data-r="Publicação"><strong>${esc(x.titulo)}</strong><small><span class="sp-pill">${x.tipo==="aviso"?"Aviso":"Novidade"}</span> <span class="sp-pill">${ONDE[x.publico||"site"]}</span>${x.fixado?' <span class="sp-pill spp-fix">Fixada no topo</span>':""}${x.imagem?' <span class="sp-pill">Com imagem</span>':""}</small></td>
+      <td data-r="Estado"><span class="spp-estado spp-${e}">${NOME[e]}</span></td><td data-r="Mostrar de">${quando(x.inicio)}</td><td data-r="Até">${x.fim?quando(x.fim):"Sem fim"}</td>
+      <td class="spp-acoes"><button type="button" class="btn-secondary" data-spp="editar" data-id="${x.id}">Editar</button><button type="button" class="btn-secondary" data-spp="previa" data-id="${x.id}">Pré-visualizar</button>
+        ${x.estado==="rascunho"?`<button type="button" class="btn-secondary" data-spp="publicar" data-id="${x.id}">Publicar</button>`:`<button type="button" class="btn-secondary" data-spp="rascunho" data-id="${x.id}">Passar a rascunho</button><button type="button" class="btn-secondary" data-spp="ativo" data-id="${x.id}">${x.ativo?"Esconder":"Mostrar"}</button>`}
+        <button type="button" class="btn-secondary ac-perigo" data-spp="apagar" data-id="${x.id}">Apagar</button></td></tr>`}).join("")}</tbody></table>`
+   :`<div class="sp-vazio">${l.length?"Nenhuma publicação com estes filtros.":"Ainda não há novidades nem avisos. Comece por «Nova publicação»: fica em rascunho até a publicar."}</div>`}`}
+
+function editor(){const x=ed?pubs().find(p=>p.id===ed)||{}:{},nova=!ed;img=x.imagem||null;
+  return`<form id="sppForm" class="sp-form spp-form" novalidate><h4 class="sp-sub">${nova?"Nova publicação":"Editar publicação"} ${nova?"":`<span class="spp-estado spp-${estado(x)}">${NOME[estado(x)]}</span>`}</h4><div class="sp-grelha">
+    <label>Tipo<select id="sppTipo">${opcoes([["novidade","Novidade (cartão no site)"],["aviso","Aviso (faixa no topo)"]],x.tipo||"novidade")}</select></label>
+    <label>Prestador (opcional)<select id="sppEmp"><option value="">—</option>${(dados?.empresas||[]).map(e=>`<option value="${e.id}" ${x.empresa_id===e.id?"selected":""}>${esc(e.nome)}</option>`).join("")}</select></label>
+    <label class="sp-largo">Título<input id="sppTitulo" maxlength="120" value="${esc(x.titulo||"")}" placeholder="Ex.: Nova rota para Cabo Verde"></label>
+    <label class="sp-largo">Texto<textarea id="sppTexto" maxlength="600" rows="3" placeholder="O que muda para quem envia (curto).">${esc(x.texto||"")}</textarea></label>
+    <div class="sp-largo spp-img" id="sppImgBox">${imagem()}</div>
+    <label>Ligação «Saber mais» (opcional)<input id="sppLig" value="${esc(x.ligacao||"")}" placeholder="/site/simulador.html"></label>
+    <label>Cor da etiqueta<select id="sppCor">${opcoes(Object.entries(COR),x.cor||"")}</select></label>
+    <label>Fundo${cor("sppFundo",x.fundo,FUNDOS)}</label><label>Cor do título${cor("sppCorTit",x.cor_titulo,TITULOS)}</label>
+    <label>Onde mostrar<select id="sppOnde">${opcoes(Object.entries(ONDE),x.publico||"site")}</select></label>
+    <label>Para quem (plataforma)<select id="sppPara" ${(x.publico||"site")==="site"?"disabled":""}>${opcoes(Object.entries(PARA),x.para||"todos")}</select></label>
+    <label>Mostrar a partir de (hora de Lisboa)<input id="sppIni" type="datetime-local" value="${local(x.inicio)}"><small>Vazio = logo que publicar.</small></label>
+    <label>Até (hora de Lisboa)<input id="sppFim" type="datetime-local" value="${local(x.fim)}"><small>Vazio = sem fim.</small></label>
+    <label class="sp-lig sp-largo"><input type="checkbox" id="sppFix" ${x.fixado?"checked":""}> Fixar no topo das novidades</label></div>
+    <p class="spp-erro" id="sppErro" role="alert" hidden></p>
+    <div class="sp-form-acoes"><button type="button" class="btn-secondary" data-spp="guardar">${nova?"Guardar rascunho":"Guardar"}</button>
+      <button type="button" class="btn-secondary" data-spp="previa-form">Pré-visualizar no site</button>
+      <button type="button" class="btn-secondary spp-publicar" data-spp="publicar-form">${x.estado==="publicado"?"Guardar e manter publicada":"Publicar"}</button>
+      <button type="button" class="btn-secondary" data-spp="cancelar">Cancelar</button></div></form>`}
+const imagem=()=>`<span class="spp-img-rot">Imagem do cartão (opcional, só novidades)</span>${img?`<img src="${esc(img)}" alt="Imagem atual da publicação"><button type="button" class="btn-secondary" data-spp="sem-imagem">Retirar imagem</button>`:""}
+  <label class="btn-secondary spp-carregar">${img?"Trocar imagem":"Carregar imagem"}<input type="file" id="sppImg" accept="image/png,image/jpeg,image/webp" hidden></label><small>PNG, JPEG ou WebP até 1 MB. Fica no armazenamento público do site.</small>`;
+
+/* lê e valida o formulário (o servidor volta a validar: comprimentos, cores, ligação, imagem, datas) */
+function registo(estadoNovo){const v=id=>($(id)?.value||"").trim(),erro=t=>{const p=$("sppErro");p.textContent=t;p.hidden=false;return null};
+  const titulo=v("sppTitulo"),lig=v("sppLig"),ini=v("sppIni"),fim=v("sppFim");$("sppErro").hidden=true;
+  if(titulo.length<3){$("sppTitulo").focus();return erro("O título precisa de pelo menos 3 caracteres.")}
+  if(lig&&!/^(https:\/\/(www\.)?elolog\.pt(\/|$)|\/|#|\.\.\/)/.test(lig)){$("sppLig").focus();return erro("A ligação tem de ser do site Elolog (ex.: /site/simulador.html).")}
+  if(ini&&fim&&iso(fim)<=iso(ini)){$("sppFim").focus();return erro("«Até» tem de ser depois de «Mostrar a partir de».")}
+  const onde=v("sppOnde")||"site",tipo=v("sppTipo");
+  const r={tipo,titulo,texto:v("sppTexto")||null,empresa_id:v("sppEmp")||null,ligacao:lig||null,cor:v("sppCor")||null,fundo:corVal("sppFundo")||null,cor_titulo:corVal("sppCorTit")||null,
+    publico:onde,para:onde==="site"?"todos":(v("sppPara")||"todos"),inicio:iso(ini),fim:iso(fim),fixado:!!$("sppFix")?.checked,imagem:tipo==="novidade"?img:null,updated_at:new Date().toISOString()};
+  if(estadoNovo)r.estado=estadoNovo;else if(!ed)r.estado="rascunho";return r}
+async function gravar(estadoNovo){const r=registo(estadoNovo);if(!r)return null;const sb=await S().cliente();
+  const q=ed?sb.from("site_publicacoes").update(r).eq("id",ed).select("id").single():sb.from("site_publicacoes").insert(r).select("id").single();
+  const{data,error}=await q;if(error)throw error;ed=data.id;return data.id}
+async function previa(id,janela){const sb=await S().cliente(),{data,error}=await sb.rpc("site_conteudo_previa",{p_id:id});if(error){janela?.close();throw error}
+  try{localStorage.setItem("elolog_previa",JSON.stringify({id,ate:Date.now()+15*60000,c:data}))}catch(_){janela?.close();throw new Error("O navegador não deixou guardar a pré-visualização.")}
+  const url=new URL("../site/inicio.html?previa="+encodeURIComponent(id),location.href).href;if(janela)janela.location.href=url;else window.open(url,"_blank")}
+async function carregarImagem(f){if(!/^image\/(png|jpeg|webp)$/.test(f.type))throw new Error("Use uma imagem PNG, JPEG ou WebP.");if(f.size>1048576)throw new Error("A imagem tem mais de 1 MB. Reduza-a e tente de novo.");
+  const sb=await S().cliente(),ext={"image/png":"png","image/jpeg":"jpg","image/webp":"webp"}[f.type],caminho=`publicacoes/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+  const up=await sb.storage.from("site-publico").upload(caminho,f,{contentType:f.type,upsert:false});if(up.error)throw up.error;
+  const url=sb.storage.from("site-publico").getPublicUrl(caminho).data.publicUrl;if(!IMG.test(url))throw new Error("Endereço da imagem inesperado.");img=url;$("sppImgBox").innerHTML=imagem()}
+const msg=e=>S()?.mensagem?.(e)||e.message;
+const recarregar=()=>window.elologSitePublico?.recarregar?.();
+async function tentar(fn,ok,lista=true){try{if(await fn()===false)return;/* formulário por corrigir: o erro já está à vista */if(ok)aviso(ok,"success");if(lista){modo="lista";ed=null}await recarregar()}catch(e){aviso(msg(e),"error")}}
+const muda=(id,c)=>async()=>{const{error}=await(await S().cliente()).from("site_publicacoes").update({...c,updated_at:new Date().toISOString()}).eq("id",id);if(error)throw error};
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-spp],[data-spp-estado]");if(!b||!b.closest("#adminSiteContent"))return;
+  if(b.dataset.sppEstado!==undefined){filtro.estado=b.dataset.sppEstado;return window.elologSitePub.redesenhar()}
+  const a=b.dataset.spp,id=b.dataset.id,x=pubs().find(p=>p.id===id);
+  if(a==="nova"||a==="editar"){modo="editar";ed=a==="editar"?id:null;window.elologSitePub.redesenhar();$("sppTitulo")?.focus();return}
+  if(a==="cancelar"){modo="lista";ed=null;return window.elologSitePub.redesenhar()}
+  if(a==="publicar")return tentar(muda(id,{estado:"publicado"}),x?.inicio&&new Date(x.inicio)>Date.now()?"Publicação agendada.":"Publicado.");
+  if(a==="rascunho")return tentar(muda(id,{estado:"rascunho"}),"Passou a rascunho: já não aparece.");
+  if(a==="ativo")return tentar(muda(id,{ativo:!x?.ativo}),x?.ativo?"Publicação escondida.":"Publicação visível outra vez.");
+  if(a==="apagar"){if(confirm(`Apagar «${x?.titulo||"esta publicação"}»? Não se pode desfazer (fica registado na auditoria).`))tentar(async()=>{const{error}=await(await S().cliente()).from("site_publicacoes").delete().eq("id",id);if(error)throw error},"Publicação apagada.");return}
+  if(a==="previa"){const w=window.open("","_blank");return previa(id,w).catch(er=>aviso(msg(er),"error"))}
+  if(a==="sem-imagem"){img=null;$("sppImgBox").innerHTML=imagem();return}
+  if(a==="guardar")return tentar(async()=>{if(!(await gravar(null)))return false},ed?"Alterações guardadas.":"Rascunho guardado.");
+  if(a==="publicar-form")return tentar(async()=>{if(!(await gravar("publicado")))return false},$("sppIni")?.value&&new Date(iso($("sppIni").value))>Date.now()?"Publicação agendada.":"Publicado.");
+  if(a==="previa-form"){const w=window.open("","_blank");(async()=>{try{const nid=await gravar(null);if(!nid){w?.close();return}await previa(nid,w);modo="editar";await recarregar()}catch(er){w?.close();aviso(msg(er),"error")}})()}});
+document.addEventListener("change",e=>{const t=e.target;if(!t.closest?.("#adminSiteContent"))return;
+  if(t.id==="sppTipoF"){filtro.tipo=t.value;return window.elologSitePub.redesenhar()}
+  if(t.id==="sppOnde"){$("sppPara").disabled=t.value==="site";return}
+  if(t.id==="sppImg"&&t.files?.[0])carregarImagem(t.files[0]).catch(er=>aviso(msg(er),"error"))});
+document.addEventListener("input",e=>{if(e.target.id!=="sppQ")return;filtro.q=e.target.value;clearTimeout(window.__sppQ);window.__sppQ=setTimeout(()=>{window.elologSitePub.redesenhar();const i=$("sppQ");if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},300)});
+
+window.elologSitePub={vista(d){dados=d;return modo==="editar"?editor():lista()},redesenhar(){const c=document.querySelector("#adminSiteContent .sp-corpo");if(c&&dados)c.innerHTML=this.vista(dados)},estado};
 })();
 
 ;
