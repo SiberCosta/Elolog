@@ -1,0 +1,23 @@
+/* Elolog — Centro de comando · 4/7 LAYOUT: composição vertical com ritmo de 32 px, regiões em grelha de 12 colunas */
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-corpo{display:flex!important;flex-direction:column!important;gap:var(--acc-e-8)!important;min-width:0}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-fim{margin-top:var(--acc-e-8)}
+
+/* separadores do centro (Hoje · Análise · Simulações) */
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-abas-topo{display:flex!important;gap:var(--acc-e-6)!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;border-bottom:1px solid var(--acc-linha)!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-abas-topo button{display:inline-flex!important;align-items:center;gap:var(--acc-e-2);min-height:0!important;margin:0 0 -1px!important;padding:var(--acc-e-3) 0!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;
+  background:none!important;box-shadow:none!important;color:var(--acc-tinta-3)!important;font:var(--acc-peso-s) var(--acc-t-14)/1.2 var(--acc-letra)!important;cursor:pointer;transition:color var(--acc-mov),border-color var(--acc-mov)}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-abas-topo button:hover{color:var(--acc-tinta)!important}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-abas-topo button.on{color:var(--acc-tinta)!important;border-bottom-color:var(--acc-tinta)!important}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-abas-n{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--acc-superficie-3)!important;color:var(--acc-tinta-2)!important;font:var(--acc-peso-s) var(--acc-t-11)/18px var(--acc-letra)!important;text-align:center}
+
+/* cabeçalho editorial do ecrã */
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-topo{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:var(--acc-e-4) var(--acc-e-8);margin:0;padding:0}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-topo-t{min-width:0}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-sobre{margin:0 0 var(--acc-e-2)!important;color:var(--acc-tinta-3)!important;font:var(--acc-peso-s) var(--acc-t-11)/1 var(--acc-letra)!important;letter-spacing:var(--acc-sobre-espaco);text-transform:uppercase}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-topo h2{color:var(--acc-tinta)!important;font:var(--acc-peso-s) var(--acc-t-28)/1.15 var(--acc-letra)!important;letter-spacing:-.02em!important}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--acc-e-2);margin:var(--acc-e-2) 0 0!important;color:var(--acc-tinta-3)!important;font-size:var(--acc-t-13)!important}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-topo-a{display:flex;flex-wrap:wrap;align-items:center;gap:var(--acc-e-2)}
+
+/* regiões: decisões e atividade lado a lado */
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-duas{display:grid!important;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--acc-e-8);align-items:start}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-cartao{container-type:inline-size}

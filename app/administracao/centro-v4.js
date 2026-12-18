@@ -25,8 +25,9 @@ function decisoes(ctx){const l=[];
   return l}
 
 function topo(ctx){const n=ctx.decisoes.length,hora=new Date(ctx.d.gerado_em||Date.now()).toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"});
-  return`<header class="cv-topo"><div class="cv-topo-t"><h2>${n?pl(n,"assunto espera","assuntos esperam")+" por si":"Nada à espera de uma decisão sua"}</h2>
-      <p><span class="cv-ao-vivo"><i aria-hidden="true"></i>${ctx.d.demo?"Demonstração":"Ao vivo"}</span> · <span class="cv-relogio" data-t="${esc(ctx.d.gerado_em||new Date().toISOString())}" title="Atualizado às ${hora}; atualiza sozinho de 30 em 30 s">atualizado às ${hora}</span>${ctx.erro?` · <span class="cv-erro">não foi possível atualizar (${esc(ctx.erro)})</span>`:""}</p></div>
+  const hoje=new Date().toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long"});
+  return`<header class="cv-topo"><div class="cv-topo-t"><p class="cv-sobre">${esc(hoje.charAt(0).toUpperCase()+hoje.slice(1))}</p><h2>${n?pl(n,"assunto espera","assuntos esperam")+" por si":"Nada à espera de uma decisão sua"}</h2>
+      <p class="cv-meta"><span class="cv-ao-vivo"><i aria-hidden="true"></i>${ctx.d.demo?"Demonstração":"Ao vivo"}</span> · <span class="cv-relogio" data-t="${esc(ctx.d.gerado_em||new Date().toISOString())}" title="Atualizado às ${hora}; atualiza sozinho de 30 em 30 s">atualizado às ${hora}</span>${ctx.erro?` · <span class="cv-erro">não foi possível atualizar (${esc(ctx.erro)})</span>`:""}</p></div>
     <div class="cv-topo-a"><button type="button" class="cv-bt cv-bt-p" data-pv-acao="contacto">${ic(IC.mais,15)}Pedido por contacto</button>
       <button type="button" class="cv-bt" data-pv-acao="auditoria">${ic(IC.lista,15)}Auditoria de prestador</button>
       <button type="button" class="cv-bt cv-bt-i" data-pv-acao="atualizar" aria-label="Atualizar agora" title="Atualizar agora">${ic(IC.atualizar)}</button>
@@ -34,9 +35,9 @@ function topo(ctx){const n=ctx.decisoes.length,hora=new Date(ctx.d.gerado_em||Da
 
 function numeros(P){if(!P)return"";const s=P.subscricoes||{},e=P.encomendas||{},pr=P.prestadores||{},a=P.apoio||{};
   const K=[["Receita recorrente",eur(s.mrr),pl(s.ativas,"subscrição ativa","subscrições ativas"),"adminBilling"],["Valor em curso",eur(e.valor_em_curso),pl(e.em_curso,"encomenda","encomendas"),"adminOperations"],
-    ["Pagamentos por confirmar",num(s.pagamentos_por_confirmar),eur(s.valor_por_confirmar),"adminBilling"],["Prestadores ativos",num(pr.ativos),pl(pr.pendentes,"pedido pendente","pedidos pendentes"),"adminProviderRequests"],
-    ["Apoio escalado",num(a.escalados),pl(a.abertos,"pedido aberto","pedidos abertos"),"adminSupport"]];
-  return`<section class="cv-numeros" aria-label="Números da plataforma">${K.map(k=>`<button type="button" class="cv-num" data-pv-ir="${k[3]}"><span>${k[0]}</span><strong>${k[1]}</strong><small>${k[2]}</small></button>`).join("")}</section>`}
+    ["Pagamentos pendentes",num(s.pagamentos_por_confirmar),eur(s.valor_por_confirmar),"adminBilling",s.pagamentos_por_confirmar>0?"aviso":""],["Prestadores ativos",num(pr.ativos),pl(pr.pendentes,"pedido pendente","pedidos pendentes"),"adminProviderRequests"],
+    ["Apoio escalado",num(a.escalados),pl(a.abertos,"pedido aberto","pedidos abertos"),"adminSupport",a.escalados>0?"erro":""]];
+  return`<section class="cv-numeros" aria-label="Números da plataforma">${K.map(k=>`<button type="button" class="cv-num" data-pv-ir="${k[3]}"${k[4]?` data-tom="${k[4]}"`:""}><span>${k[0]}</span><strong>${k[1]}</strong><small>${k[2]}</small></button>`).join("")}</section>`}
 
 function cartao(id,titulo,extra,corpo,cls){return`<section class="cv-cartao ${cls||""}" id="${id}" aria-labelledby="${id}T"><header class="cv-cab"><h3 id="${id}T">${titulo}</h3>${extra||""}</header>${corpo}</section>`}
 
@@ -71,5 +72,8 @@ function navios(ctx){const vs=ctx.d.viagens||[],M=window.elologPVMapa;
 /* ctx: d (painel_vivo), P (painel_administracao), ed, erro, exc, recs, tabela, aberto, alertas, paradas */
 function html(ctx){ctx.decisoes=decisoes(ctx);
   return`${topo(ctx)}${numeros(ctx.P)}<div class="cv-duas">${decidir(ctx)}${window.elologCV4Vivo?.atividade(ctx.recs)||""}</div>${etapas(ctx.P,ctx.recs)}${acompanhar(ctx)}${navios(ctx)}`}
-window.elologCV4={html};
+/* Estado de carregamento: a mesma composição, em blocos cinzentos (sem saltos quando os dados chegam) */
+function carregando(){const b=n=>Array.from({length:n},()=>"<i></i>").join("");
+  return`<div class="cv-esqueleto" aria-busy="true" aria-label="A carregar o centro de comando"><div class="cv-esq-topo">${b(2)}</div><div class="cv-esq-num">${b(5)}</div><div class="cv-esq-duas"><div>${b(4)}</div><div>${b(5)}</div></div></div>`}
+window.elologCV4={html,carregando};
 })();

@@ -7813,7 +7813,7 @@ function depois(c){const agora={};c.querySelectorAll(".cv-num").forEach(b=>{cons
       setTimeout(()=>b.classList.remove("mudou"),6e3)}});
   antes=agora;const recs=window.elologPainelVivo?.dados?.()?.recentes||[];vistos=new Set(recs.map(chave));
   c.querySelectorAll(".cv-etapas [data-cv-etapa]").forEach(b=>{const on=b.dataset.cvEtapa===etapa;b.setAttribute("aria-pressed",String(on));b.parentElement.classList.toggle("on",on);if(on){const ul=b.closest("ul");if(ul&&ul.scrollWidth>ul.clientWidth)ul.scrollLeft=b.parentElement.offsetLeft-16}});
-  if(!relogio)relogio=setInterval(tique,1e3);tique()}
+  if(!relogio)relogio=setInterval(tique,1e3);tique();ambito()}
 function tique(){const p=document.getElementById("pvPainel");if(!p||!p.offsetParent)return;
   p.querySelectorAll("[data-cv-ha]").forEach(t=>{const v=ha(t.dataset.cvHa);if(t.textContent!==v)t.textContent=v});
   const r=p.querySelector(".cv-relogio");if(r){const v="atualizado "+ha(r.dataset.t);if(r.textContent!==v)r.textContent=v}}
@@ -7821,7 +7821,14 @@ function tique(){const p=document.getElementById("pvPainel");if(!p||!p.offsetPar
 document.addEventListener("click",ev=>{const b=ev.target.closest?.("#pvPainel [data-cv-etapa]");if(!b)return;ev.preventDefault();const k=b.dataset.cvEtapa||null;
   etapa=etapa===k?null:k;window.elologPainelVivo?.desenhar?.();document.querySelector("#pvPainel .cv-et-det")?.scrollIntoView({behavior:"smooth",block:"nearest"})});
 
-window.elologCV4Vivo={atividade,detalhe,depois,etapa:()=>etapa,ha};
+/* Âmbito: a classe «acc-ativo» no body só existe enquanto a administração está no centro de comando.
+   Todo o CSS da moldura (cabeçalho, menu, modais) depende dela, por isso nenhum outro ecrã, perfil ou o site público muda. */
+function ambito(){const u=typeof currentUser!=="undefined"?currentUser:null,p=document.getElementById("pvPainel");
+  const on=!!(u&&u.role==="admin"&&p&&p.offsetParent!==null);if(document.body.classList.contains("acc-ativo")!==on)document.body.classList.toggle("acc-ativo",on)}
+(function ligar(){const o=window.showAdminPage;if(typeof o==="function"&&!o.__acc){const n=function(){const r=o.apply(this,arguments);requestAnimationFrame(ambito);return r};n.__acc=1;window.showAdminPage=n}
+  else if(typeof o!=="function")return setTimeout(ligar,500)})();
+setInterval(ambito,1200);document.addEventListener("visibilitychange",ambito);
+window.elologCV4Vivo={atividade,detalhe,depois,etapa:()=>etapa,ha,ambito};
 })();
 
 ;
@@ -7853,8 +7860,9 @@ function decisoes(ctx){const l=[];
   return l}
 
 function topo(ctx){const n=ctx.decisoes.length,hora=new Date(ctx.d.gerado_em||Date.now()).toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"});
-  return`<header class="cv-topo"><div class="cv-topo-t"><h2>${n?pl(n,"assunto espera","assuntos esperam")+" por si":"Nada à espera de uma decisão sua"}</h2>
-      <p><span class="cv-ao-vivo"><i aria-hidden="true"></i>${ctx.d.demo?"Demonstração":"Ao vivo"}</span> · <span class="cv-relogio" data-t="${esc(ctx.d.gerado_em||new Date().toISOString())}" title="Atualizado às ${hora}; atualiza sozinho de 30 em 30 s">atualizado às ${hora}</span>${ctx.erro?` · <span class="cv-erro">não foi possível atualizar (${esc(ctx.erro)})</span>`:""}</p></div>
+  const hoje=new Date().toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long"});
+  return`<header class="cv-topo"><div class="cv-topo-t"><p class="cv-sobre">${esc(hoje.charAt(0).toUpperCase()+hoje.slice(1))}</p><h2>${n?pl(n,"assunto espera","assuntos esperam")+" por si":"Nada à espera de uma decisão sua"}</h2>
+      <p class="cv-meta"><span class="cv-ao-vivo"><i aria-hidden="true"></i>${ctx.d.demo?"Demonstração":"Ao vivo"}</span> · <span class="cv-relogio" data-t="${esc(ctx.d.gerado_em||new Date().toISOString())}" title="Atualizado às ${hora}; atualiza sozinho de 30 em 30 s">atualizado às ${hora}</span>${ctx.erro?` · <span class="cv-erro">não foi possível atualizar (${esc(ctx.erro)})</span>`:""}</p></div>
     <div class="cv-topo-a"><button type="button" class="cv-bt cv-bt-p" data-pv-acao="contacto">${ic(IC.mais,15)}Pedido por contacto</button>
       <button type="button" class="cv-bt" data-pv-acao="auditoria">${ic(IC.lista,15)}Auditoria de prestador</button>
       <button type="button" class="cv-bt cv-bt-i" data-pv-acao="atualizar" aria-label="Atualizar agora" title="Atualizar agora">${ic(IC.atualizar)}</button>
@@ -7862,9 +7870,9 @@ function topo(ctx){const n=ctx.decisoes.length,hora=new Date(ctx.d.gerado_em||Da
 
 function numeros(P){if(!P)return"";const s=P.subscricoes||{},e=P.encomendas||{},pr=P.prestadores||{},a=P.apoio||{};
   const K=[["Receita recorrente",eur(s.mrr),pl(s.ativas,"subscrição ativa","subscrições ativas"),"adminBilling"],["Valor em curso",eur(e.valor_em_curso),pl(e.em_curso,"encomenda","encomendas"),"adminOperations"],
-    ["Pagamentos por confirmar",num(s.pagamentos_por_confirmar),eur(s.valor_por_confirmar),"adminBilling"],["Prestadores ativos",num(pr.ativos),pl(pr.pendentes,"pedido pendente","pedidos pendentes"),"adminProviderRequests"],
-    ["Apoio escalado",num(a.escalados),pl(a.abertos,"pedido aberto","pedidos abertos"),"adminSupport"]];
-  return`<section class="cv-numeros" aria-label="Números da plataforma">${K.map(k=>`<button type="button" class="cv-num" data-pv-ir="${k[3]}"><span>${k[0]}</span><strong>${k[1]}</strong><small>${k[2]}</small></button>`).join("")}</section>`}
+    ["Pagamentos pendentes",num(s.pagamentos_por_confirmar),eur(s.valor_por_confirmar),"adminBilling",s.pagamentos_por_confirmar>0?"aviso":""],["Prestadores ativos",num(pr.ativos),pl(pr.pendentes,"pedido pendente","pedidos pendentes"),"adminProviderRequests"],
+    ["Apoio escalado",num(a.escalados),pl(a.abertos,"pedido aberto","pedidos abertos"),"adminSupport",a.escalados>0?"erro":""]];
+  return`<section class="cv-numeros" aria-label="Números da plataforma">${K.map(k=>`<button type="button" class="cv-num" data-pv-ir="${k[3]}"${k[4]?` data-tom="${k[4]}"`:""}><span>${k[0]}</span><strong>${k[1]}</strong><small>${k[2]}</small></button>`).join("")}</section>`}
 
 function cartao(id,titulo,extra,corpo,cls){return`<section class="cv-cartao ${cls||""}" id="${id}" aria-labelledby="${id}T"><header class="cv-cab"><h3 id="${id}T">${titulo}</h3>${extra||""}</header>${corpo}</section>`}
 
@@ -7899,7 +7907,10 @@ function navios(ctx){const vs=ctx.d.viagens||[],M=window.elologPVMapa;
 /* ctx: d (painel_vivo), P (painel_administracao), ed, erro, exc, recs, tabela, aberto, alertas, paradas */
 function html(ctx){ctx.decisoes=decisoes(ctx);
   return`${topo(ctx)}${numeros(ctx.P)}<div class="cv-duas">${decidir(ctx)}${window.elologCV4Vivo?.atividade(ctx.recs)||""}</div>${etapas(ctx.P,ctx.recs)}${acompanhar(ctx)}${navios(ctx)}`}
-window.elologCV4={html};
+/* Estado de carregamento: a mesma composição, em blocos cinzentos (sem saltos quando os dados chegam) */
+function carregando(){const b=n=>Array.from({length:n},()=>"<i></i>").join("");
+  return`<div class="cv-esqueleto" aria-busy="true" aria-label="A carregar o centro de comando"><div class="cv-esq-topo">${b(2)}</div><div class="cv-esq-num">${b(5)}</div><div class="cv-esq-duas"><div>${b(4)}</div><div>${b(5)}</div></div></div>`}
+window.elologCV4={html,carregando};
 })();
 
 ;
@@ -8008,7 +8019,7 @@ function nomeMenu(){const b=document.getElementById("menuDashboard");if(!b||type
   for(const n of b.childNodes)if(n.nodeType===3&&/Dashboard/.test(n.textContent))n.textContent=n.textContent.replace("Dashboard","Centro de comando");
   b.querySelectorAll(".mi-l,span").forEach(x=>{if(x.childElementCount===0&&x.textContent.trim()==="Dashboard")x.textContent="Centro de comando"});
   const pm=document.getElementById("menuPersonalizar");if(pm&&pm.style.display!=="none")pm.style.display="none"/* o ecrã único tem composição fixa */}
-function desenhar(){const p=seccao();nomeMenu();if(!p)return;const c=p.querySelector(".pv-corpo");if(!dados){c.innerHTML=`<p class="pv-vazio">${erro?esc(erro):"A carregar o centro de comando…"}</p>`;return}
+function desenhar(){const p=seccao();nomeMenu();if(!p)return;const c=p.querySelector(".pv-corpo");p.classList.add("admin-command-center");if(!dados){c.innerHTML=!erro&&window.elologCV4?.carregando?window.elologCV4.carregando():`<p class="pv-vazio">${erro?esc(erro):"A carregar o centro de comando…"}</p>`;return}
   c.innerHTML=html();window.elologCV4Vivo?.depois?.(c);simulacoes();if(!fT&&!window.elologCV4)rodarFrases()}
 function clique(ev){const b=ev.target.closest("[data-pv-ir],[data-pv-viagem],[data-pv-zoom],[data-pv-ecra],[data-pv-acao],[data-pv-ord],[data-pv-periodo],[data-pv-frase],[data-pv-rolar],[data-pv-fechar-mapa]");if(!b)return;
   if(b.hasAttribute("data-pv-fechar-mapa")){mapa=false;zoom=1;ecra=false;desenhar();return document.getElementById("pvMapa")?.scrollIntoView({behavior:"smooth",block:"nearest"})}
@@ -9397,7 +9408,7 @@ function carregar(nome){const[url,obter]=LIBS[nome];if(obter())return Promise.re
 const qr=()=>carregar("qr").catch(()=>null);   // sem QR o documento abre na mesma, com o código escrito por extenso
 
 const absoluto=u=>new URL(u,location.href).href;
-const css=()=>absoluto("comum/centro-doc-folha.css?v=209");
+const css=()=>absoluto("comum/centro-doc-folha.css?v=210");
 const imagensProntas=raiz=>Promise.all([...raiz.querySelectorAll("img")].map(i=>i.complete&&i.naturalWidth?null:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,4000)})));
 
 /* imprimir: uma moldura escondida só com as folhas A4; o diálogo de impressão do navegador também permite «Guardar como PDF» */

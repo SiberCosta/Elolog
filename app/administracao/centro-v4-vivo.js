@@ -40,7 +40,7 @@ function depois(c){const agora={};c.querySelectorAll(".cv-num").forEach(b=>{cons
       setTimeout(()=>b.classList.remove("mudou"),6e3)}});
   antes=agora;const recs=window.elologPainelVivo?.dados?.()?.recentes||[];vistos=new Set(recs.map(chave));
   c.querySelectorAll(".cv-etapas [data-cv-etapa]").forEach(b=>{const on=b.dataset.cvEtapa===etapa;b.setAttribute("aria-pressed",String(on));b.parentElement.classList.toggle("on",on);if(on){const ul=b.closest("ul");if(ul&&ul.scrollWidth>ul.clientWidth)ul.scrollLeft=b.parentElement.offsetLeft-16}});
-  if(!relogio)relogio=setInterval(tique,1e3);tique()}
+  if(!relogio)relogio=setInterval(tique,1e3);tique();ambito()}
 function tique(){const p=document.getElementById("pvPainel");if(!p||!p.offsetParent)return;
   p.querySelectorAll("[data-cv-ha]").forEach(t=>{const v=ha(t.dataset.cvHa);if(t.textContent!==v)t.textContent=v});
   const r=p.querySelector(".cv-relogio");if(r){const v="atualizado "+ha(r.dataset.t);if(r.textContent!==v)r.textContent=v}}
@@ -48,5 +48,12 @@ function tique(){const p=document.getElementById("pvPainel");if(!p||!p.offsetPar
 document.addEventListener("click",ev=>{const b=ev.target.closest?.("#pvPainel [data-cv-etapa]");if(!b)return;ev.preventDefault();const k=b.dataset.cvEtapa||null;
   etapa=etapa===k?null:k;window.elologPainelVivo?.desenhar?.();document.querySelector("#pvPainel .cv-et-det")?.scrollIntoView({behavior:"smooth",block:"nearest"})});
 
-window.elologCV4Vivo={atividade,detalhe,depois,etapa:()=>etapa,ha};
+/* Âmbito: a classe «acc-ativo» no body só existe enquanto a administração está no centro de comando.
+   Todo o CSS da moldura (cabeçalho, menu, modais) depende dela, por isso nenhum outro ecrã, perfil ou o site público muda. */
+function ambito(){const u=typeof currentUser!=="undefined"?currentUser:null,p=document.getElementById("pvPainel");
+  const on=!!(u&&u.role==="admin"&&p&&p.offsetParent!==null);if(document.body.classList.contains("acc-ativo")!==on)document.body.classList.toggle("acc-ativo",on)}
+(function ligar(){const o=window.showAdminPage;if(typeof o==="function"&&!o.__acc){const n=function(){const r=o.apply(this,arguments);requestAnimationFrame(ambito);return r};n.__acc=1;window.showAdminPage=n}
+  else if(typeof o!=="function")return setTimeout(ligar,500)})();
+setInterval(ambito,1200);document.addEventListener("visibilitychange",ambito);
+window.elologCV4Vivo={atividade,detalhe,depois,etapa:()=>etapa,ha,ambito};
 })();

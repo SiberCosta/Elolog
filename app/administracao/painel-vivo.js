@@ -102,7 +102,7 @@ function nomeMenu(){const b=document.getElementById("menuDashboard");if(!b||type
   for(const n of b.childNodes)if(n.nodeType===3&&/Dashboard/.test(n.textContent))n.textContent=n.textContent.replace("Dashboard","Centro de comando");
   b.querySelectorAll(".mi-l,span").forEach(x=>{if(x.childElementCount===0&&x.textContent.trim()==="Dashboard")x.textContent="Centro de comando"});
   const pm=document.getElementById("menuPersonalizar");if(pm&&pm.style.display!=="none")pm.style.display="none"/* o ecrã único tem composição fixa */}
-function desenhar(){const p=seccao();nomeMenu();if(!p)return;const c=p.querySelector(".pv-corpo");if(!dados){c.innerHTML=`<p class="pv-vazio">${erro?esc(erro):"A carregar o centro de comando…"}</p>`;return}
+function desenhar(){const p=seccao();nomeMenu();if(!p)return;const c=p.querySelector(".pv-corpo");p.classList.add("admin-command-center");if(!dados){c.innerHTML=!erro&&window.elologCV4?.carregando?window.elologCV4.carregando():`<p class="pv-vazio">${erro?esc(erro):"A carregar o centro de comando…"}</p>`;return}
   c.innerHTML=html();window.elologCV4Vivo?.depois?.(c);simulacoes();if(!fT&&!window.elologCV4)rodarFrases()}
 function clique(ev){const b=ev.target.closest("[data-pv-ir],[data-pv-viagem],[data-pv-zoom],[data-pv-ecra],[data-pv-acao],[data-pv-ord],[data-pv-periodo],[data-pv-frase],[data-pv-rolar],[data-pv-fechar-mapa]");if(!b)return;
   if(b.hasAttribute("data-pv-fechar-mapa")){mapa=false;zoom=1;ecra=false;desenhar();return document.getElementById("pvMapa")?.scrollIntoView({behavior:"smooth",block:"nearest"})}

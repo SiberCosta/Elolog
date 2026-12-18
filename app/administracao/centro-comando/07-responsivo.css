@@ -1,0 +1,104 @@
+/* Elolog — Centro de comando · 7/7 RESPONSIVO. Não é o computador encolhido: cada largura reorganiza os módulos.
+   medido pela LARGURA DO PAINEL (consulta de contentor «acc»), não do ecrã, porque o menu lateral muda o espaço útil:
+   >1100 largo · ≤1100 portátil · ≤900 tablet · ≤700 compacto · ≤480 telemóvel (prioridade: decidir, números, atividade). */
+@container acc (max-width:1100px){
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-navio{grid-template-columns:minmax(140px,1.2fr) minmax(120px,1fr) 100px minmax(120px,1fr) 90px!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-nv-c{display:none}
+}
+@container acc (max-width:900px){
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-topo{grid-template-columns:minmax(0,1fr)}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-topo-a{justify-content:flex-start}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-duas{grid-template-columns:minmax(0,1fr)!important;gap:var(--acc-e-6)}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-numeros{grid-template-columns:repeat(6,minmax(0,1fr))}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num{grid-column:span 2}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num:nth-child(n+4){grid-column:span 3}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num:nth-child(4){border-left:0!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-tab :is(th,td):is(:nth-child(2),:nth-child(5)){display:none!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num:nth-child(n+4){border-top:1px solid var(--acc-linha)!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-etapas{grid-template-columns:repeat(4,minmax(0,1fr))}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-etapas li:nth-child(5){border-left:0}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-etapas li:nth-child(n+5){border-top:1px solid var(--acc-linha)}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-navio{grid-template-columns:minmax(0,1fr) auto!important;row-gap:var(--acc-e-1)}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-nv-n{grid-column:1;grid-row:1}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-nv-s{grid-column:2;grid-row:1}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center :is(.cv-nv-r,.cv-nv-e){grid-column:1}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-nv-p{grid-column:2;grid-row:2/span 2;width:140px}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .v19-grelha{grid-template-columns:minmax(0,1fr)!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-neg-n{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-neg:nth-child(4){border-left:0!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-neg:nth-child(n+4){border-top:1px solid var(--acc-linha)!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-esq-duas{grid-template-columns:1fr}
+}
+@container acc (max-width:700px){
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-corpo{gap:var(--acc-e-6)!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-abas-topo{gap:var(--acc-e-5)!important;overflow-x:auto;scrollbar-width:none}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-abas-topo button{flex:none!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-topo h2{font-size:var(--acc-t-22)!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-cab{padding:var(--acc-e-3) var(--acc-e-4) var(--acc-e-2)}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-cab-n{display:none}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-dec{grid-template-columns:minmax(0,1fr);gap:var(--acc-e-2);padding:var(--acc-e-4) var(--acc-e-4) var(--acc-e-4) var(--acc-e-5)!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-feed button{padding-right:var(--acc-e-4)!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-et-det-c>span{display:none}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-et-det-c strong{flex:1}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-et-det li button{grid-template-columns:minmax(0,1fr) auto;row-gap:2px;padding:var(--acc-e-2) var(--acc-e-4)!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-et-det li button span:nth-of-type(2){display:none}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-et-det li time{grid-column:2;grid-row:1}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-tab thead{display:none!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp :is(.pv-tab,.pv-tab tbody){display:block!important;width:100%!important;min-width:0!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-tab tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:2px var(--acc-e-3);padding:var(--acc-e-3) var(--acc-e-4);border-bottom:1px solid var(--acc-linha)}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-tab tr:last-child{border-bottom:0}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-tab td{display:none!important;height:auto;padding:0!important;border:0!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-tab td:is([data-label="Código"],[data-label="Destino"],[data-label="Chegada"],[data-label="Estado"]){display:block!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-tab td[data-label="Código"]{min-width:0}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-tab td[data-label="Código"]>span{display:flex;gap:6px;align-items:baseline;min-width:0}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-tab td[data-label="Código"] strong{white-space:nowrap}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-tab td[data-label="Código"] small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-tab td[data-label="Estado"]{grid-column:2;grid-row:1;text-align:right}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-tab td:is([data-label="Destino"],[data-label="Chegada"]){color:var(--acc-tinta-3)!important;font-size:var(--acc-t-12)!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-tab td[data-label="Destino"]::before{content:"Para "}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-tab td[data-label="Chegada"]{grid-column:2;text-align:right}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-tab td[data-label="Chegada"]::before{content:"Chega "}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-acomp .pv-pill+.pv-pill{display:none!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-navio{padding:var(--acc-e-3) var(--acc-e-4)!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-nv-p{width:110px}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .v19-barras li{grid-template-columns:96px minmax(0,1fr) 40px!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-esc-cab{flex-wrap:wrap!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-serie{height:150px!important;gap:var(--acc-e-1)!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-serie b{font-size:10px!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-serie small{font-size:9.5px!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center #paSimulacoes .sa-topo{flex-direction:column!important;align-items:stretch!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center #paSimulacoes .sa-filtros{overflow-x:auto;max-width:100%}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center #paSimulacoes .sa-lista>li{grid-template-columns:minmax(0,1fr) auto!important;row-gap:var(--acc-e-1)!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center #paSimulacoes .sa-quem{grid-column:1}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center #paSimulacoes .sa-valor{grid-column:2;grid-row:1;text-align:right}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center #paSimulacoes .estado-pill{grid-column:2;grid-row:2}
+}
+@container acc (max-width:480px){
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-etapas{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:112px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-etapas li{scroll-snap-align:start;border-top:0!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-etapas li:nth-child(5){border-left:1px solid var(--acc-linha)}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-topo-a{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:var(--acc-e-2)}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-topo-a .cv-bt:not(.cv-bt-p):not(.cv-bt-i){grid-column:1/-1;grid-row:2}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-bt{height:40px!important;min-height:40px!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-bt-i{width:40px}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-numeros{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num,html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num:nth-child(n+4){grid-column:auto}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num{padding:var(--acc-e-4)!important;border-left:0!important;border-top:1px solid var(--acc-linha)!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num:nth-child(even){border-left:1px solid var(--acc-linha)!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num:nth-child(-n+2){border-top:0!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num:last-child{grid-column:1/-1}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num strong{font-size:var(--acc-t-22)}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-num>span{white-space:normal;align-items:flex-start;min-height:2.6em}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-esq-num{grid-template-columns:repeat(2,1fr)}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-neg-n{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-neg{border-left:0!important;border-top:1px solid var(--acc-linha)!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-neg:nth-child(even){border-left:1px solid var(--acc-linha)!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-neg:nth-child(-n+2){border-top:0!important}
+}
+/* painéis estreitos (consultas de contentor): as linhas de alertas e atividade ajustam-se à coluna em que estão */
+@container (max-width:420px){
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-dec{grid-template-columns:minmax(0,1fr);gap:var(--acc-e-2)}
+}
+
+/* separadores: o que não está escolhido fica escondido (vence os display:grid acima) */
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center [hidden],html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center #paSimulacoes[hidden]{display:none!important}

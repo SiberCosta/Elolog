@@ -85,5 +85,11 @@ administracao/cc-prestadores.css
 comum/recolhas-v3.css
 comum/menus-simples.css
 comum/ecras-limpos.css
-administracao/centro-v4.css
+administracao/centro-comando/01-tokens.css
+administracao/centro-comando/02-base.css
+administracao/centro-comando/03-moldura.css
+administracao/centro-comando/04-layout.css
+administracao/centro-comando/05-componentes.css
+administracao/centro-comando/06-analise.css
+administracao/centro-comando/07-responsivo.css
 comum/notificacoes-v4.css
