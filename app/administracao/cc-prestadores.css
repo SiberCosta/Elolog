@@ -3,7 +3,9 @@
 dialog.cc-ficha.cc-ficha-larga{width:min(880px,100vw)}
 
 .cc-contagens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--ds-e-3);margin-bottom:var(--ds-e-4)}
+.cc-contagens.cc-contagens-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .cc-contagem{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:var(--ds-e-3) var(--ds-e-4);border:1px solid var(--ds-fio);border-radius:var(--ds-r-3);background:var(--ds-superficie);cursor:pointer;text-align:left;min-height:44px}
+.cc-contagens .cc-contagem{border:1px solid var(--ds-fio)!important;background:var(--ds-superficie)!important;box-shadow:none}
 .cc-contagem strong{font:var(--ds-titulo-secao);font-size:22px;color:var(--ds-tinta-900)}
 .cc-contagem span{font:var(--ds-texto-pequeno);color:var(--ds-tinta-500)}
 .cc-contagem:hover,.cc-contagem:focus-visible{border-color:var(--ds-marca)}
