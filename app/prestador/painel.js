@@ -5,7 +5,8 @@
 (function(){const{ETAPAS,etapa}=EtapasPrestador,{pendentes,idade,abrir,botao,linhas,rota}=FilaPrestador,$=id=>document.getElementById(id);
 /* v185: por omissão menos blocos: «Alertas» e «Pagamentos por receber» repetiam «Precisa da sua ação» e o indicador «Por receber» (continuam em Personalizar) */
 /* v19 (10/12, Siber autorizou mudar a estrutura): painel como na proposta «Operação ao vivo» — indicadores do dia, quadro por etapa, viagens e terreno */
-const PADRAO={admin:["v19kpis","quadro","viagens","terreno","fila"],operador:["v19kpis","quadro","viagens","terreno","fila"],
+/* v214 (redesign do prestador, prancha «Prestador · Painel»): «Precisa da sua ação» logo a seguir aos indicadores */
+const PADRAO={admin:["v19kpis","fila","quadro","viagens","terreno"],operador:["v19kpis","fila","quadro","viagens","terreno"],
   field_operator:["terreno","recolhas","fila"],armazem:["quadro","terreno","historico"],financeiro:["v19kpis","pagamentos","alertas","historico"]};
 const FUNCOES={admin:"Administrador",operador:"Operador",field_operator:"Operador de terreno",armazem:"Armazém",financeiro:"Financeiro"};
 const eur=v=>Number(v||0).toLocaleString("pt-PT",{style:"currency",currency:"EUR"}),esc=v=>escapeHtml(String(v??""));
@@ -72,7 +73,9 @@ function procurar(){const i=$("pdashPesquisa"),q=String(i?.value||"").trim().toL
   out.innerHTML=l.length?l.map(o=>`<div class="pw-linha"><div><b>${esc(o.id)}</b><small>${esc(o.client||"—")}, ${esc(rota(o))}</small></div><span class="pf-pill">${esc(etapa(o))}</span>${botao("Abrir",abrir(String(o.id||"")))}</div>`).join(""):`<p class="pf-vazio">Nenhuma encomenda encontrada para «${esc(q)}».</p>`}
 const tabela=()=>{const l=[...ops()].sort((a,b)=>quando(b)-quando(a)).slice(0,5);return l.length?linhas(["Encomenda","Cliente","Rota","Etapa",""],l.map(o=>`<tr><td><b>${esc(o.id||"—")}</b></td><td>${esc(o.client||"—")}</td><td>${esc(rota(o))}</td><td><span class="pf-pill">${esc(etapa(o))}</span></td><td>${botao("Abrir",abrir(String(o.id||"")))}</td></tr>`).join("")):'<p class="pf-vazio">Ainda não existem encomendas.</p>'};
 
-const widgets=()=>[...(window.elologPainelQuadro?.widgets()||[]),{id:"proximo",titulo:"Próximo passo",span:12,cru:true,render:proximo},{id:"kpis",titulo:"Indicadores",span:12,cru:true,render:kpis},
+/* v214: a ordem dos blocos segue a lista; «Precisa da sua ação» passa para logo a seguir aos indicadores do dia (quem já arrumou o painel mantém a sua ordem) */
+const widgets=()=>{const l=widgets0(),i=l.findIndex(w=>w.id==="fila"),k=l.findIndex(w=>w.id==="v19kpis");if(i>k&&k>=0){const[f]=l.splice(i,1);l.splice(k+1,0,f)}return l};
+const widgets0=()=>[...(window.elologPainelQuadro?.widgets()||[]),{id:"proximo",titulo:"Próximo passo",span:12,cru:true,render:proximo},{id:"kpis",titulo:"Indicadores",span:12,cru:true,render:kpis},
   {id:"curso",titulo:"Encomendas em curso",sub:"as que precisam de atenção primeiro",span:8,render:curso},{id:"atalhos",titulo:"Ações rápidas",span:4,render:atalhos},
   {id:"recolhas",titulo:"As minhas recolhas de hoje",sub:"atribuídas a si",span:12,render:recolhas},
   {id:"fila",titulo:"Precisa da sua ação",sub:"mais antigos primeiro",span:12,render:()=>{const q=pendentes();return q.length?linhas(["Tipo","Encomenda / pedido","Rota","Cliente","Desde",""],q.slice(0,8).map(x=>`<tr><td><span class="pf-pill">${x.tipo}</span></td><td><b>${esc(x.ref)}</b></td><td>${esc(x.rota)}</td><td>${esc(x.cli)}</td><td>${idade(x.data)}</td><td>${x.btn}</td></tr>`).join("")):'<p class="pf-vazio">Nada à sua espera. Quando algo precisar de si, aparece aqui.</p>'}},

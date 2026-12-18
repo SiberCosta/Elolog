@@ -2,6 +2,16 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 18/12/2026 · Redesign do Prestador (fase 2)
+Pedido da ana (18/12, «sim» a avançar para o Prestador). Pranchas «Prestador · Painel / Encomendas / Plano / Gestão › Empresa › Logotipo». Só apresentação: dados, servidor e fluxos iguais; sem Supabase.
+- **Painel** (`prestador/painel.js`): «Precisa da sua ação» passa para logo a seguir aos indicadores do dia (quem já arrumou o painel mantém a ordem); tipo na fila e etapas do quadro como etiquetas do sistema; códigos em letra monoespaçada.
+- **Histórico de encomendas** (`prestador/prestador-v2.js`): contagem em cada separador; estado como etiqueta do sistema; indicadores sem pontos de cor antes dos títulos.
+- **Subscrição**: indicadores em grelha de três colunas (duas no telemóvel) e ações com espaço por baixo.
+- **Logotipo da empresa** (Configurações): pré-visualização, botão «Carregar logotipo» e a regra do sistema (só o logotipo é personalizável; aparece no perfil e nos documentos). O campo `#providerSettingLogo` é o mesmo, por isso «Guardar» e o envio para os documentos não mudam.
+- Fora desta fase (precisam de funcionalidade nova): menu lateral recolhido só com ícones (proposta por aprovar no canvas), mudança de plano com resumo e IVA, lista de encomendas com «Última mudança».
+- `prestador/prestador-v2.css` e `prestador/prestador-v2.js` no fim das listas; textos em inglês em `idioma-app.js`.
+- Versão dos ficheiros 213 → 214; cache do service worker v306 → v307.
+
 ## [Por publicar] — 18/12/2026 · Redesign do Cliente (fase 1)
 Pedido da ana (18/12, «continuar com o design na plataforma», escolha «Cliente primeiro»). Pranchas do canvas «Cliente · Início / Encomendas / Pagamentos / Apoio e perfil». Só apresentação: dados, pedidos ao servidor e fluxos ficam iguais; sem Supabase.
 - **Início** (`cliente/painel-encomendas.js`): aviso de pagamento em `.ds-mensagem aviso` com «Pagar agora»; filtros Em curso / Levantadas / Canceladas como separadores segmentados, com contagem; cada encomenda com etiqueta de estado do sistema, rota e previsão de chegada; documentos recentes com etiqueta de estado.
