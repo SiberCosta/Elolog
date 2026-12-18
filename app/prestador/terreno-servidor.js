@@ -41,7 +41,11 @@ const redesenhar=()=>{["renderProviderFieldTeam","renderProviderDashboardForComp
 
 async function gravarServicos(lista){const sb=await P().sb();let n=0;
   for(const j of lista){const o=(typeof operations!=="undefined"?operations:[]).find(x=>String(x.id)===String(j.operationId));
-    const enc=o?.servidor?.id;if(!enc){aviso(`A encomenda ${j.operationId||""} ainda não está no servidor: o serviço não foi gravado.`,"warning");continue}
+    /* v215: a encomenda pode estar no servidor sem o id guardado neste navegador (por exemplo, vista antes como cliente):
+       procura-a pelo número na empresa antes de desistir, e guarda o id para a próxima vez */
+    let enc=o?.servidor?.id;if(!enc&&j.operationId){try{const{data:e}=await sb.from("encomendas").select("id,codigo").eq("empresa_id",empresa).eq("codigo",String(j.operationId)).maybeSingle();
+        if(e?.id){enc=e.id;if(o){o.servidor={id:e.id,codigo:e.codigo};try{saveAll?.()}catch(_){}}}}catch(_){}}
+    if(!enc){aviso(`A encomenda ${j.operationId||""} ainda não está no servidor: o serviço não foi gravado.`,"warning");continue}
     const[dia,hora]=String(j.scheduledAt||"").split("T"),v=veiculos.find(x=>x.plate===j.vehicle);
     const reg={operador_id:j.operatorId||null,data:dia||null,notas:juntar((hora||"").slice(0,5),j.instructions),estado:PARA_SRV[j.status]||"planeada",veiculo_id:v?.srvId||null};
     if(!j.srvId&&jobs.some(x=>x.srvId&&x.operationId===j.operationId&&x.type===j.type&&!/Conclu|Cancel/.test(x.status))){aviso(`A encomenda ${j.operationId} já tem um serviço de ${j.type.toLowerCase()} ativo: edite esse.`,"warning");continue}

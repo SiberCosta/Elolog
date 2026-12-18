@@ -1,0 +1,88 @@
+/* Elolog — listas compactas (v215). Registos em lista com cabeçalho, como as tabelas do sistema (dados.css):
+   moldura com fio e raio 3, cabeçalho em fundo afundado com letra de rótulo, linhas separadas por fio, hover em --ds-hover.
+   Sem sombras nem cores novas. No telemóvel (≤ 700 px) o cabeçalho sai e cada linha mostra os rótulos, como as tabelas. */
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-lista{display:block!important;border:1px solid var(--ds-fio)!important;border-radius:var(--ds-r-3)!important;
+  background:var(--ds-superficie)!important;box-shadow:none!important;overflow:hidden;padding:0!important;gap:0!important}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-lista>.lc-cab{display:grid;grid-template-columns:var(--lc-cols);gap:var(--ds-e-3);align-items:center;min-height:36px;
+  padding:var(--ds-e-2) var(--ds-e-4);background:var(--ds-afundado);border-bottom:1px solid var(--ds-fio);font:var(--ds-rotulo);color:var(--ds-tinta-500);white-space:nowrap}
+/* a linha: sem moldura própria, só o fio de baixo */
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-lista>article{margin:0!important;border:0!important;border-bottom:1px solid var(--ds-fio)!important;border-radius:0!important;
+  box-shadow:none!important;background:transparent!important;transform:none!important;min-height:0!important}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-lista>article:last-child{border-bottom:0!important}
+@media(hover:hover){html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-lista>article:hover{background:var(--ds-hover)!important}}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-lista :is(strong,b){color:var(--ds-tinta-900);font-weight:var(--ds-peso-forte)}
+
+/* cliente › encomendas: a linha é o resumo; o estado do pedido abre por baixo, como antes */
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-encomendas{--lc-cols:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) 184px}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-encomendas>article{padding:0!important}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-encomendas .client-order-summary{display:grid!important;grid-template-columns:var(--lc-cols)!important;gap:var(--ds-e-3)!important;
+  align-items:center!important;padding:var(--ds-e-3) var(--ds-e-4)!important;min-height:0!important;border:0!important;background:transparent!important}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-encomendas .client-order-summary-item{min-width:0;padding:0!important;margin:0!important}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-encomendas .client-order-summary-item>small:first-child{display:none!important}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-encomendas .client-order-summary-item>strong{display:block;font-size:14px!important;line-height:1.35}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-encomendas .client-order-summary-item .cod-anterior{display:block;font-size:12px;color:var(--ds-tinta-500)}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-encomendas .client-order-summary-action{justify-self:end}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-encomendas .client-order-card.expanded .client-order-details-panel{border-top:1px solid var(--ds-fio);padding:var(--ds-e-4)!important;margin:0!important}
+
+/* cliente › pagamentos */
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-pagamentos{--lc-cols:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,1.2fr) 152px}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-pagamentos>article{display:grid!important;grid-template-columns:var(--lc-cols)!important;gap:var(--ds-e-3)!important;align-items:center!important;
+  padding:var(--ds-e-3) var(--ds-e-4)!important}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-pagamentos>article>div{min-width:0;margin:0!important;padding:0!important}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-pagamentos>article>div>small:first-child{display:none!important}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-pagamentos>article>div>strong{display:block;font-size:14px!important;line-height:1.35;overflow-wrap:anywhere}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-pagamentos>article>div>small{display:block;font-size:12px;color:var(--ds-tinta-500)}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-pagamentos>article>div>.ds-etiqueta{margin-top:var(--ds-e-1)}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-pagamentos .client-payment-item-actions{justify-self:end;display:flex;gap:var(--ds-e-2)}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-pagamentos .client-payment-item-actions :is(button,a){min-height:var(--ds-altura-p)!important;height:var(--ds-altura-p)!important;padding:0 var(--ds-e-3)!important;font-size:13px!important}
+
+/* prestador › declarações de carga */
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes{--lc-cols:minmax(132px,1.5fr) 96px minmax(80px,1fr) 64px 76px 88px 196px}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes>article{display:grid!important;grid-template-columns:var(--lc-cols)!important;gap:var(--ds-e-3)!important;align-items:center!important;
+  padding:var(--ds-e-3) var(--ds-e-4)!important}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes>article>:is(.provider-document-declaration-main,.provider-document-declaration-metrics){display:contents!important}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes .provider-document-declaration-main>div{min-width:0}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes .provider-document-declaration-main .work-code{display:block;padding:0!important;background:none!important;border:0!important;
+  font:var(--ds-peso-forte) 14px/1.35 var(--ds-letra)!important;color:var(--ds-tinta-900)!important;letter-spacing:0!important}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes .provider-document-declaration-main h4{margin:0!important;font:400 12px/1.4 var(--ds-letra)!important;color:var(--ds-tinta-500)!important;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes .provider-document-declaration-main p{display:none!important}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes .provider-document-declaration-main .cargo-declaration-status{justify-self:start}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes .provider-document-declaration-metrics>span{min-width:0;padding:0!important;border:0!important;background:none!important;white-space:nowrap}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes .provider-document-declaration-metrics>span>small{display:none!important}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes .provider-document-declaration-metrics>span:is(.lc-art,.lc-uni){display:none!important}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes .lc-conteudo>strong{display:block}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes .lc-conteudo>em{display:block;font-style:normal;font-size:12px;color:var(--ds-tinta-500)}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes .provider-document-declaration-metrics>span.lc-conteudo{white-space:normal}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes .provider-document-declaration-main .work-code{white-space:nowrap}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes .cargo-declaration-status{border-radius:var(--ds-r-1)!important;white-space:nowrap}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes .provider-document-declaration-metrics>span>strong{font-size:14px!important;font-weight:var(--ds-peso-medio)!important;color:var(--ds-tinta-700)!important}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes .provider-document-declaration-actions{display:flex!important;align-items:center;justify-content:flex-end;flex-wrap:nowrap!important;gap:var(--ds-e-2);
+  margin:0!important;padding:0!important;border:0!important;background:none!important}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes .provider-document-declaration-actions>button{min-height:var(--ds-altura-p)!important;height:var(--ds-altura-p)!important;padding:0 var(--ds-e-3)!important;font-size:13px!important;white-space:nowrap}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes .ac-mais [role=menu] .provider-external-document-name{display:block;padding:var(--ds-e-2) var(--ds-e-3);font-size:12px;color:var(--ds-tinta-500)}
+
+/* prestador › encomendas diretas */
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-diretas-bloco{margin-top:var(--ds-e-3)}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-diretas{--lc-cols:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr) minmax(0,.8fr)}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-diretas>article{display:grid!important;grid-template-columns:var(--lc-cols);gap:var(--ds-e-3);align-items:center;padding:var(--ds-e-3) var(--ds-e-4)!important;font-size:14px}
+html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-diretas .lc-cel{min-width:0;color:var(--ds-tinta-700);overflow-wrap:anywhere}
+
+/* declarações: abaixo de 1100 px a linha não cabe; empilha como no telemóvel */
+@media(max-width:1100px){
+  html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes>.lc-cab{display:none}
+  html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes>article{grid-template-columns:repeat(3,minmax(0,1fr))!important;row-gap:var(--ds-e-2)!important}
+  html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes .provider-document-declaration-main>div,html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes .provider-document-declaration-actions{grid-column:1/-1;justify-content:flex-start}
+  html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes .provider-document-declaration-metrics>span>small{display:block!important;font:var(--ds-rotulo)!important;color:var(--ds-tinta-500)!important}
+}
+/* telemóvel: sem cabeçalho; cada linha empilha e mostra os rótulos */
+@media(max-width:700px){
+  html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-lista>.lc-cab{display:none}
+  html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-lista .client-order-summary,html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-lista>article{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;row-gap:var(--ds-e-2)!important;align-items:start!important}
+  html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-lista .client-order-summary-item>small:first-child,html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-lista>article>div>small:first-child,
+  html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes .provider-document-declaration-metrics>span>small{display:block!important;font:var(--ds-rotulo)!important;color:var(--ds-tinta-500)!important}
+  html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-lista :is(.client-order-summary-action,.client-payment-item-actions,.provider-document-declaration-actions){grid-column:1/-1;justify-self:stretch;justify-content:flex-start}
+  html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes .provider-document-declaration-main>div{grid-column:1/-1}
+  html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-declaracoes .provider-document-declaration-main h4{white-space:normal}
+  html:not(#lc):not(#lc2) body #app:not(#lc3):not(#lc4) .lc-diretas .lc-cel[data-rot]::before{content:attr(data-rot);display:block;font:var(--ds-rotulo);color:var(--ds-tinta-500)}
+}
