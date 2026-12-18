@@ -4165,16 +4165,22 @@ function percurso(o){const u=UI();if(o.servidor&&u?.percurso&&u.ESTACOES?.includ
     const k=String(o.id),c=PC()?._cache?.[k];if(!c&&!pedidos.has(k)&&PC()?.carregar){pedidos.add(k);PC().carregar(k).then(()=>{if(PC()._cache?.[k])atualizar()})}
     return u.percurso({estado:o.estadoServidor,suspensa:!!o.suspended,compacto:true,pagamento:c?.dados||null})}
   return window.elologFluxo?.compacto?window.elologFluxo.compacto(o,"cliente"):""}
-function cartao(o){const susp=!!o.suspended||/suspens/i.test(o.status||"");
-  return`<article class="v19-enc"><header><span><b>${esc(o.id||"—")}</b> · ${esc(o.origin||"—")} → ${esc(o.destination||"—")}</span><span class="v19-enc-et">${susp?'<span class="v19-tag">Suspensa</span>':""}<span class="v19-estado">${esc(o.status||"Recebido")}</span></span></header>
-    ${percurso(o)}${o.date?`<small class="v19-enc-nota">Previsão ${esc(o.date)}</small>`:""}
+/* v213 (redesign do cliente): etiqueta de estado do sistema, rota por baixo do código e previsão de chegada à direita */
+const tomEstado=o=>FINAIS.test(o.status||"")?"ok":CANCEL.test(o.status||"")?"":/suspens|pagament/i.test(o.status||"")||porPagar().some(p=>p.operationId===o.id)?"aviso":"info";
+const chegada=o=>{const c=window.elologPrevisao?.chegada?.(o);return c?.data?window.elologPrevisao.dia(c.data):"a confirmar"};
+function cartao(o){const susp=!!o.suspended||/suspens/i.test(o.status||""),pag=porPagar().some(p=>p.operationId===o.id)&&!susp;
+  return`<article class="v19-enc"><header><span class="cv2-enc-cod"><b>${esc(o.id||"—")}</b></span><span class="v19-enc-et">${susp?'<span class="ds-etiqueta erro">Suspensa</span>':""}<span class="ds-etiqueta ${pag?"aviso":tomEstado(o)}">${pag?"Pagamento por fazer":esc(o.status||"Recebido")}</span></span><small class="cv2-enc-prev">Previsão de chegada: ${esc(chegada(o))}</small></header>
+    <small class="cv2-enc-rota">${esc(o.origin||"—")} → ${esc(o.destination||"—")}</small>
+    ${percurso(o)}
     <button type="button" class="v19-enc-ver" onclick="openClientOrderSection('status')">Ver estado do pedido</button></article>`}
-function encomendas(){const l=lista(),fil=Object.entries(GRUPOS).map(([k,[t]])=>`<button type="button" class="pa-periodo ${k===filtro?"ativo":""}" aria-pressed="${k===filtro}" onclick="elologPainelEncomendas.filtrar(${jsArg(k)})">${t}</button>`).join("");
+function encomendas(){const l=lista(),fil=Object.entries(GRUPOS).map(([k,[t,f]])=>{const n=minhas().filter(f).length;return`<button type="button" class="pa-periodo ${k===filtro?"ativo":""}" aria-pressed="${k===filtro}" onclick="elologPainelEncomendas.filtrar(${jsArg(k)})">${t}${n?` <span class="cv2-cont">${n}</span>`:""}</button>`}).join("");
   return`<div class="v19-enc-filtros" role="group" aria-label="Mostrar encomendas">${fil}</div>${l.length?`<div class="v19-enc-lista">${l.slice(0,5).map(cartao).join("")}</div>`
     :`<p class="v19-vazio">${filtro==="curso"?"Não tem encomendas a caminho. Faça uma simulação e escolha a proposta que lhe serve.":"Nada aqui por agora."}</p>${filtro==="curso"?'<button type="button" class="btn-secondary" onclick="showPage(\'clientSimulation\')">Fazer uma simulação</button>':""}`}`}
 
 /* aviso: a primeira encomenda suspensa, com o motivo quando existe */
-function aviso(){const o=minhas().find(x=>!FINAIS.test(x.status||"")&&(x.suspended||/suspens/i.test(x.status||"")));if(!o)return"";
+function aviso(){const o=minhas().find(x=>!FINAIS.test(x.status||"")&&(x.suspended||/suspens/i.test(x.status||"")));
+  if(!o){const pp=porPagar();if(!pp.length)return"";const um=pp.length===1;
+    return`<div class="ds-mensagem aviso cv2-aviso" role="status"><i class="ic ic-card" aria-hidden="true"></i><div><strong>${um?`Falta pagar ${window.elologMoeda.fmt(pp[0].amount,window.elologMoeda.de(pp[0]))} da encomenda ${esc(pp[0].operationId)}.`:`Tem ${pp.length} pagamentos por fazer (${window.elologMoeda.total(pp,x=>x.amount)}).`}</strong> A recolha só é marcada depois do pagamento.</div><button type="button" class="btn-primary" onclick="showPage('payments')">Pagar agora</button></div>`}
   return`<div class="v19-aviso" role="status"><b>${esc(o.id)} está suspensa.</b> ${esc(o.suspensionReason||o.motivo||"Veja o que falta no estado do pedido.")} <button type="button" onclick="openClientOrderSection('status')">Ver o que falta</button></div>`}
 
 /* documentos recentes: lê documentos_emitidos (cliente vê os seus pelo RLS); demonstração usa a lista de exemplo */
@@ -4188,7 +4194,7 @@ function lado(){const pp=porPagar(),p=pp[0],total=window.elologMoeda.total(pp,x=
   const pagar=p?`<p class="v19-valor">${total}</p><small>${pp.length===1?`Encomenda ${esc(p.operationId)}`:`${pp.length} pagamentos por fazer`}</small>
       <div class="v19-pagar-bt ds-varias-acoes"><button type="button" class="btn-primary" onclick="showPage('payments')">Multibanco</button><button type="button" class="btn-secondary" onclick="showPage('payments')">MB WAY</button></div>`
     :'<p class="v19-vazio">Não tem pagamentos por fazer.</p>';
-  const d=docs||[],lst=d.length?`<ul class="v19-docs">${d.map(x=>`<li><span>${esc(NOMES[x.tipo]||x.tipo||"Documento")} <small>${esc(x.numero||"")}</small></span><span class="v19-estado ${x.estado==="valido"?"ok":""}">${x.estado==="valido"?"Válido":x.estado==="anulado"?"Anulado":"Substituído"}</span></li>`).join("")}</ul>`
+  const d=docs||[],lst=d.length?`<ul class="v19-docs">${d.map(x=>`<li><span>${esc(NOMES[x.tipo]||x.tipo||"Documento")} <small>${esc(x.numero||"")}</small></span><span class="ds-etiqueta ${x.estado==="valido"?"ok":x.estado==="anulado"?"erro":""}">${x.estado==="valido"?"Válido":x.estado==="anulado"?"Anulado":"Substituído"}</span></li>`).join("")}</ul>`
     :`<p class="v19-vazio">${docs===null?"A carregar…":"Ainda não há documentos. A guia aparece quando a encomenda for aprovada."}</p>`;
   return`<section class="pa-cartao v19-lado"><div class="pa-titulo"><h4>A pagar</h4></div>${pagar}</section>
     <section class="pa-cartao v19-lado"><div class="pa-titulo"><h4>Documentos recentes</h4><button type="button" class="v19-mais" onclick="showPage('documents')">Todos</button></div>${lst}</section>`}
@@ -9522,7 +9528,7 @@ function carregar(nome){const[url,obter]=LIBS[nome];if(obter())return Promise.re
 const qr=()=>carregar("qr").catch(()=>null);   // sem QR o documento abre na mesma, com o código escrito por extenso
 
 const absoluto=u=>new URL(u,location.href).href;
-const css=()=>absoluto("comum/centro-doc-folha.css?v=212");
+const css=()=>absoluto("comum/centro-doc-folha.css?v=213");
 const imagensProntas=raiz=>Promise.all([...raiz.querySelectorAll("img")].map(i=>i.complete&&i.naturalWidth?null:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,4000)})));
 
 /* imprimir: uma moldura escondida só com as folhas A4; o diálogo de impressão do navegador também permite «Guardar como PDF» */
@@ -13723,6 +13729,54 @@ function vigiar(){const mn=document.querySelector("#app main"),t=document.getEle
   new MutationObserver(agendar).observe(mn,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
   if(t)new MutationObserver(agendar).observe(t,{childList:true,characterData:true,subtree:true});agendar()}
 document.readyState==="loading"?document.addEventListener("DOMContentLoaded",vigiar):vigiar();
+})();
+
+;
+/* ===== cliente/cliente-v2.js ===== */
+/* Elolog — redesign do Cliente (v213, canvas «Cliente · Encomendas / Pagamentos / Apoio e perfil», escolha da ana 18/12).
+   Só apresentação, depois de cada desenho dos ecrãs que já existem (renderClientTracking, renderPayments):
+   · Encomendas: frase, botão «Criar encomenda» e separadores Em curso / Histórico (as mesmas secções do menu);
+     estado de cada encomenda como etiqueta do sistema e o botão de abrir em contorno pequeno;
+   · Pagamentos: estado como etiqueta do sistema e uma linha de apoio por indicador;
+   · Perfil: uma frase de ajuda por campo.
+   Não muda dados, pedidos ao servidor nem fluxos (pagar, comprovativos, pedir alteração dos dados). */
+(function(){"use strict";
+const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const cliente=()=>{try{return currentUser?.role==="cliente"}catch(_){return false}};
+const tom=t=>{t=String(t||"").toLowerCase();return/levantad|entregue|conclu|pago|confirmad/.test(t)?"ok":/cancel|recusad|anulad/.test(t)?"":/suspens|pendente|pagament|aguard|falta/.test(t)?"aviso":"info"};
+const etiqueta=el=>{if(!el||el.querySelector(".ds-etiqueta"))return;const t=el.textContent.trim();el.innerHTML=`<span class="ds-etiqueta ${tom(t)}">${esc(t)}</span>`};
+
+/* ---------- Encomendas ---------- */
+function encomendas(){const pag=$("tracking");if(!pag||!cliente())return;
+  const tit=pag.querySelector(".card-title");
+  if(tit&&!tit.querySelector(".cv2-acoes")){tit.classList.add("cv2-cab");
+    tit.insertAdjacentHTML("beforeend",`<div class="cv2-acoes"><button type="button" class="btn-primary" onclick="window.elologCriarEncomenda?elologCriarEncomenda.abrir(this):showPage('clientSimulation',this)">Criar encomenda</button></div>`)}
+  const hist=$("clientHistorySection"),emHist=!!hist&&hist.style.display!=="none";
+  let sep=pag.querySelector(".cv2-separadores");
+  if(!sep&&tit){tit.insertAdjacentHTML("afterend",`<div class="cv2-separadores" role="tablist" aria-label="Encomendas"><button type="button" role="tab" data-sec="status">Em curso</button><button type="button" role="tab" data-sec="history">Histórico</button></div>`);
+    sep=pag.querySelector(".cv2-separadores");sep.addEventListener("click",e=>{const b=e.target.closest("[role=tab]");if(b&&typeof openClientOrderSection==="function")openClientOrderSection(b.dataset.sec)})}
+  sep?.querySelectorAll("[role=tab]").forEach(b=>{const on=(b.dataset.sec==="history")===emHist;b.setAttribute("aria-selected",String(on));b.tabIndex=on?0:-1});
+  pag.querySelectorAll(".client-order-card").forEach(c=>{const itens=c.querySelectorAll(".client-order-summary-item");etiqueta(itens[1]?.querySelector("strong"));
+    const b=c.querySelector(".client-order-toggle");if(b&&!b.classList.contains("btn-secondary"))b.classList.add("btn-secondary","cv2-pequeno")})}
+
+/* ---------- Pagamentos ---------- */
+function pagamentos(){const box=$("paymentsList");if(!box||!cliente())return;
+  box.querySelectorAll(".client-payment-item .status").forEach(s=>{if(s.classList.contains("ds-etiqueta"))return;s.className=`ds-etiqueta ${tom(s.textContent)}`});
+  const n=box.querySelectorAll(".client-payment-item").length,k=box.querySelectorAll(".client-payment-kpi");
+  const pend=box.querySelectorAll(".client-payment-item .ds-etiqueta.aviso").length;
+  const sub=[n===1?"1 pagamento":`${n} pagamentos`,pend?(pend===1?"1 por pagar":`${pend} por pagar`):"nada por pagar",n-pend?`${n-pend} concluído${n-pend===1?"":"s"}`:"ainda nada pago"];
+  k.forEach((el,i)=>{if(!el.querySelector(".cv2-sub")&&sub[i])el.insertAdjacentHTML("beforeend",`<span class="cv2-sub">${sub[i]}</span>`)})}
+
+/* ---------- Perfil ---------- */
+const AJUDA={clientProfileName:"Como o prestador o vê.",clientProfileNif:"Obrigatório para faturar.",clientProfilePhone:"Para o prestador combinar a recolha.",clientProfileEmail:"Usamos o e-mail para avisos de estado e de pagamento.",clientProfileAddress:"Morada de faturação e de recolha."};
+function perfil(){if(!cliente())return;Object.entries(AJUDA).forEach(([id,t])=>{const v=$(id),box=v?.parentElement;if(box&&!box.querySelector(".cv2-ajuda"))box.querySelector("small")?.insertAdjacentHTML("afterend",`<span class="cv2-ajuda">${t}</span>`)})}
+
+/* depois de cada desenho */
+const embrulhar=(nome,fn)=>{const f=window[nome];if(typeof f!=="function"||f.__cv2)return false;const n=function(){const r=f.apply(this,arguments);try{fn()}catch(_){}return r};Object.assign(n,f);n.__cv2=1;window[nome]=n;return true};
+function ligar(){embrulhar("renderClientTracking",encomendas);embrulhar("renderPayments",pagamentos);
+  const sp=window.showPage;if(typeof sp==="function"&&!sp.__cv2){const n=function(p){const r=sp.apply(this,arguments);setTimeout(()=>{try{encomendas();pagamentos();perfil()}catch(_){}},0);return r};Object.assign(n,sp);n.__cv2=1;window.showPage=n}
+  try{encomendas();pagamentos();perfil()}catch(_){}}
+ligar();setTimeout(ligar,400);setTimeout(ligar,1500);
 })();
 
 ;

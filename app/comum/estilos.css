@@ -6254,3 +6254,80 @@ html:not(#nt1):not(#nt2):not(#nt3) body #notificationPanel .nt-prefs{display:fle
 /* Avisos temporários: abaixo da barra de cima, para não taparem o sino nem a pesquisa */
 @media (min-width:761px){html:not(#nt1):not(#nt2):not(#nt3) body #platformToastStack{top:84px!important}}
 
+/* ===== cliente/cliente-v2.css ===== */
+/* Elolog — redesign do Cliente (v213, canvas «Cliente · Início / Encomendas / Pagamentos / Apoio e perfil», escolha da ana 18/12).
+   Só tokens e componentes do sistema (partilhado/estilos/sistema/): cartões com borda e sem sombra (raio 8),
+   etiquetas de estado .ds-etiqueta, mensagens .ds-mensagem, separadores segmentados, tabelas do sistema.
+   Prefixo com dois ids para ganhar a visual-v19.css e acabamento-movel.css; só vale na área de cliente (body.modo-cliente). */
+
+/* ---------- Início ---------- */
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) .cv2-aviso{align-items:center;margin:0}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) .cv2-aviso>.ic{color:var(--ds-aviso);flex:none}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) .cv2-aviso>div{flex:1;min-width:0;color:var(--ds-tinta-700)}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) .cv2-aviso strong{color:var(--ds-tinta-900);font-weight:600}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) .cv2-aviso .btn-primary{flex:none;min-height:var(--ds-altura-p)!important;padding:0 var(--ds-e-3)!important;font-size:13px!important}
+
+/* filtros das encomendas: separadores segmentados do sistema (como [role=tablist] em controlos.css) */
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) .v19-enc-filtros{display:inline-flex;gap:2px;padding:3px;margin:0 0 var(--ds-e-4);background:var(--ds-afundado);border-radius:var(--ds-r-3)}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) .v19-enc-filtros .pa-periodo{min-height:30px!important;padding:0 var(--ds-e-3)!important;border:0!important;border-radius:var(--ds-r-2)!important;background:transparent!important;color:var(--ds-tinta-700)!important;font:500 13px/1 var(--ds-letra)!important;box-shadow:none!important;display:inline-flex;align-items:center;gap:6px}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) .v19-enc-filtros .pa-periodo.ativo{background:var(--ds-superficie)!important;color:var(--ds-tinta-900)!important;font-weight:600!important;box-shadow:var(--ds-sombra-1)!important}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) .v19-enc-filtros .pa-periodo:focus-visible{outline:2px solid var(--ds-marca);outline-offset:1px}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) .cv2-cont{min-width:18px;height:18px;padding:0 5px;border-radius:var(--ds-r-1);background:var(--ds-afundado);color:var(--ds-tinta-700);font:600 11px/18px var(--ds-letra);text-align:center}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) .pa-periodo.ativo .cv2-cont{background:var(--ds-marca-suave);color:var(--ds-marca)}
+
+/* cartão de cada encomenda */
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) .v19-enc{padding:var(--ds-e-4) 18px;border-radius:var(--ds-r-3)}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) .v19-enc>header{justify-content:flex-start;gap:var(--ds-e-2) var(--ds-e-3);margin:0}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) .cv2-enc-cod b{font-size:14px}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) .cv2-enc-prev{margin-left:auto;color:var(--ds-tinta-500);font:var(--ds-texto-pequeno)}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) .cv2-enc-rota{display:block;margin:4px 0 var(--ds-e-3);color:var(--ds-tinta-500);font:var(--ds-texto-pequeno)}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) .v19-enc-ver{margin-top:var(--ds-e-3)}
+
+/* documentos recentes: nome e número numa coluna, estado à direita */
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) .v19-docs li{padding:10px 0}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) .v19-docs li>span:first-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) .v19-docs small{font-size:12px;overflow-wrap:anywhere}
+
+/* ---------- Encomendas ---------- */
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) #tracking .cv2-cab{display:flex;align-items:flex-end;gap:var(--ds-e-4)}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) #tracking .cv2-cab>div:first-child{flex:1;min-width:0}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) #tracking .cv2-cab h3{font:var(--ds-titulo-secao)!important;color:var(--ds-tinta-900)!important;margin:0!important}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) #tracking .cv2-cab p{color:var(--ds-tinta-500)!important;font:var(--ds-texto)!important}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) #tracking .cv2-acoes{flex:none}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) #tracking .cv2-separadores{display:inline-flex;margin:var(--ds-e-4) 0 var(--ds-e-2)}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) #tracking .cv2-separadores>[role=tab]{cursor:pointer}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) #tracking .cv2-separadores>[role=tab]:focus-visible{outline:2px solid var(--ds-marca);outline-offset:1px}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) #tracking .client-subsection>h4{font:var(--ds-rotulo)!important;color:var(--ds-tinta-500)!important;text-transform:none!important;letter-spacing:0!important;margin:var(--ds-e-4) 0 var(--ds-e-2)!important}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) #tracking .client-order-card{border:1px solid var(--ds-fio)!important;border-radius:var(--ds-r-3)!important;box-shadow:none!important;background:var(--ds-superficie)!important}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) #tracking .client-order-summary{padding:var(--ds-e-4) 18px!important;gap:var(--ds-e-4)!important}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) #tracking .client-order-summary-item small{font:var(--ds-rotulo)!important;color:var(--ds-tinta-500)!important}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) #tracking .client-order-summary-item strong{font:600 14px/1.4 var(--ds-letra)!important;color:var(--ds-tinta-900)!important}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) #tracking .client-order-summary-item:first-child strong{font-family:var(--ds-fonte-mono,ui-monospace,monospace)!important}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) #tracking .client-order-summary-item strong .ds-etiqueta{font-family:var(--ds-letra)}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) #tracking .client-order-toggle.cv2-pequeno{min-height:var(--ds-altura-p)!important;padding:0 var(--ds-e-3)!important;font:500 13px/1 var(--ds-letra)!important;border-radius:var(--ds-r-2)!important}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) #tracking .client-order-toggle.cv2-pequeno::after{content:none!important}
+
+/* ---------- Pagamentos ---------- */
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) .client-payment-kpi .cv2-sub{display:block;margin-top:4px;font:var(--ds-texto-pequeno);color:var(--ds-tinta-500)}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) .client-payment-item{border-radius:var(--ds-r-3)!important;box-shadow:none!important}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) .client-payment-item strong:not(.payment-value){font-family:var(--ds-fonte-mono,ui-monospace,monospace)}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) .client-payment-item .payment-value{color:var(--ds-tinta-900)!important}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) .client-payment-item .payment-method{font-family:var(--ds-letra)!important;font-weight:500!important}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) .client-payment-item .ds-etiqueta{margin-top:4px}
+
+/* ---------- Perfil: rótulo e ajuda à esquerda, valor à direita ---------- */
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) #clientProfile .client-data-grid{display:flex!important;flex-direction:column!important;gap:0!important}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) #clientProfile .client-data-grid>div{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);grid-template-areas:"r v" "a v";column-gap:var(--ds-e-6);row-gap:2px;padding:18px 0!important;border:0!important;border-top:1px solid var(--ds-fio)!important;border-radius:0!important;background:none!important}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) #clientProfile .client-data-grid>div:first-child{border-top:0!important}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) #clientProfile .client-data-grid small{grid-area:r;font:600 14px/1.4 var(--ds-letra)!important;color:var(--ds-tinta-900)!important;text-transform:none!important;letter-spacing:0!important}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) #clientProfile .client-data-grid .cv2-ajuda{grid-area:a;font:var(--ds-texto-pequeno);color:var(--ds-tinta-500)}
+html:not(#cv2) body.modo-cliente #app:not(#cv2b) #clientProfile .client-data-grid strong{grid-area:v;align-self:center;font:400 14px/1.5 var(--ds-letra)!important;color:var(--ds-tinta-900)!important}
+@media (max-width:700px){
+  html:not(#cv2) body.modo-cliente #app:not(#cv2b) #clientProfile .client-data-grid>div{grid-template-columns:1fr;grid-template-areas:"r" "a" "v";row-gap:4px}
+  html:not(#cv2) body.modo-cliente #app:not(#cv2b) #tracking .cv2-cab{flex-wrap:wrap;align-items:flex-start}
+  html:not(#cv2) body.modo-cliente #app:not(#cv2b) .cv2-aviso{flex-wrap:wrap;align-items:flex-start}
+  html:not(#cv2) body.modo-cliente #app:not(#cv2b) .cv2-aviso>div{flex:1 1 calc(100% - 40px)}
+  html:not(#cv2) body.modo-cliente #app:not(#cv2b) .cv2-aviso .btn-primary{margin-left:30px}
+  html:not(#cv2) body.modo-cliente #app:not(#cv2b) .cv2-enc-prev{margin-left:0;flex-basis:100%}
+}
+
