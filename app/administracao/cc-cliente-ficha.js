@@ -1,8 +1,8 @@
 /* Elolog — ficha 360° do cliente (redesign enterprise, fase 4): elologClienteFicha.abrir(id, depois).
    Lê tudo numa só chamada, admin_cliente_ficha (migração 20261218300000, só administração da ELOLog com MFA), e mostra
    separadores: Resumo, Encomendas, Simulações, Pagamentos, Documentos, Apoio (ocorrências, tickets e pedidos) e Atividade.
-   Ação: bloquear e desbloquear a conta, pela política clientes_admin_upd que a página antiga já usava (papéis admin e
-   operador da ELOLog). A mudança fica no registo de auditoria (gatilho auditar_estado da mesma migração). */
+   Ação: bloquear e desbloquear a conta com motivo, por admin_cliente_estado (migração 20261218400000; papéis admin e operador
+   da ELOLog). O motivo fica no registo de auditoria. Com a conta bloqueada o servidor recusa todos os pedidos do cliente. */
 (function(){"use strict";
 const C=()=>window.elologCC,esc=v=>C().esc(v);
 const EST={ativo:["Ativo","ok"],bloqueado:["Bloqueado","erro"],eliminado:["Eliminado","neutro"]};
@@ -54,12 +54,13 @@ const DESENHO={resumo,encomendas,simulacoes,pagamentos,documentos,apoio,atividad
 
 function mensagem(d,t,tom){const m=d.querySelector(".cc-pr-msg");if(m){m.className="cc-pr-msg ds-etiqueta "+(tom||"info");m.textContent=t;m.hidden=!t}}
 function estado(d,bloquear){const c=atual.f.cliente,pe=d.querySelector(".cc-pr-decisao");mensagem(d,"");pe.hidden=false;
-  pe.innerHTML=`<p>${bloquear?"Bloquear a conta? O cliente deixa de poder entrar na plataforma; as encomendas em curso não mudam.":"Desbloquear a conta? O cliente volta a poder entrar."} A mudança fica no registo de auditoria.</p>
+  pe.innerHTML=`<p>${bloquear?"Bloquear a conta? O servidor passa a recusar todos os pedidos do cliente (entrar, propostas, pagamentos); as encomendas em curso não mudam.":"Desbloquear a conta? O cliente volta a poder entrar e usar a plataforma."} O motivo fica no registo de auditoria.</p>
+    <label for="ccCliMotivo">Motivo *</label><textarea id="ccCliMotivo" rows="3" maxlength="500"></textarea>
     <div class="cc-pr-botoes"><button type="button" class="btn-secondary" data-conf="nao">Cancelar</button><button type="button" class="btn-secondary${bloquear?" btn-danger":""}" data-conf="sim">${bloquear?"Bloquear":"Desbloquear"}</button></div>`;
-  pe.querySelector("[data-conf=sim]").focus();
+  pe.querySelector("#ccCliMotivo").focus();
   pe.onclick=async ev=>{const b=ev.target.closest("[data-conf]");if(!b)return;if(b.dataset.conf==="nao"){pe.hidden=true;pe.innerHTML="";return}
-    b.disabled=true;try{const r=C().resposta(await (await C().sb()).from("clientes").update({estado:bloquear?"bloqueado":"ativo"}).eq("id",c.id).select("id"));
-      if(!r.data?.length)throw new Error("O seu papel na equipa ELOLog não permite mudar o estado de clientes.");
+    const m=pe.querySelector("#ccCliMotivo").value.trim();if(m.length<3){mensagem(d,"Escreva o motivo (pelo menos 3 caracteres).","erro");return}
+    b.disabled=true;try{C().resposta(await (await C().sb()).rpc("admin_cliente_estado",{p_cliente:c.id,p_bloquear:bloquear,p_motivo:m}));
       await abrir(c.id,atual.depois,"resumo",bloquear?"Conta bloqueada.":"Conta desbloqueada.");atual.depois?.()}
     catch(err){b.disabled=false;mensagem(d,window.ELOLogServidor?.mensagem?.(err)||err.message,"erro")}}}
 

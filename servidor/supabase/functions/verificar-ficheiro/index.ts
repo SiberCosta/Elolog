@@ -6,6 +6,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { erro, lerJson, preflight, resposta } from '../_shared/http.ts';
 import { limitar, registarBloqueio, seguro } from '../_shared/seguranca.ts';
 import { verificarFicheiro } from '../_shared/ficheiros.ts';
+import { clienteAtivo } from '../_shared/cliente-ativo.ts';
 const ehUuid = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 
 const admin = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
@@ -17,6 +18,7 @@ async function tratar(req: Request): Promise<Response> {
   const { data: u, error: eu } = jwt ? await admin.auth.getUser(jwt) : { data: null, error: true };
   if (eu || !u?.user) return erro(401, 'sessao', 'Sessão inválida. Entre de novo.');
   const user = u.user.id;
+  if (!(await clienteAtivo(admin, user))) return erro(403, 'bloqueada', 'A sua conta está bloqueada. Contacte a ELOLog.');
   if (!(await limitar(admin, 'verif:' + user, 60, 10))) return erro(429, 'limite', 'Demasiados ficheiros seguidos. Aguarde alguns minutos.');
 
   const corpo = await lerJson(req, 2_000);

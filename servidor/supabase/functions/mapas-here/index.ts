@@ -9,6 +9,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { erro, lerJson, preflight, resposta } from '../_shared/http.ts';
 import { limitar, seguro } from '../_shared/seguranca.ts';
+import { clienteAtivo } from '../_shared/cliente-ativo.ts';
 
 const env = (k: string) => Deno.env.get(k) ?? '';
 const admin = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false, autoRefreshToken: false } });
@@ -47,6 +48,7 @@ Deno.serve(seguro('mapas-here', async (req: Request) => {
   const jwt = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
   const { data: u } = jwt ? await admin.auth.getUser(jwt) : { data: null };
   if (!u?.user) return erro(401, 'sessao', 'Inicie sessão para usar os mapas HERE.');
+  if (!(await clienteAtivo(admin, u.user.id))) return erro(403, 'bloqueada', 'A sua conta está bloqueada. Contacte a ELOLog.');
   if (!(await limitar(admin, 'here:' + u.user.id, 300, 60))) return erro(429, 'limite', 'Demasiados pedidos de mapa seguidos.');
   const lido = await lerJson(req, 4000); if (!lido.ok) return lido.resp;
   const b = (lido.valor ?? {}) as Record<string, unknown>;

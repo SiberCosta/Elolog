@@ -3,6 +3,7 @@
 (globalThis as any).Deno = { env: { get: (k: string) => (globalThis as any).__env?.[k] } };
 import { assinaturaValida, verificarFicheiro } from '../_shared/ficheiros.ts';
 import { entradaAssistente, limitar, nivelSessao, saidaAssistente, seguro } from '../_shared/seguranca.ts';
+import { clienteAtivo } from '../_shared/cliente-ativo.ts';
 
 let falhas = 0;
 const ok = (c: unknown, m: string) => { console.log((c ? '✔ ' : '✘ ') + m); if (!c) falhas++; };
@@ -62,6 +63,14 @@ const porNome = (m: Record<string, unknown>) => ({ rpc: async (n: string) => ({ 
 ok((await nivelSessao(porNome({ servico_reposicao_pendente: true, servico_sessao_reforcada: false }), jwt({ aal: 'aal2', sub: 'u', session_id: 's' }))) === 'aal1', 'aplicação a ser reposta, sem código nesta sessão: aal1');
 ok((await nivelSessao(porNome({ servico_reposicao_pendente: true, servico_sessao_reforcada: true }), jwt({ aal: 'aal2', sub: 'u', session_id: 's' }))) === 'aal2', 'aplicação a ser reposta, com código nesta sessão: aal2');
 ok((await nivelSessao(porNome({ servico_reposicao_pendente: null, servico_sessao_reforcada: false }), jwt({ aal: 'aal2', sub: 'u', session_id: 's' }))) === 'aal1', 'reposição desconhecida: aal1 (fail closed)');
+
+// ---------- cliente bloqueado (PR 141, E1)
+const leitor = (data: unknown, error: unknown = null) => ({ from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data, error }) }) }) }) }) as any;
+ok(await clienteAtivo(leitor({ estado: 'ativo' }), 'u'), 'cliente ativo passa');
+ok(!(await clienteAtivo(leitor({ estado: 'bloqueado' }), 'u')), 'cliente bloqueado recusado');
+ok(!(await clienteAtivo(leitor({ estado: 'eliminado' }), 'u')), 'cliente eliminado recusado');
+ok(await clienteAtivo(leitor(null), 'u'), 'quem não é cliente passa');
+ok(!(await clienteAtivo(leitor(null, { message: 'x' }), 'u')), 'erro ao ler: recusado (fail closed)');
 
 console.log(falhas ? `\n${falhas} FALHA(S)` : '\nTodos os testes passaram.');
 if (falhas) (globalThis as any).process.exit(1);

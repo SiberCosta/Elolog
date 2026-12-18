@@ -18,6 +18,8 @@ let ficha=null,pedidos=[],aLer=null;
 async function ler(){if(!ativo())return null;if(aLer)return aLer;aLer=(async()=>{try{const sb=await P().sb(),u=await P().utilizador();if(!u)return null;
     const[c,p]=await Promise.all([sb.from("clientes").select("id,nome,nif,telefone,email,morada,estado").eq("id",u.id).maybeSingle(),
       sb.from("pedidos_cliente").select("id,tipo,estado,created_at,tratado_em").eq("cliente_id",u.id).order("created_at",{ascending:false}).limit(10)]);
+    /* conta bloqueada: o servidor recusa todos os pedidos (pré-pedido verificar_pedido, HTTP 403) */
+    if(c.error&&(c.error.code==="PT403"||/conta está bloqueada/i.test(c.error.message||""))){fechar("bloqueado");return null}
     ficha=c.data||null;pedidos=p.data||[];return ficha}catch(e){console.warn("Perfil do cliente:",erro(e));return null}finally{setTimeout(()=>{aLer=null},300)}})();return aLer}
 
 function campo(id,valor){const el=$(id);if(!el)return;const v=String(valor||"").trim();el.textContent=v||"Por indicar";el.classList.toggle("perfil-vazio",!v)}
