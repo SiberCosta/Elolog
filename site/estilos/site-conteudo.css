@@ -63,17 +63,34 @@
 .sc-nivel.recomendado{background:#13293D;color:#fff}.sc-nivel.ouro{background:#fbefc7;color:#7a5600}.sc-nivel.prata{background:#e8ecef;color:#46525c}.sc-nivel.bronze{background:#f5e1d2;color:#7a4321}
 .sc-aval{display:block;margin-top:2px;color:#40566a;font-size:.85rem}.sc-aval i{font-style:normal;color:#d89a12;letter-spacing:1px}
 /* v173: novidades em cartões (quem publica, há quanto tempo, frase, título na cor escolhida) */
-.sc-novs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
-.sc-nov{display:flex;flex-direction:column;gap:8px;padding:20px;border:1px solid #dbe4eb;border-top:4px solid #1F5F8B;border-radius:16px;background:#fff;box-shadow:0 6px 20px rgba(19,41,61,.06)}
-.sc-nov-saida{border-top-color:#1F7A5C}.sc-nov-prestador{border-top-color:#B85C00}
-.sc-nov.sc-c-azul{border-top-color:#2563a8}.sc-nov.sc-c-verde{border-top-color:#1f7a5c}.sc-nov.sc-c-amarelo{border-top-color:#d89a12}.sc-nov.sc-c-vermelho{border-top-color:#c0392b}
-.sc-nov header{display:flex;align-items:center;gap:10px}
-.sc-nov-avatar{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:50%;overflow:hidden;background:#eef3f7;color:#1F5F8B}
-.sc-nov-avatar img{width:100%;height:100%;object-fit:contain;background:#fff}.sc-nov-avatar b{color:#fff;background:#13293D;width:100%;height:100%;display:grid;place-items:center;font-size:1.1rem}
-.sc-nov-ic{display:grid;place-items:center;font-style:normal}.sc-nov-saida .sc-nov-avatar{background:#e3f3ec;color:#1F7A5C}.sc-nov-prestador .sc-nov-avatar{background:#fbeee2;color:#B85C00}
-.sc-nov-quem{display:flex;flex-direction:column;line-height:1.25;min-width:0}.sc-nov-quem strong{color:#13293D;font-size:.95rem}.sc-nov-quem time{color:#5c6e7b;font-size:.82rem}
-.sc-nov-frase{margin-top:4px;color:#1F7A5C;font:700 .75rem/1.3 "Work Sans",Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase}
-.sc-nov h3{margin:0;color:#13293D;font-size:1.15rem;line-height:1.3}.sc-nov p{margin:0;color:#40566a;line-height:1.55}
-.sc-nov-mais{align-self:flex-start;margin-top:auto;padding-top:6px;color:#1F5F8B;font-weight:700;text-decoration:none}.sc-nov-mais:hover{text-decoration:underline}
-.sc-nov.sc-com-fundo{background:var(--sc-fundo);border-color:transparent}.sc-nov.sc-com-fundo :is(.sc-nov-quem strong,.sc-nov-quem time,.sc-nov-frase,h3:not([style]),p,.sc-nov-mais){color:var(--sc-texto)}
+/* v198: cada novidade num cartão escuro (verde Elolog por omissão; o fundo escolhido na administração substitui-o) */
+.sc-novs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:24px}
+.sc-nov{--nv-fundo:#1F7A5C;--nv-t:#fff;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:14px;padding:26px 26px 22px;border:1px solid rgba(255,255,255,.08);border-radius:20px;color:var(--nv-t);
+  background:linear-gradient(140deg,rgba(255,255,255,.07),rgba(0,0,0,.16)),var(--nv-fundo);box-shadow:0 18px 40px -18px rgba(19,41,61,.45),0 2px 6px rgba(19,41,61,.08)}
+.sc-nov::after{content:"";position:absolute;z-index:-1;right:0;bottom:0;width:62%;height:62%;opacity:.16;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200' fill='none' stroke='%23fff'%3E%3Cpath d='M75 0v200M150 0v200M225 0v200M0 50h300M0 100h300M0 150h300' stroke-width='.8'/%3E%3Cpath d='M20 200C120 190 170 120 300 30M45 200C140 188 190 130 300 55M70 200C160 186 210 140 300 80M95 200C180 184 230 150 300 105' stroke-width='1.1'/%3E%3C/svg%3E") right bottom/cover no-repeat;
+  -webkit-mask:linear-gradient(135deg,transparent 15%,#000 70%);mask:linear-gradient(135deg,transparent 15%,#000 70%)}
+.sc-nov-saida{--nv-fundo:#1F5F8B}.sc-nov-prestador{--nv-fundo:#13293D}
+.sc-nov.sc-com-fundo{--nv-fundo:var(--sc-fundo);--nv-t:var(--sc-texto)}
+.sc-nov header{display:flex;align-items:center;gap:14px}
+.sc-nov-avatar{display:grid;place-items:center;flex:0 0 56px;height:56px;border-radius:50%;padding:3px;border:2px solid rgba(255,255,255,.22);box-sizing:border-box}
+.sc-nov-avatar b{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#13233A;color:#fff;font-size:1.2rem;font-weight:700}
+.sc-nov-avatar.com-logo{background:#fff}.sc-nov-avatar img{width:100%;height:100%;border-radius:50%;object-fit:contain;background:#fff}
+.sc-nov-quem{display:flex;flex-direction:column;gap:3px;min-width:0;line-height:1.25}
+.sc-nov-quem strong{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:inherit;font-size:1.05rem;font-weight:600}
+.sc-nov-selo{flex:0 0 auto;color:#3DD68C}
+.sc-nov-quem time{display:flex;align-items:center;gap:6px;white-space:nowrap;color:inherit;opacity:.72;font-size:.9rem}
+.sc-nov-etiqueta{display:inline-flex;align-items:center;gap:8px;margin-left:auto;align-self:flex-start;padding:7px 14px;border-radius:999px;background:#E6F8EE;color:#0F4D37;font:700 .78rem/1 "Work Sans",Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.sc-nov-etiqueta i{width:8px;height:8px;border-radius:50%;background:#2FBF71}
+.sc-nov.sc-c-azul .sc-nov-etiqueta i{background:#2563a8}.sc-nov.sc-c-amarelo .sc-nov-etiqueta i{background:#d89a12}.sc-nov.sc-c-vermelho .sc-nov-etiqueta i{background:#c0392b}
+.sc-nov h3{margin:6px 0 0;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.16);color:inherit;font-size:1.4rem;font-weight:700;line-height:1.3}
+.sc-nov p{margin:0;color:inherit;opacity:.9;font-size:1.02rem;line-height:1.6}
+.sc-nov-assina{color:inherit;opacity:.68;font-size:.92rem}
+.sc-nov footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:10px}
+.sc-nov-mais{display:inline-flex;align-items:center;gap:10px;padding:11px 20px;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(255,255,255,.12);color:inherit;font-weight:600;text-decoration:none;transition:background .2s,border-color .2s}
+.sc-nov-mais:hover,.sc-nov-mais:focus-visible{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.5);text-decoration:none}
+.sc-nov-mais:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.sc-nov-ic{display:flex;gap:10px;opacity:.55}
+@media(max-width:480px){.sc-nov{padding:22px 18px 18px}.sc-nov header{gap:10px}.sc-nov-avatar{flex-basis:46px;height:46px}.sc-nov-quem strong{font-size:.98rem}.sc-nov-etiqueta{padding:6px 10px;font-size:.7rem}.sc-nov h3{font-size:1.25rem}}
 .sc-avatar.com-logo{background:#fff;border:1px solid #dbe4eb;overflow:hidden}.sc-avatar.com-logo img{width:100%;height:100%;object-fit:contain}
+.sc-nov-quem svg{flex:0 0 auto}
