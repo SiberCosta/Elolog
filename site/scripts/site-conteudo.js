@@ -11,7 +11,7 @@ const iniciais=n=>String(n||"?").split(/\s+/).filter(w=>w.length>2||/^[A-Z]/.tes
 const claro=hex=>{const m=/^#?([0-9a-f]{6})$/i.exec(hex||"");if(!m)return true;const n=parseInt(m[1],16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))>160};
 const fundo=f=>/^#[0-9a-f]{6}$/i.test(f||"")?` style="--sc-fundo:${f};--sc-texto:${claro(f)?"#13293D":"#fff"}"`:"";
 const NIVEL={recomendado:"Recomendado Elolog",ouro:"Ouro",prata:"Prata",bronze:"Bronze"};
-const seguro=l=>/^(https:\/\/(www\.)?elolog\.pt(\/|$)|\/|#|\.\.\/)/.test(String(l||""));
+const seguro=l=>/^(https:\/\/(www\.)?elolog\.pt(\/|$)|\/([^\/\\]|$)|#|\.\.\/)/.test(String(l||""));
 async function pedir(){const c=window.ELOLOG_SERVIDOR||{},url=String(c.supabaseUrl||"").replace(/\/$/,""),k=c.supabaseAnonKey||"";
   if(!/^https:\/\//.test(url)||k.length<20)return null;
   const r=await fetch(url+"/rest/v1/rpc/site_conteudo",{method:"POST",headers:{"Content-Type":"application/json",apikey:k,Authorization:"Bearer "+k},body:"{}"});
@@ -24,7 +24,7 @@ function saidas(l){if(!l?.length)return"";
     <div class="sc-tags">${s.estado&&ESTADO[s.estado]?`<i class="sc-tag ${s.estado}">${ESTADO[s.estado]}</i>`:""}${s.grupagem?'<i class="sc-tag">Grupagem</i>':""}${s.viaturas?'<i class="sc-tag">Aceita viaturas</i>':""}</div></div></article>`).join("")}</div>
     <p class="sc-pe"><a class="sc-botao" href="simulador.html">Simular envio nesta rota</a></p>`,'<p>Datas publicadas pelos prestadores verificados. Podem mudar: a data certa fica na sua encomenda.</p>')}
 function prestadores(l){if(!l?.length)return"";
-  return secao("prestadores-verificados","Rede Elolog","Prestadores verificados",`<div class="sc-prest">${l.map(p=>`<article class="sc-cartao"><span class="sc-avatar${p.logo?" com-logo":""}" aria-hidden="true">${p.logo?`<img src="${esc(p.logo)}" alt="">`:esc(iniciais(p.nome))}</span>
+  return secao("prestadores-verificados","Rede Elolog","Prestadores verificados",`<div class="sc-prest">${l.map(p=>`<article class="sc-cartao"><span class="sc-avatar${p.logo&&IMG.test(p.logo)?" com-logo":""}" aria-hidden="true">${p.logo&&IMG.test(p.logo)?`<img src="${esc(p.logo)}" alt="">`:esc(iniciais(p.nome))}</span>
     <div>${p.nivel&&NIVEL[p.nivel]?`<span class="sc-nivel ${esc(p.nivel)}">${NIVEL[p.nivel]}</span>`:""}<strong>${esc(p.nome)}</strong>${p.avaliacoes>0?`<span class="sc-aval" aria-label="${p.media} de 5, ${p.avaliacoes} avaliações"><i>${"★".repeat(Math.floor(p.media+.25))}${"☆".repeat(5-Math.floor(p.media+.25))}</i> ${Number(p.media).toLocaleString("pt-PT",{minimumFractionDigits:1})} · ${p.avaliacoes} ${p.avaliacoes===1?"avaliação":"avaliações"}</span>`:""}<small>${esc([p.cidade,p.pais].filter(Boolean).join(", "))}</small>${p.texto?`<p>${esc(p.texto)}</p>`:""}
     ${p.saidas>0?`<span class="sc-tag">${p.saidas} ${p.saidas===1?"saída prevista":"saídas previstas"}</span>`:""}</div></article>`).join("")}</div>`,'<p>Empresas aprovadas pela Elolog, com documentos verificados. Peça preço a todas de uma vez no simulador.</p>')}
 /* v173: novidades em cartões — quem publica, há quanto tempo, título na cor escolhida.
@@ -39,10 +39,11 @@ const ICONE={saida:svg('<path d="M3 17l2 3h14l2-3"/><path d="M5 17V11h14v6M12 4v
 const SELO='<svg class="sc-nov-selo" viewBox="0 0 24 24" width="20" height="20" role="img" aria-label="Verificado pela Elolog"><path fill="currentColor" d="M12 1.5l2.6 1.9 3.2-.1 1 3 2.6 1.9-1 3 1 3-2.6 1.9-1 3-3.2-.1L12 22.5l-2.6-1.9-3.2.1-1-3L2.6 15.8l1-3-1-3 2.6-1.9 1-3 3.2.1z"/><path d="M8 12.3l2.6 2.6L16.2 9.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const RELOGIO=svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',15);
 const ETIQUETA={saida:"Nova saída",prestador:"Novo parceiro",novidade:"Novidade"};
-const IMG=/^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/site-publico\//;
+/* N-05: só imagens do armazenamento «site-publico» do projeto da ELOLog, sem «..» (como a regra da base de dados, 20261218600000) */
+const IMG=/^https:\/\/wcggcpdiswbzrdpwgdpb\.supabase\.co\/storage\/v1\/object\/public\/site-publico\/(?!.*\.\.)/;
 /* fase 5: o selo compara pelo id do prestador (o servidor só devolve empresa_id de prestadores aprovados); o nome fica de recurso */
 function feed(l,prest){if(!l?.length)return"";const pr=f=>(prest||[]).find(p=>f.empresa_id?p.id===f.empresa_id:p.nome===f.prestador);
-  return secao("novidades","Novidades","O que se passa na Elolog",`<div class="sc-novs">${l.map(f=>{const t=ETIQUETA[f.tipo]?f.tipo:"novidade",p=f.prestador&&pr(f),lg=p?.logo;
+  return secao("novidades","Novidades","O que se passa na Elolog",`<div class="sc-novs">${l.map(f=>{const t=ETIQUETA[f.tipo]?f.tipo:"novidade",p=f.prestador&&pr(f),lg=p?.logo&&IMG.test(p.logo)?p.logo:"";
     const quem=f.prestador||"Equipa Elolog",verificado=!f.prestador||!!f.empresa_id||!!p;
     const avatar=lg?`<img src="${esc(lg)}" alt="">`:`<b>${esc(f.prestador?iniciais(f.prestador):"E")}</b>`;
     const mais=f.ligacao&&seguro(f.ligacao)?[f.ligacao,"Saber mais"]:t==="saida"?["simulador.html","Pedir preço"]:t==="prestador"?["#prestadores-verificados","Conhecer"]:null;

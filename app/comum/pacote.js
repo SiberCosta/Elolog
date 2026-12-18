@@ -65,7 +65,7 @@ window.ELOLOG_SERVIDOR = {
 chave:String(c.supabaseAnonKey||"").trim(),cdn:c.usarCdn===true}};const demo=(()=>{try{const q=new URLSearchParams(location.search);if(q.has("demo"))sessionStorage.setItem("elolog_demo","1");if(q.get("demo")==="0")sessionStorage.removeItem("elolog_demo");
 return location.protocol==="file:"||sessionStorage.getItem("elolog_demo")==="1"}catch(e){return location.protocol==="file:"||new URLSearchParams(location.search).has("demo")}})();const ativo=()=>{const c=config();
 return!demo&&/^https:\/\/\S+$/.test(c.url)&&c.chave.length>20};function aviso(texto,tipo){if(typeof window.showPlatformNotice==="function")window.showPlatformNotice(texto,tipo||"info");else console[tipo==="error"?"error":"info"](texto)}function mensagem(erro){
-const m=String(erro&&erro.message||erro||"");if(/Invalid login credentials/i.test(m))return"E-mail ou palavra-passe incorretos.";if(/Email not confirmed/i.test(m))return"Confirme o e-mail antes de iniciar sessão.";
+const m=String(erro&&erro.message||erro||"");/* N-01: site publicado antes da migração (função ou coluna que o servidor ainda não tem) */if(/^(PGRST202|PGRST204|42883|42703)$/.test(String(erro&&erro.code||""))||/Could not find the (function|.{1,80} column)/i.test(m))return"Esta opção ainda não está ativa no servidor: falta publicar a atualização da base de dados. Avise a equipa técnica.";if(/Invalid login credentials/i.test(m))return"E-mail ou palavra-passe incorretos.";if(/Email not confirmed/i.test(m))return"Confirme o e-mail antes de iniciar sessão.";
 if(/already registered|already been registered/i.test(m))return"Já existe uma conta com este e-mail.";if(/Apenas clientes autenticados|JWT|not authenticated|Auth session missing/i.test(m))return"A sessão expirou. Inicie sessão novamente.";
 if(/Sem permiss/i.test(m))return m;if(/_nome_seguro|O nome não pode ter/.test(m))return"O nome não pode ter os caracteres < > ` nem mais de 200 caracteres.";if(/weak_password|Password should|least \d+ characters/i.test(m))return"A palavra-passe não cumpre os requisitos do servidor.";
 if(/tem de ser maior que 0 €/.test(m)&&typeof currentUser!=="undefined"&&currentUser?.role==="cliente")return"Esta proposta não tem preço e não pode ser aceite. Peça ao prestador que indique o valor.";if(/^Não é possível avançar/.test(m))return m.replace(/\bprimeiro pagamento\b/,"primeiro pagamento confirmado pelo financeiro");if(/Failed to fetch|NetworkError|Load failed|carregar a biblioteca/i.test(m))return"Sem ligação ao servidor. Tente novamente.";return m||"Erro inesperado no servidor."}let promessaCliente=null;function carregarScript(src){return new Promise((ok,falha)=>{
@@ -2927,6 +2927,32 @@ window.elologSoMeus={filtrar,repor};
 })();
 
 ;
+/* ===== prestador/recolha-confirmar.js ===== */
+/* Elolog — prestador: confirmar a recolha antes de aceitar um pedido (N-02, análise de 18/12/2026).
+   O preço da recolha usa as coordenadas e os km que o navegador do cliente calculou. O servidor limita os km às coordenadas
+   (private.km_recolha), mas as coordenadas também vêm do cliente: com uma localização falsa perto do armazém, a recolha sairia
+   quase grátis. Antes de aceitar, o navegador do prestador procura de novo a morada de recolha e compara-a com as coordenadas
+   do pedido. Se ficarem a mais de 5 km, se o pedido não tiver coordenadas ou se a morada não for encontrada, a confirmação
+   mostra o aviso e sugere «Corrigir simulação». Não bloqueia: quem decide é o prestador. */
+(function(){"use strict";
+const LIMITE_KM=5;
+const num=v=>{if(v==null||v==="")return null;const n=Number(v);return isFinite(n)?n:null};
+const fmt=n=>n.toLocaleString("pt-PT",{maximumFractionDigits:1});
+const distancia=(a,b)=>{const r=x=>x*Math.PI/180,dLa=r(b.lat-a.lat),dLo=r(b.lon-a.lon);
+  const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return 2*6371*Math.asin(Math.sqrt(h))};
+/* devolve o texto do aviso, ou "" quando a localização confere com a morada (ou não há recolha) */
+window.elologRecolhaAviso=async function(r,empresaId){if(!r||!r.recolha_na_morada)return"";
+  const kms=num(r.recolha_kms&&empresaId?r.recolha_kms[empresaId]:null)??num(r.recolha_distancia_km);
+  const base=`O preço inclui a recolha${kms!=null?` (${fmt(kms)} km)`:""}, calculada a partir da localização indicada pelo cliente.`;
+  const lat=num(r.recolha_lat),lon=num(r.recolha_lon);
+  if(lat==null||lon==null)return base+" O pedido não tem as coordenadas da morada: confirme a morada e a distância antes de aceitar. Se não baterem certo, use «Corrigir simulação».";
+  let g=null;try{if(typeof obterCoordenadas==="function"&&r.morada_recolha)g=await Promise.race([obterCoordenadas(r.morada_recolha),new Promise(ok=>setTimeout(()=>ok(null),8000))])}catch(_){}
+  if(!g||!isFinite(g.lat)||!isFinite(g.lon))return base+" Não conseguimos confirmar a morada no mapa: verifique-a antes de aceitar.";
+  const d=distancia({lat,lon},g);
+  return d>LIMITE_KM?base+` Atenção: a localização usada fica a ${fmt(d)} km da morada escrita («${String(r.morada_recolha).slice(0,120)}»). Confirme com o cliente ou use «Corrigir simulação» antes de aceitar.`:""};
+})();
+
+;
 /* ===== prestador/servidor.js ===== */
 /* Elolog — módulo 17: ligação do PRESTADOR ao servidor (Supabase)
    Script clássico: partilha o âmbito global com os restantes módulos. Carrega DEPOIS do 16.
@@ -2970,8 +2996,9 @@ if(typeof renderProviderProposalArea==="function"){const areaLocal=renderProvide
 const v=typeof providerProposalView==="string"?providerProposalView:"new",box=document.getElementById("providerCotacaoList"),h=document.querySelector("#providerCotacao h3");
 const nomes={new:"Pedidos recebidos",create:"Pedidos recebidos",sent:"Propostas enviadas",accepted:"Propostas aceites",rejected:"Propostas recusadas"};if(h)h.textContent=nomes[v]||"Propostas";
 if(v==="new"||v==="create")return renderProviderCotacoes(r=>r.estado==="enviada");if(v==="sent")return renderProviderCotacoes(r=>r.estado==="respondida");
-if(box)box.innerHTML=`<div class="provider-order-empty">${v==="accepted"?"As propostas aceites passam a encomendas e ficam em «Aprovar pedidos».":"As propostas recusadas ficam no histórico das encomendas."}<div style="margin-top:12px"><button type="button" class="btn-secondary" onclick="${v==="accepted"?"showProviderPage('providerAprovacao')":"showProviderPage('providerOrderHistory')"}">${v==="accepted"?"Abrir «Aprovar pedidos»":"Abrir histórico"}</button></div></div>`}}window.servAceitarSimulacao=function(id){if(!requireProviderPermission("approve"))return;const r=cotacoes.find(x=>x.id===id);if(!r)return showPlatformNotice("A simulação já não está disponível.","warning");if(r.preco_estimado==null)return precoManual(r);openPlatformConfirmation({
-title:"Aceitar e criar encomenda",eyebrow:"COTAÇÕES",message:`A encomenda será criada ao preço calculado pelas suas tarifas: ${euros(r.preco_estimado)}.`,details:`${r.codigo}, ${r.origem} → ${r.destino}`,confirmLabel:"Aceitar",onConfirm:async()=>{try{
+if(box)box.innerHTML=`<div class="provider-order-empty">${v==="accepted"?"As propostas aceites passam a encomendas e ficam em «Aprovar pedidos».":"As propostas recusadas ficam no histórico das encomendas."}<div style="margin-top:12px"><button type="button" class="btn-secondary" onclick="${v==="accepted"?"showProviderPage('providerAprovacao')":"showProviderPage('providerOrderHistory')"}">${v==="accepted"?"Abrir «Aprovar pedidos»":"Abrir histórico"}</button></div></div>`}}window.servAceitarSimulacao=async function(id){if(!requireProviderPermission("approve"))return;const r=cotacoes.find(x=>x.id===id);if(!r)return showPlatformNotice("A simulação já não está disponível.","warning");if(r.preco_estimado==null)return precoManual(r);
+/* N-02: confere a localização da recolha com a morada escrita (prestador/recolha-confirmar.js) */let avisoRecolha="";try{avisoRecolha=await window.elologRecolhaAviso?.(r,currentUser?.providerCompany?.id)||""}catch(_){}openPlatformConfirmation({
+title:"Aceitar e criar encomenda",eyebrow:"COTAÇÕES",message:`A encomenda será criada ao preço calculado pelas suas tarifas: ${euros(r.preco_estimado)}.`+(avisoRecolha?" "+avisoRecolha:""),details:`${r.codigo}, ${r.origem} → ${r.destino}`,confirmLabel:"Aceitar",onConfirm:async()=>{try{
 const enc=await S.aceitarSimulacao(id);showPlatformNotice(`Encomenda ${enc.codigo} criada. Aguarda a sua aprovação.`,"success");await atualizar(true);showProviderPage("providerAprovacao")}catch(e){showPlatformNotice(S.mensagem(e),"error");atualizar(true)}}})};
 window.servRecusarSimulacao=function(id){if(!requireProviderPermission("approve"))return;const r=cotacoes.find(x=>x.id===id);if(!r)return showPlatformNotice("A simulação já não está disponível.","warning");openPlatformRecordDrawer("Recusar simulação",
 "COTAÇÕES",`<form class="admin-provider-form" onsubmit="servRecusarSubmit(event)"><input id="servRecusarId" type="hidden" value="${t(id)}"><div class="provider-panel-grid"><div><small>Simulação</small><strong>${t(r.codigo)}</strong></div><div><small>Rota</small><strong>${t(r.origem)} → ${t(r.destino)}</strong></div></div><section class="admin-provider-form-section"><h4>Motivo (o cliente será informado)</h4><div class="admin-provider-form-grid"><label class="wide">Motivo *<textarea id="servRecusarMotivo" required minlength="3" placeholder="Ex.: não operamos esta rota nesta data."></textarea></label></div></section><div id="servRecusarErro" class="admin-provider-form-error"></div><div class="admin-provider-form-actions"><button type="button" class="btn-secondary" onclick="closeProviderDrawer('platformRecordDrawer')">Cancelar</button><button type="submit" class="btn-danger">Recusar simulação</button></div></form>`)}
@@ -9197,7 +9224,7 @@ function carregar(nome){const[url,obter]=LIBS[nome];if(obter())return Promise.re
 const qr=()=>carregar("qr").catch(()=>null);   // sem QR o documento abre na mesma, com o código escrito por extenso
 
 const absoluto=u=>new URL(u,location.href).href;
-const css=()=>absoluto("comum/centro-doc-folha.css?v=200");
+const css=()=>absoluto("comum/centro-doc-folha.css?v=201");
 const imagensProntas=raiz=>Promise.all([...raiz.querySelectorAll("img")].map(i=>i.complete&&i.naturalWidth?null:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,4000)})));
 
 /* imprimir: uma moldura escondida só com as folhas A4; o diálogo de impressão do navegador também permite «Guardar como PDF» */
@@ -10247,7 +10274,7 @@ const TITULOS=[["","Automática"],["#13293D","Azul-escuro Elolog"],["#1F5F8B","A
 const ONDE={site:"Site",plataforma:"Plataforma",ambos:"Site e plataforma"},PARA={todos:"Todos",clientes:"Clientes",prestadores:"Prestadores"};
 const ESTADOS=[["","Todas"],["rascunho","Rascunhos"],["agendada","Agendadas"],["publicada","Publicadas"],["terminada","Terminadas"],["escondida","Escondidas"]];
 const NOME={rascunho:"Rascunho",agendada:"Agendada",publicada:"Publicada",terminada:"Terminada",escondida:"Escondida"};
-const IMG=/^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/site-publico\/publicacoes\/[A-Za-z0-9._-]+$/;
+const IMG=/^https:\/\/wcggcpdiswbzrdpwgdpb\.supabase\.co\/storage\/v1\/object\/public\/site-publico\/publicacoes\/(?!.*\.\.)[A-Za-z0-9._-]+$/;  /* N-05: igual à regra da base de dados (20261218600000) */
 let modo="lista",ed=null,filtro={estado:"",tipo:"",q:""},img=null,dados=null;
 /* estado de cada publicação visto da hora atual (o servidor aplica a mesma regra em site_conteudo) */
 function estado(x){const t=Date.now();if(x.estado==="rascunho")return"rascunho";if(!x.ativo)return"escondida";
@@ -10299,7 +10326,7 @@ const imagem=()=>`<span class="spp-img-rot">Imagem do cartão (opcional, só nov
 function registo(estadoNovo){const v=id=>($(id)?.value||"").trim(),erro=t=>{const p=$("sppErro");p.textContent=t;p.hidden=false;return null};
   const titulo=v("sppTitulo"),lig=v("sppLig"),ini=v("sppIni"),fim=v("sppFim");$("sppErro").hidden=true;
   if(titulo.length<3){$("sppTitulo").focus();return erro("O título precisa de pelo menos 3 caracteres.")}
-  if(lig&&!/^(https:\/\/(www\.)?elolog\.pt(\/|$)|\/|#|\.\.\/)/.test(lig)){$("sppLig").focus();return erro("A ligação tem de ser do site Elolog (ex.: /site/simulador.html).")}
+  if(lig&&!/^(https:\/\/(www\.)?elolog\.pt(\/|$)|\/([^\/\\]|$)|#|\.\.\/)/.test(lig)){$("sppLig").focus();return erro("A ligação tem de ser do site Elolog (ex.: /site/simulador.html).")}
   if(ini&&fim&&iso(fim)<=iso(ini)){$("sppFim").focus();return erro("«Até» tem de ser depois de «Mostrar a partir de».")}
   const onde=v("sppOnde")||"site",tipo=v("sppTipo");
   const r={tipo,titulo,texto:v("sppTexto")||null,empresa_id:v("sppEmp")||null,ligacao:lig||null,cor:v("sppCor")||null,fundo:corVal("sppFundo")||null,cor_titulo:corVal("sppCorTit")||null,
@@ -10430,7 +10457,7 @@ setTimeout(ligar,1500);window.elologClassificacoes={recarregar};
 (function(){"use strict";
 const $=id=>document.getElementById(id),S=()=>window.ELOLogServidor;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
-const seguro=l=>/^(https:\/\/(www\.)?elolog\.pt(\/|$)|\/|#|\.\.\/)/.test(String(l||""));
+const seguro=l=>/^(https:\/\/(www\.)?elolog\.pt(\/|$)|\/([^\/\\]|$)|#|\.\.\/)/.test(String(l||""));
 const CHAVE="elolog_atualizacoes_fechadas";
 const fechadas=()=>{try{return JSON.parse(localStorage.getItem(CHAVE)||"[]")}catch(_){return[]}};
 const fechar=id=>{try{localStorage.setItem(CHAVE,JSON.stringify([...fechadas(),id].slice(-80)))}catch(_){}};
@@ -11185,13 +11212,18 @@ function historico(id,nomeCod){if(!dados)return;const nome=nomeCod?decodeURIComp
 
 async function recarregar(){await Promise.all([window.elologAdminServidor?.ler?.(true),lerPedidos(true)]).then(([d])=>desenhar(d||dados))}
 
-function bloquear(id,bloq){const c=cliente(id);if(!c)return;const fazer=async()=>{try{const sb=await P().sb();
-    const{error}=await sb.from("clientes").update({estado:bloq?"bloqueado":"ativo"}).eq("id",id);if(error)throw error;
-    aviso(bloq?`${c.nome||c.email} foi bloqueado: deixa de conseguir usar a área de cliente.`:`${c.nome||c.email} foi desbloqueado.`,"success");await recarregar()}
-  catch(e){aviso("Não foi possível alterar o cliente: "+erro(e),"error")}};
-  if(typeof openPlatformConfirmation==="function")openPlatformConfirmation({title:bloq?"Bloquear cliente":"Desbloquear cliente",eyebrow:"SEGURANÇA DO CLIENTE",
-    message:bloq?`Bloquear a conta de ${c.nome||c.email}? O cliente deixa de conseguir usar a área de cliente até ser desbloqueado.`:`Desbloquear a conta de ${c.nome||c.email}?`,
-    details:"A alteração fica registada na auditoria.",confirmLabel:bloq?"Bloquear":"Desbloquear",danger:bloq,onConfirm:fazer});else if(confirm(bloq?"Bloquear este cliente?":"Desbloquear este cliente?"))fazer()}
+/* N-04 (18/12/2026): bloquear e desbloquear pedem o motivo e usam admin_cliente_estado (como a ficha 360°), em vez de escrever
+   diretamente em clientes: o servidor confirma o papel (admin ou operador) e guarda o motivo na auditoria. */
+function bloquear(id,bloq){const c=cliente(id);if(!c)return;const nome=c.nome||c.email||"este cliente";
+  const d=window.EloUI?.ficha?.(bloq?"Bloquear cliente":"Desbloquear cliente",`<p>${esc(bloq?`Bloquear a conta de ${nome}? O servidor passa a recusar todos os pedidos do cliente até ser desbloqueado.`:`Desbloquear a conta de ${nome}?`)} O motivo fica no registo de auditoria.</p>
+    <label for="acsMotivo">Motivo *</label><textarea id="acsMotivo" rows="3" maxlength="500" style="width:100%"></textarea><p class="acs-ajuda" id="acsMotivoErro" role="alert"></p>`,
+    `<button type="button" class="btn-secondary" data-fechar>Cancelar</button><button type="button" class="btn-secondary${bloq?" btn-danger":""}" id="acsMotivoOk">${bloq?"Bloquear":"Desbloquear"}</button>`);
+  if(!d)return aviso("Não foi possível abrir a confirmação. Use a ficha do cliente em «Todos os clientes».","error");
+  const campo=d.querySelector("#acsMotivo"),erroEl=d.querySelector("#acsMotivoErro"),ok=d.querySelector("#acsMotivoOk");campo.focus();
+  ok.onclick=async()=>{const m=campo.value.trim();if(m.length<3){erroEl.textContent="Escreva o motivo (pelo menos 3 caracteres).";return}
+    ok.disabled=true;try{const sb=await P().sb();const{error}=await sb.rpc("admin_cliente_estado",{p_cliente:id,p_bloquear:!!bloq,p_motivo:m});if(error)throw error;d.close();
+      aviso(bloq?`${nome} foi bloqueado: deixa de conseguir usar a área de cliente.`:`${nome} foi desbloqueado.`,"success");await recarregar()}
+    catch(e){ok.disabled=false;erroEl.textContent="Não foi possível alterar o cliente: "+erro(e)}}}
 
 async function decidir(pid,aprovar){const p=pedidos.find(x=>x.id===pid);if(!p)return;const c=cliente(p.cliente_id);
   const fazer=async()=>{try{const sb=await P().sb(),u=await P().utilizador();

@@ -56,13 +56,18 @@ function historico(id,nomeCod){if(!dados)return;const nome=nomeCod?decodeURIComp
 
 async function recarregar(){await Promise.all([window.elologAdminServidor?.ler?.(true),lerPedidos(true)]).then(([d])=>desenhar(d||dados))}
 
-function bloquear(id,bloq){const c=cliente(id);if(!c)return;const fazer=async()=>{try{const sb=await P().sb();
-    const{error}=await sb.from("clientes").update({estado:bloq?"bloqueado":"ativo"}).eq("id",id);if(error)throw error;
-    aviso(bloq?`${c.nome||c.email} foi bloqueado: deixa de conseguir usar a área de cliente.`:`${c.nome||c.email} foi desbloqueado.`,"success");await recarregar()}
-  catch(e){aviso("Não foi possível alterar o cliente: "+erro(e),"error")}};
-  if(typeof openPlatformConfirmation==="function")openPlatformConfirmation({title:bloq?"Bloquear cliente":"Desbloquear cliente",eyebrow:"SEGURANÇA DO CLIENTE",
-    message:bloq?`Bloquear a conta de ${c.nome||c.email}? O cliente deixa de conseguir usar a área de cliente até ser desbloqueado.`:`Desbloquear a conta de ${c.nome||c.email}?`,
-    details:"A alteração fica registada na auditoria.",confirmLabel:bloq?"Bloquear":"Desbloquear",danger:bloq,onConfirm:fazer});else if(confirm(bloq?"Bloquear este cliente?":"Desbloquear este cliente?"))fazer()}
+/* N-04 (18/12/2026): bloquear e desbloquear pedem o motivo e usam admin_cliente_estado (como a ficha 360°), em vez de escrever
+   diretamente em clientes: o servidor confirma o papel (admin ou operador) e guarda o motivo na auditoria. */
+function bloquear(id,bloq){const c=cliente(id);if(!c)return;const nome=c.nome||c.email||"este cliente";
+  const d=window.EloUI?.ficha?.(bloq?"Bloquear cliente":"Desbloquear cliente",`<p>${esc(bloq?`Bloquear a conta de ${nome}? O servidor passa a recusar todos os pedidos do cliente até ser desbloqueado.`:`Desbloquear a conta de ${nome}?`)} O motivo fica no registo de auditoria.</p>
+    <label for="acsMotivo">Motivo *</label><textarea id="acsMotivo" rows="3" maxlength="500" style="width:100%"></textarea><p class="acs-ajuda" id="acsMotivoErro" role="alert"></p>`,
+    `<button type="button" class="btn-secondary" data-fechar>Cancelar</button><button type="button" class="btn-secondary${bloq?" btn-danger":""}" id="acsMotivoOk">${bloq?"Bloquear":"Desbloquear"}</button>`);
+  if(!d)return aviso("Não foi possível abrir a confirmação. Use a ficha do cliente em «Todos os clientes».","error");
+  const campo=d.querySelector("#acsMotivo"),erroEl=d.querySelector("#acsMotivoErro"),ok=d.querySelector("#acsMotivoOk");campo.focus();
+  ok.onclick=async()=>{const m=campo.value.trim();if(m.length<3){erroEl.textContent="Escreva o motivo (pelo menos 3 caracteres).";return}
+    ok.disabled=true;try{const sb=await P().sb();const{error}=await sb.rpc("admin_cliente_estado",{p_cliente:id,p_bloquear:!!bloq,p_motivo:m});if(error)throw error;d.close();
+      aviso(bloq?`${nome} foi bloqueado: deixa de conseguir usar a área de cliente.`:`${nome} foi desbloqueado.`,"success");await recarregar()}
+    catch(e){ok.disabled=false;erroEl.textContent="Não foi possível alterar o cliente: "+erro(e)}}}
 
 async function decidir(pid,aprovar){const p=pedidos.find(x=>x.id===pid);if(!p)return;const c=cliente(p.cliente_id);
   const fazer=async()=>{try{const sb=await P().sb(),u=await P().utilizador();

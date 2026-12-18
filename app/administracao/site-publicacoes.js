@@ -19,7 +19,7 @@ const TITULOS=[["","Automática"],["#13293D","Azul-escuro Elolog"],["#1F5F8B","A
 const ONDE={site:"Site",plataforma:"Plataforma",ambos:"Site e plataforma"},PARA={todos:"Todos",clientes:"Clientes",prestadores:"Prestadores"};
 const ESTADOS=[["","Todas"],["rascunho","Rascunhos"],["agendada","Agendadas"],["publicada","Publicadas"],["terminada","Terminadas"],["escondida","Escondidas"]];
 const NOME={rascunho:"Rascunho",agendada:"Agendada",publicada:"Publicada",terminada:"Terminada",escondida:"Escondida"};
-const IMG=/^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/site-publico\/publicacoes\/[A-Za-z0-9._-]+$/;
+const IMG=/^https:\/\/wcggcpdiswbzrdpwgdpb\.supabase\.co\/storage\/v1\/object\/public\/site-publico\/publicacoes\/(?!.*\.\.)[A-Za-z0-9._-]+$/;  /* N-05: igual à regra da base de dados (20261218600000) */
 let modo="lista",ed=null,filtro={estado:"",tipo:"",q:""},img=null,dados=null;
 /* estado de cada publicação visto da hora atual (o servidor aplica a mesma regra em site_conteudo) */
 function estado(x){const t=Date.now();if(x.estado==="rascunho")return"rascunho";if(!x.ativo)return"escondida";
@@ -71,7 +71,7 @@ const imagem=()=>`<span class="spp-img-rot">Imagem do cartão (opcional, só nov
 function registo(estadoNovo){const v=id=>($(id)?.value||"").trim(),erro=t=>{const p=$("sppErro");p.textContent=t;p.hidden=false;return null};
   const titulo=v("sppTitulo"),lig=v("sppLig"),ini=v("sppIni"),fim=v("sppFim");$("sppErro").hidden=true;
   if(titulo.length<3){$("sppTitulo").focus();return erro("O título precisa de pelo menos 3 caracteres.")}
-  if(lig&&!/^(https:\/\/(www\.)?elolog\.pt(\/|$)|\/|#|\.\.\/)/.test(lig)){$("sppLig").focus();return erro("A ligação tem de ser do site Elolog (ex.: /site/simulador.html).")}
+  if(lig&&!/^(https:\/\/(www\.)?elolog\.pt(\/|$)|\/([^\/\\]|$)|#|\.\.\/)/.test(lig)){$("sppLig").focus();return erro("A ligação tem de ser do site Elolog (ex.: /site/simulador.html).")}
   if(ini&&fim&&iso(fim)<=iso(ini)){$("sppFim").focus();return erro("«Até» tem de ser depois de «Mostrar a partir de».")}
   const onde=v("sppOnde")||"site",tipo=v("sppTipo");
   const r={tipo,titulo,texto:v("sppTexto")||null,empresa_id:v("sppEmp")||null,ligacao:lig||null,cor:v("sppCor")||null,fundo:corVal("sppFundo")||null,cor_titulo:corVal("sppCorTit")||null,

@@ -5,7 +5,7 @@
 (function(){"use strict";
 const $=id=>document.getElementById(id),S=()=>window.ELOLogServidor;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
-const seguro=l=>/^(https:\/\/(www\.)?elolog\.pt(\/|$)|\/|#|\.\.\/)/.test(String(l||""));
+const seguro=l=>/^(https:\/\/(www\.)?elolog\.pt(\/|$)|\/([^\/\\]|$)|#|\.\.\/)/.test(String(l||""));
 const CHAVE="elolog_atualizacoes_fechadas";
 const fechadas=()=>{try{return JSON.parse(localStorage.getItem(CHAVE)||"[]")}catch(_){return[]}};
 const fechar=id=>{try{localStorage.setItem(CHAVE,JSON.stringify([...fechadas(),id].slice(-80)))}catch(_){}};
