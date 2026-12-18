@@ -2,6 +2,12 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 18/12/2026 · Página inicial empresarial, fase 6 (redesign enterprise)
+- `site/inicio.html` + `site/estilos/inicio-empresa.css` (novo, só no site; não mexe em `partilhado/estilos`): faixa de garantias sob a capa (prestadores verificados, pagamento por etapas, acompanhamento até ao fim, rota Portugal ⇄ São Tomé e Príncipe); secção «Destinos e rotas» (rota Lisboa → São Tomé com «Simular esta rota» já preenchido, guias de São Tomé e atalhos para outros destinos do simulador); secção «Para prestadores» (registo da empresa na Área do prestador); «Perguntas frequentes» com 6 respostas tiradas das regras atuais (pagamento por etapas e prestações, verificação de prestadores, estados da encomenda).
+- Menu: Destinos, Prestadores e Apoio; «Como funciona» sai do menu de cima (continua logo abaixo da capa e no rodapé). Rodapé com «Destinos e rotas» e «Perguntas frequentes».
+- Sem números nem prestadores inventados: saídas, prestadores e novidades continuam a vir só do gestor de conteúdos (`site_conteudo`). Botões em contorno (regra da casa). Traduções em inglês em `idioma-en.js`.
+- Versão dos ficheiros 199 → 200 (cache).
+
 ## [Por publicar] — 18/12/2026 · Gestor de conteúdos do site, fase 5 (redesign enterprise)
 - Migração `20261218500000_cms_publicacoes` (script 49): `site_publicacoes` ganha `estado` (rascunho/publicado), `fixado` e `imagem` (só do armazenamento `site-publico/publicacoes/`). `inicio`/`fim` passam a data e hora, sem perder dados (o dia «até» continua incluído). `site_conteudo` e `plataforma_avisos` só mostram o que está publicado e dentro das horas; fixadas primeiro. A novidade leva `id`, `empresa_id` (só de prestadores aprovados), `imagem` e `fixado`.
 - `site_conteudo_previa(p_id)`: o site como ficaria com esta publicação, mesmo em rascunho. Só administração com MFA.
