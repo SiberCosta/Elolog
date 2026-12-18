@@ -5354,17 +5354,18 @@ html:not(#ent) body #loginScreen .btn-register-profile *{color:var(--ds-marca)!i
    Só tokens do sistema (partilhado/estilos/sistema/tokens.css): campos e botões 44 px com raio 6, cartão sem sombra,
    título 28 px. Os separadores usam o componente [role=tablist] de controlos.css. Só vale com .ent-dividido
    (posto por entrar-separadores.js; a Consola fica como estava). Carrega depois de entrada-v19.css. */
-html:not(#ent) body #loginScreen.login-screen.ent-dividido{background:var(--ds-fundo)!important}
-html:not(#ent) body #loginScreen.ent-dividido .auth-shell{max-width:1120px!important;grid-template-columns:1fr 520px!important;border:1px solid var(--ds-fio)!important;border-radius:var(--ds-r-4)!important;box-shadow:none!important}
+/* ecrã inteiro (pedido da ana 18/12 21:38): a foto ocupa a metade esquerda do ecrã, sem cartão à volta */
+html:not(#ent) body #loginScreen.login-screen.ent-dividido{display:block!important;padding:0!important;background:var(--ds-superficie)!important}
+html:not(#ent) body #loginScreen.ent-dividido .auth-shell{max-width:none!important;width:100%!important;margin:0!important;min-height:calc(100dvh - 77px)!important;grid-template-columns:1fr minmax(480px,44%)!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 
 /* painel da foto */
-html:not(#ent) body #loginScreen.ent-dividido .auth-brand-panel{min-height:640px!important;background:var(--ds-tinta-900) url(../../partilhado/imagens/hero-logistica-internacional.webp) center/cover no-repeat!important}
+html:not(#ent) body #loginScreen.ent-dividido .auth-brand-panel{min-height:0!important;background:var(--ds-tinta-900) url(../../partilhado/imagens/hero-logistica-internacional.webp) center/cover no-repeat!important}
 html:not(#ent) body #loginScreen.ent-dividido .auth-brand-overlay{background:rgba(14,31,45,.48)!important}
 html:not(#ent) body #loginScreen.ent-dividido :is(.ent-rota,.auth-brand-copy p,.auth-brand-trust){display:none!important}
 html:not(#ent) body #loginScreen.ent-dividido .auth-brand-copy h2{font:700 28px/1.2 var(--ds-letra)!important;max-width:400px}
 
 /* formulário */
-html:not(#ent) body #loginScreen.ent-dividido .login-card{justify-content:flex-start!important;padding:48px 56px 36px!important}
+html:not(#ent) body #loginScreen.ent-dividido .login-card{justify-content:center!important;padding:48px 56px!important}
 html:not(#ent) body #loginScreen.ent-dividido .login-card>div{max-width:400px}
 html:not(#ent) body #loginScreen.ent-dividido .ent-separadores{display:flex!important;width:100%;margin:0 auto 32px!important}
 html:not(#ent) body #loginScreen.ent-dividido .ent-separadores>[role=tab]{flex:1 1 0;min-height:36px!important;cursor:pointer}
@@ -5394,7 +5395,9 @@ html:not(#ent) body #loginScreen.ent-dividido .ent-legal a:hover{color:var(--ds-
 
 /* telemóvel e tablet: a foto vira uma faixa curta no topo, só com o logótipo */
 @media (max-width:900px){
-  html:not(#ent) body #loginScreen.ent-dividido .auth-shell{grid-template-columns:1fr!important;max-width:480px!important}
+  html:not(#ent) body #loginScreen.ent-dividido .auth-shell{grid-template-columns:1fr!important;min-height:0!important}
+  html:not(#ent) body #loginScreen.ent-dividido .login-card{justify-content:flex-start!important}
+  html:not(#ent) body #loginScreen.ent-dividido .login-card>div,html:not(#ent) body #loginScreen.ent-dividido .ent-separadores{max-width:480px}
   html:not(#ent) body #loginScreen.ent-dividido .auth-brand-panel{min-height:120px!important}
   html:not(#ent) body #loginScreen.ent-dividido .auth-brand-content{padding:20px!important;justify-content:flex-start!important}
   html:not(#ent) body #loginScreen.ent-dividido .auth-brand-logo{display:block!important;width:120px!important}
