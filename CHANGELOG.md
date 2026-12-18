@@ -2,6 +2,15 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 18/12/2026 · Entrar com Google
+Pedido da ana (18/12): opção «Entrar com Google». Só a app muda; sem migração.
+- `comum/entrada-google.js` (novo): botão «Continuar com Google» por cima do email na entrada geral e «Criar conta com Google» em «Criar perfil» (só conta pessoal de cliente). Nota «Ao continuar com o Google, aceita a política de privacidade». Não aparece na Consola, na entrada por NIF nem em modo demonstração.
+- Fluxo PKCE (`signInWithOAuth` num cliente só de arranque; no regresso `?google=1&code=…` o cliente principal faz `exchangeCodeForSession`). A recuperação de palavra-passe e a confirmação por email continuam no fluxo de sempre.
+- `servidor-adaptador.js`: o passo depois de provar quem é passa para `concluirEntrada` (o mesmo para palavra-passe e Google): cliente → área de cliente; funcionário → área do prestador; administrador da empresa → palavra-passe da empresa e código; equipa Elolog → termina a sessão e vai para a Consola. `garantirCliente` usa também `full_name` do Google. O MFA da equipa e do administrador da empresa continua exigido no servidor (`mfa_ok`, `servico_admin_empresa_aal`).
+- `producao-1.js`: o aviso de confirmação de email ignora o regresso do Google. Textos em inglês em `idioma-app.js`; estilos em `entrada-v19.css`.
+- **Antes de publicar** (só a ana): credencial OAuth na Google Cloud (redirecionamento `https://wcggcpdiswbzrdpwgdpb.supabase.co/auth/v1/callback`) e, no Supabase, ativar o Google e acrescentar `https://www.elolog.pt/app/**` aos Redirect URLs. Sem isso o botão mostra erro do servidor.
+- Versão dos ficheiros 210 → 211; cache do service worker v303 → v304.
+
 ## [Por publicar] — 18/12/2026 · Centro de comando: arquitetura CSS própria e isolada
 Pedido da ana (18/12): arquitetura CSS profissional, identidade empresarial («Architectural Hybrid + Enterprise Operations»), isolada no centro de comando da administração. Mesmo PR 154.
 - **Auditoria**: 21 folhas do pacote tocavam no centro de comando (cerca de 1 600 `!important`; as maiores: centro.css, painel-vivo*.css, visual-v19.css). A camada anterior `centro-v4.css` e as regras mortas da frase de destaque em `ecras-limpos.css` saem.

@@ -71,6 +71,7 @@
   /* v135: «Navios em tempo real» retirado da plataforma (pedido do dono). As tabelas navios_* ficam no servidor, sem uso. */
   /* ---------- regresso do email de confirmação da conta ---------- */
   function confirmacao(){const r=window.ELOLOG_RETORNO||location,h=new URLSearchParams(String(r.hash||"").replace(/^#/,"")),q=new URLSearchParams(r.search||"");
+    if(q.get("google")==="1")return; /* v211: regresso da entrada com Google, tratado em entrada-google.js */
     if(h.get("error")||h.get("error_code"))aviso(/expired/i.test(h.get("error_code")||h.get("error_description")||"")?"O link de confirmação expirou. Peça um novo email ao iniciar sessão.":"Não foi possível confirmar a conta com este link.","error");
     else if(q.get("confirmado")==="1"||h.get("type")==="signup")aviso("Email confirmado. Já pode iniciar sessão com o seu email e palavra-passe.","success");else return;
     if(location.search||location.hash)history.replaceState(null,"",location.pathname)}
