@@ -39,7 +39,13 @@ function indiceAtual(l,pg){const c=l.map((b,n)=>[b,n]).filter(([b])=>daPagina(b,
 function marcarArea(s){document.querySelectorAll("#sidebar .v19-area-ativa").forEach(x=>{if(!s||subDe(x)!==s)x.classList.remove("v19-area-ativa")});
   if(!s)return;const m=[...document.querySelectorAll(MAIN)].find(x=>subDe(x)===s);if(m&&!m.classList.contains("v19-area-ativa"))m.classList.add("v19-area-ativa")}/* v277: só mexe se mudar (classList.add repete a mutação e o observador entrava em ciclo) */
 
-function desenhar(){let bar=document.getElementById("v19Abas");const s=ativo()?grupoAtual():null,l=itens(s);
+/* v207: no cliente, o showPage marcava a nova opção mas não desmarcava as anteriores dentro dos grupos: depois de abrir
+   Documentos e Apoio, a página Pagamentos ficava com 3 opções realçadas e os separadores «Documentos | Centro documental».
+   Aqui desmarca-se qualquer opção do cliente que abra outra página (showPage('…')) que não a que está aberta. */
+function limparAtivos(){if(!eCliente())return;const pg=paginaAtiva()?.id;if(!pg)return;
+  document.querySelectorAll(`#sidebar :is(.client-menu-active,[aria-current=page])${FORA}`).forEach(b=>{const m=(b.getAttribute("onclick")||"").match(/showPage\('([^']+)'/);
+    if(m&&m[1]!==pg){b.classList.remove("client-menu-active","active");if(b.getAttribute("aria-current")==="page")b.removeAttribute("aria-current")}})}
+function desenhar(){try{limparAtivos()}catch(_){}let bar=document.getElementById("v19Abas");const s=ativo()?grupoAtual():null,l=itens(s);
   marcarArea(l.length>1?s:null);
   if(!s||l.length<2){if(bar)bar.remove();return}
   const pg=paginaAtiva();if(!pg)return;

@@ -2,6 +2,12 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 18/12/2026 · Cliente: menu realçado errado e separadores trocados (fase 5)
+Pedido da ana (18/12), fase 5 (ecrãs do cliente). Assenta no PR 152.
+- **Erro corrigido** (`menu-areas.js`, `limparAtivos`): depois de abrir Documentos e Apoio, a página Pagamentos ficava com 3 opções do menu realçadas e mostrava os separadores «Documentos | Centro documental» (o mesmo em Encomendas). As opções do cliente que abrem outra página deixam de ficar marcadas.
+- As regras gerais das fases 1 e 2 (grupos de uma opção, menos botões por cartão, sem títulos repetidos) já valem para o cliente; os ecrãs do cliente eram os mais leves (34 botões nas 14 opções).
+- Versão dos ficheiros 206 → 207; cache do service worker v299 → v300. Auditoria: 0 problemas. E2E de fumo: 13 OK.
+
 ## [Por publicar] — 18/12/2026 · Centro de comando em separadores «Hoje / Análise» (fase 4)
 Pedido da ana (18/12), fase 4 (ecrãs da administração). Assenta no PR 151.
 - `painel-vivo-abas.js`: separadores no topo do centro de comando. **Hoje** (abre por omissão): navios, números, atenção necessária, encomendas a acompanhar e onde estão as encomendas. **Análise**: funil, rotas, prestadores com mais encomendas e negócio dos últimos 30 dias. **Simulações dos clientes** como antes. Nenhum bloco sai; só se vê um separador de cada vez. Altura do ecrã de entrada: 2 440 → 1 355 px.
