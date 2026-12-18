@@ -2,8 +2,8 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
-## [Por publicar] — 18/12/2026 · Correções da análise técnica de 18/12 (N-01 a N-06)
-Pedido da ana (18/12, «autorizo», depois do relatório da análise inicial). Nada foi publicado.
+## [Publicado na produção 18/12 ~12:00: migrações 20261218600000 e 20261218700000, Edge Functions localizar-recolha e pagamentos-aviso, merge do PR 146] — 18/12/2026 · Correções da análise técnica de 18/12 (N-01 a N-06)
+Pedido da ana (18/12, «autorizo», depois do relatório da análise inicial). Publicado a 18/12 com autorização da ana («tens autorização»), pela ordem de `documentacao/ORDEM_DE_PUBLICACAO.md`.
 - **N-01 (publicação):** `documentacao/ORDEM_DE_PUBLICACAO.md` (base de dados → Edge Functions → site) e `ferramentas/supabase/migracoes-em-falta.mjs`, que escreve uma consulta só de leitura com as migrações que a produção ainda não tem. `servidor-adaptador.js`: quando o site sai antes da migração (função ou coluna em falta: PGRST202, PGRST204, 42883, 42703), a aplicação mostra «Esta opção ainda não está ativa no servidor…» em vez do erro técnico. `PRODUCAO.md` passa a indicar `supabase/migrations` num projeto novo.
 - **N-02 (preço da recolha), decisão da ana: «morada deve ser localizada no servidor».** Migração `20261218700000_recolha_localizada_servidor`: colunas `recolha_lat_srv`, `recolha_lon_srv`, `recolha_morada_srv` e `recolha_localizada_em`, que só o servidor escreve (`servico_recolha_localizada`, só service_role); gatilho `recolha_servidor`: `recolha_lat`/`recolha_lon` passam a ser sempre as do servidor, e só enquanto a morada não mudar; ao enviar, um pedido com recolha sem morada localizada (e prestador com armazéns ativos) chega sem preço automático, como pedido de cotação. Edge Function nova `localizar-recolha` (HERE, com o teto mensal partilhado; sem chave ou acima do teto usa o Photon), chamada por `servidor-adaptador.js` antes de `enviar_simulacao`. O cartão do pedido no prestador avisa quando a morada não foi localizada. Teste SQL `94_recolha_localizada_servidor.sql` (7) e `_testes/recolha.test.mts` (16).
 - **N-03 (aviso da ifthenpay):** `pagamentos-aviso` com limite por IP (300 em 10 min) e por orderId (10 por hora); chave errada, encomenda desconhecida e valor diferente têm a mesma resposta (400 «recusado»), o motivo fica só no registo. 4 verificações novas em `producao.test.mts`. Publicar a função com OK.
@@ -12,39 +12,39 @@ Pedido da ana (18/12, «autorizo», depois do relatório da análise inicial). N
 - **N-06 (pré-pedido do PostgREST):** regra 11 em `ferramentas/auditoria.cjs`: falha se uma migração apagar ou renomear `public.verificar_pedido` sem `reset pgrst.db_pre_request`. A configuração já era confirmada pelo teste 91.
 - Versão dos ficheiros 200 → 201; cache do service worker v293 → v294.
 
-## [Por publicar] — 18/12/2026 · Página inicial empresarial, fase 6 (redesign enterprise)
+## [Publicado na produção 18/12 (site, com o main)] — 18/12/2026 · Página inicial empresarial, fase 6 (redesign enterprise)
 - `site/inicio.html` + `site/estilos/inicio-empresa.css` (novo, só no site; não mexe em `partilhado/estilos`): faixa de garantias sob a capa (prestadores verificados, pagamento por etapas, acompanhamento até ao fim, rota Portugal ⇄ São Tomé e Príncipe); secção «Destinos e rotas» (rota Lisboa → São Tomé com «Simular esta rota» já preenchido, guias de São Tomé e atalhos para outros destinos do simulador); secção «Para prestadores» (registo da empresa na Área do prestador); «Perguntas frequentes» com 6 respostas tiradas das regras atuais (pagamento por etapas e prestações, verificação de prestadores, estados da encomenda).
 - Menu: Destinos, Prestadores e Apoio; «Como funciona» sai do menu de cima (continua logo abaixo da capa e no rodapé). Rodapé com «Destinos e rotas» e «Perguntas frequentes».
 - Sem números nem prestadores inventados: saídas, prestadores e novidades continuam a vir só do gestor de conteúdos (`site_conteudo`). Botões em contorno (regra da casa). Traduções em inglês em `idioma-en.js`.
 - Versão dos ficheiros 199 → 200 (cache).
 
-## [Por publicar] — 18/12/2026 · Gestor de conteúdos do site, fase 5 (redesign enterprise)
+## [Publicado na produção 18/12: migração 20261218500000 aplicada; site com o main] — 18/12/2026 · Gestor de conteúdos do site, fase 5 (redesign enterprise)
 - Migração `20261218500000_cms_publicacoes` (script 49): `site_publicacoes` ganha `estado` (rascunho/publicado), `fixado` e `imagem` (só do armazenamento `site-publico/publicacoes/`). `inicio`/`fim` passam a data e hora, sem perder dados (o dia «até» continua incluído). `site_conteudo` e `plataforma_avisos` só mostram o que está publicado e dentro das horas; fixadas primeiro. A novidade leva `id`, `empresa_id` (só de prestadores aprovados), `imagem` e `fixado`.
 - `site_conteudo_previa(p_id)`: o site como ficaria com esta publicação, mesmo em rascunho. Só administração com MFA.
 - Consola, Site público → Novidades e avisos (`app/administracao/site-publicacoes.js`): lista com estado (rascunho, agendada, publicada, terminada, escondida), filtros e pesquisa; editor com imagem, fixar no topo, «Mostrar de»/«Até» com hora, «Guardar rascunho», «Publicar»/agendar e «Pré-visualizar no site». As novas começam em rascunho.
 - Site: imagem opcional no cartão; selo de verificado pelo id do prestador; modo de pré-visualização (`?previa=`) com faixa «Só a administração vê esta versão».
 - Teste SQL `92_cms_publicacoes.sql` (10 verificações). Versão dos ficheiros 198 → 199.
 
-## [Por publicar] — 18/12/2026 · Novidades do site público com o design novo (pedido do Siber)
+## [Publicado na produção 18/12 (site, com o main)] — 18/12/2026 · Novidades do site público com o design novo (pedido do Siber)
 - `site/scripts/site-conteudo.js` e `site/estilos/site-conteudo.css`: cada novidade num cartão escuro (verde Elolog; saídas a azul, novos parceiros a azul-noite; o fundo escolhido na administração substitui a cor), avatar com anel, selo de verificado, «há quanto tempo» com relógio, etiqueta no canto, linha sob o título, assinatura «— quem publica» e botão «Saber mais» em pílula.
 - O selo de verificado só aparece na Equipa Elolog e nos prestadores aprovados que o site já mostra. Não há indicador «em linha» (não temos esse dado). O botão só aparece quando a novidade tem ligação (ou é saída/parceiro).
 - Versão dos ficheiros 197 → 198 (cache).
 
-## [Por publicar] — 18/12/2026 · Cliente bloqueado recusado pelo servidor (Conselho, revisão do PR 140)
+## [Publicado na produção 18/12: migração 20261218400000 aplicada; verificar-ficheiro e mapas-here publicadas às 08:15] — 18/12/2026 · Cliente bloqueado recusado pelo servidor (Conselho, revisão do PR 140)
 - Antes, «Bloquear» só fechava a app: o cliente continuava a chamar as RPC e a escrever com o token que tinha.
 - Migração `20261218400000_cliente_bloqueado` (script 48): `private.cliente_ativo`, pré-pedido `public.verificar_pedido` (`pgrst.db_pre_request`, HTTP 403 em todos os pedidos de cliente bloqueado ou eliminado), gatilho em `pedidos_pagamento` (Edge Function «pagamentos») e `admin_cliente_estado(p_cliente, p_bloquear, p_motivo)` com motivo obrigatório na auditoria (papéis admin e operador).
 - Storage: política restritiva `storage_cliente_ativo` em `storage.objects`. Edge Functions `verificar-ficheiro` e `mapas-here` recusam cliente bloqueado (`_shared/cliente-ativo.ts`, modo fechado; publicar com OK do Siber).
 - App: a ficha 360° do cliente pede o motivo e usa a função nova; `perfil-servidor.js` termina a sessão do cliente quando o servidor responde «conta bloqueada».
 - Teste SQL `91_cliente_bloqueado.sql` (11 verificações) e 5 verificações novas em `seguranca.test.mts`.
 
-## [Por publicar] — 18/12/2026 · Clientes 360°, fase 4 (redesign enterprise)
+## [Publicado na produção 18/12: migração 20261218300000 aplicada; site com o main] — 18/12/2026 · Clientes 360°, fase 4 (redesign enterprise)
 - Migração `20261218300000_clientes_ficha` (script 47):
   - `admin_cliente_ficha(p_cliente)`: perfil, encomendas, simulações e propostas, pagamentos, documentos, ocorrências, tickets, pedidos do cliente e atividade, numa só leitura. Só administração com MFA; sem `preco_detalhe`, `pin_validacao_hash`, nem antes/depois da auditoria.
   - Gatilho `auditar_estado` em `clientes`: bloquear e desbloquear passam a ficar no registo de auditoria (antes só INSERT e DELETE), sem empresa_id.
 - Ecrã: Clientes passa a grupo no menu, com «Todos os clientes» (`cc-clientes.js`: contagem por estado, pesquisa, filtros, CSV) e «Pedidos e contas» (página antiga, sem mudanças). Ficha 360° (`cc-cliente-ficha.js`) com separadores Resumo, Encomendas, Simulações, Pagamentos, Documentos, Apoio e Atividade; «Bloquear conta»/«Desbloquear» com confirmação.
 - Teste SQL `90_clientes_ficha.sql` (8 verificações).
 
-## [Por publicar] — 17/12/2026 · Prestadores, fase 3 (redesign enterprise)
+## [Publicado na produção 18/12: migração 20261218200000 aplicada; site com o main] — 17/12/2026 · Prestadores, fase 3 (redesign enterprise)
 - Pedido do Siber (17/12 22:56, «Seguir» depois da fase 2). Migração `20261218200000_prestadores_ficha` (script 46):
   - `admin_prestador_ficha(p_empresa)`: uma leitura com dados, subscrição, classificação, equipa, armazéns, documentos, tarifas, encomendas, desempenho (avaliações e ocorrências) e apresentação no site. Só administração da ELOLog com MFA.
   - `site_prestador_apresentacao(p_empresa, p_acao, p_valor)`: destacar, retirar, subir, descer, ocultar, mostrar e texto de destaque. Só o papel admin; recusa prestadores sem aprovação e subscrição ativa.
@@ -53,7 +53,7 @@ Pedido da ana (18/12, «autorizo», depois do relatório da análise inicial). N
 - Ecrã: Prestadores > «Todos os prestadores» (`cc-prestadores.js`): lista única com contagem por estado, pesquisa, filtros e CSV; ficha 360° (`cc-prestador-ficha.js`) com separadores Resumo, Documentos, Armazéns, Serviços, Encomendas, Desempenho e Site. Aprovar, recusar, suspender e reativar usam `decidir_empresa` (motivo obrigatório para recusar e suspender). As páginas antigas de prestadores continuam no menu.
 - Teste SQL `89_prestadores_ficha.sql` (13 verificações).
 
-## [Por publicar] — 17/12/2026 · Centro de Comando, fases 1 e 2 (redesign enterprise)
+## [Publicado na produção 18/12: migração 20261218100000 aplicada; site com o main] — 17/12/2026 · Centro de Comando, fases 1 e 2 (redesign enterprise)
 - Pedido do Siber (17/12 22:25, opção «Começar pelo Centro de Comando»): plano em https://claude.ai/artifact/DoRps4owDReRAqSDUZpFv7.
 - Fase 1, componente `EloUI.tabela` (`app/comum/tabela.js`): pesquisa com espera de 300 ms, filtros, ordenação (aria-sort), paginação e exportação CSV (com proteção contra fórmulas) feitas no servidor; estados a carregar, vazio e erro com «Tentar de novo»; no telemóvel cada linha é um cartão, «Mais filtros» e «Ordenar por». `EloUI.ficha` = ficha lateral em `<dialog>` (Esc e foco nativos). Estilos em `app/administracao/centro-comando.css` (só tokens `--ds-*`, nada em `partilhado/`).
 - Fase 2, páginas novas da administração (`app/administracao/cc-*.js`), todas só de leitura:
@@ -75,21 +75,21 @@ Pedido da ana (18/12, «autorizo», depois do relatório da análise inicial). N
 - Teste SQL `86_repor_aplicacao_autenticacao.sql` (11 verificações).
 - Ecrã: no código de reserva (Consola e empresa) há a caixa «Configurar de novo a aplicação de autenticação»; no código por email da empresa, «Depois deste código, configurar de novo a aplicação». Depois aparece logo o QR novo; o código da aplicação nova confirma a reposição e entra.
 - Produção: script `42_repor_aplicacao_autenticacao.sql` corrido pelo Siber; gerir-equipa v30, criar-prestador v23, email-caixa v27 e gerir-funcionarios v32 publicadas do main. Conselho: conforme.
-- Migração `20261217990000_funcoes_sem_cr_4` (script 43, por correr): tira os CR que o SQL Editor deixou nas 4 funções da 980000; não muda comportamento.
+- Migração `20261217990000_funcoes_sem_cr_4` (script 43, aplicada na produção): tira os CR que o SQL Editor deixou nas 4 funções da 980000; não muda comportamento.
 
-## [Por publicar] — 17/12/2026 · Lembrete ao cliente para escolher o plano de prestações
+## [Publicado na produção 18/12 (site, com o main)] — 17/12/2026 · Lembrete ao cliente para escolher o plano de prestações
 - Recomendação do Conselho ao PR 136, pedida pelo Siber («sim», 22:16): em «Ver estado do pedido», enquanto não há plano e falta pagar, o cliente vê uma nota: ainda não escolheu se quer pagar em prestações; se escolher, as datas contam do dia da escolha; o pagamento total é preciso antes da Expedição.
 - Janela do plano: diz que as datas contam a partir de hoje (sem plano) ou do dia da 1.ª escolha (com plano).
 - Só ecrã (`app/comum/plano-prestacoes.js`); sem migração nem script de produção.
 
-## [Por publicar] — 17/12/2026 · Prestações contam da escolha do plano
+## [Publicado na produção 18/12: migração 20261218000000 aplicada; site com o main] — 17/12/2026 · Prestações contam da escolha do plano
 - Decisão do Siber (17/12 22:03): as prestações contam a partir da data em que o plano é escolhido, não da aceitação nem da criação da encomenda. No teste real (ELO_DEMO-000003) uma encomenda aceite a 02/12 ficava com prestações já vencidas no dia da escolha.
 - Migração `20261218000000_prestacoes_desde_escolha`: `opcoes_prestacoes` e `escolher_plano_prestacoes` usam âncora = momento da 1.ª escolha (`now()`); mudar de plano depois mantém a âncora da 1.ª escolha. Planos já escolhidos não mudam. Só muda a linha da âncora nos dois corpos.
 - Ecrã do prestador (Regras de cobrança › Prestações): coluna «Dias desde a escolha do plano» (era «desde a aceitação»).
 - Teste SQL `87_prestacoes_desde_escolha.sql` (7 verificações).
 - Produção: script `44_prestacoes_desde_escolha.sql`.
 
-## [Por publicar] — 17/12/2026 · Correções da auditoria, fase C3: limites por IP e webhooks (AUD-028, AUD-032)
+## [Publicado na produção: migração 20261217970000 aplicada; Edge Functions publicadas a 17/12 às 18:47] — 17/12/2026 · Correções da auditoria, fase C3: limites por IP e webhooks (AUD-028, AUD-032)
 - `_shared/validar.ts` `ipDoPedido`: o IP para os limites vem só de `cf-connecting-ip` (ou `x-real-ip`), escritos pela rede da Supabase/Cloudflare; o `x-forwarded-for` deixa de contar, porque o cliente podia escrever um IP diferente em cada pedido e fugir ao limite. `seguimento`, `validar-documento`, `recuperar-acesso` e `entrar-funcionario` passam a usar a mesma função (como já fazia `registar-prestador`). Testes em `_testes/fn.test.mts`.
 - Novo `_shared/destino-webhook.ts` (AUD-032): antes de cada entrega o nome do destino é resolvido (A e AAAA) e recusado se algum endereço for interno (privado, loopback, link-local, CGNAT, multicast, ULA, IPv4 mapeado/NAT64/6to4) ou se o DNS não responder (falha fechada); IP literal e formas numéricas estranhas também são verificados. Lista opcional de anfitriões permitidos no segredo `WEBHOOKS_DESTINOS_PERMITIDOS` (ex.: `erp.cliente.pt,*.parceiro.com`). Continua sem seguir redirecionamentos. Risco residual: DNS rebinding entre a verificação e a ligação (a lista de permitidos reduz). Novo `_testes/webhooks.test.mts` (48).
 - Ecrã da reconciliação: os meses e o «hoje» passam a ser os de Lisboa (como `reconciliacao_mensal`), e a lista usa a data de criação quando o pagamento não tem `pago_em`, como o resumo.
@@ -137,38 +137,38 @@ Pedido da ana (18/12, «autorizo», depois do relatório da análise inicial). N
 - Migração `20261217700000_cron_completo`: `private.agendar_tarefas` cria as 8 tarefas da produção; nova `private.agendar_tarefas_extra` (seguimento, terreno, webhooks, automação, conformidade), só para o dono. Na produção regrava as 5 tarefas com os mesmos comandos (md5 iguais aos de 17/12); no CI não agenda nada.
 - Novo teste SQL `77_cron_completo.sql` (13). Script de produção `elolog-producao/32_cron_completo.sql`.
 
-## [Por publicar] — 17/12/2026 · Auditoria técnica integral (só leitura)
+## [No main, só documentação: a pasta docs não vai para o site] — 17/12/2026 · Auditoria técnica integral (só leitura)
 - Novos documentos `docs/audit/01-ARQUITETURA.md` … `10-RELATORIO-FINAL.md` e anexos de 16/12. Estado verificado dos 68 problemas de 16/12 e 14 novos (AUD-069…082). Sem correções.
 - Novo teste SQL `76_matriz_isolamento.sql` (16): matriz de isolamento gerada do catálogo (todas as tabelas de `public`; 5 papéis de outra empresa; cliente contra cliente; anónimo; 6 RPCs). 0 fugas.
 - `.assetsignore`: a pasta `docs` não é publicada no Cloudflare (o relatório descreve vulnerabilidades abertas).
 - Sem migração nem script de produção.
 
-## [Por publicar] — 17/12/2026 · Código da aplicação de autenticação no 2.º passo da entrada
+## [Publicado na produção (site, com o main)] — 17/12/2026 · Código da aplicação de autenticação no 2.º passo da entrada
 - Pedido do Siber (17/12): os códigos da aplicação de autenticação não eram aceites e o ecrã dava a entender que o 1.º código vinha por email.
 - Diagnóstico (registos da Supabase, só leitura): o servidor recusa os códigos da conta da Consola desde 15/11 (último aceite a 09/11); no mesmo telemóvel, a 10/12, o código da conta da empresa foi aceite 2 minutos antes. A hora do telemóvel está certa: a entrada da Consola na aplicação já não corresponde ao servidor. Correção da conta: script `31_repor_autenticador_consola.sql` (corre o Siber), que apaga só esse fator; na entrada seguinte aparece o QR para configurar de novo.
 - Administrador da empresa (`mfa-empresa.js`): o título, o rótulo e o texto dizem de onde vem o código: «Código da aplicação de autenticação» / «Código do email» / «Código do SMS». Com a aplicação, o texto indica a entrada a usar (o email da conta) e diz que não é um código enviado por email. Ligação passa a «Não consegue usar a aplicação? Receber um código por email». O texto do ecrã anterior já não fica à vista enquanto a verificação se prepara.
 - Consola (`login.js`, `servidor-adaptador.js`): o 2.º passo passa a «Código da aplicação de autenticação», com o email da entrada a usar. Código recusado: a mensagem explica a causa provável (entrada errada ou hora do telemóvel) e lembra o código de reserva.
 - Inglês dos textos novos em `idioma-app.js`. Sem alterações à base de dados.
 
-## [Por publicar] — 17/12/2026 · Teste real das prestações (cliente): duas correções
+## [Publicado na produção (site, com o main)] — 17/12/2026 · Teste real das prestações (cliente): duas correções
 - Teste no Chrome do Siber, com sessão real da cliente Line Ilheu, na ELO_DEMO-000003 (225 €). O plano de 3 prestações ficou guardado (`encomenda_planos`, n=3: 74,99 + 74,99 + 75,02 €) e o calendário aparece na encomenda com «Mudar plano de prestações».
 - `app/cliente/apoio-acompanhamento.js`: a atualização automática (a cada 60 s e ao voltar ao separador) redesenhava a lista e fechava a encomenda que o cliente tinha aberto, às vezes no momento do clique, que então ia parar à linha de baixo. Agora as encomendas abertas continuam abertas depois de cada atualização (`data-codigo` em cada cartão).
 - `app/cliente/sincronizar.js`: as encomendas e os pagamentos que vieram do servidor e já lá não existem são retirados do navegador. Até agora ficavam para sempre: a cliente continuava a ver a ELO_SOIM-000005 (apagada na limpeza de 16/12) e um «pagamento por fazer» de 39,58 € com botões Multibanco e MB WAY. Só se limpa quando as listas lidas do servidor estão completas (menos de 100 simulações e menos de 200 encomendas).
 
-## [Por publicar] — 17/12/2026 · AUD-022 Ensaio de reposição da cópia de segurança
+## [Em uso: workflow no main, ensaios de 17/12 e 18/12 com êxito] — 17/12/2026 · AUD-022 Ensaio de reposição da cópia de segurança
 - `copia-seguranca.yml`: novo job `ensaio`, que corre às segundas-feiras e em cada execução manual. Decifra a cópia acabada de fazer, repõe-a numa base Supabase descartável na máquina do GitHub, pelo mesmo método do `documentacao/COPIAS_DE_SEGURANCA.md`, e compara as contagens de linhas tabela a tabela com `ferramentas/supabase/ensaio-reposicao.py`. Não liga à produção e não mostra dados: o resumo da execução só tem nomes de tabelas e contagens. Apaga a cópia decifrada no fim.
 - 1.º ensaio (17/12): repor o `data.sql` completo como `postgres` falha em `storage.buckets_vectors`. O método passa a retirar sempre os blocos COPY do esquema `storage` (`ensaio-reposicao.py filtrar`), porque os buckets e ficheiros voltam no passo 4. O ensaio repõe como `postgres` e usa `supabase_admin` só para ler as contagens.
 - O CLI do Supabase fica fixado na versão 3.5.0 (era `latest`), a mesma do CI. As ações também ficam fixadas por SHA, porque este workflow tem segredos de produção.
 - Documentação atualizada: o repositório é privado e o ensaio passa a ser automático. Os ficheiros do Storage continuam a ensaiar-se à mão uma vez por trimestre.
 
-## [Por publicar] — 17/12/2026 · Botões da administração sem servidor (Siber: «ligar 2, esconder 7»)
+## [Publicado na produção: site com o main; recuperar-acesso publicada a 17/12 18:47] — 17/12/2026 · Botões da administração sem servidor (Siber: «ligar 2, esconder 7»)
 - Novo `app/administracao/botoes-servidor.js` (depois de `administracao/servidor.js` no pacote). Só em sessão real de administrador; o modo de demonstração fica igual.
 - «Redefinir palavra-passe» de um prestador: envia ao email oficial da empresa a ligação e o código para escolher nova palavra-passe (Edge Function `recuperar-acesso`, ação `empresa_pedir` com o id; só empresas aprovadas). A administração nunca vê nem define a senha. Sem alteração à Edge Function.
 - «Comprovativo» de um recibo pago (`faturas_plataforma`): PDF gerado no navegador com o modelo já existente. Só em euros; recibos em STN recusados com aviso. É um comprovativo, não uma fatura (ADR-013). A leitura dos recibos passa a pedir também `origem` (coluna existente desde 09/12).
 - Escondidos em sessão real (classe `body.admin-servidor`, regra em `visual-v19.css`): Criar prestador, Eliminar prestador, Enviar comprovativo por email, Nota de crédito, + Emitir fatura, Carregar e Descarregar fatura licenciada. O código continua (modo de demonstração e aviso de reserva em `NAO_LIGADAS`).
 - Sem migração nem script de produção.
 
-## [Por publicar] — 17/12/2026 · Revisão de botões, ligações e textos inacabados
+## [Publicado na produção (site, com o main)] — 17/12/2026 · Revisão de botões, ligações e textos inacabados
 - Teste automático de ~1 560 botões nos 4 perfis (modo de demonstração): nenhum erro de JavaScript nem botão sem reação.
 - Centro de comando (administração): o aviso «Decidir sobre as encomendas» abria um ecrã em branco quando a página «Encomendas diretas» ainda não tinha sido aberta pelo menu. Agora abre-a sempre (`elologEncDiretasGestao.abrir()`).
 - Administração (sessão real): o aviso ao entrar dizia que «as restantes páginas são dados locais de demonstração», o que já não é verdade. Passa a «Administração ligada ao servidor.».
@@ -176,12 +176,12 @@ Pedido da ana (18/12, «autorizo», depois do relatório da análise inicial). N
 - Botões (só CSS da plataforma, `app/comum/visual-v19.css`; o site público não muda): ações dos cartões com raio de 6 px como os outros botões; «Bloquear» (clientes) em vermelho de risco; «Avançar estado» em verde; «Ver estado do pedido» e as etiquetas do painel com alvo mínimo de 24 px.
 - Sem migração nem script de produção.
 
-## [Por publicar] — 17/12/2026 · AUD-036 Formulário de comissão só com «Incluída no preço»
+## [Publicado na produção (site, com o main)] — 17/12/2026 · AUD-036 Formulário de comissão só com «Incluída no preço»
 - O formulário de regra de comissão (Tarifários › Regras de cobrança › Comissões) ainda oferecia «Taxa de serviço à parte», que o servidor recusa desde a migração `20261216950000` (CHECK `regras_comissao_apresentacao`). Agora mostra só «Incluída no preço do prestador» e grava sempre `incluida`.
 - Servidor: o ramo `separada` dos motores de preço (7 funções) fica como está. Nunca é executado (0 regras, 0 encomendas e 0 simulações com `separada` na produção a 17/12) e reescrever as funções de preço só para o tirar traz mais risco do que ganho.
 - Sem migração nem script de produção.
 
-## [Por publicar] — 17/12/2026 · AUD-014 Marcar a fatura da comissão como paga
+## [Publicado na produção: migração 20261217600000 aplicada; site com o main] — 17/12/2026 · AUD-014 Marcar a fatura da comissão como paga
 - Nota do Conselho ao PR 120. Nova função `marcar_fatura_comissao_paga(fatura, data, referência)`:
   - só administradores da ELOLog; só faturas de comissão no estado «emitida» (anuladas e já pagas são recusadas);
   - data obrigatória, nem futura nem anterior ao 1.º dia do mês seguinte ao da comissão; referência do pagamento obrigatória (3 a 120 caracteres);
@@ -191,12 +191,12 @@ Pedido da ana (18/12, «autorizo», depois do relatório da análise inicial). N
 - Ecrã: botão «Marcar como paga» ao lado de «Anular fatura», com data (hoje por omissão) e referência.
 - Migração `20261217600000_fatura_comissao_paga`; script `elolog-producao/30_fatura_comissao_paga.sql`. Testes: novo `75_fatura_comissao_paga.sql` (16); `72` ajustado ao CHECK.
 
-## [Por publicar] — 17/12/2026 · Aviso ao cliente num pagamento que chega a uma encomenda cancelada
+## [Publicado na produção: migração 20261217500000 aplicada; site com o main] — 17/12/2026 · Aviso ao cliente num pagamento que chega a uma encomenda cancelada
 - `servico_confirmar_pedido`: quando um pagamento online (aviso da ifthenpay) chega a uma encomenda já cancelada, o cliente deixa de ler «A encomenda está paga» e passa a ler que a encomenda está cancelada e que o valor vai ser devolvido.
 - Nesse caso não se calcula excesso nem se cria um segundo reembolso: o gatilho `pagamento_depois_cancelar` (20261216970000) já cria o reembolso pendente do valor todo e avisa o financeiro. Também não sai o aviso de «pedido expirado». Para encomendas não canceladas nada muda.
 - Migração `20261217500000_pagamento_cancelada_aviso`; script `elolog-producao/29_pagamento_cancelada_aviso.sql`. Testes: novo `74_pagamento_cancelada_aviso.sql` (5).
 
-## [Por publicar] — 17/12/2026 · Cancelamento pedido pela ELOLog (C1)
+## [Publicado na produção: migração 20261217400000 aplicada; site com o main] — 17/12/2026 · Cancelamento pedido pela ELOLog (C1)
 - Decisão do Siber (17/12, 00:12): o administrador da ELOLog abre o pedido de cancelamento, com motivo, e o prestador conclui-o em «Cancelar encomenda» (pode reter parte, como antes). Se o prestador não cancelar em 48 horas, o administrador da ELOLog conclui com devolução total.
 - Tabela `cancelamento_pedidos`: um pedido aberto por encomenda; leitura pela empresa e pela plataforma; sem escrita direta.
 - Funções novas: `pedir_cancelamento`, `retirar_pedido_cancelamento`, `concluir_cancelamento_plataforma` (só depois de 48 h; retido 0) e `pedido_cancelamento` (leitura). Só para encomendas em estados que ainda se podem cancelar.
@@ -204,7 +204,7 @@ Pedido da ana (18/12, «autorizo», depois do relatório da análise inicial). N
 - Ecrã: na ficha da operação, o administrador da ELOLog vê «Pedir cancelamento», «Retirar pedido» e «Cancelar com devolução total». O prestador vê o aviso com o motivo e o prazo.
 - Migração `20261217400000_cancelamento_plataforma`; script `elolog-producao/28_cancelamento_plataforma.sql`. Testes: novo `73_cancelamento_plataforma.sql` (29).
 
-## [Por publicar] — 17/12/2026 · AUD-014 Anular a fatura mensal da comissão
+## [Publicado na produção: migração 20261217300000 aplicada; site com o main] — 17/12/2026 · AUD-014 Anular a fatura mensal da comissão
 - Recomendação 4 do Conselho ao PR 118. Nova função `anular_fatura_comissao(fatura, motivo)`:
   - só administradores da ELOLog, com motivo obrigatório (mínimo 5 caracteres);
   - só faturas de comissão no estado «emitida»; uma fatura já paga corrige-se com nota de crédito no programa de faturação;
@@ -215,7 +215,7 @@ Pedido da ana (18/12, «autorizo», depois do relatório da análise inicial). N
 - Ecrã: botão «Anular fatura» nas linhas com fatura emitida, com motivo e lembrete para anular também no programa de faturação.
 - Migração `20261217300000_anular_fatura_comissao`; script `elolog-producao/27_anular_fatura_comissao.sql`. Testes: novo `72_anular_fatura_comissao.sql` (18).
 
-## [Por publicar] — 17/12/2026 · AUD-014 Fatura mensal da comissão (registo manual)
+## [Publicado na produção: migração 20261217200000 aplicada; site com o main] — 17/12/2026 · AUD-014 Fatura mensal da comissão (registo manual)
 - Decisão do Siber (16/12, 23:34; D3): a fatura mensal da comissão emite-se à mão no programa de faturação atual, com base no resumo mensal do servidor. A ligação ao InvoiceXpress fica para depois, porque ainda faltam a conta, a chave da API e as regras de IVA e de STP.
 - Nova função `registar_fatura_comissao(empresa, mês, moeda, número)`:
   - só pode ser usada pelos administradores da ELOLog e só para meses já terminados;
@@ -227,7 +227,7 @@ Pedido da ana (18/12, «autorizo», depois do relatório da análise inicial). N
 - Migração `20261217200000_fatura_comissao_manual`; script `elolog-producao/26_fatura_comissao_manual.sql`.
 - Testes: novo `71_fatura_comissao_manual.sql` (13).
 
-## [Por publicar] — 17/12/2026 · AUD-013 Prestações: ecrãs e ajustes do servidor
+## [Publicado na produção: migração 20261217100000 aplicada; site com o main] — 17/12/2026 · AUD-013 Prestações: ecrãs e ajustes do servidor
 - Prestador, em Financeiro › Regras de cobrança, novo separador «Prestações». Em cada plano (2, 3, 4, 6) define a percentagem e os dias de cada prestação e se o oferece. Guardar cria uma versão nova, com motivo, e o histórico de versões fica visível. As regras de validação são as mesmas do servidor.
 - Cliente: em «Ver estado do pedido», o botão «Pagar em prestações» (ou «Mudar plano») aparece por baixo do calendário, até haver pagamentos.
 - Equipa: na ficha da operação, separador Financeiro, o botão «Escolher/Mudar plano de prestações». Depois do 1.º pagamento, só o administrador da empresa ou o financeiro podem mudar o plano, com motivo.
@@ -240,7 +240,7 @@ Pedido da ana (18/12, «autorizo», depois do relatório da análise inicial). N
 - `9b_apagar_demo.sql` passa a apagar também os planos das encomendas de demonstração (nota do Conselho).
 - Testes: novo `70_prestacoes_ajustes.sql` (5).
 
-## [Por publicar] — 17/12/2026 · AUD-013 Prestações com percentagens do prestador (servidor)
+## [Publicado na produção: migração 20261217000000 aplicada; site com o main] — 17/12/2026 · AUD-013 Prestações com percentagens do prestador (servidor)
 - Decisões do Siber (16/12, 23:09 e 23:13; D2): 2, 3, 4 ou 6 prestações com percentagens e prazos definidos por cada prestador; o cliente escolhe o plano (ou a equipa, nas encomendas do prestador); antes do 1.º pagamento qualquer um muda, com aviso à outra parte; depois, só o administrador da empresa ou o financeiro, com motivo. Proposta `auditoria-2026-12-16/PROPOSTA_D2_prestacoes.md`, parecer do Conselho 8,0 com correções.
 - Novas tabelas `condicoes_pagamento` (versões só de acrescentar, regras validadas no servidor: soma 100, 1.ª ≥ 25 %, dias de 0 a 365 a subir) e `encomenda_planos` (plano congelado com versão, âncora e histórico `ajustes`). Sem condição registada vale a condição geral (1.ª ≥ 25 %, partes iguais, 30 dias).
 - Novas funções `opcoes_prestacoes`, `escolher_plano_prestacoes`, `guardar_condicao_pagamento`. `pagamento_estado` passa a devolver a condição e o calendário (paga, parcial, vencida, por pagar). O calendário só informa: as exigências de Armazenamento e Expedição e o mínimo de cada pagamento ficam iguais. Comissão inalterada.
@@ -248,7 +248,7 @@ Pedido da ana (18/12, «autorizo», depois do relatório da análise inicial). N
 - Migração `20261217000000_prestacoes_prestador`; script de produção `elolog-producao/24_prestacoes_prestador.sql`. Ecrãs num PR separado.
 - Testes: novo `69_prestacoes_prestador.sql` (37).
 
-## [Por publicar] — 16/12/2026 · Comissão de 3 % sobre o valor retido num cancelamento
+## [Publicado na produção: migração 20261216990000 aplicada; site com o main] — 16/12/2026 · Comissão de 3 % sobre o valor retido num cancelamento
 - Decisão do Siber (16/12, 22:46; nota C4 do Conselho ao PR 112): quando o prestador retém parte do que o cliente pagou, a ELOLog cobra 3 % do valor retido. Só em encomendas aceites com comissão congelada (as aceites sem regra continuam sem comissão).
 - `cancelar_encomenda` acerta o livro de comissões (nova origem `cancelamento`): sem débito, lança 3 % do retido; já paga a 100 % (com débito da comissão normal), estorna a diferença até ficar 3 % do retido. Retido 0 = comissão 0. A resposta e a auditoria passam a trazer `comissao`.
 - Numa encomenda cancelada, reembolsos concluídos e pagamentos tardios já não mexem na comissão (`comissao_lancar`).
@@ -257,46 +257,46 @@ Pedido da ana (18/12, «autorizo», depois do relatório da análise inicial). N
 - Migração `20261216990000_cancelar_comissao_retido`; script de produção `elolog-producao/23_cancelar_comissao_retido.sql`.
 - Testes: novo `68_cancelar_comissao_retido.sql` (18).
 
-## [Por publicar] — 16/12/2026 · Reter valor ao cancelar: só administrador da empresa ou financeiro
+## [Publicado na produção: migração 20261216980000 aplicada; site com o main] — 16/12/2026 · Reter valor ao cancelar: só administrador da empresa ou financeiro
 - Decisão do Siber (16/12, 22:22; nota C2 do Conselho ao PR 112): em `cancelar_encomenda`, reter mais de 0 € exige o papel administrador da empresa ou financeiro. O operador continua a cancelar, mas só com devolução total. Na ficha, o campo «Valor retido» só aparece a esses papéis; aos outros, a janela explica que o valor fica todo como reembolso pendente.
 - Migração `20261216980000_cancelar_reter_papel`; script de produção `elolog-producao/22_cancelar_reter_papel.sql`.
 - Testes: `66` passa a 20 verificações (operador a reter é recusado; o administrador retém).
 
-## [Por publicar] — 16/12/2026 · AUD-023 (parte): encomenda cancelada não aceita pagamentos
+## [Publicado na produção: migração 20261216970000 aplicada; site com o main] — 16/12/2026 · AUD-023 (parte): encomenda cancelada não aceita pagamentos
 - Nota C3 do Conselho ao PR 112. Não se cria pedido de pagamento online (gatilho `pedido_encomenda_cancelada`) nem um utilizador regista pagamentos de escritório ou terreno (gatilho `pagamento_encomenda_cancelada`) numa encomenda cancelada. Os reembolsos continuam.
 - Se entrar dinheiro de um pedido feito antes do cancelamento (aviso da ifthenpay), o pagamento fica registado e o servidor cria um reembolso pendente do mesmo valor e avisa o financeiro e o administrador (gatilho `pagamento_depois_cancelar`).
 - Migração `20261216970000_pagamentos_encomenda_cancelada`; script de produção `elolog-producao/21_pagamentos_encomenda_cancelada.sql`.
 - Testes: novo `67_pagamentos_encomenda_cancelada.sql` (11).
 
-## [Por publicar] — 16/12/2026 · AUD-015 Cancelamento com consequências; D8
+## [Publicado na produção: migração 20261216960000 aplicada; site com o main] — 16/12/2026 · AUD-015 Cancelamento com consequências; D8
 - **AUD-015 · Cancelar encomenda**: decisão do Siber (16/12, 21:44). Nova função `cancelar_encomenda(encomenda, motivo, retido, documentos)`, a única forma de cancelar (gatilho `encomenda_cancelar_so_funcao`). Quem cancela indica o motivo e quanto retém do que o cliente pagou (0 = devolução total); o resto fica como reembolso pendente (concluído em Pagamentos), os trabalhos de terreno em aberto são cancelados, os pedidos de pagamento pendentes expiram e o financeiro, o administrador da empresa e o cliente são avisados. Recusa enquanto houver numerário de terreno por confirmar. Mesmas transições e papéis de antes (`avancar_encomenda`).
 - Ecrãs: na ficha da operação, «Cancelar encomenda» pede o motivo e, se houver pagamentos, o valor retido. Rejeitar na aprovação e mudar o estado para «Cancelada» no ecrã de estado passam pela nova função sem valor retido (para reter parte, cancelar na ficha).
 - **D8 · AUD-060**: decisão do Siber (16/12, 21:42): «Recolha por atribuir» (`agendamento`) mantém-se como passo interno da etapa Recolha. Sem mudanças no código.
 - Migração `20261216960000_cancelar_encomenda`; script de produção `elolog-producao/20_cancelar_encomenda.sql`.
 - Testes: novo `66_cancelar_encomenda.sql` (19).
 
-## [Por publicar] — 16/12/2026 · AUD-034, AUD-035 e AUD-036
+## [Publicado na produção: migração 20261216950000 aplicada; site com o main] — 16/12/2026 · AUD-034, AUD-035 e AUD-036
 - **AUD-034 · Receção no armazém**: `encomenda_rececao_armazem` passa a exigir um armazém ativo da própria empresa quando ela tem armazéns ativos (antes aceitava nulo ou um armazém de outra empresa). Sem armazéns ativos continua a aceitar a receção sem armazém. O ecrã já pedia o armazém.
 - **AUD-035 · Comissão com a regra desligada**: decisão do Siber (16/12, 21:18): uma encomenda aceite com a regra ativa paga a comissão congelada quando chega a 100 %, mesmo que a regra tenha sido desligada entretanto. Desligar só afeta encomendas aceites depois. Exceções por encomenda: «Alterar comissão» (só administradores, com motivo). Substitui a regra de 05/12 «desativar trava débitos novos» (INT-31). O texto do formulário de comissões passa a dizer «Ligar ou desligar conta só para as encomendas aceites a partir desse momento».
 - **AUD-036 · Comissão só incluída**: `regras_comissao.apresentacao` só aceita `'incluida'` (decisão de 04/12). Na produção a única regra já é `'incluida'`.
 - Migração `20261216950000_rececao_armazem_comissao_incluida`; script de produção `elolog-producao/19_rececao_armazem_comissao.sql`.
 - Testes: novo `65_rececao_armazem_comissao.sql` (9); `28` passa a usar uma regra de rota «incluída» (16,50 € retidos, cliente paga 330 €); `42` caso 11 passa a verificar que «separada» é recusada; `46` INT-30b passa a esperar o débito de 6 € pela regra congelada desligada; `46` INT-31g passa a esperar o débito de 9,60 € pela regra congelada (num sub-bloco desfeito, para não mudar os totais de INT-34).
 
-## [Por publicar] — 16/12/2026 · Nota M1 do Conselho
+## [No main, só referência: o ficheiro não se corre; produção com as migrações até 20261216940000] — 16/12/2026 · Nota M1 do Conselho
 - **M1**: `ferramentas/supabase/referencia/rpcs_admin_papeis_20261216910000.sql` guarda o corpo final das 13 funções de administração alteradas pela substituição dinâmica da `20261216910000` (só referência, não se corre). O `md5(prosrc)` de cada uma foi comparado com a produção a 16/12/2026 e é igual nas 13.
 - Produção a 16/12/2026: scripts 16, 17 e 18 aplicados (histórico até `20261216940000`).
 
-## [Por publicar] — 16/12/2026 · Notas R8 e R9 do Conselho ao PR 107
+## [Publicado na produção: migração 20261216940000 aplicada; site com o main] — 16/12/2026 · Notas R8 e R9 do Conselho ao PR 107
 - **R9 · Anular numerário que não chegou**: `anular_numerario_terreno(pagamento, motivo)` (admin da empresa e financeiro; motivo ≥ 8 caracteres; só pendente → anulado). No diálogo «Numerário do terreno por confirmar» há o botão «Anular (não chegou)».
 - **R8 · Pagamentos só por funções do servidor**: sai a política `pag_financeiro_editar` e o `UPDATE` de `anon`/`authenticated` em `pagamentos` (a app não fazia UPDATE direto). Correções de referência e reconciliação deixam de poder ser feitas pela API. Migração `20261216940000_pagamentos_update_so_funcoes`.
 - Testes: novo `64_numerario_terreno_anular.sql` (8); `54`, `57` e `59` passam a alterar pagamentos pela base de dados (o utilizador já não pode).
 
-## [Por publicar] — 16/12/2026 · Notas R7 e N5 do Conselho ao PR 106
+## [Publicado na produção: migração 20261216930000 aplicada; site com o main] — 16/12/2026 · Notas R7 e N5 do Conselho ao PR 106
 - **R7 · Numerário de terreno por confirmar**: o máximo que se pode registar passa a ser «em falta − numerário de terreno pendente» (`registar_pagamento` e `registar_pagamento_terreno`), com a frase «Há X em numerário de terreno por confirmar…». Novas funções `numerario_terreno_pendente` e `confirmar_numerario_terreno` (admin da empresa e financeiro): o ecrã «Registar recebimento» propõe primeiro confirmar o numerário do terreno, como já faz com os reembolsos pendentes. Migração `20261216930000_numerario_terreno_confirmar`.
 - **N5 · Preço 0 € no ecrã do cliente**: ao aceitar uma proposta sem preço, o cliente lê «Esta proposta não tem preço e não pode ser aceite. Peça ao prestador que indique o valor.»
 - Testes: novo `63_numerario_terreno_confirmar.sql` (12); `62` passa a esperar 100 € no total registado pelo escritório (120 − 20 pendentes).
 
-## [Por publicar] — 16/12/2026 · Notas N1–N4 do Conselho ao PR 105 e preço 0 €
+## [Publicado na produção: migrações 20261216800000, 20261216900000, 20261216910000, 20261216920000 aplicadas; site com o main] — 16/12/2026 · Notas N1–N4 do Conselho ao PR 105 e preço 0 €
 - **N3 · AUD-005 (fim) · Pagamentos só por funções do servidor**: o numerário de terreno passa a `registar_pagamento_terreno` (mesmas regras das políticas que saem: escritório → pago, operador de terreno com a permissão `confirm_field_prepayment` → pendente; e ainda valor ≤ em falta, referência obrigatória fora do numerário, `FOR UPDATE`, chave de idempotência). Saem as políticas `pag_financeiro_criar` e `pag_terreno_criar` e o `INSERT` de `anon`/`authenticated` em `pagamentos`. Migração `20261216900000_pagamentos_so_por_funcoes`.
 - **N2 · AUD-026 parte 2**: 13 funções de administração que escrevem seguem os papéis (só admin: preços abaixo do custo, subscrições, aprovação de empresas, espaço, pesos, tarifas, suplementos, veículos, viaturas; admin e operador: encomendas diretas e pedidos em nome do cliente). Só muda a verificação de quem pode. Migração `20261216910000_rpcs_admin_papeis`.
 - **AUD-010 · Preço 0 €** (decisão do Siber 16/12 20:11): só a equipa da plataforma (admin ou operador) grava uma encomenda a 0 €; o prestador recebe «O preço tem de ser maior que 0 €. Só a ELOLog pode registar uma encomenda sem custo.» Migração `20261216920000_preco_zero_plataforma`.
@@ -305,7 +305,7 @@ Pedido da ana (18/12, «autorizo», depois do relatório da análise inicial). N
 - **CR**: `20261216800000_funcoes_sem_cr_2` tira o CR que o SQL Editor deixou nas 13 funções do script 15 (como a 20261209800000).
 - Testes: novo `62_terreno_admin_preco_zero.sql` (22); `54` e `58` passam a criar pagamentos pela base de dados (o utilizador já não pode); `49` COM-19 passa a esperar a recusa do preço 0 € criado pelo prestador.
 
-## [Por publicar] — 16/12/2026 · Fase 2 (resto) e fase 3 da recuperação
+## [Publicado na produção: migrações 20261216400000, 20261216500000, 20261216600000, 20261216700000 aplicadas; site com o main] — 16/12/2026 · Fase 2 (resto) e fase 3 da recuperação
 
 ### Fase 2
 - **AUD-026 · Papéis da equipa ELOLog** (decisão do Siber, 16/12 17:26): admin altera tudo; operador altera clientes, pedidos de clientes, tickets, avisos e viagens; apoio só tickets e avisos. Planos, subscrições, faturas da plataforma, tarifas, classificação/avaliações de prestadores e conteúdo do site passam a ser só do admin. A leitura não muda. Função `private.e_admin_plataforma_papel(papéis)`; migração `20261216600000_papeis_plataforma`. As funções de administração (RPC) que escrevem passam a papéis num PR seguinte.
@@ -319,12 +319,12 @@ Pedido da ana (18/12, «autorizo», depois do relatório da análise inicial). N
 - **AUD-016** (decisão do Siber 16/12 17:41): numa encomenda de terreno, o 1.º pagamento antes de Armazenamento só conta com o dinheiro confirmado (`pago`); numerário declarado e pendente já não desbloqueia. Migração `20261216700000_primeiro_pagamento_confirmado`.
 - Migração `20261216500000_pagamentos_rpc`; testes SQL `60_demo_fora_emails_comissoes.sql` (9) e `61_pagamentos_rpc_papeis.sql` (22).
 
-## [Por publicar] — 16/12/2026 · Recomendações R4–R6 do Conselho (PR 103)
+## [Publicado na produção: migração 20261216300000 aplicada; site com o main] — 16/12/2026 · Recomendações R4–R6 do Conselho (PR 103)
 - **R4 · XSS** regra 9 de `ferramentas/auditoria.cjs` reescrita: em cada atributo `on…=` (sem falsos positivos em `content=` ou `data-…on…=`) cada `${…}` tem de ser `${jsArg(…)}` ou estar na lista explícita `ON_PERMITIDOS` (números, booleanos e código gerado pela app); texto entre plicas é sempre recusado. Corrigidos `tel:`/`mailto:` (`prestador/equipa-terreno-1.js`) e o grupo do menu (`prestador/menu-lateral.js`).
 - **R6 · AUD-005 (resto)** gatilho `pagamento_pago_imutavel`: um pagamento `pago` já não muda de estado, valor, tipo, moeda, empresa nem encomenda (antes podia passar a `anulado`/`pendente` sem estorno da comissão); desfaz-se com um reembolso. Referência, reconciliação e `cliente_id` continuam editáveis. Migração `20261216300000_pagamento_pago_imutavel`; teste SQL `59_pagamento_pago_imutavel.sql` (10 verificações).
 - **R5** (por fazer): chave de idempotência em vez da deteção de repetição em 2 minutos, quando os pagamentos manuais passarem a RPC (`registar_pagamento`/`registar_reembolso`, AUD-005).
 
-## [Por publicar] — 16/12/2026 · Condições do Conselho (PR 102) e fase 2 de segurança
+## [Publicado na produção: migração 20261216200000 aplicada; site com o main] — 16/12/2026 · Condições do Conselho (PR 102) e fase 2 de segurança
 
 ### Condições do Conselho
 - **R1 · XSS (AUD-001/003/004)** os restantes 193 valores entre plicas em atributos `on…=` (ids, faturas, páginas) passam a `${jsArg(…)}`; os geradores de código que vão parar a `onclick` (`prestador/fila.js` abrir, `painel.js`, `painel-quadro.js`, `auditoria-concluidos.js` abrirEnc) deixam de pôr texto escapado para HTML dentro de JavaScript. A regra 9 de `ferramentas/auditoria.cjs` passa a lista permitida (qualquer `'${` num `on…=` falha) e a regra 9b apanha código guardado em texto.
@@ -339,7 +339,7 @@ Pedido da ana (18/12, «autorizo», depois do relatório da análise inicial). N
 - **AUD-006** (MFA obrigatório para administradores da plataforma) é configuração da produção: os 2 administradores ativos já têm segundo fator verificado; ligar `exigir_mfa_admin` só com autorização.
 - Produção a 16/12 (leitura): 0 linhas com empresa diferente da encomenda em pagamentos, documentos e trabalhos de terreno.
 
-## [Por publicar] — 16/12/2026 · Fases 0 e 1 da recuperação
+## [Publicado na produção: migração 20261216100000 aplicada; site com o main] — 16/12/2026 · Fases 0 e 1 da recuperação
 
 ### Fase 0 — rede de testes
 - **AUD-018** `ferramentas/supabase/correr-testes-sql.py`: um ficheiro de teste com 0 verificações passa a falhar; um `ERROR` só é aceite quando é o relatório final de propósito (`raise exception 'RELATORIO …'`).
