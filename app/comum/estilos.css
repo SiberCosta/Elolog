@@ -6331,3 +6331,55 @@ html:not(#cv2) body.modo-cliente #app:not(#cv2b) #clientProfile .client-data-gri
   html:not(#cv2) body.modo-cliente #app:not(#cv2b) .cv2-enc-prev{margin-left:0;flex-basis:100%}
 }
 
+/* ===== prestador/prestador-v2.css ===== */
+/* Elolog — redesign do Prestador (v214, canvas «Prestador · Painel / Encomendas / Plano / Logotipo», pedido da ana 18/12).
+   Só tokens e componentes do sistema (partilhado/estilos/sistema/): etiquetas .ds-etiqueta, cartões com borda e sem sombra,
+   separadores segmentados, botões em contorno. Só vale na área do prestador (body.provider-user-mode). */
+
+/* ---------- Painel: tipo na fila e etapas do quadro como etiquetas do sistema ---------- */
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) #pdash .pf-pill{display:inline-flex!important;align-items:center;min-height:22px;padding:0 var(--ds-e-2)!important;border:1px solid var(--ds-aviso-borda)!important;border-radius:var(--ds-r-1)!important;background:var(--ds-aviso-fundo)!important;color:var(--ds-aviso)!important;font:500 12px/1 var(--ds-letra)!important}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) #pdash .v19-pill{min-height:22px!important;padding:0 var(--ds-e-2)!important;border:1px solid var(--ds-info-borda)!important;border-radius:var(--ds-r-1)!important;background:var(--ds-info-fundo)!important;color:var(--ds-info)!important;font:500 12px/1 var(--ds-letra)!important;box-shadow:none!important}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) #pdash .v19-cq b{font-family:var(--ds-fonte-mono,ui-monospace,monospace)}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) #pdash table b{font-family:var(--ds-fonte-mono,ui-monospace,monospace);font-weight:600;white-space:nowrap}
+
+/* ---------- Histórico de encomendas ---------- */
+/* indicadores sem pontos de cor antes dos títulos (regra «sem cara de IA») */
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) .provider-history-summary>div small::before,
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) .provider-history-summary>div::before{content:none!important;display:none!important}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) .provider-history-summary>div{border-radius:var(--ds-r-3)!important;box-shadow:none!important}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) .provider-history-summary small{font:var(--ds-rotulo)!important;color:var(--ds-tinta-500)!important;padding-left:0!important}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) .provider-history-tabs>button{display:inline-flex!important;align-items:center;gap:6px}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) .pv2-cont{min-width:18px;height:18px;padding:0 5px;border-radius:var(--ds-r-1);background:var(--ds-afundado);color:var(--ds-tinta-700);font:600 11px/18px var(--ds-letra);text-align:center}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) .provider-history-tabs>button.active .pv2-cont{background:var(--ds-marca-suave);color:var(--ds-marca)}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) .provider-history-row .provider-history-order strong{font-family:var(--ds-fonte-mono,ui-monospace,monospace)}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) .provider-history-row .provider-history-route strong{font-weight:500!important}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) .provider-history-status.ds-etiqueta{justify-self:start;font-weight:500!important}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) .provider-history-row .btn-secondary{min-height:var(--ds-altura-p)!important;padding:0 var(--ds-e-3)!important;font-size:13px!important}
+
+/* ---------- Plano e subscrição: indicadores em três colunas, ações abaixo com espaço ---------- */
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) #providerSubscriptionContent .admin-module-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0!important;border:1px solid var(--ds-fio)!important;border-radius:var(--ds-r-3)!important;overflow:hidden;background:var(--ds-superficie)!important}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) #providerSubscriptionContent .admin-module-grid>div{padding:18px 20px!important;border:0!important;border-radius:0!important;border-left:1px solid var(--ds-fio)!important;border-top:1px solid var(--ds-fio)!important;box-shadow:none!important;background:none!important;display:flex;flex-direction:column;gap:4px}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) #providerSubscriptionContent .admin-module-grid>div:nth-child(3n+1){border-left:0!important}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) #providerSubscriptionContent .admin-module-grid>div:nth-child(-n+3){border-top:0!important}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) #providerSubscriptionContent .admin-module-grid small{font:var(--ds-texto-pequeno)!important;color:var(--ds-tinta-500)!important}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) #providerSubscriptionContent .admin-module-grid strong{font:700 22px/1.2 var(--ds-letra)!important;color:var(--ds-tinta-900)!important}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) #providerSubscriptionContent .admin-report-actions{display:flex;flex-wrap:wrap;gap:var(--ds-e-2);margin-top:var(--ds-e-4)!important}
+
+/* ---------- Logotipo da empresa ---------- */
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) .pv2-logo .pv2-ficheiro{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;overflow:hidden!important;clip:rect(0 0 0 0)}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) .pv2-logo:focus-within .pv2-logo-acoes label{outline:2px solid var(--ds-marca);outline-offset:2px}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) .pv2-logo-linha{display:flex;align-items:center;gap:var(--ds-e-4)}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) .pv2-logo-ver{flex:none;width:96px;height:56px;border:1px solid var(--ds-fio);border-radius:var(--ds-r-3);background:var(--ds-afundado);display:grid;place-items:center;overflow:hidden}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) .pv2-logo-ver img{max-width:84px;max-height:44px;object-fit:contain}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) .pv2-logo-ver span{font:700 16px/1 var(--ds-letra);color:var(--ds-tinta-700)}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) .pv2-logo-acoes{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) .pv2-logo-acoes label.btn-secondary{display:inline-flex!important;align-items:center;min-height:var(--ds-altura-p)!important;padding:0 var(--ds-e-3)!important;margin:0!important;font:500 13px/1 var(--ds-letra)!important;cursor:pointer;width:auto!important}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) .pv2-logo-nome{font:var(--ds-texto-pequeno);color:var(--ds-tinta-500);overflow-wrap:anywhere}
+html:not(#pv2) body.provider-user-mode #app:not(#pv2b) .pv2-ajuda{display:block;margin-top:var(--ds-e-2);font:var(--ds-texto-pequeno);color:var(--ds-tinta-500)}
+@media (max-width:700px){
+  html:not(#pv2) body.provider-user-mode #app:not(#pv2b) #providerSubscriptionContent .admin-module-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html:not(#pv2) body.provider-user-mode #app:not(#pv2b) #providerSubscriptionContent .admin-module-grid>div{border-left:1px solid var(--ds-fio)!important;border-top:1px solid var(--ds-fio)!important}
+  html:not(#pv2) body.provider-user-mode #app:not(#pv2b) #providerSubscriptionContent .admin-module-grid>div:nth-child(2n+1){border-left:0!important}
+  html:not(#pv2) body.provider-user-mode #app:not(#pv2b) #providerSubscriptionContent .admin-module-grid>div:nth-child(-n+2){border-top:0!important}
+}
+
