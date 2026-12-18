@@ -4813,13 +4813,13 @@ c=providerFunction()==="field_operator"}catch(e){}const t=document.querySelector
   const AREAS=[
     ["dashboard","Painel","chart",[["Painel","showPage('dashboard',this)","dashboard",""]]],
     ["prop","Propostas","tag",[["Pedidos recebidos","showProviderProposalTab('new',this)","providerCotacao","create_quote"],["Criar cotação","showProviderProposalTab('create',this)","providerCotacao","create_quote"],
-      ["Enviadas","showProviderProposalTab('sent',this)","providerCotacao","create_quote"],["Aceites","showProviderProposalTab('accepted',this)","providerCotacao","create_quote"],["Recusadas","showProviderProposalTab('rejected',this)","providerCotacao","create_quote"],["Pedidos concluídos","elologPropostasConcluidas.abrir(this)","provConcluidos","create_quote"]]],
-    ["op","Encomendas","box",[["Criar encomenda","openProviderDirectMode('order',this)","providerDirectSimulation","create_order"],["Simular encomenda","openProviderDirectMode('simulation',this)","providerDirectSimulation","create_order"],
-      ["Aprovar pedidos","showProviderPage('providerAprovacao',this)","providerAprovacao","approve"],["Atualizar estados","showProviderPage('providerOrder',this)","providerOrder","change_status"],
-      ["Quadro de encomendas","showProviderPage('providerBoard',this)","providerBoard","view_loads"],["Histórico","showProviderPage('providerOrderHistory',this)","providerOrderHistory","view_loads"]]],
-    ["rec","Recolhas e entregas","truck",[["Programar recolhas","showProviderPage('providerRecolha',this)","providerRecolha","view_loads"],["Recolhas","showProviderFieldPage('pickups',this)","providerFieldTeam","field_work"],
-      ["Entregas","showProviderFieldPage('deliveries',this)","providerFieldTeam","field_work"],["Serviços ao vivo","elologTerreno.motorista(this)","","field_work"],["Acompanhamento ao vivo","elologTerreno.painel(this)","","field_work"],
-      ["Ocorrências","showProviderFieldPage('incidents',this)","providerFieldTeam","field_work"]]],
+      ["Enviadas","showProviderProposalTab('sent',this)","providerCotacao","create_quote"],["Aceites","showProviderProposalTab('accepted',this)","providerCotacao","create_quote"],["Recusadas","showProviderProposalTab('rejected',this)","providerCotacao","create_quote"],["Concluídas","elologPropostasConcluidas.abrir(this)","provConcluidos","create_quote"]]],
+    ["op","Encomendas","box",[["Aprovar pedidos","showProviderPage('providerAprovacao',this)","providerAprovacao","approve"],["Quadro","showProviderPage('providerBoard',this)","providerBoard","view_loads"],
+      ["Atualizar estados","showProviderPage('providerOrder',this)","providerOrder","change_status"],["Histórico","showProviderPage('providerOrderHistory',this)","providerOrderHistory","view_loads"],
+      ["Criar encomenda","openProviderDirectMode('order',this)","providerDirectSimulation","create_order"],["Simular","openProviderDirectMode('simulation',this)","providerDirectSimulation","create_order"]]],
+    ["rec","Recolhas e entregas","truck",[["Por agendar","showProviderPage('providerRecolha',this)","providerRecolha","view_loads"],["Recolhas","showProviderFieldPage('pickups',this)","providerFieldTeam","field_work"],
+      ["Entregas","showProviderFieldPage('deliveries',this)","providerFieldTeam","field_work"],["Ocorrências","showProviderFieldPage('incidents',this)","providerFieldTeam","field_work"],
+      ["Acompanhamento ao vivo","elologTerreno.painel(this)","","field_work"],["Serviços ao vivo","elologTerreno.motorista(this)","","field_work"]]],
     ["arm","Armazém","warehouse",[["Armazéns e moradas","elologArmazens.abrir(this)","","settings"],["Receção e localização","showProviderPage('providerArmazenamento',this)","providerArmazenamento","view_loads"],
       ["Expedição","showProviderPage('providerExpedicao',this)","providerExpedicao","view_loads"],["Manifestos de carga","showProviderPage('providerManifestos',this)","providerManifestos","view_manifests"],
       ["Calendário marítimo","showProviderPage('providerMaritimeCalendar',this)","providerMaritimeCalendar","view_loads"]]],
@@ -6952,8 +6952,8 @@ function abrir(btn){pagina();if(papel()==="admin")showAdminPage("adminDirectOrde
 /* ---------- entradas no menu ---------- */
 function menu(){const r=papel();if(r==="admin"){const g=document.getElementById("adminGrpOp");if(g&&!document.querySelector("#adminMenuStructure [data-ed-menu]"))
     g.insertAdjacentHTML("beforeend",'<button type="button" data-ed-menu onclick="elologEncDiretasGestao.abrir(this)">Encomendas diretas</button>')}
-  if(r==="prestador"){const m=document.getElementById("providerMenuStructure"),g=m?.querySelector("#pm-op");/* só dentro de «Encomendas»: quem não tem essa área não recebe a entrada noutra área (antes caía em «Propostas») */if(g&&!m.querySelector("[data-ed-menu]")){const ref=g.querySelector('[onclick*="providerAprovacao"]'),b='<button type="button" data-ed-menu onclick="elologEncDiretasGestao.abrir(this)">Encomendas diretas</button>';
-    ref?ref.insertAdjacentHTML("beforebegin",b):g.insertAdjacentHTML("afterbegin",b)}}}   /* v135: no grupo «Encomendas», antes de «Aprovar pedidos» */
+  if(r==="prestador"){const m=document.getElementById("providerMenuStructure"),g=m?.querySelector("#pm-op");/* só dentro de «Encomendas»: quem não tem essa área não recebe a entrada noutra área (antes caía em «Propostas») */if(g&&!m.querySelector("[data-ed-menu]")){const b='<button type="button" data-ed-menu onclick="elologEncDiretasGestao.abrir(this)">Encomendas diretas</button>';
+    g.insertAdjacentHTML("beforeend",b)}}}   /* v203: no fim do grupo «Encomendas»; o 1.º separador (o que abre ao tocar na área) fica «Aprovar pedidos» */
 const conf=window.configureRole;if(typeof conf==="function")window.configureRole=function(){const x=conf.apply(this,arguments);setTimeout(()=>{try{menu()}catch(_){}},0);return x};
 const perm=window.applyProviderPermissions;if(typeof perm==="function")window.applyProviderPermissions=function(){const x=perm.apply(this,arguments);setTimeout(()=>{try{menu()}catch(_){}},0);return x};
 window.elologEncDiretasGestao={abrir,desenhar,menu};
@@ -9237,7 +9237,7 @@ function carregar(nome){const[url,obter]=LIBS[nome];if(obter())return Promise.re
 const qr=()=>carregar("qr").catch(()=>null);   // sem QR o documento abre na mesma, com o código escrito por extenso
 
 const absoluto=u=>new URL(u,location.href).href;
-const css=()=>absoluto("comum/centro-doc-folha.css?v=202");
+const css=()=>absoluto("comum/centro-doc-folha.css?v=203");
 const imagensProntas=raiz=>Promise.all([...raiz.querySelectorAll("img")].map(i=>i.complete&&i.naturalWidth?null:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,4000)})));
 
 /* imprimir: uma moldura escondida só com as folhas A4; o diálogo de impressão do navegador também permite «Guardar como PDF» */
@@ -13042,7 +13042,18 @@ function areas(m){const cc=k=>`window.elologCC&&elologCC.abrir('${k}',this)`;
     $("adminSiteGrupo"),porAcao(m,/showAdminPage\('adminSettings'/)].filter(Boolean);
   ordem.forEach(e=>{if(e.parentElement!==m||m.lastElementChild!==e)m.appendChild(e)})}
 
-function aplicar(){try{cliente()}catch(e){console.warn("menu do cliente",e)}try{admin()}catch(e){console.warn("menu da administração",e)}}
+/* v203 (pedido da ana, 18/12: «melhorar as opções dos submenus»): um grupo com uma só opção visível deixa de abrir uma lista
+   com essa opção repetida (ex.: Documentos → Documentos, Relatórios → Relatórios, Operações → Por prestador). O botão do grupo
+   passa a abrir logo a página; se o grupo voltar a ter 2 ou mais opções (permissões, módulos que acrescentam entradas), volta ao normal. */
+function diretos(){const sb=document.getElementById("sidebar");if(!sb)return;const vis=b=>!b.hidden&&getComputedStyle(b).display!=="none";
+  const pares=[...sb.querySelectorAll("button.client-group")].map(h=>[h,$(((h.dataset.grupoOrig||h.getAttribute("onclick")||"").match(/toggleClientGroup\('([^']+)'/)||[])[1])])
+    .concat([...sb.querySelectorAll("#adminMenuStructure .provider-menu-group>.provider-menu-main")].map(h=>[h,h.nextElementSibling]));
+  pares.forEach(([h,sub])=>{if(!h||!sub||!sub.matches(".client-submenu,.provider-submenu"))return;const its=[...sub.querySelectorAll(":scope>button")].filter(vis);
+    const so=its.length===1&&its[0].getAttribute("onclick")?its[0]:null;
+    if(so){if(!h.dataset.grupoOrig)h.dataset.grupoOrig=h.getAttribute("onclick")||"";const acao=so.getAttribute("onclick");if(h.getAttribute("onclick")!==acao)h.setAttribute("onclick",acao);
+      if(!h.classList.contains("menu-direto")){h.classList.add("menu-direto");h.removeAttribute("aria-expanded");sub.classList.add("menu-direto-sub")}}
+    else if(h.dataset.grupoOrig!==undefined){h.setAttribute("onclick",h.dataset.grupoOrig);delete h.dataset.grupoOrig;h.classList.remove("menu-direto");sub.classList.remove("menu-direto-sub")}})}
+function aplicar(){try{cliente()}catch(e){console.warn("menu do cliente",e)}try{admin()}catch(e){console.warn("menu da administração",e)}try{diretos()}catch(e){console.warn("submenus diretos",e)}}
 const conf=window.configureRole;if(typeof conf==="function"&&!conf.__esq){const n=function(){const r=conf.apply(this,arguments);aplicar();setTimeout(aplicar,0);setTimeout(aplicar,900);return r};n.__esq=1;window.configureRole=n}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",aplicar);else aplicar();
 window.addEventListener("load",()=>setTimeout(aplicar,300));
