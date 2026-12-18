@@ -82,6 +82,13 @@ if (fs.existsSync("supabase/migrations")) { const sql = fs.readdirSync("supabase
   const fns = new Set([...sql.matchAll(/function\s+"?public"?\."?([a-z_0-9]+)/gi)].map(m => m[1].toLowerCase()));
   for (const f of js.filter(f => f.startsWith("app/") && f !== "app/comum/pacote.js")) for (const m of fs.readFileSync(f, "utf8").matchAll(/\brpc\(\s*["']([a-z_0-9]+)["']/g)) if (!fns.has(m[1])) p("rpc inexistente", f, m[1]) }
 
+// 11) pré-pedido do PostgREST (public.verificar_pedido, migração 20261218400000): apagá-lo ou renomeá-lo sem «reset pgrst.db_pre_request»
+//     na mesma migração deixa a API inteira sem responder (N-06, documentacao/ORDEM_DE_PUBLICACAO.md)
+if (fs.existsSync("supabase/migrations")) for (const f of fs.readdirSync("supabase/migrations").filter(f => f.endsWith(".sql") && f > "20261218400000_")) {
+  const s = fs.readFileSync(path.join("supabase/migrations", f), "utf8").toLowerCase().replace(/--.*$/gm, "");
+  const mexe = /drop\s+function\s+(if\s+exists\s+)?"?public"?\."?verificar_pedido\b|alter\s+function\s+"?public"?\."?verificar_pedido"?\s*(\(\s*\))?\s*(rename|set\s+schema)/.test(s);
+  if (mexe && !/reset\s+pgrst\.db_pre_request/.test(s)) p("segurança", "supabase/migrations/" + f, "apaga ou renomeia public.verificar_pedido sem «alter role authenticator reset pgrst.db_pre_request»") }
+
 // relatório
 const grupos = {}; for (const x of problemas) (grupos[x.tipo] ||= []).push(x);
 console.log(`Auditoria Elolog: ${js.length} ficheiros JS, ${problemas.length} problema(s)`);

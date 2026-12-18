@@ -77,7 +77,15 @@ ok(r.status === 405, 'GET recusado');
 // ---------- aviso da ifthenpay
 const conf = async (o: string, k: string, v: number) => (k !== 'antiphishing-123' ? 'chave_invalida' : v !== 120 ? 'valor_diferente' : 'pago');
 ok((await avisar(new URL('https://x/?key=antiphishing-123&orderId=EL1234567890AB&amount=120.00'), conf)).status === 200, 'aviso válido: 200');
-ok((await avisar(new URL('https://x/?key=errada&orderId=EL1234567890AB&amount=120'), conf)).status === 403, 'aviso com chave errada: 403');
+// N-03: chave errada, encomenda desconhecida e valor diferente têm a mesma resposta (não revelam o que falhou)
+const corpo = async (u: string, c = conf) => { const x = await avisar(new URL(u), c); return x.status + ':' + (await x.text()); };
+const desconhecida = async () => 'desconhecido';
+ok((await corpo('https://x/?key=errada&orderId=EL1234567890AB&amount=120')) === '400:recusado', 'aviso com chave errada: 400 recusado');
+ok((await corpo('https://x/?key=antiphishing-123&orderId=ZZ999&amount=120', desconhecida)) === '400:recusado', 'aviso de encomenda desconhecida: igual à chave errada');
+let chamou = false;
+const r429 = await avisar(new URL('https://x/?key=antiphishing-123&orderId=EL1234567890AB&amount=120'), async () => { chamou = true; return 'pago'; }, async () => false);
+ok(r429.status === 429 && !chamou, 'aviso acima do limite: 429 sem chamar o servidor');
+ok((await avisar(new URL('https://x/?key=antiphishing-123&orderId=EL1234567890AB&amount=120.00'), conf, async () => true)).status === 200, 'aviso dentro do limite: 200');
 ok((await avisar(new URL('https://x/?key=antiphishing-123&orderId=EL1234567890AB&amount=1'), conf)).status === 400, 'aviso com valor diferente: recusado');
 ok((await avisar(new URL('https://x/?key=a&orderId=<x>&amount=1'), conf)).status === 400, 'aviso com dados estranhos: recusado');
 
