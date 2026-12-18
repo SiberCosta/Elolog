@@ -5348,6 +5348,20 @@ html:not(#ent) body #loginScreen .btn-register-profile *{color:var(--ds-marca)!i
   html:not(#ent) body #loginScreen .login-card h1{font-size:26px!important;margin-bottom:20px!important}
 }
 
+/* v211: entrar com Google: botão em contorno (preenche com o rato), «G» oficial a cores, divisor «ou» por baixo */
+html:not(#ent) body .entrada-google{display:flex;flex-direction:column;gap:8px;margin:0 0 4px}
+html:not(#ent) body .entrada-google[hidden]{display:none}
+html:not(#ent) body .entrada-google-botao{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin:0;padding:0 16px;border:1px solid var(--ds-fio-forte);border-radius:10px;background:var(--ds-superficie);color:var(--ds-tinta-900);font:600 15px/1 var(--ds-letra);cursor:pointer;box-shadow:none}
+html:not(#ent) body .entrada-google-botao:hover{background:var(--ds-hover);border-color:var(--ds-tinta-400)}
+html:not(#ent) body .entrada-google-botao:focus-visible{outline:none;border-color:var(--ds-marca);box-shadow:0 0 0 3px var(--ds-marca-suave)}
+html:not(#ent) body .entrada-google-botao:disabled{opacity:.6;cursor:progress}
+html:not(#ent) body .entrada-google-g{width:18px;height:18px;flex:none}
+html:not(#ent) body .entrada-google-nota{margin:0;color:var(--ds-tinta-500);font:400 12.5px/1.4 var(--ds-letra);text-align:center}
+html:not(#ent) body .entrada-google-nota a{color:var(--ds-marca)}
+html:not(#ent) body .entrada-google-ou{position:relative;margin:12px 0 8px;text-align:center;color:var(--ds-tinta-400);font:500 12px/1 var(--ds-letra)}
+html:not(#ent) body .entrada-google-ou::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--ds-fio)}
+html:not(#ent) body .entrada-google-ou span{position:relative;padding:0 10px;background:var(--ds-superficie)}
+
 /* ===== administracao/centro-comando.css ===== */
 /* Elolog — Centro de Comando (redesign enterprise, fases 1 e 2): tabela profissional (EloUI.tabela), ficha lateral e páginas novas.
    Só tokens --ds-* do sistema de design; nada em partilhado/ (o site público não carrega isto). O prefixo html:not(#ds):not(#ds-2)
