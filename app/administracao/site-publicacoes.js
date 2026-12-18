@@ -7,10 +7,12 @@
 const $=id=>document.getElementById(id),S=()=>window.ELOLogServidor;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const aviso=(t,k)=>typeof showPlatformNotice==="function"?showPlatformNotice(t,k||"info"):alert(t);
-const quando=v=>v?new Date(v).toLocaleString("pt-PT",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
-/* datetime-local trabalha na hora do aparelho; o servidor guarda com fuso (timestamptz) */
-const local=v=>{if(!v)return"";const d=new Date(v);if(isNaN(d))return"";const p=n=>String(n).padStart(2,"0");return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};
-const iso=v=>v?new Date(v).toISOString():null;
+const quando=v=>v?new Date(v).toLocaleString("pt-PT",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Lisbon"}):"—";
+/* Horas sempre de Lisboa (o site é português), seja qual for o fuso do aparelho; o servidor guarda timestamptz */
+const lx=t=>Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Lisbon",hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}).formatToParts(t).map(x=>[x.type,x.value]));
+const desvio=t=>{const p=lx(t);return Date.UTC(+p.year,p.month-1,+p.day,+p.hour,+p.minute)-Math.floor(t/6e4)*6e4};
+const local=v=>{if(!v)return"";const d=new Date(v);if(isNaN(d))return"";const p=lx(d);return`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`};
+const iso=v=>{if(!v)return null;const u=Date.parse(v+":00Z");if(isNaN(u))return null;let t=u-desvio(u);t=u-desvio(t);return new Date(t).toISOString()};
 const COR={"":"Normal",azul:"Informação (azul)",verde:"Boa notícia (verde)",amarelo:"Atenção (amarelo)",vermelho:"Alerta (vermelho)"};
 const FUNDOS=[["","Sem fundo"],["#13293D","Azul-escuro Elolog"],["#1F5F8B","Azul"],["#1F7A5C","Verde"],["#A3271C","Vermelho"],["#F2B705","Amarelo"],["#EEF3F7","Cinzento claro"],["#FFFFFF","Branco"]];
 const TITULOS=[["","Automática"],["#13293D","Azul-escuro Elolog"],["#1F5F8B","Azul"],["#1F7A5C","Verde"],["#A3271C","Vermelho"],["#B85C00","Laranja"],["#FFFFFF","Branco"]];
@@ -54,8 +56,8 @@ function editor(){const x=ed?pubs().find(p=>p.id===ed)||{}:{},nova=!ed;img=x.ima
     <label>Fundo${cor("sppFundo",x.fundo,FUNDOS)}</label><label>Cor do título${cor("sppCorTit",x.cor_titulo,TITULOS)}</label>
     <label>Onde mostrar<select id="sppOnde">${opcoes(Object.entries(ONDE),x.publico||"site")}</select></label>
     <label>Para quem (plataforma)<select id="sppPara" ${(x.publico||"site")==="site"?"disabled":""}>${opcoes(Object.entries(PARA),x.para||"todos")}</select></label>
-    <label>Mostrar a partir de<input id="sppIni" type="datetime-local" value="${local(x.inicio)}"><small>Vazio = logo que publicar.</small></label>
-    <label>Até<input id="sppFim" type="datetime-local" value="${local(x.fim)}"><small>Vazio = sem fim.</small></label>
+    <label>Mostrar a partir de (hora de Lisboa)<input id="sppIni" type="datetime-local" value="${local(x.inicio)}"><small>Vazio = logo que publicar.</small></label>
+    <label>Até (hora de Lisboa)<input id="sppFim" type="datetime-local" value="${local(x.fim)}"><small>Vazio = sem fim.</small></label>
     <label class="sp-lig sp-largo"><input type="checkbox" id="sppFix" ${x.fixado?"checked":""}> Fixar no topo das novidades</label></div>
     <p class="spp-erro" id="sppErro" role="alert" hidden></p>
     <div class="sp-form-acoes"><button type="button" class="btn-secondary" data-spp="guardar">${nova?"Guardar rascunho":"Guardar"}</button>
@@ -70,7 +72,7 @@ function registo(estadoNovo){const v=id=>($(id)?.value||"").trim(),erro=t=>{cons
   const titulo=v("sppTitulo"),lig=v("sppLig"),ini=v("sppIni"),fim=v("sppFim");$("sppErro").hidden=true;
   if(titulo.length<3){$("sppTitulo").focus();return erro("O título precisa de pelo menos 3 caracteres.")}
   if(lig&&!/^(https:\/\/(www\.)?elolog\.pt(\/|$)|\/|#|\.\.\/)/.test(lig)){$("sppLig").focus();return erro("A ligação tem de ser do site Elolog (ex.: /site/simulador.html).")}
-  if(ini&&fim&&new Date(fim)<=new Date(ini)){$("sppFim").focus();return erro("«Até» tem de ser depois de «Mostrar a partir de».")}
+  if(ini&&fim&&iso(fim)<=iso(ini)){$("sppFim").focus();return erro("«Até» tem de ser depois de «Mostrar a partir de».")}
   const onde=v("sppOnde")||"site",tipo=v("sppTipo");
   const r={tipo,titulo,texto:v("sppTexto")||null,empresa_id:v("sppEmp")||null,ligacao:lig||null,cor:v("sppCor")||null,fundo:corVal("sppFundo")||null,cor_titulo:corVal("sppCorTit")||null,
     publico:onde,para:onde==="site"?"todos":(v("sppPara")||"todos"),inicio:iso(ini),fim:iso(fim),fixado:!!$("sppFix")?.checked,imagem:tipo==="novidade"?img:null,updated_at:new Date().toISOString()};
@@ -102,7 +104,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-spp],[data
   if(a==="previa"){const w=window.open("","_blank");return previa(id,w).catch(er=>aviso(msg(er),"error"))}
   if(a==="sem-imagem"){img=null;$("sppImgBox").innerHTML=imagem();return}
   if(a==="guardar")return tentar(async()=>{if(!(await gravar(null)))return false},ed?"Alterações guardadas.":"Rascunho guardado.");
-  if(a==="publicar-form")return tentar(async()=>{if(!(await gravar("publicado")))return false},$("sppIni")?.value&&new Date($("sppIni").value)>Date.now()?"Publicação agendada.":"Publicado.");
+  if(a==="publicar-form")return tentar(async()=>{if(!(await gravar("publicado")))return false},$("sppIni")?.value&&new Date(iso($("sppIni").value))>Date.now()?"Publicação agendada.":"Publicado.");
   if(a==="previa-form"){const w=window.open("","_blank");(async()=>{try{const nid=await gravar(null);if(!nid){w?.close();return}await previa(nid,w);modo="editar";await recarregar()}catch(er){w?.close();aviso(msg(er),"error")}})()}});
 document.addEventListener("change",e=>{const t=e.target;if(!t.closest?.("#adminSiteContent"))return;
   if(t.id==="sppTipoF"){filtro.tipo=t.value;return window.elologSitePub.redesenhar()}
