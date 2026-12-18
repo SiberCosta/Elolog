@@ -5355,7 +5355,8 @@ html:not(#ent) body #loginScreen .btn-register-profile *{color:var(--ds-marca)!i
    título 28 px. Os separadores usam o componente [role=tablist] de controlos.css. Só vale com .ent-dividido
    (posto por entrar-separadores.js; a Consola fica como estava). Carrega depois de entrada-v19.css. */
 /* ecrã inteiro (pedido da ana 18/12 21:38): a foto ocupa a metade esquerda do ecrã, sem cartão à volta */
-html:not(#ent) body #loginScreen.login-screen.ent-dividido{display:block!important;padding:0!important;background:var(--ds-superficie)!important}
+html:not(#ent) body #loginScreen.login-screen.ent-dividido{padding:0!important;background:var(--ds-superficie)!important}
+html:not(#ent) body #loginScreen.login-screen.ent-dividido:not([style*="none"]){display:block!important}
 html:not(#ent) body #loginScreen.ent-dividido .auth-shell{max-width:none!important;width:100%!important;margin:0!important;min-height:calc(100dvh - 77px)!important;grid-template-columns:1fr minmax(480px,44%)!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 
 /* painel da foto */
