@@ -2,6 +2,16 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 18/12/2026 · Redesign do Cliente (fase 1)
+Pedido da ana (18/12, «continuar com o design na plataforma», escolha «Cliente primeiro»). Pranchas do canvas «Cliente · Início / Encomendas / Pagamentos / Apoio e perfil». Só apresentação: dados, pedidos ao servidor e fluxos ficam iguais; sem Supabase.
+- **Início** (`cliente/painel-encomendas.js`): aviso de pagamento em `.ds-mensagem aviso` com «Pagar agora»; filtros Em curso / Levantadas / Canceladas como separadores segmentados, com contagem; cada encomenda com etiqueta de estado do sistema, rota e previsão de chegada; documentos recentes com etiqueta de estado.
+- **Encomendas** (`cliente/cliente-v2.js`): botão «Criar encomenda», separadores Em curso / Histórico (as secções que já existiam), estado como etiqueta, «Ver estado do pedido» em botão de contorno pequeno.
+- **Pagamentos**: linha de apoio em cada indicador e estado como etiqueta do sistema.
+- **Perfil**: rótulo e frase de ajuda à esquerda, valor à direita, uma linha por campo. Continua a alteração por pedido validado pelo Elolog.
+- Fora desta fase (precisam de funcionalidade nova, não só de desenho): edição direta do perfil, fotografia, notificações e segurança no perfil; pesquisa e exportação na lista de encomendas; mensagens com o prestador e página própria de detalhe da encomenda.
+- `cliente/cliente-v2.css` no fim de `estilos-lista.txt`; `cliente/cliente-v2.js` no fim de `pacote-lista.txt`; textos em inglês em `idioma-app.js`.
+- Versão dos ficheiros 212 → 213; cache do service worker v305 → v306. Assenta no PR 157.
+
 ## [Por publicar] — 18/12/2026 · Ecrã de entrada dividido
 Escolha da ana (18/12, prancha «Entrar · alternativa A: dividido» do canvas de redesign). Só aspeto e texto; ids, campos e fluxos de entrada ficam iguais; sem mudanças no Supabase.
 - **`comum/entrar-dividido.css`** (depois de `entrada-v19.css`): à esquerda a foto do site público (`hero-logistica-internacional.webp`) com véu escuro, logótipo e uma frase; à direita o formulário em branco. Sem gradiente, sem círculos nem percurso; cartão sem sombra; campos e botões 44 px com raio 6; título 28 px. No telemóvel a foto vira uma faixa curta com o logótipo.

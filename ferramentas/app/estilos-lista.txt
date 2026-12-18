@@ -94,3 +94,4 @@ administracao/centro-comando/05-componentes.css
 administracao/centro-comando/06-analise.css
 administracao/centro-comando/07-responsivo.css
 comum/notificacoes-v4.css
+cliente/cliente-v2.css
