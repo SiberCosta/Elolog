@@ -2,6 +2,18 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 18/12/2026 · Padrão do Prestador (fase 3 da auditoria de ecrãs)
+- `comum/padrao.css`, secção 10:
+  - botões nas barras de ações a 38 px (havia 34, 36, 40 e 42), setas do calendário a 32 px;
+  - «Opções» do painel como botão secundário, sem gradiente;
+  - cartões e blocos com raio 8, sem sombra nem gradiente: indicadores, aprovação, volumes, receção, terreno, regras de cobrança, Documentos;
+  - lugar do mapa da Agenda como vazio do sistema;
+  - barras de recursos em cor lisa;
+  - «O meu perfil» com a capa como cartão claro (era faixa escura com gradiente).
+- Títulos escritos em maiúsculas passam a texto normal: «Processo ligado», «Encomenda direta», «Registos do processo», «Outros documentos», «Ficha da operação», «Acesso do funcionário», «Estado atual», «Resumo em tempo real» e outros. Ficheiros: `manifestos.js`, `simulacao-direta.js`, `ficha-operacao.js`, `login-funcionario.js`, `equipa-terreno-1.js`, `pagina-1.js`, `pagina-2.js`. Os documentos impressos (declarações) ficam como estavam.
+- Auditoria do prestador: 120 → 45 desvios. Os 45 que ficam são de propósito: linhas de lista (chat, email), mosaicos do quadro e do terreno e a barra de progresso.
+- Versão dos ficheiros 217 → 218; cache do service worker v310 → v311.
+
 ## [Por publicar] — 18/12/2026 · Padrão do Cliente (fase 2 da auditoria de ecrãs)
 - `comum/padrao.css`, secção 9:
   - cartões do painel (`.pa-cartao`, também no prestador) com raio 8 e sem sombra; Início sem sombra;

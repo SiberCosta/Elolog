@@ -9,7 +9,7 @@ const card=document.querySelector("#loginScreen .login-card"),empresaPag=$("prov
 let modoAdmin=false;
 const g=ler();
 empresaPag.insertAdjacentHTML("beforebegin",`<div id="providerFuncPage" style="display:none">
-  <span class="auth-step-label">ACESSO DO FUNCIONÁRIO</span><h1>Entrar na empresa</h1><p>Use o NIF da empresa, o seu número de funcionário e a sua palavra-passe.</p>
+  <span class="auth-step-label">Acesso do funcionário</span><h1>Entrar na empresa</h1><p>Use o NIF da empresa, o seu número de funcionário e a sua palavra-passe.</p>
   <div class="form-group"><label for="funcNif">NIF da empresa</label><input id="funcNif" type="text" inputmode="numeric" maxlength="11" autocomplete="organization" placeholder="9 algarismos" value="${g?.nif||""}"></div>
   <div class="form-group"><label for="funcNumero">N.º de funcionário</label><input id="funcNumero" type="text" maxlength="20" autocomplete="username" placeholder="Ex.: 0002" value="${g?.numero||""}"></div>
   <div class="form-group"><label for="funcSenha">Palavra-passe</label><div class="auth-password-wrap"><input id="funcSenha" type="password" autocomplete="current-password" placeholder="A sua palavra-passe"></div></div>
