@@ -2,6 +2,19 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 18/12/2026 · Padrão comum (fase 1 da auditoria de ecrãs)
+Pedido da ana (18/12: «auditar todos os ecrãs de todas opções e submenu, corrigir e seguir um padrão»). Relatório: Claude Doc «ELOLog — Auditoria de padrão dos ecrãs». A auditoria percorreu as opções de menu e os separadores dos três perfis a 1280 px: 728 desvios ao sistema de design. Depois desta fase ficam 470.
+- **`comum/padrao.css`** (novo, no fim de `estilos-lista.txt`): leva ao sistema os componentes usados em mais de um perfil.
+  - Sem maiúsculas forçadas em ecrãs e janelas.
+  - Janelas (`.pm-caixa`): campos com raio 6 e fecho a 38 px.
+  - Filtros (`.pa-periodo`, `.rc-chip`, `.cdoc-abas`): mesmo componente segmentado dos separadores.
+  - Estados e contagens: forma das etiquetas (raio 4, sem ponto antes).
+  - Escolher ficheiro: sem tracejado.
+  - Nova simulação: raio 8, sem sombras.
+  - Chat e email: avatar sem gradiente, sem barra lateral nas mensagens novas, raio 6.
+  - Blocos de dados: raio 8.
+- Só tokens do sistema; textos, dados e comportamento iguais. Versão dos ficheiros 215 → 216; cache do service worker v308 → v309.
+
 ## [Por publicar] — 18/12/2026 · Correções do redesign (cliente e prestador)
 Pedido da ana (18/12, com imagens: «corrigir / retirar o segundo card / criar uma lista em vez de ser cartão / deu erro»).
 - **Propostas dos prestadores** (`cliente/propostas-comparadas.css`): o cartão estava preso à grelha de 2 colunas de `paineis.css` e herdava a barra de 4 px de outro `.pc-cartao` (`atualizacoes-plataforma.css`), o que partia o nome letra a letra e sobrepunha o selo ao preço. Agora: selo, nome e preço na mesma linha, prazo/fiabilidade, avisos, porquê e ação. Selo com a forma das etiquetas (sem pílula); a recomendada só muda a cor da borda.
