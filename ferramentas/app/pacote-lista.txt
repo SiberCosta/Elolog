@@ -181,6 +181,8 @@ administracao/cc-auditoria.js
 administracao/cc-rede.js
 administracao/cc-prestadores.js
 administracao/cc-prestador-ficha.js
+administracao/cc-clientes.js
+administracao/cc-cliente-ficha.js
 cliente/simulacao-site.js
 cliente/simulacao-fluxo.js
 cliente/sim-barra.js

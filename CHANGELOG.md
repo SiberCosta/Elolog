@@ -2,6 +2,13 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 18/12/2026 · Clientes 360°, fase 4 (redesign enterprise)
+- Migração `20261218300000_clientes_ficha` (script 47):
+  - `admin_cliente_ficha(p_cliente)`: perfil, encomendas, simulações e propostas, pagamentos, documentos, ocorrências, tickets, pedidos do cliente e atividade, numa só leitura. Só administração com MFA; sem `preco_detalhe`, `pin_validacao_hash`, nem antes/depois da auditoria.
+  - Gatilho `auditar_estado` em `clientes`: bloquear e desbloquear passam a ficar no registo de auditoria (antes só INSERT e DELETE), sem empresa_id.
+- Ecrã: Clientes passa a grupo no menu, com «Todos os clientes» (`cc-clientes.js`: contagem por estado, pesquisa, filtros, CSV) e «Pedidos e contas» (página antiga, sem mudanças). Ficha 360° (`cc-cliente-ficha.js`) com separadores Resumo, Encomendas, Simulações, Pagamentos, Documentos, Apoio e Atividade; «Bloquear conta»/«Desbloquear» com confirmação.
+- Teste SQL `90_clientes_ficha.sql` (8 verificações).
+
 ## [Por publicar] — 17/12/2026 · Prestadores, fase 3 (redesign enterprise)
 - Pedido do Siber (17/12 22:56, «Seguir» depois da fase 2). Migração `20261218200000_prestadores_ficha` (script 46):
   - `admin_prestador_ficha(p_empresa)`: uma leitura com dados, subscrição, classificação, equipa, armazéns, documentos, tarifas, encomendas, desempenho (avaliações e ocorrências) e apresentação no site. Só administração da ELOLog com MFA.

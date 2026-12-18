@@ -50,7 +50,7 @@ function admin(){const m=$("adminMenuStructure");if(!m||typeof currentUser==="un
   try{areas(m)}catch(e){console.warn("menu em 9 áreas",e)}}
 
 /* v300 (redesign enterprise, fase 2): menu da administração em 9 áreas — Centro de comando (fora deste bloco), Encomendas,
-   Clientes, Prestadores, Operações, Rede logística, Financeiro, Alertas e ocorrências, Auditoria e segurança — e depois
+   Clientes (grupo desde a fase 4), Prestadores, Operações, Rede logística, Financeiro, Alertas e ocorrências, Auditoria e segurança — e depois
    Comunicação, Relatórios, Site público e Configurações. Os botões antigos continuam a abrir as mesmas páginas; só mudam de sítio.
    As páginas novas abrem-se com elologCC.abrir (app/administracao/cc-*.js). Idempotente: pode correr várias vezes. */
 function areas(m){const cc=k=>`window.elologCC&&elologCC.abrir('${k}',this)`;
@@ -64,8 +64,12 @@ function areas(m){const cc=k=>`window.elologCC&&elologCC.abrir('${k}',this)`;
   const enc=$("adminGrpEnc"),op=$("adminGrpOp");
   [porAcao(m,/elologEncDiretasGestao/),porAcao(m,/elologPedidoContacto/)].forEach(b=>{if(b&&b.parentElement!==enc)enc.appendChild(b)});
   item(enc,"adminCcMenuEnc","Todas as encomendas","encomendas");
-  /* Clientes passa a entrada própria */
-  const cli=porAcao(m,/showAdminPage\('adminClients'/);if(cli&&!cli.classList.contains("provider-menu-main")){cli.className="provider-menu-main";cli.innerHTML=`<span class="mi-l">${SVG(ICONE.cli)}Clientes</span>`}
+  /* Clientes: grupo próprio com a lista 360° (fase 4) e a página antiga de pedidos e contas */
+  if(!$("adminGrpCli")){const d=document.createElement("div");d.className="provider-menu-group";
+    d.innerHTML=`<button type="button" class="provider-menu-main" aria-expanded="false" onclick="toggleAdminGroup('adminGrpCli',this);this.setAttribute('aria-expanded',document.getElementById('adminGrpCli').classList.contains('open'))"><span class="mi-l">${SVG(ICONE.cli)}Clientes</span><span>⌄</span></button><div id="adminGrpCli" class="provider-submenu"></div>`;m.prepend(d)}
+  const cg=$("adminGrpCli"),cli=porAcao(m,/showAdminPage\('adminClients'/);
+  if(cli&&cli.parentElement!==cg){cli.className="";cli.textContent="Pedidos e contas";cg.appendChild(cli)}
+  item(cg,"adminCcMenuCli","Todos os clientes","clientes");
   /* Operações: a vista por prestador e o acompanhamento no terreno */
   if(op){rotulo(porAcao(op,/showAdminPage\('adminOperations'/),"Por prestador")}
   /* Prestadores: junta a auditoria do prestador (estava em Relatórios) */
@@ -74,7 +78,7 @@ function areas(m){const cc=k=>`window.elologCC&&elologCC.abrir('${k}',this)`;
   /* Auditoria e segurança: o registo completo primeiro */
   const conf=$("adminGrpConf");if(conf){rotulo(g("adminGrpConf")?.querySelector(".provider-menu-main"),"Auditoria e segurança");
     rotulo(porAcao(conf,/showAdminPage\('adminSecurity'/),"Sessões e bloqueios");item(conf,"adminCcMenuAud","Registo de auditoria","auditoria")}
-  const ordem=[g("adminGrpEnc"),cli,g("adminGrpPrest"),g("adminGrpOp"),topo("adminCcMenuRede","Rede logística","rede",cc("rede"),"rede"),g("adminGrpFin"),
+  const ordem=[g("adminGrpEnc"),g("adminGrpCli"),g("adminGrpPrest"),g("adminGrpOp"),topo("adminCcMenuRede","Rede logística","rede",cc("rede"),"rede"),g("adminGrpFin"),
     topo("adminCcMenuOcorr","Alertas e ocorrências","alerta",cc("ocorrencias"),"ocorrencias"),g("adminGrpConf"),g("adminGrpCom"),g("adminGrpSis"),
     $("adminSiteGrupo"),porAcao(m,/showAdminPage\('adminSettings'/)].filter(Boolean);
   ordem.forEach(e=>{if(e.parentElement!==m||m.lastElementChild!==e)m.appendChild(e)})}
