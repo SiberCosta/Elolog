@@ -2,6 +2,12 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 18/12/2026 · Menu da administração em modelo de painel de gestão (fase 3)
+Pedido da ana (18/12: «um modelo que combina com um painel de administração de modo a gerir o Elolog»). Assenta no PR 150.
+- `menus-esquema.js` (`secoes`): o menu da administração passa a ter três secções com título: **Operação** (Encomendas, Operações, Rede logística, Alertas e ocorrências), **Negócio** (Clientes, Prestadores, Financeiro) e **Plataforma** (Comunicação, Auditoria e segurança, Relatórios, Site público, Configurações). O grupo da página aberta fica aberto. Os botões e permissões são os mesmos; só mudam a ordem e os títulos.
+- `menus-simples.css`: entradas mais compactas (36 px), títulos de secção pequenos e discretos.
+- Versão dos ficheiros 204 → 205; cache do service worker v297 → v298. Auditoria: 0 problemas. E2E de fumo: 13 OK.
+
 ## [Por publicar] — 18/12/2026 · Ecrãs mais limpos, fase 2 (prestador e regras gerais)
 Pedido da ana (18/12), fase 2 do plano por fases. Assenta no PR 149.
 - **Menos botões por cartão** (`acoes-cartao.js`): com mais de 3 ações ficam à vista a principal e mais uma; as outras vão para «⋯» (antes ficavam 4 à vista). Botões que outros módulos acrescentam depois (ex.: «Ficha», «Ocorrências») também vão para «⋯» em vez de ficarem soltos. Ex.: Aprovar pedidos passa de 7 botões soltos a Editar, Ficheiro de análise, «⋯», Aprovar e Rejeitar.

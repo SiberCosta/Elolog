@@ -5582,6 +5582,13 @@ html body.modo-lat #app main .content{padding-bottom:96px}
 html:not(#md):not(#md2) body #sidebar#sidebar#sidebar .menu-direto-sub{display:none!important}
 html:not(#md):not(#md2) body #sidebar#sidebar#sidebar .menu-direto>span:not(.mi-l):not(.nv-conta){display:none!important}
 
+/* v205: menu da administração com secções (Operação, Negócio, Plataforma), como num painel de gestão (menus-esquema.js, secoes) */
+html:not(#md):not(#md2) body #sidebar #adminMenuStructure .adm-secao{margin:16px 12px 4px;padding:0;color:rgba(255,255,255,.55);font:600 11px/1.2 "Work Sans",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;pointer-events:none;user-select:none}
+html:not(#md):not(#md2) body #sidebar #adminMenuStructure .adm-secao:first-child{margin-top:6px}
+html:not(#md):not(#md2) body #sidebar#sidebar#sidebar #adminMenuStructure :is(.provider-menu-main,.provider-submenu>button){min-height:36px!important;padding-top:7px!important;padding-bottom:7px!important;font-size:14px!important}
+html:not(#md):not(#md2) body #sidebar#sidebar#sidebar #adminMenuStructure .provider-submenu>button{min-height:32px!important;font-size:13.5px!important}
+html:not(#md):not(#md2) body #sidebar#sidebar#sidebar #adminMenuStructure .provider-menu-group{margin:0!important}
+
 /* ===== comum/ecras-limpos.css ===== */
 /* Elolog — ecrãs mais limpos (v204, fase 2 do pedido da ana a 18/12: menos informação, cartões e botões).
    Regras gerais que valem para as páginas com separadores no topo; nenhuma esconde dados nem ações, só espaço e repetições. */
