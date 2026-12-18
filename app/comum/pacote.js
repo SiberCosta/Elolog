@@ -5789,7 +5789,7 @@ window.elologEntrada={continuar};
 
 ;
 /* ===== comum/entrar-separadores.js ===== */
-/* Elolog — ecrã de entrada dividido (v211, escolha da ana 18/12, prancha «Entrar · alternativa A: dividido»).
+/* Elolog — ecrã de entrada dividido (v212, escolha da ana 18/12, prancha «Entrar · alternativa A: dividido»).
    Só estrutura e texto: separadores E-mail / NIF de funcionário no topo do formulário (o componente de separadores do sistema,
    [role=tablist] em controlos.css), rótulos por cima dos campos, «Esqueceu-se?» por baixo da palavra-passe e a linha
    Termos de utilização · Política de privacidade. Os ids, os campos e os fluxos de entrada (entrada-email.js,
@@ -9452,7 +9452,7 @@ function carregar(nome){const[url,obter]=LIBS[nome];if(obter())return Promise.re
 const qr=()=>carregar("qr").catch(()=>null);   // sem QR o documento abre na mesma, com o código escrito por extenso
 
 const absoluto=u=>new URL(u,location.href).href;
-const css=()=>absoluto("comum/centro-doc-folha.css?v=211");
+const css=()=>absoluto("comum/centro-doc-folha.css?v=212");
 const imagensProntas=raiz=>Promise.all([...raiz.querySelectorAll("img")].map(i=>i.complete&&i.naturalWidth?null:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,4000)})));
 
 /* imprimir: uma moldura escondida só com as folhas A4; o diálogo de impressão do navegador também permite «Guardar como PDF» */

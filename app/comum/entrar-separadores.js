@@ -1,4 +1,4 @@
-/* Elolog — ecrã de entrada dividido (v211, escolha da ana 18/12, prancha «Entrar · alternativa A: dividido»).
+/* Elolog — ecrã de entrada dividido (v212, escolha da ana 18/12, prancha «Entrar · alternativa A: dividido»).
    Só estrutura e texto: separadores E-mail / NIF de funcionário no topo do formulário (o componente de separadores do sistema,
    [role=tablist] em controlos.css), rótulos por cima dos campos, «Esqueceu-se?» por baixo da palavra-passe e a linha
    Termos de utilização · Política de privacidade. Os ids, os campos e os fluxos de entrada (entrada-email.js,

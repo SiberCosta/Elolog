@@ -8,7 +8,7 @@ Escolha da ana (18/12, prancha «Entrar · alternativa A: dividido» do canvas d
 - **`comum/entrar-separadores.js`** (depois de `entrada-email.js`): separadores E-mail / NIF de funcionário (componente `[role=tablist]` do sistema, setas do teclado), rótulos por cima dos campos, «Esqueceu-se?» por baixo da palavra-passe, «Termos de utilização · Política de privacidade» no fim. Os separadores navegam como a antiga ligação «Entrar com NIF…».
 - A Consola (`?acesso=administracao`) fica como estava.
 - Textos em inglês acrescentados em `idioma-app.js`.
-- Versão dos ficheiros 210 → 211; cache do service worker v303 → v304.
+- Versão dos ficheiros 210 → 212; cache do service worker v303 → v305 (211/v304 ficam para o PR 156, «Entrar com Google», ainda por rever).
 
 ## [Por publicar] — 18/12/2026 · Centro de comando: arquitetura CSS própria e isolada
 Pedido da ana (18/12): arquitetura CSS profissional, identidade empresarial («Architectural Hybrid + Enterprise Operations»), isolada no centro de comando da administração. Mesmo PR 154.

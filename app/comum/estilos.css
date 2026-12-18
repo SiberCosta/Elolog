@@ -5349,7 +5349,7 @@ html:not(#ent) body #loginScreen .btn-register-profile *{color:var(--ds-marca)!i
 }
 
 /* ===== comum/entrar-dividido.css ===== */
-/* Elolog — ecrã de entrada dividido (v211, escolha da ana 18/12, prancha «Entrar · alternativa A: dividido»).
+/* Elolog — ecrã de entrada dividido (v212, escolha da ana 18/12, prancha «Entrar · alternativa A: dividido»).
    À esquerda a foto do site público com véu escuro, o logótipo e uma frase; à direita o formulário em branco.
    Só tokens do sistema (partilhado/estilos/sistema/tokens.css): campos e botões 44 px com raio 6, cartão sem sombra,
    título 28 px. Os separadores usam o componente [role=tablist] de controlos.css. Só vale com .ent-dividido
