@@ -8,6 +8,10 @@
     if(papel==="admin")showAdminPage(id,b);else if(papel==="prestador")showProviderPage(id,b);else showPage(id,b||document.querySelector(`[onclick*="${id}"]`))}catch(_){}if(depois)setTimeout(depois,350)};
   const ir=id=>()=>{const el=document.getElementById(id);if(el){el.scrollIntoView({behavior:"smooth",block:"start"});el.classList.add("elo-realce");setTimeout(()=>el.classList.remove("elo-realce"),2500)}};
   const servidor=()=>!!window.elologProducao?.online();
+  /* v202: serviços de recolha/entrega e ecrã de Recolhas (prestador) */
+  const terreno=()=>{try{return typeof getFieldJobs==="function"?getFieldJobs()||[]:[]}catch(_){return[]}};
+  const terrenoOperador=()=>{try{return providerFunction()==="field_operator"}catch(_){return false}};
+  const recolhas=vista=>()=>{try{showProviderFieldPage(vista,document.querySelector(`#sidebar [onclick*="showProviderFieldPage('${vista}'"]`))}catch(_){}};
 
   window.eloChips={
     admin:["Pedido por contacto","Pedidos de inscrição","Resumo"],
@@ -29,6 +33,27 @@
       fazer:()=>({texto:"A abrir «Funcionários e acessos» com o formulário de novo funcionário. Escolha a função: administrador, operador ou apoio. No 1.º acesso o funcionário configura o código de autenticação.",
         go:pagina("admin","adminAccess",chama("elologEquipa.novo"))})},
     /* ---------- prestador ---------- */
+    /* v202 (pedido da ana, 18/12): recolhas e entregas do prestador. Antes, «como agendo uma recolha?» recebia a resposta do cliente
+       (morada na simulação) e um código de serviço (REC-27BD1) caía na resposta genérica. Agora o ELO procura o serviço pelo código
+       e explica o ecrã de Recolhas com os números reais deste navegador. */
+    {papeis:["prestador"],re:/\b(rec|ent)-[0-9a-z]{4,6}\b/,
+      fazer:(t,n)=>{const c=(n.match(/\b(rec|ent)-[0-9a-z]{4,6}\b/)||[""])[0].toUpperCase();const j=terreno().find(x=>String(x.code||"").toUpperCase()===c);
+        if(!j)return{texto:`Não encontrei o serviço ${c} nas recolhas e entregas desta empresa. Confirme o código em Recolhas e entregas.`,go:recolhas(c.startsWith("ENT")?"deliveries":"pickups"),chips:["Resumo"]};
+        let o=null,op=null;try{o=fieldJobOperation(j)}catch(_){}try{op=fieldOperators().find(x=>x.id===j.operatorId)}catch(_){}
+        const fechado=/conclu|cancel/i.test(j.status||""),quando=j.scheduledAt&&!isNaN(new Date(j.scheduledAt))?new Date(j.scheduledAt).toLocaleString("pt-PT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"sem data marcada";
+        return{texto:`${j.type||"Serviço"} ${c}${o?.client?` (${o.client})`:""}: ${j.status||"Por atribuir"}, ${quando}. Responsável: ${op?.name||(fechado?"não registado":"por atribuir")}${j.vehicle?`, viatura ${j.vehicle}`:""}.`+(fechado?" Abri o resumo do serviço.":op?"":" Abri a atribuição para escolher o operador."),
+          go:()=>{recolhas(j.type==="Entrega"?"deliveries":"pickups")();setTimeout(()=>{try{fechado||typeof hasProviderPermission==="function"&&!hasProviderPermission("manage_field_team")?openFieldJobSummary(j.id):op?openFieldJobSummary(j.id):openFieldAssignment(j.operationId,j.type||"Recolha",j.id)}catch(_){}},400)},chips:["Resumo"]}}},
+    {papeis:["prestador"],re:/(agend|marc|program|atribu)\w*.{0,25}\b(recolha|entrega)s?\b|\b(recolha|entrega)s?\b.{0,25}(agend|marc|program|atribu)\w*|quem vai (buscar|levar|recolher|entregar)|escolher (o )?responsavel/,
+      fazer:(t,n)=>{const ent=/entrega/.test(n)&&!/recolha/.test(n),tipo=ent?"Entrega":"Recolha";
+        if(terrenoOperador())return{texto:`Os seus serviços estão em ${ent?"Entregas":"Recolhas"}. Abra o serviço e siga os passos: Iniciar rota, Cheguei ao local e Registar ${tipo.toLowerCase()}.`,go:recolhas(ent?"deliveries":"pickups"),chips:["Resumo"]};
+        return{texto:`Abri «Agendar ${tipo.toLowerCase()}»: escolha a encomenda, a data e hora, o operador e a viatura, e toque em «Confirmar agendamento». O operador recebe o serviço no telemóvel e confirma no local.`,
+          go:()=>{recolhas(ent?"deliveries":"pickups")();setTimeout(chama("openFieldAssignment","",tipo),400)},chips:["Resumo"]}}},
+    {papeis:["prestador"],re:/\b(recolhas?|entregas?)\b/,
+      fazer:(t,n)=>{const ent=/entrega/.test(n)&&!/recolha/.test(n),tipo=ent?"Entrega":"Recolha",l=terreno().filter(j=>(j.type||"Recolha")===tipo),
+          aberto=j=>!/conclu|cancel/i.test(j.status||""),curso=l.filter(j=>["Em serviço","No local"].includes(j.status)).length,sem=l.filter(j=>aberto(j)&&!j.operatorId).length,
+          ag=l.filter(j=>aberto(j)&&!["Em serviço","No local"].includes(j.status)).length,pl=ent?"entregas":"recolhas";
+        return{texto:`${ent?"Entregas":"Recolhas"}: ${ag} agendada${ag===1?"":"s"}, ${curso} em curso${sem?`, ${sem} sem responsável`:""}. Abri a lista: use os filtros no topo; «Atribuir» escolhe o operador e «Ver» mostra o resumo das ${pl} concluídas.`,
+          go:recolhas(ent?"deliveries":"pickups"),chips:["Resumo"]}}},
     {papeis:["prestador"],re:/pedidos? de cotac|cotac\w* (pendentes|recebidas)|simulac\w* recebidas/,
       fazer:()=>({texto:"A abrir as cotações recebidas. Nos pedidos sem tarifa, use «Indicar preço e aceitar»; para não voltar a receber pedidos sem preço, crie a tarifa da rota.",go:pagina("prestador","providerCotacao")})},
     {papeis:["prestador"],re:/(nova|criar|adicionar|configurar) tarifa|tabela de precos|definir precos?/,

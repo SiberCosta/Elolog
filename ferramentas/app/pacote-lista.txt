@@ -16,6 +16,7 @@ comum/permissoes.js
 cliente/apoio-acompanhamento.js
 prestador/equipa-terreno-1.js
 prestador/equipa-terreno-2.js
+prestador/recolhas-lista.js
 ../partilhado/scripts/mapa-moradas.js
 cliente/simulacao.js
 comum/navegacao.js
