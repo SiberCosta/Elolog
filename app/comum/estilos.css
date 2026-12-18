@@ -5360,9 +5360,16 @@ html:not(#ent) body #loginScreen.ent-dividido .auth-shell{max-width:none!importa
 
 /* painel da foto */
 html:not(#ent) body #loginScreen.ent-dividido .auth-brand-panel{min-height:0!important;background:var(--ds-tinta-900) url(../../partilhado/imagens/hero-logistica-internacional.webp) center/cover no-repeat!important}
-html:not(#ent) body #loginScreen.ent-dividido .auth-brand-overlay{background:rgba(14,31,45,.48)!important}
-html:not(#ent) body #loginScreen.ent-dividido :is(.ent-rota,.auth-brand-copy p,.auth-brand-trust){display:none!important}
-html:not(#ent) body #loginScreen.ent-dividido .auth-brand-copy h2{font:700 28px/1.2 var(--ds-letra)!important;max-width:400px}
+html:not(#ent) body #loginScreen.ent-dividido .auth-brand-overlay{background:rgba(14,31,45,.52)!important}
+html:not(#ent) body #loginScreen.ent-dividido :is(.ent-rota,.auth-brand-trust){display:none!important}
+/* texto sobre a foto (pedido da ana 21:41): logótipo em cima e texto em baixo, na mesma margem de 48 px;
+   título 36 px (topo da escala do sistema) e uma linha de apoio 16 px; sem quebras de linha forçadas */
+html:not(#ent) body #loginScreen.ent-dividido .auth-shell{overflow:visible!important}
+html:not(#ent) body #loginScreen.ent-dividido .auth-brand-content{padding:var(--ds-e-12)!important;justify-content:space-between!important;position:sticky;top:0;align-self:flex-start;box-sizing:border-box!important;height:calc(100dvh - 77px);min-height:0!important}
+html:not(#ent) body #loginScreen.ent-dividido .auth-brand-logo{width:140px!important;margin:0!important}
+html:not(#ent) body #loginScreen.ent-dividido .auth-brand-copy{margin:auto 0 0!important;max-width:520px}
+html:not(#ent) body #loginScreen.ent-dividido .auth-brand-copy h2{font:700 var(--ds-t-36)/1.15 var(--ds-letra)!important;letter-spacing:-.01em!important;max-width:none!important;text-wrap:balance}
+html:not(#ent) body #loginScreen.ent-dividido .auth-brand-copy p{display:block!important;margin:var(--ds-e-4) 0 0!important;max-width:440px;color:rgba(255,255,255,.85)!important;font:400 var(--ds-t-16)/1.5 var(--ds-letra)!important;text-wrap:pretty}
 
 /* formulário */
 html:not(#ent) body #loginScreen.ent-dividido .login-card{justify-content:center!important;padding:48px 56px!important}
@@ -5397,7 +5404,8 @@ html:not(#ent) body #loginScreen.ent-dividido .ent-legal a:hover{color:var(--ds-
 @media (max-width:900px){
   html:not(#ent) body #loginScreen.ent-dividido .auth-shell{grid-template-columns:1fr!important;min-height:0!important}
   html:not(#ent) body #loginScreen.ent-dividido .login-card{justify-content:flex-start!important}
-  html:not(#ent) body #loginScreen.ent-dividido .login-card>div,html:not(#ent) body #loginScreen.ent-dividido .ent-separadores{max-width:480px}
+  html:not(#ent) body #loginScreen.ent-dividido :is(.login-card>div,.ent-separadores,.ent-legal){max-width:480px}
+  html:not(#ent) body #loginScreen.ent-dividido .auth-brand-content{position:static;height:auto}
   html:not(#ent) body #loginScreen.ent-dividido .auth-brand-panel{min-height:120px!important}
   html:not(#ent) body #loginScreen.ent-dividido .auth-brand-content{padding:20px!important;justify-content:flex-start!important}
   html:not(#ent) body #loginScreen.ent-dividido .auth-brand-logo{display:block!important;width:120px!important}

@@ -11,8 +11,9 @@ document.getElementById("loginScreen").classList.add("ent-dividido");
 const ir=s=>{try{localStorage.setItem("elolog_porta",JSON.stringify(s==="?cliente"?"cliente":"prestador"))}catch(_){}location.href=location.pathname+s};
 
 /* painel da foto: uma frase por porta */
-const h2=document.querySelector("#loginScreen .auth-brand-copy h2");
-if(h2&&porta==="prestador")h2.textContent="Toda a operação da sua transitária num só lugar.";
+const h2=document.querySelector("#loginScreen .auth-brand-copy h2"),ap=document.querySelector("#loginScreen .auth-brand-copy p");
+if(h2)h2.textContent=porta==="prestador"?"Toda a operação da sua transitária num só lugar.":"Os seus envios, do pedido ao levantamento.";
+if(ap)ap.textContent=porta==="prestador"?"Pedidos, recolhas, armazém e faturação no mesmo painel.":"Simule o preço, aprove a proposta e acompanhe cada encomenda.";
 
 /* separadores */
 const tab=(id,txt,on,alvo)=>`<button type="button" role="tab" id="${id}" aria-selected="${on}" tabindex="${on?0:-1}" data-ir="${alvo}">${txt}</button>`;
