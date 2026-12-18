@@ -5582,3 +5582,25 @@ html body.modo-lat #app main .content{padding-bottom:96px}
 html:not(#md):not(#md2) body #sidebar#sidebar#sidebar .menu-direto-sub{display:none!important}
 html:not(#md):not(#md2) body #sidebar#sidebar#sidebar .menu-direto>span:not(.mi-l):not(.nv-conta){display:none!important}
 
+/* ===== comum/ecras-limpos.css ===== */
+/* Elolog — ecrãs mais limpos (v204, fase 2 do pedido da ana a 18/12: menos informação, cartões e botões).
+   Regras gerais que valem para as páginas com separadores no topo; nenhuma esconde dados nem ações, só espaço e repetições. */
+
+/* sem o espaço vazio entre os separadores do topo e o 1.º cartão */
+html:not(#el) body #app main .content:has(>#v19Abas)>:is(.page,.provider-page){padding-top:0!important}
+html:not(#el) body #app main #v19Abas{margin-bottom:14px}
+
+/* título do cartão igual ao título da página (ecras-limpos.js marca-o): não repetir */
+html:not(#el) body #app main .el-titulo-repetido{display:none!important}
+
+/* cartão da etapa (Etapa 8 de 11…): uma linha com a etapa, o que fazer e a seguinte, e uma barra fina sem rótulos.
+   O texto de ajuda fica no title do cartão (aparece ao passar o rato). */
+html:not(#el):not(#el2) body .et-cartao{display:flex!important;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:10px 14px!important;border-left-width:3px!important;border-radius:8px!important;margin:0 0 12px}
+html:not(#el):not(#el2) body .et-cartao .et-num{font-size:12px;font-weight:600}
+html:not(#el):not(#el2) body .et-cartao strong{font-size:14.5px!important;line-height:1.3}
+html:not(#el):not(#el2) body .et-cartao>p:not(.et-seguinte){display:none!important}
+html:not(#el):not(#el2) body .et-cartao .et-seguinte{margin:0 0 0 auto!important;font-size:12.5px!important;color:var(--elo-texto,#4B5D6B);font-weight:500}
+html:not(#el):not(#el2) body .et-cartao .et-barra{flex:1 0 100%;gap:3px;margin:4px 0 0!important}
+html:not(#el):not(#el2) body .et-cartao .et-barra i{height:4px}
+html:not(#el):not(#el2) body .et-cartao .et-barra span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
