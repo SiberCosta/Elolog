@@ -28,3 +28,20 @@
 .vt-nota{margin:8px 0 0;font-size:12px;color:#5c6e7b}
 @media (max-width:900px){.vt-grelha{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:480px){.vt-grelha{grid-template-columns:1fr}}
+
+/* v215 (pedido da ana, 18/12: texto partido e sobreposto no cartão da proposta). O cartão estava preso à grelha de 2 colunas
+   de paineis.css (nome | preço) e herdava a barra azul de 4 px de outro «.pc-cartao» (atualizacoes-plataforma.css).
+   Agora empilha na ordem natural: selo, nome e preço na mesma linha, prazo e fiabilidade, avisos, porquê e a ação.
+   O selo usa a forma das etiquetas do sistema (raio 1, sem pílula); a recomendada só muda a cor da borda (sem sombra). */
+html:not(#pc1) body #clientSimulation .sim-provider-proposal.pc-cartao{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:var(--ds-e-1) var(--ds-e-3)!important;
+  align-items:start!important;margin:0!important;padding:var(--ds-e-3) var(--ds-e-4)!important;border:1px solid var(--ds-fio)!important;border-radius:var(--ds-r-3)!important;box-shadow:none!important;transform:none!important}
+html:not(#pc1) body #clientSimulation .sim-provider-proposal.pc-cartao>*{grid-column:1/-1;min-width:0;margin:0!important}
+html:not(#pc1) body #clientSimulation .sim-provider-proposal.pc-cartao>.sim-provider-proposal-name{grid-column:1;align-self:center;overflow-wrap:normal;word-break:normal;font-size:15px}
+html:not(#pc1) body #clientSimulation .sim-provider-proposal.pc-cartao>.sim-provider-proposal-price{grid-column:2;grid-row:auto!important;align-self:center;text-align:right}
+html:not(#pc1) body #clientSimulation .sim-provider-proposal.pc-cartao>.sim-provider-proposal-taxa{font-size:12px;color:var(--ds-tinta-500)}
+html:not(#pc1) body #clientSimulation .sim-provider-proposal.pc-cartao.pc-recomendada{border-color:var(--ds-marca)!important}
+html:not(#pc1) body #clientSimulation .sim-provider-proposal.pc-cartao.is-quote{border-style:dashed!important;border-left-width:1px!important}
+html:not(#pc1) body #clientSimulation .sim-provider-proposal.pc-cartao.is-selected{border:2px solid var(--ds-marca)!important}
+html:not(#pc1) body #clientSimulation .pc-cartao .pc-selo{justify-self:start;min-height:22px;padding:0 var(--ds-e-2);border-radius:var(--ds-r-1);font-size:12px;font-weight:var(--ds-peso-medio);line-height:1.2}
+html:not(#pc1) body #clientSimulation .pc-cartao .pc-avisos{padding-left:var(--ds-e-4)}
+html:not(#pc1) body #clientSimulation .pc-cartao .sim-provider-proposal-action{padding-top:var(--ds-e-1);font-weight:var(--ds-peso-medio)}

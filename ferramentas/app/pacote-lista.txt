@@ -215,3 +215,4 @@ comum/dados-frescos.js
 comum/ecras-limpos.js
 cliente/cliente-v2.js
 prestador/prestador-v2.js
+comum/listas-compactas.js

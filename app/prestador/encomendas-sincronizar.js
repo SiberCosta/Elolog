@@ -40,7 +40,7 @@ async function sincronizar(){if(aSincronizar||!P()?.online?.()||typeof operation
       /* v155: a encomenda nascida de uma simulação substitui o registo da simulação (fica o número anterior guardado) */
       if(anterior){for(let i=operations.length-1;i>=0;i--){if(String(operations[i].id)===anterior){operations.splice(i,1);mudou=true}}}
       const o=operations.find(x=>x.servidor?.id===r.id||String(x.id)===String(r.codigo));
-      if(o){o.servidor=o.servidor||{id:r.id,codigo:r.codigo};if(r.moeda&&o.currency!==window.elologMoeda.norm(r.moeda)){o.currency=window.elologMoeda.norm(r.moeda);mudou=true}if(anterior&&o.simulationId!==anterior){o.simulationId=anterior;mudou=true}
+      if(o){/* v215: a mesma encomenda vista antes como cliente neste navegador traz servidor:true (sem id); passa a ter o id */if(!o.servidor?.id){o.servidor={id:r.id,codigo:r.codigo};mudou=true}if(r.moeda&&o.currency!==window.elologMoeda.norm(r.moeda)){o.currency=window.elologMoeda.norm(r.moeda);mudou=true}if(anterior&&o.simulationId!==anterior){o.simulationId=anterior;mudou=true}
         if(r.estado==="cancelada"&&!FECHADA.test(String(o.status||""))){o.status=o.stage="Cancelada";o.updatedAt=new Date().toISOString();mudou=true}
         else if((o.doServidor||o.servidor?.id===r.id)&&o.status!==etapa){o.status=o.stage=etapa;o.arrivalDate=r.chegada_prevista||o.arrivalDate;mudou=true}
         if(r.chegada_prevista&&o.arrivalDate!==r.chegada_prevista){o.arrivalDate=r.chegada_prevista;o.departureDate=r.partida_prevista;o.vessel=r.navio;mudou=true}continue}

@@ -3,8 +3,8 @@
    junta-as às «operações» que os ecrãs do cliente já usam e redesenha. Quando um estado muda, mostra um aviso.
    Sem servidor (modo de demonstração) não faz nada. */
 (function(){const S=()=>window.ELOLogServidor;
-  const ETAPA={aprovacao:"Aprovação",agendamento:"Recolha",recolha:"Recolha",armazenamento:"Armazenamento",expedicao:"Expedição",em_transito:"Em trânsito",destino:"Destino",entregue:"Levantado",cancelada:"Cancelada"};
-  const NOME={aprovacao:"em aprovação pelo prestador",agendamento:"recolha agendada",recolha:"em recolha",armazenamento:"no armazém",expedicao:"em expedição",em_transito:"em trânsito",destino:"chegou ao destino",entregue:"entregue",cancelada:"cancelada"};
+  const ETAPA={aprovacao:"Aprovação",agendamento:"Recolha",recolha:"Recolha",armazenamento:"Armazenamento",expedicao:"Expedição",em_transito:"Em trânsito",destino:"Destino",disponivel:"Disponível",levantada:"Levantado",entregue:"Levantado",cancelada:"Cancelada"};/* v215: «disponivel» aparecia em bruto */
+  const NOME={aprovacao:"em aprovação pelo prestador",agendamento:"recolha agendada",recolha:"em recolha",armazenamento:"no armazém",expedicao:"em expedição",em_transito:"em trânsito",destino:"chegou ao destino",disponivel:"disponível para levantar",levantada:"levantada",entregue:"entregue",cancelada:"cancelada"};
   const eur=(v,m)=>v==null?"Por cotação":window.elologMoeda.fmt(v,m);
   let assinatura="",estados=null,ocupado=false,temporizador=null;
   const ativo=()=>currentUser?.role==="cliente"&&currentUser?.authenticatedBy!=="local-demo"&&!!S()?.ativo?.();

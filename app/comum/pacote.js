@@ -2880,8 +2880,8 @@ const{error}=await sb.rpc("seguimento_simulacao",{p_simulacao:id,p_aceito:true})
    junta-as às «operações» que os ecrãs do cliente já usam e redesenha. Quando um estado muda, mostra um aviso.
    Sem servidor (modo de demonstração) não faz nada. */
 (function(){const S=()=>window.ELOLogServidor;
-  const ETAPA={aprovacao:"Aprovação",agendamento:"Recolha",recolha:"Recolha",armazenamento:"Armazenamento",expedicao:"Expedição",em_transito:"Em trânsito",destino:"Destino",entregue:"Levantado",cancelada:"Cancelada"};
-  const NOME={aprovacao:"em aprovação pelo prestador",agendamento:"recolha agendada",recolha:"em recolha",armazenamento:"no armazém",expedicao:"em expedição",em_transito:"em trânsito",destino:"chegou ao destino",entregue:"entregue",cancelada:"cancelada"};
+  const ETAPA={aprovacao:"Aprovação",agendamento:"Recolha",recolha:"Recolha",armazenamento:"Armazenamento",expedicao:"Expedição",em_transito:"Em trânsito",destino:"Destino",disponivel:"Disponível",levantada:"Levantado",entregue:"Levantado",cancelada:"Cancelada"};/* v215: «disponivel» aparecia em bruto */
+  const NOME={aprovacao:"em aprovação pelo prestador",agendamento:"recolha agendada",recolha:"em recolha",armazenamento:"no armazém",expedicao:"em expedição",em_transito:"em trânsito",destino:"chegou ao destino",disponivel:"disponível para levantar",levantada:"levantada",entregue:"entregue",cancelada:"cancelada"};
   const eur=(v,m)=>v==null?"Por cotação":window.elologMoeda.fmt(v,m);
   let assinatura="",estados=null,ocupado=false,temporizador=null;
   const ativo=()=>currentUser?.role==="cliente"&&currentUser?.authenticatedBy!=="local-demo"&&!!S()?.ativo?.();
@@ -8392,7 +8392,7 @@ window.elologPagamentosCliente={ler,aplicar,resumos};
 ;
 /* ===== comum/navegacao-viva.js ===== */
 /* Elolog — navegação viva (v111). O mesmo menu para os três papéis, mas atento:
-   - «O seu próximo passo» no topo do menu lateral: a coisa mais útil a fazer agora, com a urgência certa;
+   - «O seu próximo passo»: calcula a coisa mais útil a fazer agora (v215: já não é desenhado no menu lateral);
    - no prestador, cada etapa do menu mostra quantas encomendas tem (as vazias ficam discretas, nunca escondidas);
    - o papel fica marcado no <body> (data-papel) para a cor de acento do menu e dos botões.
    Só lê dados que a plataforma já tem; não altera nada. */
@@ -8451,10 +8451,9 @@ function proximo(papel){
 
 function desenhar(){const u=eu(),papel=u?.role==="admin"?"admin":u?.role==="prestador"?"prestador":u?.role==="cliente"?"cliente":"";const sb=document.getElementById("sidebar");
   document.body.dataset.papel=papel;if(!sb||!papel)return;if(papel==="admin"&&!eu()?.suporte)contarDiretas().then(()=>{});
-  const p=proximo(papel);let el=sb.querySelector(".nv-proximo");if(!p){el?.remove();return}
-  if(!el){el=document.createElement("button");el.type="button";el.className="nv-proximo";const ub=sb.querySelector(".user-box");(ub||sb.firstElementChild)?.after(el)}
-  el.dataset.nivel=p.nivel;el.setAttribute("onclick",p.js+";if(window.innerWidth<900&&typeof toggleSidebar==='function'&&document.getElementById('sidebar')?.classList.contains('open'))toggleSidebar()");
-  el.innerHTML=p.nivel==="calmo"?`<strong><i class="ic ic-check" aria-hidden="true"></i>${esc(p.t)}</strong><span>${esc(p.d)}</span>`:`<small>O seu próximo passo</small><strong>${esc(p.t)}</strong><span>${esc(p.d)}</span>`;
+  /* v215 (pedido da ana, 18/12: «retirar o segundo card»): o quadro «O seu próximo passo» já não aparece no menu lateral.
+     O cálculo continua disponível em elologNavegacao.proximo(); as contagens por etapa do prestador mantêm-se. */
+  sb.querySelector(".nv-proximo")?.remove();
   if(papel==="prestador"){const c=contagem(doPrestador());Object.entries(ETAPA_PAG).forEach(([pg,i])=>sb.querySelectorAll(`button[onclick*="'${pg}'"]:not(.nv-proximo)`).forEach(b=>{
     let s=b.querySelector(".nv-conta");if(!s){s=document.createElement("span");s.className="nv-conta";b.appendChild(s)}const n=c[i]||0;s.textContent=n?String(n):"";b.classList.remove("nv-zero");
     b.setAttribute("aria-label",`${b.textContent.replace(/\d+$/,"").trim()}: ${n?pl(n,"encomenda","encomendas"):"sem encomendas"}`)}))}
@@ -9353,7 +9352,7 @@ async function sincronizar(){if(aSincronizar||!P()?.online?.()||typeof operation
       /* v155: a encomenda nascida de uma simulação substitui o registo da simulação (fica o número anterior guardado) */
       if(anterior){for(let i=operations.length-1;i>=0;i--){if(String(operations[i].id)===anterior){operations.splice(i,1);mudou=true}}}
       const o=operations.find(x=>x.servidor?.id===r.id||String(x.id)===String(r.codigo));
-      if(o){o.servidor=o.servidor||{id:r.id,codigo:r.codigo};if(r.moeda&&o.currency!==window.elologMoeda.norm(r.moeda)){o.currency=window.elologMoeda.norm(r.moeda);mudou=true}if(anterior&&o.simulationId!==anterior){o.simulationId=anterior;mudou=true}
+      if(o){/* v215: a mesma encomenda vista antes como cliente neste navegador traz servidor:true (sem id); passa a ter o id */if(!o.servidor?.id){o.servidor={id:r.id,codigo:r.codigo};mudou=true}if(r.moeda&&o.currency!==window.elologMoeda.norm(r.moeda)){o.currency=window.elologMoeda.norm(r.moeda);mudou=true}if(anterior&&o.simulationId!==anterior){o.simulationId=anterior;mudou=true}
         if(r.estado==="cancelada"&&!FECHADA.test(String(o.status||""))){o.status=o.stage="Cancelada";o.updatedAt=new Date().toISOString();mudou=true}
         else if((o.doServidor||o.servidor?.id===r.id)&&o.status!==etapa){o.status=o.stage=etapa;o.arrivalDate=r.chegada_prevista||o.arrivalDate;mudou=true}
         if(r.chegada_prevista&&o.arrivalDate!==r.chegada_prevista){o.arrivalDate=r.chegada_prevista;o.departureDate=r.partida_prevista;o.vessel=r.navio;mudou=true}continue}
@@ -9531,7 +9530,7 @@ function carregar(nome){const[url,obter]=LIBS[nome];if(obter())return Promise.re
 const qr=()=>carregar("qr").catch(()=>null);   // sem QR o documento abre na mesma, com o código escrito por extenso
 
 const absoluto=u=>new URL(u,location.href).href;
-const css=()=>absoluto("comum/centro-doc-folha.css?v=214");
+const css=()=>absoluto("comum/centro-doc-folha.css?v=215");
 const imagensProntas=raiz=>Promise.all([...raiz.querySelectorAll("img")].map(i=>i.complete&&i.naturalWidth?null:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,4000)})));
 
 /* imprimir: uma moldura escondida só com as folhas A4; o diálogo de impressão do navegador também permite «Guardar como PDF» */
@@ -11636,7 +11635,11 @@ const redesenhar=()=>{["renderProviderFieldTeam","renderProviderDashboardForComp
 
 async function gravarServicos(lista){const sb=await P().sb();let n=0;
   for(const j of lista){const o=(typeof operations!=="undefined"?operations:[]).find(x=>String(x.id)===String(j.operationId));
-    const enc=o?.servidor?.id;if(!enc){aviso(`A encomenda ${j.operationId||""} ainda não está no servidor: o serviço não foi gravado.`,"warning");continue}
+    /* v215: a encomenda pode estar no servidor sem o id guardado neste navegador (por exemplo, vista antes como cliente):
+       procura-a pelo número na empresa antes de desistir, e guarda o id para a próxima vez */
+    let enc=o?.servidor?.id;if(!enc&&j.operationId){try{const{data:e}=await sb.from("encomendas").select("id,codigo").eq("empresa_id",empresa).eq("codigo",String(j.operationId)).maybeSingle();
+        if(e?.id){enc=e.id;if(o){o.servidor={id:e.id,codigo:e.codigo};try{saveAll?.()}catch(_){}}}}catch(_){}}
+    if(!enc){aviso(`A encomenda ${j.operationId||""} ainda não está no servidor: o serviço não foi gravado.`,"warning");continue}
     const[dia,hora]=String(j.scheduledAt||"").split("T"),v=veiculos.find(x=>x.plate===j.vehicle);
     const reg={operador_id:j.operatorId||null,data:dia||null,notas:juntar((hora||"").slice(0,5),j.instructions),estado:PARA_SRV[j.status]||"planeada",veiculo_id:v?.srvId||null};
     if(!j.srvId&&jobs.some(x=>x.srvId&&x.operationId===j.operationId&&x.type===j.type&&!/Conclu|Cancel/.test(x.status))){aviso(`A encomenda ${j.operationId} já tem um serviço de ${j.type.toLowerCase()} ativo: edite esse.`,"warning");continue}
@@ -13819,6 +13822,71 @@ function logotipo(){const inp=$("providerSettingLogo");if(!inp||inp.dataset.pv2)
 const embrulhar=(nome,fn)=>{const f=window[nome];if(typeof f!=="function"||f.__pv2)return;const n=function(){const r=f.apply(this,arguments);try{fn()}catch(_){}return r};Object.assign(n,f);n.__pv2=1;window[nome]=n};
 function ligar(){embrulhar("renderProviderOrderHistory",historico);embrulhar("renderProviderSettings",logotipo);try{historico();logotipo()}catch(_){}}
 ligar();setTimeout(ligar,400);setTimeout(ligar,1500);
+})();
+
+;
+/* ===== comum/listas-compactas.js ===== */
+/* Elolog — listas compactas (v215, pedido da ana 18/12: «criar uma lista em vez de ser cartão»).
+   Quatro ecrãs deixam de mostrar um cartão por registo e passam a uma lista com cabeçalho, como as tabelas do sistema
+   (dados.css: cabeçalho em fundo afundado, linhas separadas por fio, sem sombra):
+   - cliente › Encomendas «Ativas e em curso» (#clientOrdersList): a linha continua a abrir o estado do pedido;
+   - cliente › Pagamentos (.client-payment-list);
+   - prestador › Documentos › Declarações de carga «Todas as encomendas»: a ação principal fica à vista, as outras vão
+     para o «⋯» do sistema (o mesmo de acoes-cartao.js);
+   - prestador › Documentos › Simulações e encomendas: as encomendas diretas juntam-se numa lista.
+   Só apresentação: os botões são os mesmos (onclick, permissões); nenhum dado muda. */
+(function(){"use strict";
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const tom=t=>/não emitid/i.test(t)?"":/pago|conclu|entreg|levant|assinad|dispon/i.test(t)?"ok":/cancel|rejeit|recus|atras|falh/i.test(t)?"erro":/pend|parcial|por pagar|aprova/i.test(t)?"aviso":"info";
+
+/* cabeçalho da lista: o mesmo número de colunas das linhas (a grelha vem de --lc-cols no CSS) */
+function cabecalho(lista,cols,tipo){if(!lista)return;lista.classList.add("lc-lista",tipo);
+  let c=lista.querySelector(":scope>.lc-cab");const primeiro=lista.querySelector(":scope>article");
+  if(!primeiro){c?.remove();lista.classList.remove("lc-lista");return}
+  if(!c){c=document.createElement("div");c.className="lc-cab";c.setAttribute("aria-hidden","true");c.innerHTML=cols.map(t=>`<span>${esc(t)}</span>`).join("");}
+  if(lista.firstElementChild!==c)lista.insertBefore(c,lista.firstElementChild)}
+
+function encomendas(){cabecalho(document.getElementById("clientOrdersList"),["Encomenda","Estado","Chegada prevista",""],"lc-encomendas")}
+function pagamentos(){document.querySelectorAll(".client-payment-list").forEach(l=>cabecalho(l,["Pagamento","Encomenda","Valor","Método e estado",""],"lc-pagamentos"))}
+
+/* declarações: «Gerar declaração» à vista; as outras ações no «⋯» (marcado para acoes-cartao.js não o refazer) */
+function declaracoes(){const sec=[...document.querySelectorAll("#providerDocumentosList .provider-declarations-section:not(.provider-process-register)")];
+  sec.forEach(s=>{const l=s.querySelector(".provider-document-declaration-list");if(!l)return;
+    l.querySelectorAll(":scope>.provider-document-declaration-card").forEach(card=>{const st=card.querySelector(".cargo-declaration-status");
+      if(st&&!st.classList.contains("ds-etiqueta")){st.classList.add("ds-etiqueta");const t=tom(st.textContent);if(t)st.classList.add(t)}
+      /* artigos e unidades numa só coluna «Conteúdo» (os valores continuam em «Alterar tabela») */
+      const m=card.querySelector(".provider-document-declaration-metrics");if(m&&!m.querySelector(".lc-conteudo")){const sp=[...m.children],n=i=>Number(sp[i]?.querySelector("strong")?.textContent.replace(/\D/g,"")||0);
+        if(sp.length>=5){sp[0].classList.add("lc-art");sp[1].classList.add("lc-uni");const a=n(0),u=n(1);
+          m.insertAdjacentHTML("afterbegin",`<span class="lc-conteudo"><small>Conteúdo</small><strong>${a} ${a===1?"artigo":"artigos"}</strong><em>${u} ${u===1?"unidade":"unidades"}</em></span>`)}}
+      const g=card.querySelector(".provider-document-declaration-actions");if(!g||g.dataset.lc)return;g.dataset.lc="1";
+      g.querySelector(":scope>details.ac-mais")?.querySelectorAll("[role=menuitem]").forEach(b=>{b.removeAttribute("role");g.appendChild(b)});g.querySelector(":scope>details.ac-mais")?.remove();
+      const bs=[...g.querySelectorAll(":scope>button")],principal=bs.find(b=>/generateCargoDeclaration/.test(b.getAttribute("onclick")||""))||bs[0];if(!principal)return;
+      principal.classList.add("ac-principal");const resto=bs.filter(b=>b!==principal);g.dataset.acoesVista="1";g.classList.add("ac-grupo");
+      if(!resto.length)return;const mais=document.createElement("details");mais.className="acoes-mais ds-mais ac-mais";
+      mais.innerHTML='<summary aria-label="Outras ações" title="Outras ações">⋯</summary><div role="menu"></div>';
+      mais.addEventListener("click",e=>{if(e.target.closest("[role=menuitem]"))mais.open=false});
+      resto.forEach(b=>{b.classList.add("ac-sec");b.setAttribute("role","menuitem");mais.lastElementChild.appendChild(b)});
+      const nome=g.querySelector(".provider-external-document-name");g.appendChild(mais);if(nome)mais.lastElementChild.appendChild(nome)});
+    cabecalho(l,["Encomenda","Declaração","Conteúdo","Peso","Volume","Valor declarado",""],"lc-declaracoes")})}
+
+/* encomendas diretas: linhas (encomenda, cliente, etapa) numa só lista, depois dos processos ligados */
+function diretas(){const l=document.querySelector("#providerDocumentosList .provider-process-register .provider-document-declaration-list");if(!l)return;
+  const cartoes=[...l.querySelectorAll(":scope>.provider-work-card")].filter(c=>/ENCOMENDA DIRETA/i.test(c.querySelector(".work-code")?.textContent||""));if(!cartoes.length)return;
+  let lista=l.querySelector(":scope>.lc-diretas-bloco");
+  if(!lista){lista=document.createElement("div");lista.className="lc-diretas-bloco";l.appendChild(lista)}
+  const ops=typeof operations!=="undefined"&&Array.isArray(operations)?operations:[];
+  cartoes.forEach(c=>{const id=c.querySelector("h4")?.textContent.trim()||"",o=ops.find(x=>String(x.id)===id)||{},etapa=o.status||o.stage||"—";
+    const a=document.createElement("article");a.className="lc-linha-direta";
+    a.innerHTML=`<strong class="lc-cod">${esc(id)}</strong><span class="lc-cel" data-rot="Cliente">${esc(o.client||"Cliente")}</span><span class="lc-cel" data-rot="Origem">Sem simulação associada</span><span class="lc-cel"><span class="ds-etiqueta ${tom(etapa)}">${esc(etapa)}</span></span>`;
+    lista.appendChild(a);c.remove()});
+  cabecalho(lista,["Encomenda direta","Cliente","Origem","Etapa"],"lc-diretas")}
+function documentos(){declaracoes();diretas()}
+
+const embrulhar=(nome,fn)=>{const f=window[nome];if(typeof f!=="function"||f.__lc)return;const n=function(){const r=f.apply(this,arguments);try{fn()}catch(e){console.warn("Listas compactas:",e)}return r};Object.assign(n,f);n.__lc=1;window[nome]=n};
+function ligar(){embrulhar("renderClientTracking",encomendas);embrulhar("renderPayments",pagamentos);embrulhar("renderProviderDocumentos",documentos);
+  try{encomendas();pagamentos();documentos()}catch(_){}}
+ligar();setTimeout(ligar,400);setTimeout(ligar,1500);window.addEventListener("load",()=>setTimeout(ligar,0));
+window.elologListasCompactas={atualizar:()=>{encomendas();pagamentos();documentos()}};
 })();
 
 ;

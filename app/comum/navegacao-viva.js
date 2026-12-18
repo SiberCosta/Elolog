@@ -1,5 +1,5 @@
 /* Elolog — navegação viva (v111). O mesmo menu para os três papéis, mas atento:
-   - «O seu próximo passo» no topo do menu lateral: a coisa mais útil a fazer agora, com a urgência certa;
+   - «O seu próximo passo»: calcula a coisa mais útil a fazer agora (v215: já não é desenhado no menu lateral);
    - no prestador, cada etapa do menu mostra quantas encomendas tem (as vazias ficam discretas, nunca escondidas);
    - o papel fica marcado no <body> (data-papel) para a cor de acento do menu e dos botões.
    Só lê dados que a plataforma já tem; não altera nada. */
@@ -58,10 +58,9 @@ function proximo(papel){
 
 function desenhar(){const u=eu(),papel=u?.role==="admin"?"admin":u?.role==="prestador"?"prestador":u?.role==="cliente"?"cliente":"";const sb=document.getElementById("sidebar");
   document.body.dataset.papel=papel;if(!sb||!papel)return;if(papel==="admin"&&!eu()?.suporte)contarDiretas().then(()=>{});
-  const p=proximo(papel);let el=sb.querySelector(".nv-proximo");if(!p){el?.remove();return}
-  if(!el){el=document.createElement("button");el.type="button";el.className="nv-proximo";const ub=sb.querySelector(".user-box");(ub||sb.firstElementChild)?.after(el)}
-  el.dataset.nivel=p.nivel;el.setAttribute("onclick",p.js+";if(window.innerWidth<900&&typeof toggleSidebar==='function'&&document.getElementById('sidebar')?.classList.contains('open'))toggleSidebar()");
-  el.innerHTML=p.nivel==="calmo"?`<strong><i class="ic ic-check" aria-hidden="true"></i>${esc(p.t)}</strong><span>${esc(p.d)}</span>`:`<small>O seu próximo passo</small><strong>${esc(p.t)}</strong><span>${esc(p.d)}</span>`;
+  /* v215 (pedido da ana, 18/12: «retirar o segundo card»): o quadro «O seu próximo passo» já não aparece no menu lateral.
+     O cálculo continua disponível em elologNavegacao.proximo(); as contagens por etapa do prestador mantêm-se. */
+  sb.querySelector(".nv-proximo")?.remove();
   if(papel==="prestador"){const c=contagem(doPrestador());Object.entries(ETAPA_PAG).forEach(([pg,i])=>sb.querySelectorAll(`button[onclick*="'${pg}'"]:not(.nv-proximo)`).forEach(b=>{
     let s=b.querySelector(".nv-conta");if(!s){s=document.createElement("span");s.className="nv-conta";b.appendChild(s)}const n=c[i]||0;s.textContent=n?String(n):"";b.classList.remove("nv-zero");
     b.setAttribute("aria-label",`${b.textContent.replace(/\d+$/,"").trim()}: ${n?pl(n,"encomenda","encomendas"):"sem encomendas"}`)}))}

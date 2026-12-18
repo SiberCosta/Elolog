@@ -2,6 +2,15 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 18/12/2026 · Correções do redesign (cliente e prestador)
+Pedido da ana (18/12, com imagens: «corrigir / retirar o segundo card / criar uma lista em vez de ser cartão / deu erro»).
+- **Propostas dos prestadores** (`cliente/propostas-comparadas.css`): o cartão estava preso à grelha de 2 colunas de `paineis.css` e herdava a barra de 4 px de outro `.pc-cartao` (`atualizacoes-plataforma.css`), o que partia o nome letra a letra e sobrepunha o selo ao preço. Agora: selo, nome e preço na mesma linha, prazo/fiabilidade, avisos, porquê e ação. Selo com a forma das etiquetas (sem pílula); a recomendada só muda a cor da borda.
+- **«O seu próximo passo»** (`comum/navegacao-viva.js`): deixa de ser desenhado no menu lateral (cliente, prestador e consola). O cálculo continua em `elologNavegacao.proximo()`; as contagens por etapa ficam.
+- **Listas compactas** (`comum/listas-compactas.js/.css`, novo, depois de `prestador-v2`): Encomendas «Ativas e em curso» e Pagamentos do cliente, Declarações de carga e Encomendas diretas do prestador passam de um cartão por registo a lista com cabeçalho (padrão das tabelas de `dados.css`). Nas declarações fica «Gerar declaração» à vista e as outras ações no «⋯» do sistema; artigos e unidades numa coluna «Conteúdo». No telemóvel cada linha empilha com rótulos.
+- **Agendar recolha: «a encomenda … ainda não está no servidor»** (`prestador/terreno-servidor.js`, `prestador/encomendas-sincronizar.js`): a encomenda existia no servidor, mas neste navegador tinha `servidor:true` (marca da sessão de cliente, sem id) e a sincronização do prestador não a corrigia. A sincronização passa a gravar o id quando falta, e ao gravar o serviço de terreno a encomenda é procurada pelo número na empresa antes de desistir.
+- **Estado «disponivel» em bruto** na lista do cliente (`cliente/sincronizar.js`): acrescentados «Disponível» e «Levantado».
+- Textos em inglês em `idioma-app.js`. Versão dos ficheiros 214 → 215; cache do service worker v307 → v308.
+
 ## [Por publicar] — 18/12/2026 · Redesign do Prestador (fase 2)
 Pedido da ana (18/12, «sim» a avançar para o Prestador). Pranchas «Prestador · Painel / Encomendas / Plano / Gestão › Empresa › Logotipo». Só apresentação: dados, servidor e fluxos iguais; sem Supabase.
 - **Painel** (`prestador/painel.js`): «Precisa da sua ação» passa para logo a seguir aos indicadores do dia (quem já arrumou o painel mantém a ordem); tipo na fila e etapas do quadro como etiquetas do sistema; códigos em letra monoespaçada.
