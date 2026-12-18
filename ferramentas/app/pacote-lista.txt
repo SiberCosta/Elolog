@@ -32,7 +32,6 @@ cliente/propostas-comparadas.js
 cliente/servidor.js
 cliente/sincronizar.js
 cliente/so-meus.js
-prestador/recolha-confirmar.js
 prestador/servidor.js
 prestador/funcionarios-servidor.js
 prestador/corrigir-simulacao.js

@@ -7,7 +7,7 @@ O site e a aplicação (`index.html`, `site/`, `app/`, `partilhado/`) são fiche
 Publicar sempre por esta ordem, e só passar ao passo seguinte quando o anterior estiver confirmado:
 
 1. **Base de dados.** Aplicar na produção as migrações novas de `supabase/migrations/`, pela ordem da data no nome.
-2. **Edge Functions.** Publicar as funções alteradas em `servidor/supabase/functions/` (o `CHANGELOG.md` diz quais).
+2. **Edge Functions.** Publicar as funções alteradas em `servidor/supabase/functions/` (o `CHANGELOG.md` diz quais). Uma função nova de que o site dependa (ex.: `localizar-recolha`) tem de estar publicada antes do site; se faltar, o site continua a funcionar, mas os pedidos com recolha chegam ao prestador sem preço automático.
 3. **Site e aplicação.** Só então juntar ao `main` (ou publicar o `main`) os ficheiros do site e da aplicação que dependem delas.
 
 Se o `main` for publicado automaticamente, o pull request com ecrãs novos só deve ser juntado ao `main` depois dos passos 1 e 2.
