@@ -80,6 +80,7 @@ comum/telefone-pais.css
 comum/chat-encomenda.css
 comum/visual-v19.css
 comum/entrada-v19.css
+comum/entrar-dividido.css
 administracao/centro-comando.css
 administracao/cc-prestadores.css
 comum/recolhas-v3.css
