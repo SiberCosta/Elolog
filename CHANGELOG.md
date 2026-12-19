@@ -2,6 +2,13 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 19/12/2026 · Sincronização em tempo real, fase 3: notificações, apoio, notas e histórico
+- **Novo** `comum/sinc-comunicacao.js`: fontes `notificacoes` (usa `updated_at` da migração 20261219100000), `tickets`, `ticket_mensagens` e `encomenda_historico` (só linhas novas, `created_at`), `cliente_notas` (administração).
+- Marcar notificações como lidas sem rede: ficam lidas e a gravação repete (5/15/45 s e ao voltar a ligação), em vez de reaparecerem como novas.
+- Relógios retirados com o motor ativo: notificações (60 s) e apoio (60 s); estas tabelas saem de `tempo-real.js` (fica só `trabalhos_terreno`, fase 4).
+- O chat interno da equipa fica como está: lê-se por funções do servidor, sem leitura direta da tabela; pô-lo no Realtime pede abrir essa leitura (decisão de segurança à parte).
+- Teste `ferramentas/e2e/sincronizacao.cjs`: 21 OK. Versão 222 → 223; service worker v315 → v316.
+
 ## [Por publicar] — 19/12/2026 · Sincronização em tempo real, fase 2: pedidos, propostas e pagamentos
 - **Migração** `20261219100000_sincronizacao_realtime.sql` (aplicar ANTES de publicar esta fase: sem ela o Realtime recusa a subscrição de `propostas` e o motor fica em polling): `propostas`, `recibos_armazem`, `manifestos` e `encomendas_diretas` entram na publicação `supabase_realtime`; `notificacoes.updated_at` (com gatilho e índice; preenchido com `lida_em`/`created_at`); gatilho de `updated_at` em `encomendas_diretas`. Teste SQL `95_sincronizacao_realtime.sql`.
 - **Novo** `comum/sinc-financeiro.js`: fontes `simulacoes`, `propostas` e `pagamentos` no motor; os ecrãs existentes releem uma vez por rajada (cotações e aprovação do prestador, área do cliente, propostas, pagamentos; evento `elolog:mudanca` para os restantes).
