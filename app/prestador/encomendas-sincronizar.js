@@ -33,24 +33,28 @@ function ligarDecisao(){const f=window.submitProviderApprovalDecision;if(typeof 
 let aSincronizar=false;
 async function sincronizar(){if(aSincronizar||!P()?.online?.()||typeof operations==="undefined")return;aSincronizar=true;
   try{const emp=await P().minhaEmpresa?.().catch(()=>null);if(!emp?.empresa_id)return;const sb=await P().sb();
-    const{data,error}=await sb.from("encomendas").select("id,codigo,estado,simulacao_id,simulacoes(codigo),cliente_nome,clientes(nome),origem,destino,tipo_carga,descricao,quantidade,peso_kg,volume_m3,preco_total,moeda,data_prevista,created_at,morada_recolha,remetente,destinatario,chegada_prevista,partida_prevista,navio")
+    const{data,error}=await sb.from("encomendas").select("id,codigo,estado,suspensa,simulacao_id,simulacoes(codigo),cliente_nome,clientes(nome),origem,destino,tipo_carga,descricao,quantidade,peso_kg,volume_m3,preco_total,moeda,data_prevista,created_at,morada_recolha,remetente,destinatario,chegada_prevista,partida_prevista,navio")
       .eq("empresa_id",emp.empresa_id).order("created_at",{ascending:false}).limit(200);if(error||!data)return;
     const empresa=typeof currentProviderCompanyName==="function"?currentProviderCompanyName():"";let mudou=false;
     for(const r of data){const etapa=ETAPA[r.estado]||r.estado,anterior=r.simulacoes?.codigo||"";
       /* v155: a encomenda nascida de uma simulação substitui o registo da simulação (fica o número anterior guardado) */
       if(anterior){for(let i=operations.length-1;i>=0;i--){if(String(operations[i].id)===anterior){operations.splice(i,1);mudou=true}}}
       const o=operations.find(x=>x.servidor?.id===r.id||String(x.id)===String(r.codigo));
-      if(o){/* v215: a mesma encomenda vista antes como cliente neste navegador traz servidor:true (sem id); passa a ter o id */if(!o.servidor?.id){o.servidor={id:r.id,codigo:r.codigo};mudou=true}if(r.moeda&&o.currency!==window.elologMoeda.norm(r.moeda)){o.currency=window.elologMoeda.norm(r.moeda);mudou=true}if(anterior&&o.simulationId!==anterior){o.simulationId=anterior;mudou=true}
+      if(o){/* v215: a mesma encomenda vista antes como cliente neste navegador traz servidor:true (sem id); passa a ter o id */if(!o.servidor?.id){o.servidor={id:r.id,codigo:r.codigo};mudou=true}
+        /* v220: o servidor manda. Fica a empresa (senão as listas da empresa não a mostravam), o estado e a suspensão do servidor */
+        if(!o.doServidor){o.doServidor=true;mudou=true}if(empresa&&!o.provider){o.provider=empresa;mudou=true}
+        if(o.estadoServidor!==r.estado){o.estadoServidor=r.estado;mudou=true}if(!!o.suspended!==!!r.suspensa){o.suspended=!!r.suspensa;mudou=true}if(r.moeda&&o.currency!==window.elologMoeda.norm(r.moeda)){o.currency=window.elologMoeda.norm(r.moeda);mudou=true}if(anterior&&o.simulationId!==anterior){o.simulationId=anterior;mudou=true}
         if(r.estado==="cancelada"&&!FECHADA.test(String(o.status||""))){o.status=o.stage="Cancelada";o.updatedAt=new Date().toISOString();mudou=true}
-        else if((o.doServidor||o.servidor?.id===r.id)&&o.status!==etapa){o.status=o.stage=etapa;o.arrivalDate=r.chegada_prevista||o.arrivalDate;mudou=true}
+        else if(o.status!==etapa||o.stage!==etapa){o.status=o.stage=etapa;o.arrivalDate=r.chegada_prevista||o.arrivalDate;mudou=true}
         if(r.chegada_prevista&&o.arrivalDate!==r.chegada_prevista){o.arrivalDate=r.chegada_prevista;o.departureDate=r.partida_prevista;o.vessel=r.navio;mudou=true}continue}
       const rem=r.remetente||{},dest=r.destinatario||{};
-      operations.push({id:r.codigo,simulationId:anterior||undefined,servidor:{id:r.id,codigo:r.codigo},doServidor:true,client:r.clientes?.nome||r.cliente_nome||rem.nome||"Cliente",origin:r.origem,destination:r.destino,
+      operations.push({id:r.codigo,simulationId:anterior||undefined,servidor:{id:r.id,codigo:r.codigo},doServidor:true,estadoServidor:r.estado,suspended:!!r.suspensa,client:r.clientes?.nome||r.cliente_nome||rem.nome||"Cliente",origin:r.origem,destination:r.destino,
         cargo:r.tipo_carga,goods:r.descricao,quantity:r.quantidade,weight:Number(r.peso_kg||0),volume:Number(r.volume_m3||0),estimatedPrice:Number(r.preco_total||0),currency:window.elologMoeda.norm(r.moeda),date:r.data_prevista,
         createdAt:r.created_at,status:etapa,stage:etapa,pickupAddress:r.morada_recolha||"",senderName:rem.nome||"",senderPhone:rem.telefone||"",recipientName:dest.nome||"",
         recipientPhone:dest.telefone||"",deliveryAddress:dest.morada||"",provider:empresa,history:[],arrivalDate:r.chegada_prevista||null,departureDate:r.partida_prevista||null,vessel:r.navio||""});mudou=true}
     if(pagamentosServidor(data,await lerPagos(sb,emp.empresa_id)))mudou=true;
-    if(mudou){arquivarPagamentos();if(typeof saveAll==="function")saveAll();redesenhar()}}
+    if(mudou){arquivarPagamentos();if(typeof saveAll==="function")saveAll();redesenhar()}
+    window.dispatchEvent(new CustomEvent("elolog:encomendas-sincronizadas",{detail:{mudou}}))}
   catch(e){console.warn("Sincronização das encomendas:",e)}finally{aSincronizar=false}}
 
 /* v145: «Por receber» igual em todos os aparelhos: cada encomenda do servidor ainda aberta tem o seu pagamento pendente,

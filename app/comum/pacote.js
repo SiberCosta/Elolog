@@ -9345,24 +9345,28 @@ function ligarDecisao(){const f=window.submitProviderApprovalDecision;if(typeof 
 let aSincronizar=false;
 async function sincronizar(){if(aSincronizar||!P()?.online?.()||typeof operations==="undefined")return;aSincronizar=true;
   try{const emp=await P().minhaEmpresa?.().catch(()=>null);if(!emp?.empresa_id)return;const sb=await P().sb();
-    const{data,error}=await sb.from("encomendas").select("id,codigo,estado,simulacao_id,simulacoes(codigo),cliente_nome,clientes(nome),origem,destino,tipo_carga,descricao,quantidade,peso_kg,volume_m3,preco_total,moeda,data_prevista,created_at,morada_recolha,remetente,destinatario,chegada_prevista,partida_prevista,navio")
+    const{data,error}=await sb.from("encomendas").select("id,codigo,estado,suspensa,simulacao_id,simulacoes(codigo),cliente_nome,clientes(nome),origem,destino,tipo_carga,descricao,quantidade,peso_kg,volume_m3,preco_total,moeda,data_prevista,created_at,morada_recolha,remetente,destinatario,chegada_prevista,partida_prevista,navio")
       .eq("empresa_id",emp.empresa_id).order("created_at",{ascending:false}).limit(200);if(error||!data)return;
     const empresa=typeof currentProviderCompanyName==="function"?currentProviderCompanyName():"";let mudou=false;
     for(const r of data){const etapa=ETAPA[r.estado]||r.estado,anterior=r.simulacoes?.codigo||"";
       /* v155: a encomenda nascida de uma simulação substitui o registo da simulação (fica o número anterior guardado) */
       if(anterior){for(let i=operations.length-1;i>=0;i--){if(String(operations[i].id)===anterior){operations.splice(i,1);mudou=true}}}
       const o=operations.find(x=>x.servidor?.id===r.id||String(x.id)===String(r.codigo));
-      if(o){/* v215: a mesma encomenda vista antes como cliente neste navegador traz servidor:true (sem id); passa a ter o id */if(!o.servidor?.id){o.servidor={id:r.id,codigo:r.codigo};mudou=true}if(r.moeda&&o.currency!==window.elologMoeda.norm(r.moeda)){o.currency=window.elologMoeda.norm(r.moeda);mudou=true}if(anterior&&o.simulationId!==anterior){o.simulationId=anterior;mudou=true}
+      if(o){/* v215: a mesma encomenda vista antes como cliente neste navegador traz servidor:true (sem id); passa a ter o id */if(!o.servidor?.id){o.servidor={id:r.id,codigo:r.codigo};mudou=true}
+        /* v220: o servidor manda. Fica a empresa (senão as listas da empresa não a mostravam), o estado e a suspensão do servidor */
+        if(!o.doServidor){o.doServidor=true;mudou=true}if(empresa&&!o.provider){o.provider=empresa;mudou=true}
+        if(o.estadoServidor!==r.estado){o.estadoServidor=r.estado;mudou=true}if(!!o.suspended!==!!r.suspensa){o.suspended=!!r.suspensa;mudou=true}if(r.moeda&&o.currency!==window.elologMoeda.norm(r.moeda)){o.currency=window.elologMoeda.norm(r.moeda);mudou=true}if(anterior&&o.simulationId!==anterior){o.simulationId=anterior;mudou=true}
         if(r.estado==="cancelada"&&!FECHADA.test(String(o.status||""))){o.status=o.stage="Cancelada";o.updatedAt=new Date().toISOString();mudou=true}
-        else if((o.doServidor||o.servidor?.id===r.id)&&o.status!==etapa){o.status=o.stage=etapa;o.arrivalDate=r.chegada_prevista||o.arrivalDate;mudou=true}
+        else if(o.status!==etapa||o.stage!==etapa){o.status=o.stage=etapa;o.arrivalDate=r.chegada_prevista||o.arrivalDate;mudou=true}
         if(r.chegada_prevista&&o.arrivalDate!==r.chegada_prevista){o.arrivalDate=r.chegada_prevista;o.departureDate=r.partida_prevista;o.vessel=r.navio;mudou=true}continue}
       const rem=r.remetente||{},dest=r.destinatario||{};
-      operations.push({id:r.codigo,simulationId:anterior||undefined,servidor:{id:r.id,codigo:r.codigo},doServidor:true,client:r.clientes?.nome||r.cliente_nome||rem.nome||"Cliente",origin:r.origem,destination:r.destino,
+      operations.push({id:r.codigo,simulationId:anterior||undefined,servidor:{id:r.id,codigo:r.codigo},doServidor:true,estadoServidor:r.estado,suspended:!!r.suspensa,client:r.clientes?.nome||r.cliente_nome||rem.nome||"Cliente",origin:r.origem,destination:r.destino,
         cargo:r.tipo_carga,goods:r.descricao,quantity:r.quantidade,weight:Number(r.peso_kg||0),volume:Number(r.volume_m3||0),estimatedPrice:Number(r.preco_total||0),currency:window.elologMoeda.norm(r.moeda),date:r.data_prevista,
         createdAt:r.created_at,status:etapa,stage:etapa,pickupAddress:r.morada_recolha||"",senderName:rem.nome||"",senderPhone:rem.telefone||"",recipientName:dest.nome||"",
         recipientPhone:dest.telefone||"",deliveryAddress:dest.morada||"",provider:empresa,history:[],arrivalDate:r.chegada_prevista||null,departureDate:r.partida_prevista||null,vessel:r.navio||""});mudou=true}
     if(pagamentosServidor(data,await lerPagos(sb,emp.empresa_id)))mudou=true;
-    if(mudou){arquivarPagamentos();if(typeof saveAll==="function")saveAll();redesenhar()}}
+    if(mudou){arquivarPagamentos();if(typeof saveAll==="function")saveAll();redesenhar()}
+    window.dispatchEvent(new CustomEvent("elolog:encomendas-sincronizadas",{detail:{mudou}}))}
   catch(e){console.warn("Sincronização das encomendas:",e)}finally{aSincronizar=false}}
 
 /* v145: «Por receber» igual em todos os aparelhos: cada encomenda do servidor ainda aberta tem o seu pagamento pendente,
@@ -9389,6 +9393,77 @@ window.addEventListener("load",()=>{const f=window.providerCompanyOperations;if(
   Object.assign(g,f);g.__semSim=true;window.providerCompanyOperations=g;
   const v=window.providerCanSeeOperation;if(typeof v==="function"&&!v.__semSim){const h=function(o){const u=typeof currentUser!=="undefined"?currentUser:null;
     if(u?.providerCompany?.server===true&&/^ELO_SM-/i.test(String(o?.id||"")))return false;return v.apply(this,arguments)};Object.assign(h,v);h.__semSim=true;window.providerCanSeeOperation=h}});
+
+;
+/* ===== prestador/etapas-servidor.js ===== */
+/* Elolog — etapas do prestador ligadas ao servidor (v220). Pedido da ana 19/12: «a aplicação não deve basear no cache do computador».
+   Antes, nas páginas de etapa (Recolha, Receção e localização, Expedição, Em trânsito, Destino, Disponível, Entrega e levantamento)
+   o botão «Abrir registo» abria uma janela antiga que só mudava a etapa NESTE navegador. O servidor não sabia de nada e, na
+   sincronização seguinte (até 60 s), a encomenda voltava à etapa real. As listas filtravam pelo nome da etapa («armazen»), que
+   não apanhava o nome que vem do servidor («Armazém»): o menu contava 1 encomenda e a página aparecia vazia.
+   Com a empresa no servidor:
+   1) cada página de etapa (menos «Programar recolhas», que já tem lista própria) lista as encomendas pelo estado do servidor (o.estadoServidor, gravado pela sincronização);
+   2) «Abrir ficha» abre a ficha da operação, que avança no servidor (avancar_encomenda e funções de etapa) e mostra o que falta;
+   3) uma mudança de etapa feita só neste navegador (providerWorkflowTransition) não é aplicada às encomendas do servidor:
+      o ecrã volta a ler o servidor, em vez de mostrar uma etapa que depois desaparece;
+   4) depois de cada ação na ficha, as listas e o menu são lidos de novo do servidor logo a seguir (sem esperar 60 s).
+   Sem servidor (demonstração) tudo fica como estava. Carregar depois de manifestos.js e de encomendas-sincronizar.js. */
+(function(){"use strict";
+const P=()=>window.elologProducao;
+const esc=v=>typeof escapeHtml==="function"?escapeHtml(v):String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eu=()=>{try{return typeof currentUser!=="undefined"?currentUser:null}catch(_){return null}};
+const ops=()=>{try{return Array.isArray(operations)?operations:[]}catch(_){return[]}};
+function comServidor(){const u=eu();if(u?.role!=="prestador"||u.providerCompany?.server!==true)return false;try{return!!P()?.online?.()}catch(_){return false}}
+const doServidor=o=>!!(o&&o.servidor&&o.servidor.id);
+
+/* estados do servidor que cada página mostra (encomenda_transicoes e ficha da operação) */
+/* «Programar recolhas» já tem lista própria (recolhas-por-agendar.js); aqui só muda o «Abrir registo» para a ficha */
+const PAGINA={providerArmazenamento:["armazenamento"],providerExpedicao:["expedicao"],
+  providerTransito:["em_transito"],providerDestino:["destino"],providerDisponivel:["disponivel"],providerLevantamento:["disponivel"]};
+const NOME={aprovacao:"Aprovação",agendamento:"Recolha por atribuir",recolha:"Recolha",armazenamento:"Armazém",expedicao:"Expedição",em_transito:"Em trânsito",
+  destino:"No destino",disponivel:"Disponível",entregue:"Entregue",cancelada:"Cancelada"};
+const CODIGO={};Object.entries(NOME).forEach(([k,v])=>CODIGO[v.toLowerCase()]=k);
+/* estado do servidor de uma encomenda: o que a sincronização gravou ou, em registos antigos, o nome da etapa do servidor */
+function estado(o){return o.estadoServidor||CODIGO[String(o.status||o.stage||"").toLowerCase()]||""}
+
+function daEmpresa(){try{return typeof providerCompanyOperations==="function"?providerCompanyOperations():ops()}catch(_){return ops()}}
+function linha(o,pagina){const cod=o.servidor.codigo||o.id,susp=o.suspended?'<span class="ds-etiqueta aviso">Suspensa</span> ':"";
+  return`<div class="admin-record-row"><div><strong>${esc(o.id)}</strong><small>${esc(o.client||"—")}, ${esc(o.destination||"—")}</small></div><span>${susp}${esc(NOME[estado(o)]||o.status||"—")}</span><button class="btn-secondary" type="button" data-etapa-ficha="${esc(cod)}" data-etapa-pagina="${esc(pagina)}">Abrir ficha</button></div>`}
+function desenhar(pagina){const box=document.getElementById(pagina+"List"),quer=PAGINA[pagina];if(!box||!quer)return;
+  const lista=daEmpresa().filter(o=>doServidor(o)&&quer.includes(estado(o)));
+  box.innerHTML=lista.map(o=>linha(o,pagina)).join("")||(window.elologVazio?elologVazio.etapa(pagina):'<div class="provider-order-empty">Sem encomendas nesta etapa.</div>')}
+
+/* 1) listas pelo estado do servidor */
+function ligarListas(){const f=window.renderProviderExtendedPages;if(typeof f!=="function"||f.__etapasSrv)return;
+  const g=function(pagina){const r=f.apply(this,arguments);if(PAGINA[pagina]&&comServidor())try{desenhar(pagina)}catch(e){console.warn("Etapas:",e)}return r};
+  Object.assign(g,f);g.__etapasSrv=true;window.renderProviderExtendedPages=renderProviderExtendedPages=g}
+
+/* 2) «Abrir registo» de uma encomenda do servidor abre a ficha da operação */
+function ligarRegisto(){const f=window.openProviderStageRecord;if(typeof f!=="function"||f.__etapasSrv)return;
+  const g=function(id){const o=ops().find(x=>String(x.id)===String(id));
+    if(doServidor(o)&&comServidor()&&window.elologFicha?.abrir){window.elologFicha.abrir(o.servidor.codigo||o.id);return}
+    return f.apply(this,arguments)};
+  g.__etapasSrv=true;window.openProviderStageRecord=openProviderStageRecord=g}
+document.addEventListener("click",ev=>{const b=ev.target.closest?.("[data-etapa-ficha]");if(!b||!window.elologFicha?.abrir)return;ev.preventDefault();window.elologFicha.abrir(b.dataset.etapaFicha)});
+
+/* 3) mudanças de etapa só locais não tocam nas encomendas do servidor */
+function ligarTransicao(){const f=window.providerWorkflowTransition;if(typeof f!=="function"||f.__etapasSrv)return;
+  const g=function(order,next){const o=order&&typeof order==="object"?order:ops().find(x=>String(x.id)===String(order));
+    if(doServidor(o)&&comServidor()){/* a etapa muda pela ficha da operação (regras do servidor); aqui só se volta a ler o servidor */
+      ler();return false}
+    return f.apply(this,arguments)};
+  Object.assign(g,f);g.__etapasSrv=true;window.providerWorkflowTransition=providerWorkflowTransition=g}
+
+/* 4) ler o servidor logo depois de uma ação na ficha */
+let espera=0;function ler(){clearTimeout(espera);espera=setTimeout(()=>{try{window.elologSincronizarEncomendas?.sincronizar?.()}catch(_){}},300)}
+window.addEventListener("elolog:operacao-alterada",()=>{if(comServidor())ler()});
+window.addEventListener("elolog:encomendas-sincronizadas",()=>{if(!comServidor())return;
+  const ativa=document.querySelector(".provider-page.active, [id^='provider'].active");const id=ativa?.id;if(id&&PAGINA[id])try{desenhar(id)}catch(_){}});
+
+function ligar(){ligarListas();ligarRegisto();ligarTransicao()}
+ligar();if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ligar);window.addEventListener("load",()=>setTimeout(ligar,0));
+window.elologEtapasServidor={desenhar,estado,PAGINA};
+})();
 
 ;
 /* ===== comum/centro-doc-modelo.js ===== */
@@ -9530,7 +9605,7 @@ function carregar(nome){const[url,obter]=LIBS[nome];if(obter())return Promise.re
 const qr=()=>carregar("qr").catch(()=>null);   // sem QR o documento abre na mesma, com o código escrito por extenso
 
 const absoluto=u=>new URL(u,location.href).href;
-const css=()=>absoluto("comum/centro-doc-folha.css?v=219");
+const css=()=>absoluto("comum/centro-doc-folha.css?v=220");
 const imagensProntas=raiz=>Promise.all([...raiz.querySelectorAll("img")].map(i=>i.complete&&i.naturalWidth?null:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,4000)})));
 
 /* imprimir: uma moldura escondida só com as folhas A4; o diálogo de impressão do navegador também permite «Guardar como PDF» */
