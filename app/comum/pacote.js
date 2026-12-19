@@ -2992,7 +2992,7 @@ if(pagina==="providerCotacao")renderProviderCotacoes();else if(pagina==="provide
 console.warn("Não foi possível atualizar o ecrã.",e)}}async function atualizar(forcar){if(aAtualizar||!servidorAtivoNaSessao())return;aAtualizar=true;try{if(!await S.sessaoEmpresaAtiva()){clearInterval(temporizador);
 showPlatformNotice?.("A sessão da empresa expirou. Inicie sessão novamente.","warning");setTimeout(()=>logout(),1500);return}const[c,e]=await Promise.all([S.listarCotacoes(),S.listarEncomendas()]);const nova=JSON.stringify([c.map(x=>[x.id,x.estado,
 x.updated_at]),e.map(x=>[x.id,x.estado,x.updated_at])]);cotacoes=c;encomendas=e;if(forcar||nova!==assinatura){assinatura=nova;redesenhar()}}catch(err){console.warn("Atualização do servidor falhou.",err)}finally{aAtualizar=false}}function iniciarAtualizacao(){
-clearInterval(temporizador);atualizar(true);temporizador=setInterval(()=>{if(document.visibilityState==="visible")atualizar(false)},2e4)}document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")atualizar(false)});
+clearInterval(temporizador);atualizar(true);temporizador=setInterval(()=>{if(document.visibilityState==="visible"&&!window.elologSinc?.ativo?.())atualizar(false)},2e4)}/* v222: com o motor de sincronização ativo, as cotações chegam pelo Realtime */document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")atualizar(false)});
 const originalStartApp=startApp;startApp=async function(){const r=await originalStartApp.apply(this,arguments);if(servidorAtivoNaSessao())iniciarAtualizacao();return r};const originalShowProviderPage=showProviderPage;showProviderPage=function(page){
 const r=originalShowProviderPage.apply(this,arguments);if(servidorAtivoNaSessao()&&(page==="providerCotacao"||page==="providerAprovacao")){if(page==="providerCotacao")renderProviderCotacoes();else renderProviderAprovacao();atualizar(true)}return r};
 const doLocal=r=>({registro:r.codigo,id:r.id,origin:r.origem,destination:r.destino,cargo:r.tipo_carga,date:r.data_prevista,volume:Number(r.volume_m3||0),total:euros(r.preco_estimado),goods:r.descricao,client:r.clientes?.nome||"Cliente",
@@ -9597,7 +9597,10 @@ function mudar(s){const antes=estado;estado=s;
 async function sondar(motivo){if(aSondar||!comSessao())return false;aSondar=true;let mudou=false;
   try{const sb=await S().cliente();
     for(const f of ativas()){try{const c=f.carimbo||"updated_at";const ctx=f.preparar?await f.preparar():null;let q=sb.from(f.tabela).select(f.campos);if(f.consulta)q=f.consulta(q,ctx);
-        const desde=lastSync.get(f.nome);if(desde)q=q.gt(c,desde);
+        const desde=lastSync.get(f.nome);
+        /* primeira vez: os ecrãs já leram tudo ao entrar; só se marca o ponto de partida (o registo mais recente) */
+        if(!desde){const{data:u,error:eu}=await q.order(c,{ascending:false}).limit(1);if(eu)throw eu;marcar(f.nome,u?.[0]?.[c]||new Date().toISOString());continue}
+        q=q.gt(c,desde);
         const{data,error}=await q.order(c,{ascending:true}).limit(200);if(error)throw error;
         for(const l of/** @type {Linha[]} */(data||[])){if(receber(f,l,"polling"))mudou=true}}
       catch(e){if(eRede(e))throw e;console.warn(`Sincronização (${f.nome}, ${motivo}):`,/** @type {any} */(e)?.message||e)}}
@@ -9722,6 +9725,64 @@ ligar();window.addEventListener("load",()=>setTimeout(ligar,300));
 /* a releitura completa (encomendas-sincronizar.js) não mexe em encomendas pendentes e guarda a etapa confirmada */
 window.addEventListener("elolog:encomendas-sincronizadas",()=>{ops().forEach(o=>{if(o.estadoServidor&&!o.pendingMutation)o.estadoConfirmado=o.estadoServidor})});
 W().elologSincEncomendas={NOME,pendentes:()=>ops().filter(o=>o.pendingMutation).map(o=>({id:o.id,de:o.pendingFrom,para:o.pendingTo,conflito:o.conflito||null}))};
+})();
+
+;
+/* ===== comum/sinc-financeiro.js ===== */
+// @ts-check
+/* Elolog — fase 2 da sincronização: pedidos (simulações), propostas e pagamentos (v222). Usa o motor comum/sincronizador.js.
+   - Mudanças no servidor chegam logo (Realtime) ou, com a ligação em baixo, pelo polling incremental do motor; os ecrãs que já
+     existiam releem os seus dados uma vez por rajada (cotações e aprovação do prestador, área do cliente, propostas, pagamentos).
+   - Cliente: aceitar ou recusar uma proposta é otimista (o cartão mostra «A sincronizar…» e os botões saem até o servidor confirmar;
+     erro → o cartão volta como estava, com a mensagem; rede em baixo → repete).
+   - Pagamentos: sem alteração otimista de propósito. Um pagamento só aparece registado depois de o servidor o confirmar
+     (valores financeiros nunca se mostram como feitos antes de o serem).
+   - Saem os relógios destes ecrãs enquanto o motor está ativo: prestador/servidor.js (20 s), cliente/propostas-cliente.js (120 s);
+     «simulacoes» e «pagamentos» saem do canal genérico de tempo-real.js. */
+(function(){"use strict";
+/** @returns {any} */ const W=()=>/** @type {any} */(window);
+const Sinc=()=>W().elologSinc;
+/** @returns {any} */ function eu(){try{return W().currentUser||(typeof currentUser!=="undefined"?currentUser:null)}catch(_){return null}}
+const papel=()=>{const u=eu();return u?.role==="prestador"&&u.providerCompany?.server===true?"prestador":u?.role==="cliente"&&u.authenticatedBy!=="local-demo"?"cliente":u?.role==="admin"?"admin":""};
+
+/** @type {Set<string>} */ const tabelas=new Set();let espera=0;
+/** Releitura dos ecrãs existentes, uma vez por rajada. @param {string} tabela */
+function reler(tabela){tabelas.add(tabela);clearTimeout(espera);espera=setTimeout(()=>{const t=[...tabelas];tabelas.clear();const p=papel();
+  if(p==="prestador"){if(t.includes("simulacoes")||t.includes("propostas"))try{W().elologAtualizarCotacoes?.()}catch(_){}
+    if(t.includes("pagamentos"))try{W().elologSincronizarEncomendas?.sincronizar?.()}catch(_){}
+    ["renderProviderPagamentos","renderProviderDashboardForCompany"].forEach(f=>{try{if(t.includes("pagamentos"))W()[f]?.()}catch(_){}})}
+  if(p==="cliente"){if(t.includes("propostas"))try{W().elologPropostasCliente?.carregar?.()}catch(_){}
+    try{W().elologAtualizarCliente?.()}catch(_){}}
+  if(p==="admin")try{W().elologAdminServidor?.atualizar?.()}catch(_){}
+  /* os módulos que já ouviam o tempo real (pagamentos do cliente, centro de comando, avisos de novidade) */
+  window.dispatchEvent(new CustomEvent("elolog:mudanca",{detail:{tabelas:t,origem:"sincronizador"}}))},250)}
+
+const S=Sinc();
+if(S){
+  S.registar({nome:"simulacoes",tabela:"simulacoes",campos:"id,codigo,estado,updated_at",carimbo:"updated_at",eventos:["UPDATE","INSERT"],
+    ativa:()=>!!papel(),aplicar:()=>{reler("simulacoes");return true},nova:()=>reler("simulacoes")});
+  S.registar({nome:"propostas",tabela:"propostas",campos:"id,codigo,simulacao_id,estado,updated_at",carimbo:"updated_at",eventos:["UPDATE","INSERT"],
+    ativa:()=>!!papel(),aplicar:()=>{reler("propostas");return true},nova:()=>reler("propostas")});
+  S.registar({nome:"pagamentos",tabela:"pagamentos",campos:"id,encomenda_id,estado,valor,updated_at",carimbo:"updated_at",eventos:["UPDATE","INSERT"],
+    ativa:()=>!!papel(),aplicar:()=>{reler("pagamentos");return true},nova:()=>reler("pagamentos")})}
+
+/** Aceitar/recusar uma proposta com Optimistic UI (usado por cliente/propostas-cliente.js).
+ * @param {{id:string, __pendente?:string}} p proposta da lista do ecrã
+ * @param {boolean} aceitar
+ * @param {() => Promise<any>} enviar chamada à função do servidor
+ * @param {() => void} desenhar redesenha o cartão
+ * @returns {Promise<any>} */
+async function decidirProposta(p,aceitar,enviar,desenhar){const S=Sinc();const alvo=aceitar?"aceite":"recusada";
+  if(!S?.ativo?.())return enviar();
+  let resposta=null;
+  await S.mutar({fonte:"propostas",id:p.id,rotulo:"a proposta",
+    otimista:()=>{p.__pendente=alvo;desenhar()},
+    enviar:async()=>{resposta=await enviar();return{id:p.id,estado:alvo}},
+    confirma:(/** @type {any} */l)=>l.estado===alvo,anterior:(/** @type {any} */l)=>l.estado==="enviada",
+    conflito:()=>{p.__pendente=undefined;desenhar()},
+    reverter:(/** @type {any} */_l,/** @type {string} */motivo)=>{p.__pendente=undefined;desenhar();if(motivo)W().showPlatformNotice?.(motivo,"error")}});
+  return resposta}
+W().elologSincFinanceiro={decidirProposta,reler};
 })();
 
 ;
@@ -9864,7 +9925,7 @@ function carregar(nome){const[url,obter]=LIBS[nome];if(obter())return Promise.re
 const qr=()=>carregar("qr").catch(()=>null);   // sem QR o documento abre na mesma, com o código escrito por extenso
 
 const absoluto=u=>new URL(u,location.href).href;
-const css=()=>absoluto("comum/centro-doc-folha.css?v=221");
+const css=()=>absoluto("comum/centro-doc-folha.css?v=222");
 const imagensProntas=raiz=>Promise.all([...raiz.querySelectorAll("img")].map(i=>i.complete&&i.naturalWidth?null:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,4000)})));
 
 /* imprimir: uma moldura escondida só com as folhas A4; o diálogo de impressão do navegador também permite «Guardar como PDF» */
@@ -11199,7 +11260,8 @@ function linha(p,mk,n){const exp=expirada(p),tags=(mk[p.id]||[]).map(t=>`<span c
   return`<div class="pc-linha${exp?" pc-expirada":""}"><div><strong>${esc(eur(p.preco,p.moeda))}</strong>${tags?`<span class="pc-marcas">${tags}</span>`:""}
     <small>${n>1&&p.codigo?esc(p.codigo)+" · ":""}${prazo(p)?"Prazo "+esc(prazo(p))+" · ":""}${p.validade?(exp?`Expirou a ${esc(dia(p.validade))}`:`Válida até ${esc(dia(p.validade))}`):""}</small>
     ${p.mensagem?`<p>${esc(p.mensagem)}</p>`:""}</div>
-    ${exp?'<span class="pc-acoes"><small class="pc-nota">Já não pode ser aceite. Peça um preço novo ao prestador.</small></span>':
+    ${p.__pendente?'<span class="pc-acoes"><span class="ds-etiqueta neutro" aria-live="polite">A sincronizar…</span></span>':/* v222: decisão otimista à espera do servidor */
+    exp?'<span class="pc-acoes"><small class="pc-nota">Já não pode ser aceite. Peça um preço novo ao prestador.</small></span>':
     `<span class="pc-acoes"><button type="button" class="btn-secondary" data-pc-recusar="${esc(p.id)}">Recusar</button><button type="button" class="btn-primary" data-pc-aceitar="${esc(p.id)}">Aceitar ${esc(eur(p.preco,p.moeda))}</button></span>`}</div>`}
 
 function desenhar(){const pag=$("dashboard");if(!pag)return;let box=$("propostasCliente");
@@ -11229,10 +11291,14 @@ function confirmar(id){const p=lista.find(x=>x.id===id);if(!p)return;const outra
   j.mostrar(corpo,[{texto:"Voltar",acao:()=>j.fechar()},{texto:`Aceitar ${eur(p.preco,p.moeda)}`,principal:true,acao:async()=>{await decidir(id,true);j.fechar()}}])}
 
 async function decidir(id,aceitar){if(ocupado)return;ocupado=true;const sb=await S().cliente();
-  try{if(aceitar){const{data,error}=await sb.rpc("aceitar_proposta",{p_proposta:id});if(error)throw error;const e=Array.isArray(data)?data[0]:data;
-      aviso(`Aceite. Encomenda ${e?.codigo||""} criada; o prestador trata da aprovação.`,"success")}
+  /* v222: com o motor de sincronização ativo, a decisão é otimista (comum/sinc-financeiro.js) */
+  const p=lista.find(x=>x.id===id)||{id},F=window.elologSincFinanceiro,via=fn=>F?F.decidirProposta(p,aceitar,fn,desenhar):fn();
+  try{if(aceitar){const data=await via(async()=>{const{data,error}=await sb.rpc("aceitar_proposta",{p_proposta:id});if(error)throw error;return data});
+      if(window.elologSinc?.pendente?.("propostas",id))return;/* sem rede: fica «A sincronizar…» e o motor repete */
+      const e=Array.isArray(data)?data[0]:data;aviso(`Aceite. Encomenda ${e?.codigo||""} criada; o prestador trata da aprovação.`,"success")}
     else{const motivo=document.querySelector(`[data-pc-motivo="${id}"]`)?.value.trim()||null;
-      const{error}=await sb.rpc("recusar_proposta",{p_proposta:id,p_motivo:motivo});if(error)throw error;aviso("Preço recusado. O prestador pode indicar outro.","info")}
+      await via(async()=>{const{error}=await sb.rpc("recusar_proposta",{p_proposta:id,p_motivo:motivo});if(error)throw error;return null});
+      if(!window.elologSinc?.pendente?.("propostas",id))aviso("Preço recusado. O prestador pode indicar outro.","info")}
     await carregar();window.elologAtualizarCliente?.()}
   catch(e){aviso(S()?.mensagem?.(e)||e.message,"error")}finally{ocupado=false}}
 document.addEventListener("click",e=>{const a=e.target.closest("[data-pc-aceitar]"),r=e.target.closest("[data-pc-recusar]"),s=e.target.closest("[data-pc-sim]");
@@ -11242,7 +11308,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-pc-aceitar
   else if(r){const id=r.dataset.pcRecusar;r.closest(".pc-acoes").innerHTML=`<label class="pc-motivo">Motivo (opcional)<input data-pc-motivo="${esc(id)}" maxlength="300" placeholder="Ex.: acima do meu orçamento"></label><button type="button" class="btn-secondary" data-pc-voltar>Voltar</button><button type="button" class="btn-primary" data-pc-confirmar="${esc(id)}">Recusar preço</button>`;document.querySelector(`[data-pc-motivo="${id}"]`)?.focus()}
   else if(c)decidir(c.dataset.pcConfirmar,false);else if(v)desenhar()});
 const ini=window.startApp;if(typeof ini==="function")window.startApp=async function(){const r=await ini.apply(this,arguments);setTimeout(carregar,1300);return r};
-setTimeout(carregar,2800);setInterval(()=>{if(document.visibilityState==="visible")carregar()},120000);window.elologPropostasCliente={carregar,_teste:{marcas,set:l=>{lista=l;desenhar()}}};
+setTimeout(carregar,2800);setInterval(()=>{if(document.visibilityState==="visible"&&!window.elologSinc?.ativo?.())carregar()},120000);/* v222: com o motor ativo, as propostas chegam pelo Realtime */window.elologPropostasCliente={carregar,_teste:{marcas,set:l=>{lista=l;desenhar()}}};
 })();
 
 ;
@@ -13341,7 +13407,8 @@ window.elologSemSaltos={proteger,parar};
    Cada mudança dispara o evento «elolog:mudanca» (usado pelos avisos de novidade) e as atualizações que já existiam. */
 (function(){"use strict";
 /* v221: «encomendas» passou para o motor de sincronização (comum/sincronizador.js + comum/sinc-encomendas.js) */
-const TABELAS=["simulacoes","pagamentos","notificacoes","tickets","ticket_mensagens","trabalhos_terreno","encomenda_historico","cliente_notas"];
+/* v222: «simulacoes» e «pagamentos» passaram para comum/sinc-financeiro.js */
+const TABELAS=["notificacoes","tickets","ticket_mensagens","trabalhos_terreno","encomenda_historico","cliente_notas"];
 let canal=null,ligado=false,espera=null,reserva=null,pendentes=new Set();
 const S=()=>window.ELOLogServidor;
 const comSessao=()=>{try{const u=typeof currentUser!=="undefined"?currentUser:window.currentUser;return !!(u&&S()?.ativo?.()&&(u.role==="cliente"||u.providerCompany?.server||u.role==="admin"))}catch(e){return false}};

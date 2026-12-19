@@ -77,5 +77,17 @@ verif("pendente: linha antiga do servidor não sobrescreve",r==="entregue",r);
 // 7) canal zumbi
 r=await pg.evaluate(async()=>{const antes=__canais.filter(x=>/^elolog-sinc/.test(x.n)).length;elologSinc._teste.envelhecer();await new Promise(r=>setTimeout(r,5600));return{antes,depois:__canais.filter(x=>/^elolog-sinc/.test(x.n)).length,estado:elologSinc.estado().canal}});
 verif("zumbi: 90 s sem mensagens → volta a subscrever",r.depois>r.antes&&r.estado==="SUBSCRIBED",r);
+// 8) fase 2: fontes do financeiro, proposta otimista, pagamento em tempo real
+r=await pg.evaluate(async()=>{const fontes=elologSinc.estado().fontes.map(f=>f.nome);const p={id:"pr1"};const vistos=[];const des=()=>vistos.push(p.__pendente||"-");
+  let lib;const espera=new Promise(r=>lib=r);const prom=elologSincFinanceiro.decidirProposta(p,true,async()=>{await espera;return{codigo:"ELO-X"}},des);
+  await new Promise(r=>setTimeout(r,30));const durante=p.__pendente;lib();const res=await prom;const depois=elologSinc.pendente("propostas","pr1");
+  const q={id:"pr2"};let erro="";try{await elologSincFinanceiro.decidirProposta(q,false,async()=>{throw Object.assign(new Error("Proposta já expirou."),{code:"P0001"})},()=>{})}catch(x){erro=x.message}
+  let mud=null;const h=e=>{mud=e.detail};window.addEventListener("elolog:mudanca",h);__canais.filter(c=>/^elolog-sinc/.test(c.n)&&c.vivo).pop().h.filter(x=>x.cfg.table==="pagamentos"&&x.cfg.event==="INSERT").forEach(x=>x.fn({eventType:"INSERT",new:{id:"pg1",estado:"pago",updated_at:__agora()}}));
+  await new Promise(r=>setTimeout(r,400));window.removeEventListener("elolog:mudanca",h);
+  return{fontes,durante,res,depois,reverteu:q.__pendente===undefined,erro,mud}});
+verif("fase 2: fontes simulações, propostas e pagamentos no mesmo canal",["encomendas","simulacoes","propostas","pagamentos"].every(n=>r.fontes.includes(n)),r.fontes);
+verif("fase 2: aceitar proposta é otimista e confirma",r.durante==="aceite"&&r.res?.codigo==="ELO-X"&&!r.depois,r);
+verif("fase 2: recusa com erro do servidor volta atrás",r.reverteu&&/expirou/.test(r.erro),r);
+verif("fase 2: pagamento novo no servidor atualiza os ecrãs",Array.isArray(r.mud?.tabelas)&&r.mud.tabelas.includes("pagamentos"),r.mud);
 console.log(ok.map(x=>"OK    "+x).join("\n"));console.log(falhas.map(x=>"FALHA "+x).join("\n"));console.log("erros:",erros);
 console.log(`\n${ok.length} OK, ${falhas.length} falhas`);await nav.close();process.exit(falhas.length?1:0)})();
