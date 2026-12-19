@@ -6,10 +6,10 @@ export interface Dados {
   propostas: number; encomenda: string | null;
 }
 // logótipo em PNG servido pela função «logo-email» (endereço público estável: o Gmail não mostra SVG nem imagens embutidas)
-const LOGO = `${(Deno.env.get('SUPABASE_URL') ?? 'https://wcggcpdiswbzrdpwgdpb.supabase.co').replace(/\/+$/, '')}/functions/v1/logo-email`;
+const LOGO = `${((globalThis as { Deno?: { env: { get(k: string): string | undefined } } }).Deno?.env.get('SUPABASE_URL') ?? 'https://wcggcpdiswbzrdpwgdpb.supabase.co').replace(/\/+$/, '')}/functions/v1/logo-email`;
 const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-function base(site: string, o: { titulo: string; paragrafos: string[]; lista?: string[]; fim?: string; botao: { texto: string; url: string }; sair?: string }): string {
+export function base(site: string, o: { titulo: string; paragrafos: string[]; lista?: string[]; fim?: string; botao: { texto: string; url: string }; sair?: string }): string {
   const p = o.paragrafos.map((t) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#3e5263">${esc(t)}</p>`).join('');
   const l = o.lista?.length ? `<ul style="margin:0 0 16px;padding-left:20px;font-size:15px;line-height:1.7;color:#3e5263">${o.lista.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : '';
   const sair = o.sair ? `<br>Não quer receber mais emails sobre esta simulação? <a href="${esc(o.sair)}" style="color:#1F5F8B">Deixar de receber</a>.` : '';
@@ -22,7 +22,7 @@ function base(site: string, o: { titulo: string; paragrafos: string[]; lista?: s
   <p style="margin:18px 0 0;padding-top:14px;border-top:1px solid #e1e9ef;font-size:12px;line-height:1.6;color:#6b7d89">A equipa Elolog. Pode responder a este email se tiver alguma dúvida.${sair}</p></td></tr></table>
   <p style="font-size:12px;color:#6b7d89">Elolog, intermediação e gestão logística. ${esc(site.replace(/^https?:\/\//, ''))}</p></td></tr></table></body></html>`;
 }
-const texto = (titulo: string, ps: string[], lista: string[], fim: string, botao: { texto: string; url: string }, sair?: string) =>
+export const texto = (titulo: string, ps: string[], lista: string[], fim: string, botao: { texto: string; url: string }, sair?: string) =>
   [titulo, '', ...ps, ...lista.map((t) => '- ' + t), fim, '', `${botao.texto}: ${botao.url}`, '', 'A equipa Elolog', sair ? `\nDeixar de receber: ${sair}` : ''].join('\n');
 
 /** Escolhe e escreve o email certo para o passo em que a pessoa está. */

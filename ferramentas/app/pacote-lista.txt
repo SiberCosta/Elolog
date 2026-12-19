@@ -188,11 +188,13 @@ administracao/cc-rede.js
 administracao/cc-prestadores.js
 administracao/cc-prestador-ficha.js
 administracao/cc-clientes.js
+administracao/cc-crm.js
 administracao/cc-cliente-ficha.js
 cliente/simulacao-site.js
 cliente/simulacao-fluxo.js
 cliente/sim-barra.js
 cliente/propostas-ordenar.js
+cliente/recuperacao.js
 ../partilhado/scripts/cartoes.js
 comum/sem-saltos.js
 comum/tempo-real.js

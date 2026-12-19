@@ -2,6 +2,20 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 19/12/2026 · CRM de recuperação de simulações abandonadas
+A ana aprovou o plano (19/12, cartão «Aprovar o plano do CRM e com que base legal para os emails?» → «Aprovar com consentimento explícito»): emails de recuperação só para quem marca a caixa no ecrã das propostas; WhatsApp só manual.
+- **Base de dados** (`supabase/migrations/20261219100000_crm_recuperacao.sql`):
+  - `seguimento_simulacoes` ganha o fluxo `recuperacao` e as colunas do CRM (estado, datas de abandono/recuperação/conversão, responsável, motivo, próximo contacto, tentativas, consentimento). Sem tabelas duplicadas.
+  - Tabelas novas: `simulacao_atividade` (sinais e histórico), `crm_contactos` (contactos e resultados; um envio automático por passo e canal), `comunicacao_preferencias`, `crm_configuracao` (sequência 30 min / 24 h / 48 h / 4 dias / 7 dias, horas de silêncio, máximo de tentativas). RLS ligado, sem acesso direto.
+  - Deteção: só é abandonada uma simulação sem atividade há 30 min e que não avançou; quem volta, envia ou recusa sai da sequência sozinho. Oposição a marketing cancela tudo.
+  - Funções do cliente (`simulacao_sinal`, `seguimento_recuperacao`, `pedir_assistencia_simulacao`, preferências), da equipa (`crm_resumo`, `crm_lista`, `crm_ficha`, `crm_registar_contacto`, `crm_atualizar`, configuração só admin) e do serviço (`servico_recuperacao_pendentes`, `servico_recuperacao_marcar`).
+  - Tarefas cron `elolog-recuperacao` (5 em 5 min) e `elolog-crm-limpeza` (anonimização ao fim de 24 meses).
+- **Edge Function `seguimento`**: ação `recuperacao` com os 5 emails (`recuperacao.ts`). Preços só os que o servidor calcula, com a nota de que só ficam garantidos ao confirmar.
+- **Cliente** (`cliente/recuperacao.js`): cartão «Continuar simulação» no painel e ligação `?retomar=`, que repõe o formulário e mostra de novo as propostas; caixa de consentimento e «Pedir ajuda à equipa» nas propostas; Perfil › Comunicações.
+- **Centro de comando** (`administracao/cc-crm.js`, menu «Recuperação (CRM)»): contagens, taxas, tabela com pesquisa e filtros, ficha com histórico, registo de contactos (email, WhatsApp, chamada), acompanhamento e sequência automática. Só classes do sistema, sem CSS novo.
+- Testes: `servidor/supabase/testes/95_crm_recuperacao.sql` (20 verificações) e `servidor/supabase/functions/_testes/recuperacao.test.mts` (18).
+- Cache do service worker v312 → v314 (v313 fica para o PR 165).
+
 ## [Por publicar] — 18/12/2026 · Padrão da Administração e do Centro de comando (fase 4 da auditoria de ecrãs)
 A ana decidiu (18/12, cartão «Uniformizar também o Centro de comando?» → «Sim, entra no padrão») que o Centro de comando segue o sistema como os outros ecrãs.
 - **Centro de comando** (`administracao/centro-comando/`):

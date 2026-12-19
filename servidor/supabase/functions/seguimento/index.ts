@@ -1,5 +1,7 @@
 // Edge Function «seguimento» (v109): emails de seguimento das simulações (com consentimento) e de boas-vindas depois de aprovar.
 //   processar  → só o agendador (x-cron-secret, tarefa elolog-seguimento, de hora a hora): envia o que está na hora.
+//   recuperacao → só o agendador (tarefa elolog-recuperacao, 5 em 5 min, só quando há emails na hora): sequência de
+//                 recuperação de simulações abandonadas (recuperacao.ts; migração 20261219100000).
 //   sair {t}   → página site/seguimento.html (ligação «Deixar de receber» dos emails): qualquer pessoa com o token.
 // Segredos usados: BREVO_API_KEY, EMAIL_REMETENTE, EMAIL_NOME (opcional), SITE_URL (opcional, por omissão https://www.elolog.pt).
 // Opcionais: SEGUIMENTO_LOTE (por omissão 20 por hora), SEGUIMENTO_ATIVO=false (pausa sem perder nada).
@@ -10,6 +12,7 @@ import { ipDoPedido } from '../_shared/validar.ts';
 import { pedidoAgendado } from '../_shared/cofre.ts';
 import { limitar, seguro } from '../_shared/seguranca.ts';
 import { type Dados, type Email, emailSeguimento } from './modelo.ts';
+import { type PendenteRecuperacao, processarRecuperacao } from './recuperacao.ts';
 
 const env = (k: string) => Deno.env.get(k) ?? '';
 const admin = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false, autoRefreshToken: false } });
@@ -56,6 +59,30 @@ async function processar(): Promise<Response> {
   return resposta(200, { ok: true, enviados, saltados, falhas });
 }
 
+async function recuperacao(): Promise<Response> {
+  if ((env('SEGUIMENTO_ATIVO') || 'true').toLowerCase() === 'false') return resposta(200, { ok: true, pausado: true });
+  if (!env('BREVO_API_KEY') || !env('EMAIL_REMETENTE')) { console.error('recuperacao: Brevo não configurado'); return resposta(200, { ok: false, motivo: 'sem_fornecedor' }); }
+  try {
+    const r = await processarRecuperacao(SITE, {
+      pendentes: async (n) => {
+        const { data, error } = await admin.rpc('servico_recuperacao_pendentes', { p_limite: n });
+        if (error) throw new Error('pendentes ' + error.code);
+        return (data ?? []) as PendenteRecuperacao[];
+      },
+      marcar: async (sim, passo, ok, assunto, erro) => {
+        const { error } = await admin.rpc('servico_recuperacao_marcar', { p_simulacao: sim, p_passo: passo, p_ok: ok, p_assunto: assunto, p_erro: erro });
+        if (error) console.error('recuperacao: não foi possível registar o resultado', error.code);
+      },
+      enviar,
+    }, LOTE);
+    console.log('recuperacao: lote', r);
+    return resposta(200, { ok: true, ...r });
+  } catch (e) {
+    console.error('recuperacao: falhou', e instanceof Error ? e.message : 'erro');
+    return erro(500, 'recuperacao', 'Falha ao processar a recuperação.');
+  }
+}
+
 Deno.serve(seguro('seguimento', async (req: Request) => {
   if (req.method === 'OPTIONS') return preflight();
   if (req.method !== 'POST') return erro(405, 'metodo', 'Método não permitido.');
@@ -65,6 +92,10 @@ Deno.serve(seguro('seguimento', async (req: Request) => {
   if (c.acao === 'processar') {
     if (!(await pedidoAgendado(req, admin))) return erro(403, 'proibido', 'Só o agendador pode pedir isto.');
     return processar();
+  }
+  if (c.acao === 'recuperacao') {
+    if (!(await pedidoAgendado(req, admin))) return erro(403, 'proibido', 'Só o agendador pode pedir isto.');
+    return recuperacao();
   }
   if (c.acao === 'sair') {
     const t = typeof c.t === 'string' ? c.t.trim() : '';
