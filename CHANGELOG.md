@@ -2,6 +2,15 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 18/12/2026 · Padrão do Cliente (fase 2 da auditoria de ecrãs)
+- `comum/padrao.css`, secção 9:
+  - cartões do painel (`.pa-cartao`, também no prestador) com raio 8 e sem sombra; Início sem sombra;
+  - «Ver estado do pedido» e «Todos» do painel como botões pequenos (32 px);
+  - contagens dos separadores a 12 px;
+  - separadores de Pagamentos a 30 px no telemóvel; «Eliminar conta» a 38 px.
+- Auditoria do cliente: 1280 px fica com 6 desvios e 390 px com 6. São os traços e pontos da barra de progresso da encomenda, que ficam de propósito.
+- Versão dos ficheiros 216 → 217; cache do service worker v309 → v310.
+
 ## [Por publicar] — 18/12/2026 · Padrão comum (fase 1 da auditoria de ecrãs)
 Pedido da ana (18/12: «auditar todos os ecrãs de todas opções e submenu, corrigir e seguir um padrão»). Relatório: Claude Doc «ELOLog — Auditoria de padrão dos ecrãs». A auditoria percorreu as opções de menu e os separadores dos três perfis a 1280 px: 728 desvios ao sistema de design. Depois desta fase ficam 470.
 - **`comum/padrao.css`** (novo, no fim de `estilos-lista.txt`): leva ao sistema os componentes usados em mais de um perfil.

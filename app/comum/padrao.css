@@ -55,3 +55,14 @@ html:not(#pd):not(#pd2) body:not(#pd3) .ch-org{font:var(--ds-rotulo)!important;c
 
 /* ---------- 8. blocos de dados partilhados: raio de cartão ---------- */
 html:not(#pd):not(#pd2) body:not(#pd3) :is(.client-data-grid>div,.admin-module-grid,.proposal){border-radius:var(--ds-r-3)!important;box-shadow:none!important}
+
+/* ---------- 9. fase 2 (cliente): painel e encomendas ---------- */
+/* cartões do painel (cliente e prestador): raio de cartão, sem sombra */
+html:not(#pd):not(#pd2) body:not(#pd3) .pa-cartao{border-radius:var(--ds-r-3)!important;box-shadow:none!important;background-image:none!important}
+html:not(#pd):not(#pd2) body:not(#pd3) #clientDashboardHome{box-shadow:none!important}
+/* ações de texto do painel: botão pequeno do sistema (32 px) */
+html:not(#pd):not(#pd2) body:not(#pd3) :is(.v19-enc-ver,.v19-mais){min-height:var(--ds-altura-p)!important;height:var(--ds-altura-p)!important;padding:0 var(--ds-e-3)!important;border-radius:var(--ds-r-2)!important;display:inline-flex!important;align-items:center}
+/* contagens dentro dos separadores: 12 px, o mínimo do sistema */
+html:not(#pd):not(#pd2) body:not(#pd3) :is(.cv2-cont,.pv2-cont,.pv-abas-n){font-size:12px!important;border-radius:var(--ds-r-1)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .client-payment-tabs>button{height:30px!important;min-height:30px!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .client-profile-actions :is(.btn-primary,.btn-secondary,.btn-danger){min-height:var(--ds-altura)!important;height:var(--ds-altura)!important}
