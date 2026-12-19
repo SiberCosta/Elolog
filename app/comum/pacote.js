@@ -6329,7 +6329,7 @@ document.addEventListener("click",e=>{if(e.target.closest?.('button[onclick^="el
    A equipa Elolog só fala entre si; cada prestador só dentro da sua empresa (a administração não vê o chat dos prestadores).
    Dentro da organização todos falam com todos e qualquer funcionário pode criar grupos e adicionar colegas.
    Servidor: rpc chat_contactos, chat_conversa, chat_enviar, chat_grupos, chat_grupo_criar/adicionar/sair/conversa/enviar, chat_por_ler.
-   A conversa aberta atualiza-se a cada 4 s; o contador do menu a cada 30 s. Sem servidor usa dados de exemplo nesta página. */
+   A conversa aberta atualiza-se a cada 4 s; o contador do menu a cada 30 s (com o tempo real ligado, chega por aviso e estes relógios abrandam). Sem servidor usa dados de exemplo nesta página. */
 (function(){
   const P=()=>window.elologProducao,esc=v=>P().esc(v);
   const FUNCAO={admin:"Administrador",operador:"Operador",apoio:"Apoio",admin_empresa:"Administrador",operador_terreno:"Terreno",armazem:"Armazém",financeiro:"Financeiro"};
@@ -6423,11 +6423,19 @@ document.addEventListener("click",e=>{if(e.target.closest?.('button[onclick^="el
     try{const n=online()?await rpc("chat_por_ler"):[...DEMO[perfil()],...DEMO.grupos[perfil()]].reduce((t,x)=>t+(x.por_ler||0),0);
       if(ultimo!=null&&n>ultimo&&!aberto())P().aviso(`Nova mensagem no chat da equipa (${n} por ler).`,"info");ultimo=n;marcar(n)}
     catch(e){if(/permiss|sess/i.test(e.message))parar=true}}
-  setInterval(()=>{if(aberto()&&C.atual&&!C.form&&document.visibilityState==="visible")abrirConversa(chave(C.atual),true)},4e3);
-  setInterval(async()=>{if(aberto()&&!C.form&&document.visibilityState==="visible"){await carregar();const r=C.j?.corpo.querySelector(".ch .em-lado");if(r)r.innerHTML=lista()}},15e3);
-  setInterval(contar,3e4);setInterval(()=>{if(ultimo)marcar(ultimo)},4e3);
+  /* Tempo real (comum/sinc-chat.js): com o canal privado ligado, cada mensagem nova chega como aviso e as releituras abrandam
+     (conversa 4 s → 30 s, lista 15 s → 60 s, contador 30 s → 120 s); sem canal ficam como antes. */
+  let rt=false,tConversa=0,tLista=0,tContar=0;
+  const pronto=()=>document.visibilityState==="visible";
+  async function relerConversa(){tConversa=Date.now();if(aberto()&&C.atual&&!C.form&&pronto())await abrirConversa(chave(C.atual),true)}
+  async function relerLista(){tLista=Date.now();if(aberto()&&!C.form&&pronto()){await carregar();const r=C.j?.corpo.querySelector(".ch .em-lado");if(r)r.innerHTML=lista()}}
+  function relerContador(){tContar=Date.now();return contar()}
+  let avisoEspera=0;const avisos=new Set();
+  function aviso(conversa){avisos.add(conversa||"");clearTimeout(avisoEspera);avisoEspera=setTimeout(async()=>{const l=[...avisos];avisos.clear();
+    if(C.atual&&(l.includes("")||l.includes(chave(C.atual))))await relerConversa();await relerLista();relerContador()},150)}
+  setInterval(()=>{const t=Date.now();if(t-tConversa>=(rt?3e4:4e3)-50)relerConversa();if(t-tLista>=(rt?6e4:15e3)-50)relerLista();if(t-tContar>=(rt?12e4:3e4)-50)relerContador()},1e3);setInterval(()=>{if(ultimo)marcar(ultimo)},4e3);
   if(typeof startApp==="function"){const ini=startApp;startApp=async function(){const r=await ini.apply(this,arguments);parar=false;ultimo=null;C.eu=null;setTimeout(contar,2500);return r}}
-  window.elologChat={abrir,contar};
+  window.elologChat={abrir,contar,aviso,tempoReal:v=>{rt=!!v},emTempoReal:()=>rt};
 })();
 
 ;
@@ -9794,8 +9802,8 @@ W().elologSincFinanceiro={decidirProposta,reler};
    - Marcar notificações como lidas já era otimista (fica lida logo); agora, sem rede, a marcação fica e repete quando a ligação
      voltar, em vez de voltar a mostrar a notificação como nova.
    - Saem os relógios de 60 s das notificações e do apoio enquanto o motor está ativo; estas tabelas saem de tempo-real.js.
-   - O chat interno da equipa fica como está: as mensagens leem-se por funções do servidor (sem leitura direta da tabela), por
-     isso o Realtime não as pode entregar sem abrir essa leitura, o que é uma decisão de segurança à parte. */
+   - O chat interno da equipa tem o seu próprio canal privado (comum/sinc-chat.js): as mensagens continuam a ler-se só pelas
+     funções do servidor; o Realtime entrega apenas o aviso de que uma conversa mudou. */
 (function(){"use strict";
 /** @returns {any} */ const W=()=>/** @type {any} */(window);
 /** @returns {any} */ function eu(){try{return W().currentUser||(typeof currentUser!=="undefined"?currentUser:null)}catch(_){return null}}
@@ -9863,6 +9871,49 @@ fonte("recibos_armazem","encomenda_id,confirmado,updated_at",equipa,"encomenda_i
 fonte("manifestos","id,estado,updated_at",equipa);
 fonte("encomendas_diretas","id,estado,updated_at",equipa);
 W().elologSincTerreno={reler};
+})();
+
+;
+/* ===== comum/sinc-chat.js ===== */
+// @ts-check
+/* Elolog — chat interno da equipa em tempo real (v225).
+   As mensagens continuam fechadas no servidor (só se leem por chat_conversa/chat_grupo_conversa). A migração 20261219110000
+   manda, a cada mensagem nova, um aviso Realtime para o canal privado «chat:<id>» de quem participa. O aviso só diz qual
+   conversa mudou; este módulo ouve o canal do próprio utilizador e pede ao chat que releia essa conversa e o contador.
+   Com o canal ligado, o chat abranda a sua releitura (4 s → 30 s); se o canal cair, volta logo aos 4 s e tenta religar
+   (15 s, depois a cada minuto). Sem sessão de servidor (modo demonstração) não faz nada. */
+(function(){"use strict";
+/** @returns {any} */ const W=()=>/** @type {any} */(window);
+/** @returns {any} */ function eu(){try{return W().currentUser||(typeof currentUser!=="undefined"?currentUser:null)}catch(_){return null}}
+const comSessao=()=>{const u=eu();return["admin","prestador"].includes(u?.role)&&u.authenticatedBy!=="local-demo"&&!!W().elologProducao?.online?.()};
+
+/** @type {any} */ let canal=null;let ligado=false,geracao=0,religar=0,tentativas=0;
+function avisarChat(){try{W().elologChat?.tempoReal?.(ligado)}catch(_){}}
+/** @param {boolean} v */ function marcarLigado(v){if(ligado===v)return;ligado=v;avisarChat()}
+
+/** @param {any} sb */ async function removerCanal(sb){const c=canal;canal=null;if(c)try{await sb.removeChannel(c)}catch(_){}}
+
+async function ligar(){clearTimeout(religar);if(!comSessao())return desligar();
+  const g=++geracao;let sb=null;try{sb=await W().ELOLogServidor.cliente()}catch(_){}
+  if(!sb?.channel||g!==geracao)return;
+  const{data}=await sb.auth.getUser().catch(/** @returns {any} */()=>({data:null}));const id=data?.user?.id;if(!id||g!==geracao)return;
+  await removerCanal(sb);if(g!==geracao)return;
+  try{await sb.realtime?.setAuth?.()}catch(_){}/* o canal privado precisa do token da sessão */
+  const c=sb.channel("chat:"+id,{config:{private:true}});canal=c;
+  c.on("broadcast",{event:"chat"},/** @param {any} m */m=>{if(g!==geracao)return;const conversa=m?.payload?.conversa;
+    try{W().elologChat?.aviso?.(typeof conversa==="string"?conversa:"")}catch(_){}});
+  c.subscribe(/** @param {string} s */s=>{if(g!==geracao)return;
+    if(s==="SUBSCRIBED"){tentativas=0;marcarLigado(true);try{W().elologChat?.aviso?.("")}catch(_){}/* apanha o que chegou enquanto ligava */return}
+    if(s==="CHANNEL_ERROR"||s==="TIMED_OUT"||s==="CLOSED"){marcarLigado(false);clearTimeout(religar);religar=setTimeout(ligar,tentativas++?6e4:15e3)}})}
+
+function desligar(){geracao++;clearTimeout(religar);marcarLigado(false);W().ELOLogServidor?.cliente?.().then(removerCanal).catch(()=>{})}
+
+const inicio=W().startApp;if(typeof inicio==="function")W().startApp=async function(){const r=await inicio.apply(this,arguments);setTimeout(ligar,800);return r};
+const sair=W().logout;if(typeof sair==="function")W().logout=function(){desligar();return sair.apply(this,arguments)};
+window.addEventListener("online",()=>{if(!ligado)ligar()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&!ligado&&comSessao())ligar()});
+
+W().elologSincChat={ligar,desligar,ligado:()=>ligado};
 })();
 
 ;
@@ -10005,7 +10056,7 @@ function carregar(nome){const[url,obter]=LIBS[nome];if(obter())return Promise.re
 const qr=()=>carregar("qr").catch(()=>null);   // sem QR o documento abre na mesma, com o código escrito por extenso
 
 const absoluto=u=>new URL(u,location.href).href;
-const css=()=>absoluto("comum/centro-doc-folha.css?v=224");
+const css=()=>absoluto("comum/centro-doc-folha.css?v=225");
 const imagensProntas=raiz=>Promise.all([...raiz.querySelectorAll("img")].map(i=>i.complete&&i.naturalWidth?null:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,4000)})));
 
 /* imprimir: uma moldura escondida só com as folhas A4; o diálogo de impressão do navegador também permite «Guardar como PDF» */

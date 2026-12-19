@@ -23,13 +23,14 @@ await pg.evaluate(async()=>{currentUser.providerCompany.server=true;
     then(ok,ko){const rows=tabela==="encomendas"?db.filter(r=>f.every(x=>x(r))).slice(0,lim).map(r=>({...r})):[];return Promise.resolve({data:rows,error:null}).then(ok,ko)},
     maybeSingle(){const r=tabela==="encomendas"?db.find(r=>f.every(x=>x(r))):null;return Promise.resolve({data:r?{...r}:null,error:null})}};return b}
   const emitir=r=>window.__canais.filter(c=>c.vivo).forEach(c=>c.h.forEach(h=>{if(h.cfg.event==="UPDATE"||h.cfg.event==="*")h.fn({eventType:"UPDATE",new:{...r}})}));window.__emitir=emitir;
-  const sb={from:q,channel(n){const c={n,h:[],vivo:true,on(t,cfg,fn){c.h.push({cfg,fn});return c},subscribe(cb){c.cb=cb;setTimeout(()=>cb("SUBSCRIBED"),20);return c}};window.__canais.push(c);return c},
+  const sb={from:q,channel(n,cfg){const c={n,cfg,h:[],vivo:true,on(t,cfg,fn){c.h.push({cfg,fn});return c},subscribe(cb){c.cb=cb;setTimeout(()=>cb("SUBSCRIBED"),20);return c}};window.__canais.push(c);return c},
     removeChannel:async c=>{c.vivo=false},
     rpc:async(nome,a)=>{await new Promise(r=>setTimeout(r,window.__rpc.atraso));const m=window.__rpc.modo;
       if(m==="rede"){window.__rpc.modo="ok";throw new TypeError("Failed to fetch")}
       if(m==="erro")return{data:null,error:{message:window.__rpc.erro,code:"P0001"}};
       if(nome==="avancar_encomenda"){const r=db.find(x=>x.id===a.p_encomenda);if(r.estado!==window.__rpc.de&&window.__rpc.de)return{data:null,error:{message:"Transição não permitida.",code:"P0001"}};r.estado=a.p_para;r.updated_at=agora();if(window.__rpc.emitir)emitir(r);return{data:{...r},error:null}}
-      return{data:null,error:null}},auth:{getSession:async()=>({data:{session:null}}),getUser:async()=>({data:{user:null}})}};
+      if(window.__chat&&nome.startsWith("chat_")){window.__chat.chamadas.push(nome);return{data:window.__chat.dados[nome]??null,error:null}}
+      return{data:null,error:null}},realtime:{setAuth:async()=>{window.__setAuth=(window.__setAuth||0)+1}},auth:{getSession:async()=>({data:{session:null}}),getUser:async()=>({data:{user:window.__chat?{id:"U1"}:null}})}};
   window.ELOLogServidor=Object.assign(window.ELOLogServidor||{},{ativo:()=>true,cliente:async()=>sb});
   Object.assign(window.elologProducao,{online:()=>true,sb:async()=>sb,minhaEmpresa:async()=>({empresa_id:"E"})});
   window.__avisos=[];const sp=window.showPlatformNotice;window.showPlatformNotice=(t,k)=>{window.__avisos.push([k,t]);try{sp?.(t,k)}catch(_){}};
@@ -113,5 +114,21 @@ r=await pg.evaluate(async()=>{const fontes=elologSinc.estado().fontes.map(f=>f.n
 verif("fase 4: fontes terreno, armazém, manifestos e encomendas diretas",["trabalhos_terreno","recibos_armazem","manifestos","encomendas_diretas"].every(n=>r.fontes.includes(n)),r.fontes);
 verif("fase 4: serviço de terreno alterado atualiza os ecrãs",Array.isArray(r.mud?.tabelas)&&r.mud.tabelas.includes("trabalhos_terreno"),r.mud);
 verif("fase 4: o canal genérico antigo não abre com o motor",r.generico===0,r);
+// 11) chat interno: canal privado «chat:<id>», aviso relê a conversa aberta e o contador, relógios abrandam
+r=await pg.evaluate(async()=>{__rpc.atraso=0;currentUser.authenticatedBy="servidor";
+  window.__chat={chamadas:[],dados:{chat_contactos:[{user_id:"d1",nome:"Rui Armazém",papel:"armazem",organizacao:"Transatlântico Demo",por_ler:0}],chat_grupos:[],chat_conversa:[{id:"m1",de:"d1",texto:"Olá",created_at:new Date().toISOString()}],chat_por_ler:0}};
+  await elologSincChat.ligar();await new Promise(r=>setTimeout(r,100));
+  const c=__canais.filter(x=>/^chat:/.test(x.n)&&x.vivo).pop();
+  const ligado=elologSincChat.ligado(),rt=elologChat.emTempoReal();
+  await elologChat.abrir();document.querySelector('[data-ch="p:d1"]')?.click();await new Promise(r=>setTimeout(r,300));
+  __chat.chamadas.length=0;__chat.dados.chat_conversa=[...__chat.dados.chat_conversa,{id:"m2",de:"d1",texto:"Chegou a carga",created_at:new Date().toISOString()}];__chat.dados.chat_por_ler=1;
+  c?.h.filter(x=>x.cfg.event==="chat").forEach(x=>x.fn({payload:{conversa:"p:d1"}}));await new Promise(r=>setTimeout(r,500));
+  const depois=[...__chat.chamadas],texto=document.querySelector(".ch-msgs")?.textContent||"";
+  c?.cb("CHANNEL_ERROR");const caiu=elologChat.emTempoReal();
+  elologSincChat.desligar();document.querySelector("#pmJanela [data-fechar], #pmJanela .pm-fechar")?.click();currentUser.authenticatedBy="local-demo";window.__chat=null;
+  return{nome:c?.n,priv:c?.cfg?.config?.private,setAuth:window.__setAuth||0,ligado,rt,depois,texto,caiu}});
+verif("chat: canal privado chat:<id> com o token da sessão",r.nome==="chat:U1"&&r.priv===true&&r.setAuth>0&&r.ligado&&r.rt,r);
+verif("chat: aviso relê a conversa aberta e o contador (sem ler a tabela)",r.depois.includes("chat_conversa")&&r.depois.includes("chat_por_ler")&&/Chegou a carga/.test(r.texto),r);
+verif("chat: canal em baixo volta às releituras rápidas",r.caiu===false,r);
 console.log(ok.map(x=>"OK    "+x).join("\n"));console.log(falhas.map(x=>"FALHA "+x).join("\n"));console.log("erros:",erros);
 console.log(`\n${ok.length} OK, ${falhas.length} falhas`);await nav.close();process.exit(falhas.length?1:0)})();

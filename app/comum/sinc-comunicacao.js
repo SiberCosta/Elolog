@@ -5,8 +5,8 @@
    - Marcar notificações como lidas já era otimista (fica lida logo); agora, sem rede, a marcação fica e repete quando a ligação
      voltar, em vez de voltar a mostrar a notificação como nova.
    - Saem os relógios de 60 s das notificações e do apoio enquanto o motor está ativo; estas tabelas saem de tempo-real.js.
-   - O chat interno da equipa fica como está: as mensagens leem-se por funções do servidor (sem leitura direta da tabela), por
-     isso o Realtime não as pode entregar sem abrir essa leitura, o que é uma decisão de segurança à parte. */
+   - O chat interno da equipa tem o seu próprio canal privado (comum/sinc-chat.js): as mensagens continuam a ler-se só pelas
+     funções do servidor; o Realtime entrega apenas o aviso de que uma conversa mudou. */
 (function(){"use strict";
 /** @returns {any} */ const W=()=>/** @type {any} */(window);
 /** @returns {any} */ function eu(){try{return W().currentUser||(typeof currentUser!=="undefined"?currentUser:null)}catch(_){return null}}
