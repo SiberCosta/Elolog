@@ -70,6 +70,8 @@ function areas(m){const cc=k=>`window.elologCC&&elologCC.abrir('${k}',this)`;
   const cg=$("adminGrpCli"),cli=porAcao(m,/showAdminPage\('adminClients'/);
   if(cli&&cli.parentElement!==cg){cli.className="";cli.textContent="Pedidos e contas";cg.appendChild(cli)}
   item(cg,"adminCcMenuCli","Todos os clientes","clientes");
+  /* CRM de recuperação (migração 20261219200000): no fim do grupo Clientes */
+  cg.appendChild(item(cg,"adminCcMenuCrm","Recuperação (CRM)","crm"));
   /* Operações: a vista por prestador e o acompanhamento no terreno */
   if(op){rotulo(porAcao(op,/showAdminPage\('adminOperations'/),"Por prestador")}
   /* Prestadores: junta a auditoria do prestador (estava em Relatórios) */
