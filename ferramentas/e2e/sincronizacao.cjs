@@ -89,5 +89,19 @@ verif("fase 2: fontes simulações, propostas e pagamentos no mesmo canal",["enc
 verif("fase 2: aceitar proposta é otimista e confirma",r.durante==="aceite"&&r.res?.codigo==="ELO-X"&&!r.depois,r);
 verif("fase 2: recusa com erro do servidor volta atrás",r.reverteu&&/expirou/.test(r.erro),r);
 verif("fase 2: pagamento novo no servidor atualiza os ecrãs",Array.isArray(r.mud?.tabelas)&&r.mud.tabelas.includes("pagamentos"),r.mud);
+// 9) fase 3: comunicação
+r=await pg.evaluate(async()=>{const fontes=elologSinc.estado().fontes.map(f=>f.nome);
+  let mud=null;const h=e=>{mud=e.detail};window.addEventListener("elolog:mudanca",h);
+  __canais.filter(c=>/^elolog-sinc/.test(c.n)&&c.vivo).pop().h.filter(x=>x.cfg.table==="ticket_mensagens").forEach(x=>x.fn({eventType:"INSERT",new:{id:"m1",ticket_id:"t1",created_at:__agora()}}));
+  await new Promise(r=>setTimeout(r,400));window.removeEventListener("elolog:mudanca",h);
+  /* marcar como lida sem rede: fica por gravar e repete */
+  const sb=await ELOLogServidor.cliente();const orig=sb.from;let chamadas=0,falhar=true;
+  sb.from=t=>t!=="notificacoes"?orig(t):{update:()=>({in:async()=>{chamadas++;if(falhar)throw new TypeError("Failed to fetch");return{error:null}}})};
+  await elologSincComunicacao.marcarLidas(["n1","n2"]);const pendentes=elologSincComunicacao.porGravar().length;falhar=false;
+  await new Promise(r=>setTimeout(r,5300));const depois=elologSincComunicacao.porGravar().length;sb.from=orig;
+  return{fontes,mud,pendentes,depois,chamadas}});
+verif("fase 3: fontes notificações, apoio, notas e histórico",["notificacoes","tickets","ticket_mensagens","encomenda_historico"].every(n=>r.fontes.includes(n)),r.fontes);
+verif("fase 3: mensagem nova de apoio atualiza os ecrãs",Array.isArray(r.mud?.tabelas)&&r.mud.tabelas.includes("ticket_mensagens"),r.mud);
+verif("fase 3: lidas sem rede ficam por gravar e gravam quando a rede volta",r.pendentes===2&&r.depois===0&&r.chamadas===2,r);
 console.log(ok.map(x=>"OK    "+x).join("\n"));console.log(falhas.map(x=>"FALHA "+x).join("\n"));console.log("erros:",erros);
 console.log(`\n${ok.length} OK, ${falhas.length} falhas`);await nav.close();process.exit(falhas.length?1:0)})();

@@ -52,7 +52,9 @@ async function ler(){if(!ativo()){if(lista.length){lista=[];ids.clear();desenhar
     finally{aLer=null}})();
   return aLer}
 function desenhar(){try{window.renderNotificationCenter?.()}catch(e){}}
-async function marcarLidas(novas){if(!novas.length)return;try{const sb=await S().cliente();
+async function marcarLidas(novas){if(!novas.length)return;
+  /* v223: com o motor de sincronização, a marcação sem rede fica e repete (comum/sinc-comunicacao.js) */
+  if(window.elologSincComunicacao&&window.elologSinc?.ativo?.())return window.elologSincComunicacao.marcarLidas(novas);try{const sb=await S().cliente();
     const{error}=await sb.from("notificacoes").update({lida_em:new Date().toISOString()}).in("id",novas);if(error)throw error}
   catch(e){console.warn("Não foi possível marcar como lida no servidor:",e?.message||e);ler()}}
 /* o painel lê e grava a lista local; aqui junta-se a do servidor, por ordem de data */
@@ -79,6 +81,6 @@ if(typeof abrirOrig==="function")window.openOperationNotification=openOperationN
 const inicio=window.startApp;if(typeof inicio==="function")window.startApp=async function(){const r=await inicio.apply(this,arguments);setTimeout(ler,600);return r};
 window.addEventListener("elolog:mudanca",e=>{const t=e.detail?.tabelas||[];if(!t.length||t.includes("notificacoes"))ler()});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-ultima>15e3)ler()});
-setInterval(()=>{if(document.visibilityState==="visible")ler()},6e4);
+setInterval(()=>{if(document.visibilityState==="visible"&&!window.elologSinc?.ativo?.())ler()},6e4);/* v223: com o motor ativo, chegam pelo Realtime */
 window.elologNotificacoesServidor={ler,lista:()=>lista.map(n=>({...n}))};
 })();

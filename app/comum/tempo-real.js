@@ -5,7 +5,8 @@
 (function(){"use strict";
 /* v221: «encomendas» passou para o motor de sincronização (comum/sincronizador.js + comum/sinc-encomendas.js) */
 /* v222: «simulacoes» e «pagamentos» passaram para comum/sinc-financeiro.js */
-const TABELAS=["notificacoes","tickets","ticket_mensagens","trabalhos_terreno","encomenda_historico","cliente_notas"];
+/* v223: notificações, apoio, notas e histórico passaram para comum/sinc-comunicacao.js */
+const TABELAS=["trabalhos_terreno"];
 let canal=null,ligado=false,espera=null,reserva=null,pendentes=new Set();
 const S=()=>window.ELOLogServidor;
 const comSessao=()=>{try{const u=typeof currentUser!=="undefined"?currentUser:window.currentUser;return !!(u&&S()?.ativo?.()&&(u.role==="cliente"||u.providerCompany?.server||u.role==="admin"))}catch(e){return false}};

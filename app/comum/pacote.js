@@ -9786,6 +9786,51 @@ W().elologSincFinanceiro={decidirProposta,reler};
 })();
 
 ;
+/* ===== comum/sinc-comunicacao.js ===== */
+// @ts-check
+/* Elolog — fase 3 da sincronização: notificações, apoio (pedidos e mensagens), notas de cliente e histórico das encomendas (v223).
+   Usa o motor comum/sincronizador.js: chegam logo pelo Realtime e, com a ligação em baixo, pelo polling incremental
+   (notificacoes.updated_at vem da migração 20261219100000; mensagens e histórico só recebem linhas novas: created_at).
+   - Marcar notificações como lidas já era otimista (fica lida logo); agora, sem rede, a marcação fica e repete quando a ligação
+     voltar, em vez de voltar a mostrar a notificação como nova.
+   - Saem os relógios de 60 s das notificações e do apoio enquanto o motor está ativo; estas tabelas saem de tempo-real.js.
+   - O chat interno da equipa fica como está: as mensagens leem-se por funções do servidor (sem leitura direta da tabela), por
+     isso o Realtime não as pode entregar sem abrir essa leitura, o que é uma decisão de segurança à parte. */
+(function(){"use strict";
+/** @returns {any} */ const W=()=>/** @type {any} */(window);
+/** @returns {any} */ function eu(){try{return W().currentUser||(typeof currentUser!=="undefined"?currentUser:null)}catch(_){return null}}
+const papel=()=>{const u=eu();return u?.role==="prestador"&&u.providerCompany?.server===true?"prestador":u?.role==="cliente"&&u.authenticatedBy!=="local-demo"?"cliente":u?.role==="admin"?"admin":""};
+
+/** @type {Set<string>} */ const tabelas=new Set();let espera=0;
+/** @param {string} tabela */
+function reler(tabela){tabelas.add(tabela);clearTimeout(espera);espera=setTimeout(()=>{const t=[...tabelas];tabelas.clear();const p=papel();
+  if(t.includes("notificacoes")){try{W().elologNotificacoesServidor?.ler?.()}catch(_){}if(p==="admin")try{W().elologAdminServidor?.atualizar?.()}catch(_){}}
+  if(t.includes("tickets")||t.includes("ticket_mensagens"))try{const a=W().elologApoio;a?.ler?.().then(()=>a.desenhar?.())}catch(_){}
+  if(t.includes("encomenda_historico")){if(p==="cliente")try{W().elologAtualizarCliente?.()}catch(_){}
+    if(document.querySelector("#foPainel"))try{W().elologFicha?.recarregar?.()}catch(_){}}
+  window.dispatchEvent(new CustomEvent("elolog:mudanca",{detail:{tabelas:t,origem:"sincronizador"}}))},250)}
+
+const S=W().elologSinc;
+/** @param {string} tabela @param {string} campos @param {string} carimbo @param {("UPDATE"|"INSERT")[]} eventos @param {() => boolean} ativa */
+const fonte=(tabela,campos,carimbo,eventos,ativa)=>S?.registar({nome:tabela,tabela,campos,carimbo,eventos,ativa,aplicar:()=>{reler(tabela);return true},nova:()=>reler(tabela)});
+fonte("notificacoes","id,lida_em,updated_at","updated_at",["UPDATE","INSERT"],()=>!!papel());
+fonte("tickets","id,estado,updated_at","updated_at",["UPDATE","INSERT"],()=>!!papel());
+fonte("ticket_mensagens","id,ticket_id,created_at","created_at",["INSERT"],()=>!!papel());
+fonte("cliente_notas","id,updated_at","updated_at",["UPDATE","INSERT"],()=>papel()==="admin");
+fonte("encomenda_historico","id,encomenda_id,created_at","created_at",["INSERT"],()=>!!papel());
+
+/* notificações marcadas como lidas sem rede: ficam lidas e a gravação repete-se (5 s, 15 s, 45 s e quando a ligação voltar) */
+/** @type {Set<string>} */ const porGravar=new Set();let repetirEspera=0,tentativa=0;
+async function gravarLidas(){if(!porGravar.size)return;const ids=[...porGravar];
+  try{const sb=await W().ELOLogServidor.cliente();const{error}=await sb.from("notificacoes").update({lida_em:new Date().toISOString()}).in("id",ids);if(error)throw error;
+    ids.forEach(i=>porGravar.delete(i));tentativa=0}
+  catch(e){if(W().elologSinc?.eRede?.(e)){clearTimeout(repetirEspera);repetirEspera=setTimeout(gravarLidas,[5e3,15e3,45e3][Math.min(tentativa++,2)]);return}
+    ids.forEach(i=>porGravar.delete(i));W().elologNotificacoesServidor?.ler?.()}}
+window.addEventListener("online",()=>{tentativa=0;gravarLidas()});
+W().elologSincComunicacao={reler,marcarLidas:(/** @type {string[]} */ids)=>{ids.forEach(i=>porGravar.add(i));return gravarLidas()},porGravar:()=>[...porGravar]};
+})();
+
+;
 /* ===== comum/centro-doc-modelo.js ===== */
 /* Elolog — Centro Documental (v125): documentos em cartões (Remetente, Destinatário, Dados do navio, Totais de carga), com o Azul Atlântico
    na estrutura e os campos críticos (volumes, peso, código de barras, estados) em alto contraste. Na folha A4 os cartões ficam em duas colunas;
@@ -9925,7 +9970,7 @@ function carregar(nome){const[url,obter]=LIBS[nome];if(obter())return Promise.re
 const qr=()=>carregar("qr").catch(()=>null);   // sem QR o documento abre na mesma, com o código escrito por extenso
 
 const absoluto=u=>new URL(u,location.href).href;
-const css=()=>absoluto("comum/centro-doc-folha.css?v=222");
+const css=()=>absoluto("comum/centro-doc-folha.css?v=223");
 const imagensProntas=raiz=>Promise.all([...raiz.querySelectorAll("img")].map(i=>i.complete&&i.naturalWidth?null:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,4000)})));
 
 /* imprimir: uma moldura escondida só com as folhas A4; o diálogo de impressão do navegador também permite «Guardar como PDF» */
@@ -12469,7 +12514,7 @@ function ligar(){const w=(n,f)=>{const o=window[n];if(typeof o!=="function"||o._
   const rp=window.renderAdminPlatformPages;if(typeof rp==="function"&&!rp.__apoio){const nv=function(){const x=rp.apply(this,arguments);if(real()&&papel()==="admin"){desenhar();ler().then(desenhar)}return x};nv.__apoio=1;window.renderAdminPlatformPages=nv}}
 ligar();window.addEventListener("load",()=>{ligar();setTimeout(()=>ler().then(()=>desenhar()),3000)});
 const sp=window.showPage;if(typeof sp==="function")window.showPage=function(pg){const r=sp.apply(this,arguments);if(pg==="clientSupport"&&real())ler().then(desenhar);return r};
-setInterval(()=>{if(real())ler().then(desenhar)},60000);
+setInterval(()=>{if(real()&&!window.elologSinc?.ativo?.())ler().then(desenhar)},60000);/* v223: com o motor ativo, chegam pelo Realtime */
 window.elologApoio={ler,abrir,criar,desenhar};
 })();
 
@@ -13408,7 +13453,8 @@ window.elologSemSaltos={proteger,parar};
 (function(){"use strict";
 /* v221: «encomendas» passou para o motor de sincronização (comum/sincronizador.js + comum/sinc-encomendas.js) */
 /* v222: «simulacoes» e «pagamentos» passaram para comum/sinc-financeiro.js */
-const TABELAS=["notificacoes","tickets","ticket_mensagens","trabalhos_terreno","encomenda_historico","cliente_notas"];
+/* v223: notificações, apoio, notas e histórico passaram para comum/sinc-comunicacao.js */
+const TABELAS=["trabalhos_terreno"];
 let canal=null,ligado=false,espera=null,reserva=null,pendentes=new Set();
 const S=()=>window.ELOLogServidor;
 const comSessao=()=>{try{const u=typeof currentUser!=="undefined"?currentUser:window.currentUser;return !!(u&&S()?.ativo?.()&&(u.role==="cliente"||u.providerCompany?.server||u.role==="admin"))}catch(e){return false}};
@@ -13493,7 +13539,9 @@ async function ler(){if(!ativo()){if(lista.length){lista=[];ids.clear();desenhar
     finally{aLer=null}})();
   return aLer}
 function desenhar(){try{window.renderNotificationCenter?.()}catch(e){}}
-async function marcarLidas(novas){if(!novas.length)return;try{const sb=await S().cliente();
+async function marcarLidas(novas){if(!novas.length)return;
+  /* v223: com o motor de sincronização, a marcação sem rede fica e repete (comum/sinc-comunicacao.js) */
+  if(window.elologSincComunicacao&&window.elologSinc?.ativo?.())return window.elologSincComunicacao.marcarLidas(novas);try{const sb=await S().cliente();
     const{error}=await sb.from("notificacoes").update({lida_em:new Date().toISOString()}).in("id",novas);if(error)throw error}
   catch(e){console.warn("Não foi possível marcar como lida no servidor:",e?.message||e);ler()}}
 /* o painel lê e grava a lista local; aqui junta-se a do servidor, por ordem de data */
@@ -13520,7 +13568,7 @@ if(typeof abrirOrig==="function")window.openOperationNotification=openOperationN
 const inicio=window.startApp;if(typeof inicio==="function")window.startApp=async function(){const r=await inicio.apply(this,arguments);setTimeout(ler,600);return r};
 window.addEventListener("elolog:mudanca",e=>{const t=e.detail?.tabelas||[];if(!t.length||t.includes("notificacoes"))ler()});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-ultima>15e3)ler()});
-setInterval(()=>{if(document.visibilityState==="visible")ler()},6e4);
+setInterval(()=>{if(document.visibilityState==="visible"&&!window.elologSinc?.ativo?.())ler()},6e4);/* v223: com o motor ativo, chegam pelo Realtime */
 window.elologNotificacoesServidor={ler,lista:()=>lista.map(n=>({...n}))};
 })();
 
