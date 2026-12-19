@@ -138,6 +138,7 @@ cliente/recolha-distancia.js
 prestador/armazens-servidor.js
 prestador/encomendas-servidor.js
 prestador/encomendas-sincronizar.js
+prestador/etapas-servidor.js
 comum/centro-doc-modelo.js
 comum/centro-doc-pdf.js
 comum/centro-doc.js
