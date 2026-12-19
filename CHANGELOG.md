@@ -2,6 +2,18 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 19/12/2026 · Etapas do prestador com o estado real do servidor
+Pedido da ana (19/12): as encomendas «voltavam» à etapa anterior depois de avançadas, e os contadores do menu não batiam com as listas. «A aplicação não deve basear no cache do computador.»
+- **Causa:** nas páginas Receção e localização, Expedição, Em trânsito, Destino, Disponível e Entrega e levantamento, «Abrir registo» abria a janela antiga (`submitProviderStageRecord`, `manifestos.js`), que só mudava a etapa neste navegador. O servidor não sabia de nada e a sincronização seguinte (até 60 s) repunha a etapa real. As listas filtravam pelo nome da etapa (`armazen`), que não apanha o nome que vem do servidor (`Armazém`): o menu contava 1 encomenda e a página aparecia vazia.
+- **Novo** `prestador/etapas-servidor.js` (só com a empresa no servidor; a demonstração fica igual):
+  - cada página de etapa lista as encomendas pelo estado do servidor (`estadoServidor`), por isso a lista e o contador do menu batem certo;
+  - «Abrir ficha» (e «Abrir registo» de uma encomenda do servidor) abre a ficha da operação, que avança no servidor (`avancar_encomenda` e funções de etapa) e mostra o que falta;
+  - `providerWorkflowTransition` deixa de mudar a etapa só no navegador para encomendas do servidor (volta a ler o servidor);
+  - depois de cada ação na ficha, as listas são lidas de novo do servidor logo a seguir.
+- `prestador/encomendas-sincronizar.js`: lê também `suspensa`; grava `estadoServidor`, `suspended`, `doServidor` e a empresa em todos os registos do servidor (os registos vistos antes como cliente no mesmo navegador ficavam fora das listas da empresa); a etapa do servidor ganha sempre; avisa com o evento `elolog:encomendas-sincronizadas`.
+- Notificações: verificado que «Marcar como lidas» grava no servidor (teste com servidor simulado e teste das regras de acesso numa transação desfeita). As «notificações» das etapas eram os contadores do menu, corrigidos acima.
+- Versão dos ficheiros 219 → 220; cache do service worker v312 → v313.
+
 ## [Por publicar] — 18/12/2026 · Padrão da Administração e do Centro de comando (fase 4 da auditoria de ecrãs)
 A ana decidiu (18/12, cartão «Uniformizar também o Centro de comando?» → «Sim, entra no padrão») que o Centro de comando segue o sistema como os outros ecrãs.
 - **Centro de comando** (`administracao/centro-comando/`):
