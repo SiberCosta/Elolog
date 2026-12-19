@@ -18,7 +18,7 @@
     linhas.forEach(l=>{let o=operations.find(x=>x.id===l.codigo)||(l.antigo&&operations.find(x=>x.id===l.antigo));
       if(!o){o={id:l.codigo,client:currentUser.name,createdAt:l.criado};operations.unshift(o)}
       Object.assign(o,{id:l.codigo,client:o.client||currentUser.name,origin:l.origem,destination:l.destino,cargo:o.cargo||l.carga||"",weight:l.peso!=null?`${Number(l.peso)} kg`:o.weight,
-        volume:l.volume!=null?Number(l.volume):o.volume,date:l.data||o.date,total:l.total,currency:window.elologMoeda.norm(l.moeda),stage:l.etapa,status:l.status,suspended:!!l.suspensa,estadoServidor:l.estado,servidor:true,updatedAt:l.atualizada||o.updatedAt,arrivalDate:l.chegada||null,departureDate:l.partida||null,vessel:l.navio||""});
+        volume:l.volume!=null?Number(l.volume):o.volume,date:l.data||o.date,total:l.total,currency:window.elologMoeda.norm(l.moeda),stage:l.etapa,status:l.status,suspended:!!l.suspensa,estadoServidor:l.estado,uidServidor:l.uid,servidor:true,updatedAt:l.atualizada||o.updatedAt,arrivalDate:l.chegada||null,departureDate:l.partida||null,vessel:l.navio||""});
       /* v112: a última mudança de etapa registada no servidor (quem, quando, de onde para onde) alimenta o Fluxo Vivo */
       /* v155: a simulação aceite passa a ser esta encomenda: sai o registo antigo, fica o número anterior */
       if(l.antigo){o.simulationId=l.antigo;for(let i=operations.length-1;i>=0;i--){if(operations[i]!==o&&String(operations[i].id)===l.antigo)operations.splice(i,1)}
@@ -52,7 +52,7 @@
       if(!forcar&&nova===assinatura)return;assinatura=nova;const linhas=juntar(s.data,e.data);limpar(s.data,e.data);avisar(linhas);try{saveAll?.()}catch(_){}redesenhar()}
     catch(err){console.warn("Elolog: atualização das encomendas falhou.",err?.message||err)}finally{ocupado=false}}
 
-  function iniciar(){clearInterval(temporizador);if(!ativo())return;atualizar(true);temporizador=setInterval(()=>{if(document.visibilityState==="visible")atualizar(false)},3e4)}
+  function iniciar(){clearInterval(temporizador);if(!ativo())return;atualizar(true);temporizador=setInterval(()=>{if(document.visibilityState==="visible"&&!window.elologSinc?.ativo?.())atualizar(false)},3e4)}/* v221: com o motor de sincronização ligado, as encomendas chegam pelo Realtime ou pelo polling incremental */
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")atualizar(false)});
   if(typeof startApp==="function"){const ini=startApp;startApp=async function(){const r=await ini.apply(this,arguments);iniciar();return r}}
   window.elologAtualizarCliente=()=>atualizar(true);

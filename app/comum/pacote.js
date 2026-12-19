@@ -2895,7 +2895,7 @@ const{error}=await sb.rpc("seguimento_simulacao",{p_simulacao:id,p_aceito:true})
     linhas.forEach(l=>{let o=operations.find(x=>x.id===l.codigo)||(l.antigo&&operations.find(x=>x.id===l.antigo));
       if(!o){o={id:l.codigo,client:currentUser.name,createdAt:l.criado};operations.unshift(o)}
       Object.assign(o,{id:l.codigo,client:o.client||currentUser.name,origin:l.origem,destination:l.destino,cargo:o.cargo||l.carga||"",weight:l.peso!=null?`${Number(l.peso)} kg`:o.weight,
-        volume:l.volume!=null?Number(l.volume):o.volume,date:l.data||o.date,total:l.total,currency:window.elologMoeda.norm(l.moeda),stage:l.etapa,status:l.status,suspended:!!l.suspensa,estadoServidor:l.estado,servidor:true,updatedAt:l.atualizada||o.updatedAt,arrivalDate:l.chegada||null,departureDate:l.partida||null,vessel:l.navio||""});
+        volume:l.volume!=null?Number(l.volume):o.volume,date:l.data||o.date,total:l.total,currency:window.elologMoeda.norm(l.moeda),stage:l.etapa,status:l.status,suspended:!!l.suspensa,estadoServidor:l.estado,uidServidor:l.uid,servidor:true,updatedAt:l.atualizada||o.updatedAt,arrivalDate:l.chegada||null,departureDate:l.partida||null,vessel:l.navio||""});
       /* v112: a última mudança de etapa registada no servidor (quem, quando, de onde para onde) alimenta o Fluxo Vivo */
       /* v155: a simulação aceite passa a ser esta encomenda: sai o registo antigo, fica o número anterior */
       if(l.antigo){o.simulationId=l.antigo;for(let i=operations.length-1;i>=0;i--){if(operations[i]!==o&&String(operations[i].id)===l.antigo)operations.splice(i,1)}
@@ -2929,7 +2929,7 @@ const{error}=await sb.rpc("seguimento_simulacao",{p_simulacao:id,p_aceito:true})
       if(!forcar&&nova===assinatura)return;assinatura=nova;const linhas=juntar(s.data,e.data);limpar(s.data,e.data);avisar(linhas);try{saveAll?.()}catch(_){}redesenhar()}
     catch(err){console.warn("Elolog: atualização das encomendas falhou.",err?.message||err)}finally{ocupado=false}}
 
-  function iniciar(){clearInterval(temporizador);if(!ativo())return;atualizar(true);temporizador=setInterval(()=>{if(document.visibilityState==="visible")atualizar(false)},3e4)}
+  function iniciar(){clearInterval(temporizador);if(!ativo())return;atualizar(true);temporizador=setInterval(()=>{if(document.visibilityState==="visible"&&!window.elologSinc?.ativo?.())atualizar(false)},3e4)}/* v221: com o motor de sincronização ligado, as encomendas chegam pelo Realtime ou pelo polling incremental */
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")atualizar(false)});
   if(typeof startApp==="function"){const ini=startApp;startApp=async function(){const r=await ini.apply(this,arguments);iniciar();return r}}
   window.elologAtualizarCliente=()=>atualizar(true);
@@ -9355,9 +9355,9 @@ async function sincronizar(){if(aSincronizar||!P()?.online?.()||typeof operation
       if(o){/* v215: a mesma encomenda vista antes como cliente neste navegador traz servidor:true (sem id); passa a ter o id */if(!o.servidor?.id){o.servidor={id:r.id,codigo:r.codigo};mudou=true}
         /* v220: o servidor manda. Fica a empresa (senão as listas da empresa não a mostravam), o estado e a suspensão do servidor */
         if(!o.doServidor){o.doServidor=true;mudou=true}if(empresa&&!o.provider){o.provider=empresa;mudou=true}
-        if(o.estadoServidor!==r.estado){o.estadoServidor=r.estado;mudou=true}if(!!o.suspended!==!!r.suspensa){o.suspended=!!r.suspensa;mudou=true}if(r.moeda&&o.currency!==window.elologMoeda.norm(r.moeda)){o.currency=window.elologMoeda.norm(r.moeda);mudou=true}if(anterior&&o.simulationId!==anterior){o.simulationId=anterior;mudou=true}
+        if(!o.pendingMutation&&o.estadoServidor!==r.estado){o.estadoServidor=r.estado;mudou=true}if(!!o.suspended!==!!r.suspensa){o.suspended=!!r.suspensa;mudou=true}if(r.moeda&&o.currency!==window.elologMoeda.norm(r.moeda)){o.currency=window.elologMoeda.norm(r.moeda);mudou=true}if(anterior&&o.simulationId!==anterior){o.simulationId=anterior;mudou=true}
         if(r.estado==="cancelada"&&!FECHADA.test(String(o.status||""))){o.status=o.stage="Cancelada";o.updatedAt=new Date().toISOString();mudou=true}
-        else if(o.status!==etapa||o.stage!==etapa){o.status=o.stage=etapa;o.arrivalDate=r.chegada_prevista||o.arrivalDate;mudou=true}
+        else if(!o.pendingMutation&&(o.status!==etapa||o.stage!==etapa)){/* v221: alteração otimista por confirmar não é sobrescrita */o.status=o.stage=etapa;o.arrivalDate=r.chegada_prevista||o.arrivalDate;mudou=true}
         if(r.chegada_prevista&&o.arrivalDate!==r.chegada_prevista){o.arrivalDate=r.chegada_prevista;o.departureDate=r.partida_prevista;o.vessel=r.navio;mudou=true}continue}
       const rem=r.remetente||{},dest=r.destinatario||{};
       operations.push({id:r.codigo,simulationId:anterior||undefined,servidor:{id:r.id,codigo:r.codigo},doServidor:true,estadoServidor:r.estado,suspended:!!r.suspensa,client:r.clientes?.nome||r.cliente_nome||rem.nome||"Cliente",origin:r.origem,destination:r.destino,
@@ -9382,7 +9382,8 @@ function pagamentosServidor(linhas,pagos){if(typeof payments==="undefined")retur
 function arrancar(){ligarDecisao();if(arquivarPagamentos())redesenhar()}
 arrancar();if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",arrancar);
 window.addEventListener("load",()=>{arrancar();setTimeout(()=>sincronizar(),2500)});
-setInterval(()=>sincronizar(),60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)sincronizar()});
+/* v221: com o motor de sincronização ligado (Realtime ou polling incremental), a releitura completa a cada 60 s deixa de ser precisa */
+setInterval(()=>{if(!window.elologSinc?.ativo?.())sincronizar()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)sincronizar()});
 window.elologSincronizarEncomendas={sincronizar,arquivarPagamentos,cancelarNoServidor};
 })();
 /* v155: com servidor, os pedidos de simulação (ELO_SM-…) não são encomendas: ficam só em «Pedidos recebidos».
@@ -9427,9 +9428,12 @@ const CODIGO={};Object.entries(NOME).forEach(([k,v])=>CODIGO[v.toLowerCase()]=k)
 function estado(o){return o.estadoServidor||CODIGO[String(o.status||o.stage||"").toLowerCase()]||""}
 
 function daEmpresa(){try{return typeof providerCompanyOperations==="function"?providerCompanyOperations():ops()}catch(_){return ops()}}
-function linha(o,pagina){const cod=o.servidor.codigo||o.id,susp=o.suspended?'<span class="ds-etiqueta aviso">Suspensa</span> ':"";
-  return`<div class="admin-record-row"><div><strong>${esc(o.id)}</strong><small>${esc(o.client||"—")}, ${esc(o.destination||"—")}</small></div><span>${susp}${esc(NOME[estado(o)]||o.status||"—")}</span><button class="btn-secondary" type="button" data-etapa-ficha="${esc(cod)}" data-etapa-pagina="${esc(pagina)}">Abrir ficha</button></div>`}
+function linha(o,pagina){const cod=o.servidor.codigo||o.id,susp=o.suspended?'<span class="ds-etiqueta aviso">Suspensa</span> ':"",
+    /* v221: alteração otimista por confirmar e conflito com outra pessoa */
+    sinc=o.conflito?'<span class="ds-etiqueta erro">Alterada por outra pessoa</span> ':o.pendingMutation?'<span class="ds-etiqueta neutro" aria-live="polite">A sincronizar…</span> ':"";
+  return`<div class="admin-record-row"><div><strong>${esc(o.id)}</strong><small>${esc(o.client||"—")}, ${esc(o.destination||"—")}</small></div><span>${sinc}${susp}${esc(NOME[estado(o)]||o.status||"—")}</span><button class="btn-secondary" type="button" data-etapa-ficha="${esc(cod)}" data-etapa-pagina="${esc(pagina)}">Abrir ficha</button></div>`}
 function desenhar(pagina){const box=document.getElementById(pagina+"List"),quer=PAGINA[pagina];if(!box||!quer)return;
+  /* com alteração pendente, a encomenda aparece na etapa pedida (otimista) */
   const lista=daEmpresa().filter(o=>doServidor(o)&&quer.includes(estado(o)));
   box.innerHTML=lista.map(o=>linha(o,pagina)).join("")||(window.elologVazio?elologVazio.etapa(pagina):'<div class="provider-order-empty">Sem encomendas nesta etapa.</div>')}
 
@@ -9463,6 +9467,252 @@ window.addEventListener("elolog:encomendas-sincronizadas",()=>{if(!comServidor()
 function ligar(){ligarListas();ligarRegisto();ligarTransicao()}
 ligar();if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ligar);window.addEventListener("load",()=>setTimeout(ligar,0));
 window.elologEtapasServidor={desenhar,estado,PAGINA};
+})();
+
+;
+/* ===== comum/sincronizador.js ===== */
+// @ts-check
+/* Elolog — motor de sincronização (v221). Pedido da ana, 19/12: Optimistic UI + Supabase Realtime + polling de reserva,
+   para a plataforma toda (fase 1: encomendas; fases seguintes: financeiro, comunicação, terreno e armazém).
+   Um só canal Realtime por sessão, com um postgres_changes por fonte registada. Uma só máquina de estados da ligação:
+   - SUBSCRIBED → uma última sincronização e o polling para;
+   - CHANNEL_ERROR, TIMED_OUT, CLOSED → polling já, e nova tentativa de ligar ao fim de 15 s;
+   - SUBSCRIBED sem nenhuma mensagem durante 90 s → volta a subscrever (canal «zumbi») e lê o que mudou.
+   Polling incremental (carimbo > lastSync de cada fonte), 3 s → até 60 s; 120 s com o separador em segundo plano.
+   Alterações otimistas (mutar): a UI muda já, a chave fica pendente («A sincronizar…»), confirma-se pela resposta do servidor
+   ou pelo evento; erro do servidor → volta atrás com a mensagem; falha de rede → repete (2, 5, 10, 20, 40 s) e, antes de
+   repetir, verifica no servidor se a primeira chamada já chegou. Linhas que chegam para uma chave pendente nunca a sobrescrevem:
+   ou confirmam, ou são eco do estado anterior (ignoradas), ou são conflito (avisa e não aplica).
+   As regras de acesso continuam no servidor (RLS e funções). Sem sessão no servidor (demonstração) não faz nada. */
+(function(){"use strict";
+
+/** @typedef {Record<string,any>} Linha */
+/** @typedef {"SUBSCRIBED"|"CHANNEL_ERROR"|"TIMED_OUT"|"CLOSED"|"A_LIGAR"|"DESLIGADO"} EstadoCanal */
+/** @typedef {"tempo-real"|"polling"|"resposta"|"verificar"} Origem */
+/**
+ * @typedef {Object} Fonte
+ * @property {string} nome              identificador único da fonte
+ * @property {string} tabela            tabela em public
+ * @property {string} campos            colunas lidas no polling e na verificação
+ * @property {string} [chave]           coluna da chave (id)
+ * @property {string} [carimbo]         coluna para o polling incremental (updated_at ou created_at)
+ * @property {("UPDATE"|"INSERT"|"DELETE"|"*")[]} [eventos]  eventos Realtime (por omissão UPDATE e INSERT)
+ * @property {() => boolean} ativa      a fonte vale para quem está na sessão
+ * @property {() => string[]} [ids]     chaves visíveis (filtro id=in.(…) nos UPDATE; vazio = sem filtro, o RLS decide)
+ * @property {() => Promise<any>} [preparar]  lê o contexto do polling (ex.: a empresa), antes de montar a consulta
+ * @property {(q:any, ctx:any) => any} [consulta]  filtros extra do polling, síncrono (o construtor do Supabase é «thenable»: não pode ser aguardado)
+ * @property {(l:Linha, origem:Origem, evento:string) => boolean|void} aplicar  aplica uma linha do servidor (true = mudou)
+ * @property {(l:Linha) => void} [nova] linha que este aparelho ainda não conhece (INSERT ou polling)
+ */
+/**
+ * @typedef {Object} Mutacao
+ * @property {string} fonte
+ * @property {string} id
+ * @property {() => void} otimista               muda o ecrã já
+ * @property {() => Promise<Linha|null|undefined>} enviar  grava no servidor (função ou update)
+ * @property {(l:Linha) => boolean} confirma     a linha do servidor já traz a alteração
+ * @property {(l:Linha) => boolean} [anterior]   a linha ainda está como antes (eco, não é conflito)
+ * @property {(l:Linha|null, motivo:string) => void} reverter  volta atrás (l = última linha do servidor, se houver)
+ * @property {(l:Linha) => void} [conflito]      outra pessoa mudou para outro valor
+ * @property {string} [rotulo]                   ex.: «encomenda ELO-…», para os avisos
+ */
+
+const SILENCIO_MS=90e3,POLL_MIN=3e3,POLL_MAX=60e3,POLL_FUNDO=120e3,MAX_FILTRO=100,REPETIR=[2e3,5e3,10e3,20e3,40e3],RELIGAR_MS=15e3;
+/** @returns {any} */ const W=()=>/** @type {any} */(window);
+const S=()=>W().ELOLogServidor;
+/** @returns {any} */ function eu(){try{return W().currentUser||(typeof currentUser!=="undefined"?currentUser:null)}catch(_){return null}}
+function comSessao(){const u=eu();try{return!!(u&&S()?.ativo?.()&&(u.role==="cliente"&&u.authenticatedBy!=="local-demo"||u.providerCompany?.server===true||u.role==="admin"))}catch(_){return false}}
+/** @param {string} t @param {string} [k] */ const aviso=(t,k)=>W().showPlatformNotice?.(t,k||"info");
+const espera=/** @param {number} ms */ms=>new Promise(r=>setTimeout(r,ms));
+/** @param {any} e */ function eRede(e){const m=String(e?.message||e||"");return(typeof navigator!=="undefined"&&navigator.onLine===false)||/Failed to fetch|NetworkError|Load failed|Sem ligação ao servidor|network|timeout|AbortError/i.test(m)}
+/** @param {any} e */ const msg=e=>S()?.mensagem?.(e)||String(e?.message||e||"Erro inesperado no servidor.");
+
+/** @type {Map<string,Fonte>} */ const fontes=new Map();
+/** @type {Map<string,string>} */ const lastSync=new Map();
+/** @type {Map<string,Mutacao & {pendente:true, conflitoVisto?:string}>} */ const pendentes=new Map();
+const chaveP=/** @param {string} f @param {string} id */(f,id)=>f+":"+id;
+/** @param {string} f @param {string} [t] */ function marcar(f,t){if(t&&(!lastSync.get(f)||t>/** @type {string} */(lastSync.get(f))))lastSync.set(f,t)}
+
+/* ---------- aplicar linhas do servidor (com proteção das pendentes) ---------- */
+/** @param {Fonte} f @param {Linha} l @param {Origem} origem @param {string} [evento] */
+function receber(f,l,origem,evento){if(!l)return false;const k=f.chave||"id",id=String(l[k]??"");marcar(f.nome,l[f.carimbo||"updated_at"]);
+  const p=id?pendentes.get(chaveP(f.nome,id)):undefined;
+  if(p){if(p.confirma(l)){pendentes.delete(chaveP(f.nome,id));try{f.aplicar(l,origem,evento||"UPDATE")}catch(e){console.warn("Sincronização:",e)}avisarMudanca();return true}
+    if(p.anterior?.(l))return false;/* eco do estado anterior: nada a fazer */
+    const assin=JSON.stringify(l);if(p.conflitoVisto!==assin){p.conflitoVisto=assin;try{p.conflito?.(l)}catch(_){}
+      aviso(`${p.rotulo?p.rotulo[0].toUpperCase()+p.rotulo.slice(1):"O registo"} foi alterado por outra pessoa enquanto a sua alteração estava a sincronizar. A sua alteração não foi aplicada por cima: confirme o estado atual.`,"warning")}
+    return false}
+  let mudou=false;try{mudou=f.aplicar(l,origem,evento||"UPDATE")!==false}catch(e){console.warn("Sincronização:",e)}if(mudou)avisarMudanca();return mudou}
+let avisoEspera=0;function avisarMudanca(){clearTimeout(avisoEspera);avisoEspera=setTimeout(()=>window.dispatchEvent(new CustomEvent("elolog:sinc-mudou")),60)}
+
+/* ---------- alterações otimistas ---------- */
+/** @param {Mutacao} m @returns {Promise<Linha|null|undefined>} */
+async function mutar(m){const f=fontes.get(m.fonte);const k=chaveP(m.fonte,m.id);
+  if(!f||!comSessao())return m.enviar();
+  pendentes.set(k,{...m,pendente:true});m.otimista();avisarMudanca();
+  const fim=/** @param {Linha|null|undefined} l */l=>{if(l&&pendentes.has(k))receber(f,l,"resposta");if(pendentes.has(k)){pendentes.delete(k);avisarMudanca()}return l};
+  try{return fim(await m.enviar())}
+  catch(e){if(!eRede(e)){pendentes.delete(k);m.reverter(null,msg(e));avisarMudanca();throw e}
+    aviso(`Sem ligação ao servidor. ${m.rotulo?"A alteração de "+m.rotulo:"A alteração"} fica a sincronizar e é enviada quando a ligação voltar.`,"warning");
+    repetir(f,m,k);return null}}
+/** @param {Fonte} f @param {Mutacao} m @param {string} k */
+async function repetir(f,m,k){for(const ms of REPETIR){await espera(ms);if(!pendentes.has(k))return;
+    try{const l=await lerUma(f,m.id);/* a primeira chamada pode ter chegado ao servidor sem resposta */
+      if(l){if(m.confirma(l)){receber(f,l,"verificar");aviso(`${m.rotulo?m.rotulo[0].toUpperCase()+m.rotulo.slice(1):"Alteração"} sincronizada.`,"success");return}
+        if(m.anterior&&!m.anterior(l)){pendentes.delete(k);m.reverter(l,"Outra pessoa alterou o registo entretanto.");avisarMudanca();return}}}
+    catch(e){if(eRede(e))continue}
+    try{const l=await m.enviar();if(pendentes.has(k)){if(l)receber(f,l,"resposta");pendentes.delete(k);avisarMudanca()}aviso(`${m.rotulo?m.rotulo[0].toUpperCase()+m.rotulo.slice(1):"Alteração"} sincronizada.`,"success");return}
+    catch(e){if(!eRede(e)){pendentes.delete(k);m.reverter(null,msg(e));avisarMudanca();return}}}
+  if(pendentes.delete(k)){m.reverter(null,"Não foi possível gravar no servidor depois de várias tentativas. Verifique a ligação e tente de novo.");avisarMudanca()}}
+/** @param {Fonte} f @param {string} id @returns {Promise<Linha|null>} */
+async function lerUma(f,id){const sb=await S().cliente();const{data,error}=await sb.from(f.tabela).select(f.campos).eq(f.chave||"id",id).maybeSingle();if(error)throw error;return data||null}
+/** @param {string} fonte @param {string} id */ const pendente=(fonte,id)=>pendentes.has(chaveP(fonte,String(id)));
+
+/* ---------- canal Realtime ---------- */
+/** @type {any} */ let canal=null;
+/** @type {EstadoCanal} */ let estado="DESLIGADO";
+let ultimaMsg=0,geracao=0,assinFiltros="",pollEspera=0,intervalo=POLL_MIN,aSondar=false,vigia=0,religar=0;
+const ativas=()=>[...fontes.values()].filter(f=>{try{return f.ativa()}catch(_){return false}});
+/** @param {Fonte} f */ function filtroDe(f){const ids=f.ids?.()||[];return ids.length&&ids.length<=MAX_FILTRO?`${f.chave||"id"}=in.(${ids.join(",")})`:""}
+const assinatura=()=>ativas().map(f=>f.nome+"|"+filtroDe(f)).join(";");
+
+async function subscrever(){if(!comSessao()||!ativas().length)return parar();
+  const sb=await S().cliente().catch(/** @returns {any} */()=>null);if(!sb?.channel){mudar("CHANNEL_ERROR");return}
+  const g=++geracao;await removerCanal(sb);if(g!==geracao)return;/* outra subscrição começou entretanto */assinFiltros=assinatura();mudar("A_LIGAR");
+  let c=sb.channel("elolog-sinc-"+Math.random().toString(36).slice(2,8));
+  for(const f of ativas())for(const ev of(f.eventos||["UPDATE","INSERT"])){const cfg=/** @type {any} */({event:ev,schema:"public",table:f.tabela});const fl=ev==="UPDATE"?filtroDe(f):"";if(fl)cfg.filter=fl;
+    c=c.on("postgres_changes",cfg,/** @param {any} p */p=>{if(g!==geracao)return;ultimaMsg=Date.now();const l=p?.new&&Object.keys(p.new).length?p.new:p?.old;if(!l)return;
+      const conhecida=p.eventType!=="INSERT"||!f.nova;if(conhecida)receber(f,l,"tempo-real",p.eventType);else{marcar(f.nome,l[f.carimbo||"updated_at"]);try{f.nova?.(l)}catch(_){}}})}
+  canal=c;c.subscribe(/** @param {string} s */s=>{if(g===geracao)mudar(/** @type {EstadoCanal} */(s))})}
+/** @param {any} sb */ async function removerCanal(sb){const c=canal;canal=null;if(c)try{await sb.removeChannel(c)}catch(_){}}
+/** @param {EstadoCanal} s */
+function mudar(s){const antes=estado;estado=s;
+  if(s==="SUBSCRIBED"){ultimaMsg=Date.now();pararPolling();clearTimeout(religar);if(antes!=="SUBSCRIBED")sondar("ligou")}
+  else if(s!=="A_LIGAR"&&s!=="DESLIGADO"){if(antes==="SUBSCRIBED"||antes==="A_LIGAR"||!pollEspera){intervalo=POLL_MIN;agendar(0)}
+    clearTimeout(religar);religar=setTimeout(()=>{if(comSessao()&&estado!=="SUBSCRIBED")subscrever()},RELIGAR_MS)}
+  if(antes!==s)window.dispatchEvent(new CustomEvent("elolog:sinc-ligacao",{detail:{estado:s}}))}
+
+/* ---------- polling incremental ---------- */
+/** @param {string} motivo @returns {Promise<boolean>} */
+async function sondar(motivo){if(aSondar||!comSessao())return false;aSondar=true;let mudou=false;
+  try{const sb=await S().cliente();
+    for(const f of ativas()){try{const c=f.carimbo||"updated_at";const ctx=f.preparar?await f.preparar():null;let q=sb.from(f.tabela).select(f.campos);if(f.consulta)q=f.consulta(q,ctx);
+        const desde=lastSync.get(f.nome);if(desde)q=q.gt(c,desde);
+        const{data,error}=await q.order(c,{ascending:true}).limit(200);if(error)throw error;
+        for(const l of/** @type {Linha[]} */(data||[])){if(receber(f,l,"polling"))mudou=true}}
+      catch(e){if(eRede(e))throw e;console.warn(`Sincronização (${f.nome}, ${motivo}):`,/** @type {any} */(e)?.message||e)}}
+    if(estado==="SUBSCRIBED"&&assinatura()!==assinFiltros)subscrever()}
+  catch(e){console.warn("Sincronização indisponível ("+motivo+").",/** @type {any} */(e)?.message||e)}
+  finally{aSondar=false}return mudou}
+/** @param {number} ms */
+function agendar(ms){clearTimeout(pollEspera);pollEspera=setTimeout(async()=>{pollEspera=0;if(estado==="SUBSCRIBED"||!comSessao())return;
+    const mudou=await sondar("polling");intervalo=mudou?POLL_MIN:Math.min(POLL_MAX,Math.round(intervalo*1.6));
+    agendar(document.visibilityState==="hidden"?Math.max(intervalo,POLL_FUNDO):intervalo)},ms)}
+function pararPolling(){clearTimeout(pollEspera);pollEspera=0;intervalo=POLL_MIN}
+
+/* ---------- arranque, vigia e paragem ---------- */
+function vigiar(){clearInterval(vigia);vigia=setInterval(()=>{if(!comSessao()){if(estado!=="DESLIGADO")parar();return}
+  if(estado==="DESLIGADO"){iniciar();return}
+  if(estado==="SUBSCRIBED"&&Date.now()-ultimaMsg>SILENCIO_MS){ultimaMsg=Date.now();sondar("silêncio");subscrever();return}
+  if(estado==="SUBSCRIBED"&&assinatura()!==assinFiltros)subscrever()},5e3)}
+async function iniciar(){if(!comSessao()||!ativas().length)return;vigiar();await subscrever()}
+function parar(){geracao++;pararPolling();clearTimeout(religar);const antes=estado;estado="DESLIGADO";S()?.cliente?.().then(removerCanal).catch(()=>{});
+  if(antes!=="DESLIGADO")window.dispatchEvent(new CustomEvent("elolog:sinc-ligacao",{detail:{estado:"DESLIGADO"}}))}
+/** @param {Fonte} f */
+function registar(f){fontes.set(f.nome,f);if(estado==="SUBSCRIBED")subscrever()}
+
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&estado!=="SUBSCRIBED"&&comSessao()){intervalo=POLL_MIN;agendar(0)}});
+window.addEventListener("online",()=>{if(!comSessao())return;intervalo=POLL_MIN;agendar(0);if(estado!=="SUBSCRIBED")subscrever()});
+const inicio=W().startApp;if(typeof inicio==="function")W().startApp=async function(){const r=await inicio.apply(this,arguments);setTimeout(iniciar,500);return r};
+const sair=W().logout;if(typeof sair==="function")W().logout=function(){parar();return sair.apply(this,arguments)};
+vigiar();
+
+W().elologSinc={registar,mutar,pendente,sondar,iniciar,parar,eRede,
+  ativo:()=>comSessao()&&estado!=="DESLIGADO",ligado:()=>estado==="SUBSCRIBED",
+  estado:()=>({canal:estado,polling:!!pollEspera,intervalo,fontes:ativas().map(f=>({nome:f.nome,filtro:filtroDe(f),lastSync:lastSync.get(f.nome)||""})),pendentes:[...pendentes.keys()]}),
+  _teste:{mudar,envelhecer:()=>{ultimaMsg=0},receber:/** @param {string} n @param {Linha} l */(n,l)=>{const f=fontes.get(n);return f?receber(f,l,"tempo-real"):false}}};
+})();
+
+;
+/* ===== comum/sinc-encomendas.js ===== */
+// @ts-check
+/* Elolog — fase 1 da sincronização: encomendas (v221). Usa o motor comum/sincronizador.js.
+   Prestador: as etapas mudam pela ficha da operação (avancar_encomenda), com Optimistic UI: a etapa muda logo no ecrã e fica
+   «A sincronizar…» até o servidor confirmar (resposta da função ou evento Realtime). Erro do servidor → volta à etapa confirmada,
+   com a mensagem (ex.: «Falta: …»). Rede em baixo → fica a sincronizar e repete. Outra pessoa mudou a mesma encomenda → conflito avisado.
+   A etapa só muda pela função do servidor: o UPDATE direto de «estado» é recusado (trg_encomenda_estado_direto), porque é a função que
+   verifica os requisitos e grava encomenda_historico, auditoria e notificações. O Realtime recebe o UPDATE feito pela função.
+   Cliente e administração: a encomenda que muda no servidor atualiza os ecrãs logo (Realtime ou, se cair, polling incremental).
+   Substitui a releitura completa a cada 60 s (prestador) e a cada 30 s (cliente) enquanto o motor está ativo. */
+(function(){"use strict";
+/** @typedef {{id:string, status?:string, stage?:string, servidor?:any, uidServidor?:string, estadoServidor?:string, estadoConfirmado?:string,
+ *   suspended?:boolean, updatedAt?:string, pendingMutation?:boolean, pendingTo?:string, pendingFrom?:string, conflito?:{estado:string}|null}} Operacao */
+/** @returns {any} */ const W=()=>/** @type {any} */(window);
+const Sinc=()=>W().elologSinc;
+const NOME=/** @type {Record<string,string>} */({aprovacao:"Aprovação",agendamento:"Recolha por atribuir",recolha:"Recolha",armazenamento:"Armazém",expedicao:"Expedição",
+  em_transito:"Em trânsito",destino:"No destino",disponivel:"Disponível",entregue:"Entregue",cancelada:"Cancelada"});
+const CAMPOS="id,codigo,estado,suspensa,updated_at",FONTE="encomendas";
+/** @returns {any} */ function eu(){try{return W().currentUser||(typeof currentUser!=="undefined"?currentUser:null)}catch(_){return null}}
+/** @returns {Operacao[]} */ function ops(){try{return Array.isArray(/** @type {any} */(operations))?/** @type {any} */(operations):[]}catch(_){return[]}}
+const papel=()=>{const u=eu();return u?.role==="prestador"&&u.providerCompany?.server===true?"prestador":u?.role==="cliente"&&u.authenticatedBy!=="local-demo"?"cliente":u?.role==="admin"?"admin":""};
+/** @param {Operacao} o */ const idServ=o=>o?.servidor?.id||o?.uidServidor||"";
+/** @param {string} id */ const porId=id=>ops().find(o=>idServ(o)===id);
+/** @param {Operacao} o @param {string} e */ function porEtapa(o,e){o.estadoServidor=e;o.status=o.stage=papel()==="prestador"?(NOME[e]||e):o.status}
+
+let redesenharEspera=0;
+function redesenhar(){clearTimeout(redesenharEspera);redesenharEspera=setTimeout(()=>{try{W().saveAll?.()}catch(_){}
+  const p=papel();
+  if(p==="prestador"){["renderProviderDashboardForCompany","renderProviderOrderList","renderProviderAprovacao"].forEach(f=>{try{W()[f]?.()}catch(_){}});
+    const ativa=document.querySelector("section.page.active");if(ativa?.id&&W().elologEtapasServidor?.PAGINA?.[ativa.id])try{W().renderProviderExtendedPages?.(ativa.id)}catch(_){}
+    try{W().elologRececao?.desenhar?.()}catch(_){}}
+  window.dispatchEvent(new CustomEvent("elolog:etapas-alteradas"))},60)}
+/* ecrãs do cliente e da administração: releitura dos dados já existentes, uma vez por rajada de mudanças */
+let releituraEspera=0;
+function reler(){clearTimeout(releituraEspera);releituraEspera=setTimeout(()=>{const p=papel();
+  if(p==="cliente")try{W().elologAtualizarCliente?.()}catch(_){}
+  if(p==="admin")try{W().elologAdminServidor?.atualizar?.()}catch(_){}
+  if(p==="prestador")try{W().elologSincronizarEncomendas?.sincronizar?.()}catch(_){}
+  window.dispatchEvent(new CustomEvent("elolog:mudanca",{detail:{tabelas:["encomendas"],origem:"sincronizador"}}))},250)}
+
+/** @param {Record<string,any>} l */
+function aplicar(l){const p=papel();
+  if(p!=="prestador"){/* cliente e administração: os ecrãs leem a ficha completa; aqui só se pede a releitura se algo mudou */
+    const o=porId(l.id);if(p==="cliente"&&o&&o.estadoServidor===l.estado&&!!o.suspended===!!l.suspensa)return false;reler();return true}
+  const o=porId(l.id);if(!o)return false;o.estadoConfirmado=l.estado;o.updatedAt=l.updated_at||o.updatedAt;let mudou=false;
+  if(l.suspensa!=null&&!!o.suspended!==!!l.suspensa){o.suspended=!!l.suspensa;mudou=true}
+  if(o.pendingMutation&&o.pendingTo===l.estado){o.pendingMutation=false;o.pendingTo=o.pendingFrom=undefined;o.conflito=null;mudou=true}
+  if(!o.pendingMutation&&(o.estadoServidor!==l.estado||o.status!==(NOME[l.estado]||l.estado))){porEtapa(o,l.estado);o.conflito=null;mudou=true}
+  if(mudou)redesenhar();return mudou}
+
+Sinc()?.registar({nome:FONTE,tabela:"encomendas",campos:CAMPOS,carimbo:"updated_at",eventos:["UPDATE","INSERT"],
+  ativa:()=>!!papel(),
+  ids:()=>papel()==="admin"?[]:ops().map(idServ).filter(Boolean),
+  preparar:async()=>papel()==="prestador"?await W().elologProducao?.minhaEmpresa?.().catch(/** @returns {any} */()=>null):null,
+  consulta:(/** @type {any} */q,/** @type {any} */e)=>e?.empresa_id?q.eq("empresa_id",e.empresa_id):q,
+  aplicar,
+  nova:()=>reler()});/* encomenda nova: a leitura completa traz todos os dados */
+
+/* ---------- Optimistic UI na ficha da operação ---------- */
+function ligarFicha(){const F=W().elologFichaDados;if(!F||typeof F.avancar!=="function"||F.avancar.__sinc)return;const original=F.avancar;
+  /** @this {any} @param {any} f @param {string} para */
+  const novo=async function(f,para,/** @type {any[]} */...resto){const S=Sinc(),id=f?.encomenda?.id,o=id&&porId(id);
+    if(!S?.ativo?.()||papel()!=="prestador"||!o||para==="cancelada")return original.call(this,f,para,...resto);
+    const de=o.estadoConfirmado||f.encomenda.estado||o.estadoServidor||"",ctx=this;
+    const r=await S.mutar({fonte:FONTE,id,rotulo:"a encomenda "+o.id,
+      otimista:()=>{o.estadoConfirmado=de;o.pendingMutation=true;o.pendingFrom=de;o.pendingTo=para;o.conflito=null;porEtapa(o,para);redesenhar()},
+      enviar:()=>original.call(ctx,f,para,...resto),
+      confirma:(/** @type {any} */l)=>l.estado===para,anterior:(/** @type {any} */l)=>l.estado===de,
+      conflito:(/** @type {any} */l)=>{o.conflito={estado:l.estado};redesenhar()},
+      reverter:(/** @type {any} */l,/** @type {string} */motivo)=>{const volta=l?.estado||o.conflito?.estado||de;o.pendingMutation=false;o.pendingTo=o.pendingFrom=undefined;o.conflito=null;porEtapa(o,volta);o.estadoConfirmado=volta;redesenhar();
+        if(motivo)W().showPlatformNotice?.(`Encomenda ${o.id}: a etapa voltou a «${NOME[volta]||volta}». ${motivo}`,"error")}});
+    if(o.pendingMutation&&o.pendingTo===para&&r&&r.estado===para){o.pendingMutation=false;o.pendingTo=o.pendingFrom=undefined;redesenhar()}
+    return r||{id,estado:para,pendente:true}};
+  /** @type {any} */(novo).__sinc=1;F.avancar=novo}
+ligarFicha();window.addEventListener("load",()=>setTimeout(ligarFicha,300));
+
+/* a releitura completa (encomendas-sincronizar.js) não mexe em encomendas pendentes e guarda a etapa confirmada */
+window.addEventListener("elolog:encomendas-sincronizadas",()=>{ops().forEach(o=>{if(o.estadoServidor&&!o.pendingMutation)o.estadoConfirmado=o.estadoServidor})});
+W().elologSincEncomendas={NOME,pendentes:()=>ops().filter(o=>o.pendingMutation).map(o=>({id:o.id,de:o.pendingFrom,para:o.pendingTo,conflito:o.conflito||null}))};
 })();
 
 ;
@@ -9605,7 +9855,7 @@ function carregar(nome){const[url,obter]=LIBS[nome];if(obter())return Promise.re
 const qr=()=>carregar("qr").catch(()=>null);   // sem QR o documento abre na mesma, com o código escrito por extenso
 
 const absoluto=u=>new URL(u,location.href).href;
-const css=()=>absoluto("comum/centro-doc-folha.css?v=220");
+const css=()=>absoluto("comum/centro-doc-folha.css?v=221");
 const imagensProntas=raiz=>Promise.all([...raiz.querySelectorAll("img")].map(i=>i.complete&&i.naturalWidth?null:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,4000)})));
 
 /* imprimir: uma moldura escondida só com as folhas A4; o diálogo de impressão do navegador também permite «Guardar como PDF» */
@@ -13081,7 +13331,8 @@ window.elologSemSaltos={proteger,parar};
    As regras de acesso do servidor decidem quem recebe cada mudança. Se o canal cair, pergunta ao servidor a cada 5 s.
    Cada mudança dispara o evento «elolog:mudanca» (usado pelos avisos de novidade) e as atualizações que já existiam. */
 (function(){"use strict";
-const TABELAS=["encomendas","simulacoes","pagamentos","notificacoes","tickets","ticket_mensagens","trabalhos_terreno","encomenda_historico","cliente_notas"];
+/* v221: «encomendas» passou para o motor de sincronização (comum/sincronizador.js + comum/sinc-encomendas.js) */
+const TABELAS=["simulacoes","pagamentos","notificacoes","tickets","ticket_mensagens","trabalhos_terreno","encomenda_historico","cliente_notas"];
 let canal=null,ligado=false,espera=null,reserva=null,pendentes=new Set();
 const S=()=>window.ELOLogServidor;
 const comSessao=()=>{try{const u=typeof currentUser!=="undefined"?currentUser:window.currentUser;return !!(u&&S()?.ativo?.()&&(u.role==="cliente"||u.providerCompany?.server||u.role==="admin"))}catch(e){return false}};
