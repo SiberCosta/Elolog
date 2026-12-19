@@ -64,7 +64,7 @@
   html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .v19-barras li{grid-template-columns:96px minmax(0,1fr) 40px!important}
   html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-esc-cab{flex-wrap:wrap!important}
   html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-serie{height:150px!important;gap:var(--acc-e-1)!important}
-  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-serie b{font-size:10px!important}
+  html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-serie b{font-size:var(--acc-t-12)!important}
   html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-serie small{font-size:9.5px!important}
   html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center #paSimulacoes .sa-topo{flex-direction:column!important;align-items:stretch!important}
   html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center #paSimulacoes .sa-filtros{overflow-x:auto;max-width:100%}

@@ -2,6 +2,23 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 18/12/2026 · Padrão da Administração e do Centro de comando (fase 4 da auditoria de ecrãs)
+A ana decidiu (18/12, cartão «Uniformizar também o Centro de comando?» → «Sim, entra no padrão») que o Centro de comando segue o sistema como os outros ecrãs.
+- **Centro de comando** (`administracao/centro-comando/`):
+  - `01-tokens.css`: os tokens `--acc-*` passam a apontar para os do sistema (cores, letra com mínimo de 12 px, cantos 4/6/8, alturas 38/32, cartões sem sombra).
+  - Maiúsculas retiradas em 03 a 06.
+  - `02-base.css`: ligações sublinhadas com o rato (antes, gradiente animado); cor âmbar fixa passa a `--acc-aviso`.
+  - `05-componentes.css`: sem quadrados nem pontos antes dos estados, sem ponto a pulsar, sem barra lateral nas decisões e sem pontos na atividade. Cartões com moldura de 1 px e raio 8 (antes, régua só em cima). «Pedido por contacto» em contorno.
+  - `06-analise.css`: painéis com a mesma moldura; período 7/30/90 dias como separador segmentado.
+- **Outros ecrãs da administração** (`comum/padrao.css`, secção 11):
+  - janela «Recuperar palavra-passe» com campos, fecho e cabeçalho do sistema;
+  - botões das ações de risco e das tarifas a 38 px;
+  - Documentação, Por prestador e Regras de cobrança: cartões sem gradiente nem sombra;
+  - avatares da equipa em cor lisa;
+  - vazios sem tracejado; histórico de tarifas sem pontos.
+- Auditoria total, a 1280 px: 728 → 102 desvios. Os 102 que ficam são de propósito: linhas de lista (chat, email, atividade, navios), mosaicos, botões de ordenar nas tabelas, ligações de texto, barras de progresso e as linhas de grelha do gráfico.
+- Versão dos ficheiros 218 → 219; cache do service worker v311 → v312.
+
 ## [Por publicar] — 18/12/2026 · Padrão do Prestador (fase 3 da auditoria de ecrãs)
 - `comum/padrao.css`, secção 10:
   - botões nas barras de ações a 38 px (havia 34, 36, 40 e 42), setas do calendário a 32 px;

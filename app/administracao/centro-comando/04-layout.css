@@ -13,7 +13,7 @@ html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-ab
 /* cabeçalho editorial do ecrã */
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-topo{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:var(--acc-e-4) var(--acc-e-8);margin:0;padding:0}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-topo-t{min-width:0}
-html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-sobre{margin:0 0 var(--acc-e-2)!important;color:var(--acc-tinta-3)!important;font:var(--acc-peso-s) var(--acc-t-11)/1 var(--acc-letra)!important;letter-spacing:var(--acc-sobre-espaco);text-transform:uppercase}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-sobre{margin:0 0 var(--acc-e-2)!important;color:var(--acc-tinta-3)!important;font:var(--acc-peso-s) var(--acc-t-11)/1 var(--acc-letra)!important;letter-spacing:var(--acc-sobre-espaco);text-transform:none}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-topo h2{color:var(--acc-tinta)!important;font:var(--acc-peso-s) var(--acc-t-28)/1.15 var(--acc-letra)!important;letter-spacing:-.02em!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--acc-e-2);margin:var(--acc-e-2) 0 0!important;color:var(--acc-tinta-3)!important;font-size:var(--acc-t-13)!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-topo-a{display:flex;flex-wrap:wrap;align-items:center;gap:var(--acc-e-2)}

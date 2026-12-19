@@ -13,26 +13,28 @@
    O prefixo html:not(#acc1)… dá a força necessária para vencer as folhas antigas sem depender de !important em tudo.
    Pontos de quebra (as variáveis CSS não servem em @media): 1280 largo · 1024 tablet horizontal · 768 tablet · 560 telemóvel. */
 html:not(#acc1):not(#acc2):not(#acc3) body.acc-ativo,html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center{
-  /* cor institucional: tinta, superfícies e linhas */
-  --acc-tinta:#0F2231;--acc-tinta-2:#34485A;--acc-tinta-3:#5F7184;--acc-tinta-4:#8A99A8;
-  --acc-papel:#F5F4F0;--acc-superficie:#FFFFFF;--acc-superficie-2:#FAF9F7;--acc-superficie-3:#F0EEEA;
-  --acc-linha:#E6E3DD;--acc-linha-forte:#CFCBC3;--acc-regua:#0F2231;
-  /* marca (azul Elolog, menos saturado) e foco */
-  --acc-marca:#1B4F72;--acc-marca-2:#245F88;--acc-marca-3:#153E5A;--acc-marca-f:#E9EFF4;--acc-foco:#2E7DB5;
-  /* estados e alertas: cor só com significado */
-  --acc-ok:#2D6A4F;--acc-ok-f:#E8F1EC;--acc-aviso:#8C5A0B;--acc-aviso-f:#FBF2E1;--acc-erro:#A3261B;--acc-erro-f:#F8EAE8;--acc-info:#1B4F72;--acc-info-f:#E9EFF4;
-  /* letra: Work Sans da aplicação; escala de 1,125 com números tabulares */
-  --acc-letra:var(--ds-letra,"Work Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif);
-  --acc-t-11:11px;--acc-t-12:12px;--acc-t-13:13px;--acc-t-14:14px;--acc-t-16:16px;--acc-t-18:18px;--acc-t-22:22px;--acc-t-28:28px;--acc-t-32:32px;
-  --acc-peso-n:400;--acc-peso-m:500;--acc-peso-s:600;--acc-peso-f:650;--acc-entrelinha:1.45;--acc-sobre-espaco:.07em;
+  /* v219 (auditoria de padrão, 18/12: a ana decidiu que o Centro de comando segue o sistema de design como os outros ecrãs).
+     Os nomes --acc-* mantêm-se para não mexer nas regras; os valores passam a ser os tokens do sistema (partilhado/estilos/sistema/tokens.css). */
+  /* cor: tinta, superfícies e linhas do sistema */
+  --acc-tinta:var(--ds-tinta-900);--acc-tinta-2:var(--ds-tinta-700);--acc-tinta-3:var(--ds-tinta-500);--acc-tinta-4:var(--ds-tinta-400);
+  --acc-papel:var(--ds-fundo);--acc-superficie:var(--ds-superficie);--acc-superficie-2:var(--ds-afundado);--acc-superficie-3:var(--ds-afundado);
+  --acc-linha:var(--ds-fio);--acc-linha-forte:var(--ds-fio-forte);--acc-regua:var(--ds-fio-forte);
+  /* marca e foco */
+  --acc-marca:var(--ds-marca);--acc-marca-2:var(--ds-marca);--acc-marca-3:var(--ds-marca-forte);--acc-marca-f:var(--ds-marca-suave);--acc-foco:var(--ds-foco);
+  /* estados */
+  --acc-ok:var(--ds-ok);--acc-ok-f:var(--ds-ok-fundo);--acc-aviso:var(--ds-aviso);--acc-aviso-f:var(--ds-aviso-fundo);--acc-erro:var(--ds-erro);--acc-erro-f:var(--ds-erro-fundo);--acc-info:var(--ds-info);--acc-info-f:var(--ds-info-fundo);
+  /* letra do sistema; 12 px é o mínimo (o antigo 11 passa a 12) e não há maiúsculas espaçadas */
+  --acc-letra:var(--ds-letra);
+  --acc-t-11:var(--ds-t-12);--acc-t-12:var(--ds-t-12);--acc-t-13:var(--ds-t-13);--acc-t-14:var(--ds-t-14);--acc-t-16:var(--ds-t-16);--acc-t-18:var(--ds-t-18);--acc-t-22:var(--ds-t-22);--acc-t-28:var(--ds-t-28);--acc-t-32:var(--ds-t-28);
+  --acc-peso-n:var(--ds-peso-normal);--acc-peso-m:var(--ds-peso-medio);--acc-peso-s:var(--ds-peso-forte);--acc-peso-f:var(--ds-peso-forte);--acc-entrelinha:1.45;--acc-sobre-espaco:0;
   /* espaço: grelha de 4 */
-  --acc-e-1:4px;--acc-e-2:8px;--acc-e-3:12px;--acc-e-4:16px;--acc-e-5:20px;--acc-e-6:24px;--acc-e-8:32px;--acc-e-10:40px;--acc-e-14:56px;
-  /* cantos contidos (arquitetura: quase retos) */
-  --acc-canto-1:3px;--acc-canto-2:4px;--acc-canto-3:6px;
-  /* sombras discretas: só para o que flutua */
-  --acc-sombra-1:0 1px 2px rgba(15,34,49,.06);--acc-sombra-2:0 10px 30px rgba(15,34,49,.12),0 2px 6px rgba(15,34,49,.06);
+  --acc-e-1:var(--ds-e-1);--acc-e-2:var(--ds-e-2);--acc-e-3:var(--ds-e-3);--acc-e-4:var(--ds-e-4);--acc-e-5:var(--ds-e-5);--acc-e-6:var(--ds-e-6);--acc-e-8:var(--ds-e-8);--acc-e-10:var(--ds-e-10);--acc-e-14:56px;
+  /* cantos do sistema: etiqueta 4, botão e campo 6, cartão 8 */
+  --acc-canto-1:var(--ds-r-1);--acc-canto-2:var(--ds-r-2);--acc-canto-3:var(--ds-r-3);
+  /* sombras: cartões sem sombra; só o que flutua tem a do sistema */
+  --acc-sombra-1:none;--acc-sombra-2:var(--ds-sombra-2);
   /* movimento */
-  --acc-mov:160ms cubic-bezier(.2,.6,.2,1);--acc-mov-lento:600ms cubic-bezier(.2,.6,.2,1);
-  /* alturas de controlo */
-  --acc-controlo:36px;--acc-controlo-p:30px;
+  --acc-mov:var(--ds-rapido) var(--ds-curva);--acc-mov-lento:600ms var(--ds-curva);
+  /* alturas de controlo do sistema */
+  --acc-controlo:var(--ds-altura);--acc-controlo-p:var(--ds-altura-p);
 }

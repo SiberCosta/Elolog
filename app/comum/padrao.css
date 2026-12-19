@@ -94,3 +94,27 @@ html:not(#pd):not(#pd2) body:not(#pd3) .perfil-capa h3{color:var(--ds-tinta-900)
 html:not(#pd):not(#pd2) body:not(#pd3) .perfil-capa p{color:var(--ds-tinta-500)!important}
 html:not(#pd):not(#pd2) body:not(#pd3) .perfil-capa small{font:var(--ds-rotulo)!important;letter-spacing:0!important;opacity:1!important;color:var(--ds-tinta-500)!important}
 html:not(#pd):not(#pd2) body:not(#pd3) .perfil-capa .av-enorme{border-color:var(--ds-fio)!important}
+
+/* ---------- 11. fase 4 (administração; o Centro de comando segue o sistema pelos tokens em administracao/centro-comando/01-tokens.css) ---------- */
+/* janela «Recuperar palavra-passe»: campos e fecho do sistema, cabeçalho com fio normal (havia régua escura de 3 px) */
+html:not(#pd):not(#pd2) body:not(#pd3) .password-recovery-dialog{border-radius:var(--ds-r-4)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .password-recovery-dialog>header{border-bottom:1px solid var(--ds-fio)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .password-recovery-dialog>header>button{width:var(--ds-altura)!important;height:var(--ds-altura)!important;min-height:0!important;border-radius:var(--ds-r-2)!important;box-shadow:none!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .password-recovery-dialog :is(input:not([type=checkbox]):not([type=radio]),select,textarea){min-height:var(--ds-altura)!important;border-radius:var(--ds-r-2)!important;box-shadow:none!important}
+/* ações de risco e de linha: 38 px, sem gradiente por trás */
+html:not(#pd):not(#pd2) body:not(#pd3) :is(.admin-action-menu,.tf-acoes) :is(.btn-primary,.btn-secondary,.btn-danger,.btn-success){min-height:var(--ds-altura)!important;height:var(--ds-altura)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .tf-acoes{background:var(--ds-superficie)!important;background-image:none!important}
+/* blocos de documentação, operações e regras de cobrança: cartão do sistema */
+html:not(#pd):not(#pd2) body:not(#pd3) :is(.admin-operation-provider-intro,.admin-provider-dossier,.admin-provider-document-status>div,.rp-caixa){border-radius:var(--ds-r-3)!important;box-shadow:none!important;background-image:none!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .admin-operation-provider-intro{background:var(--ds-afundado)!important;border:0!important;color:var(--ds-tinta-900)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .admin-operation-provider-intro :is(h3,h4,p,strong,small,span){color:inherit}
+html:not(#pd):not(#pd2) body:not(#pd3) .admin-operation-provider-intro span[class=""],html:not(#pd):not(#pd2) body:not(#pd3) .admin-operation-provider-intro>span,html:not(#pd):not(#pd2) body:not(#pd3) .admin-operation-provider-intro>div>span{border-radius:var(--ds-r-1)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .admin-provider-dossier>header{background:var(--ds-superficie)!important;background-image:none!important;color:var(--ds-tinta-900)!important;border-bottom:1px solid var(--ds-fio)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .admin-provider-dossier>header :is(h3,h4,p,small,strong,span:not([class*=etiqueta])){color:inherit!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .eq-avatar{background:var(--ds-marca-suave)!important;background-image:none!important;color:var(--ds-marca)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .report-format{border-radius:var(--ds-r-1)!important}
+/* vazios «disponível com sessão real»: fundo afundado, sem tracejado */
+html:not(#pd):not(#pd2) body:not(#pd3) .cc-vazio-pagina{border:0!important;background:var(--ds-afundado)!important;border-radius:var(--ds-r-3)!important}
+/* regras de cobrança: histórico sem pontos, ajuda a 12 px */
+html:not(#pd):not(#pd2) body:not(#pd3) .tf-hist li::before{display:none!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .tf-teste small{font-size:12px!important}

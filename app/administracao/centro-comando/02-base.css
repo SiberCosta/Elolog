@@ -27,8 +27,8 @@ html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center :is(.c
 /* terciário: ligação de ação */
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center :is(.cv-lig,.pv-lig){display:inline-flex!important;align-items:center;gap:var(--acc-e-1);min-height:0!important;height:auto!important;margin:0!important;padding:var(--acc-e-1) 0!important;border:0!important;border-radius:0!important;
   background:none!important;box-shadow:none!important;color:var(--acc-marca)!important;font:var(--acc-peso-s) var(--acc-t-13)/1.3 var(--acc-letra)!important;white-space:nowrap;cursor:pointer;
-  text-decoration:none!important;background-image:linear-gradient(currentColor,currentColor)!important;background-size:0 1px!important;background-repeat:no-repeat!important;background-position:0 100%!important;transition:background-size var(--acc-mov)}
-html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center :is(.cv-lig,.pv-lig):hover{background-size:100% 1px!important;color:var(--acc-marca-3)!important}
+  text-decoration:none!important;background-image:none!important;text-underline-offset:3px;transition:color var(--acc-mov)}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center :is(.cv-lig,.pv-lig):hover{text-decoration:underline!important;color:var(--acc-marca-3)!important}
 
 /* texto de apoio e marcas de estado (quadrado de 7 px, cor só com significado) */
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .cv-erro{color:var(--acc-erro)}
@@ -40,7 +40,7 @@ html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-pi
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-pill::before{content:"";width:7px;height:7px;flex:none;background:var(--acc-tinta-4)}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-pill:is(.pv-azul)::before{background:var(--acc-marca)}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-pill:is(.pv-ok)::before{background:var(--acc-ok)}
-html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-pill:is(.pv-amb)::before{background:#C7871A}
+html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-pill:is(.pv-amb)::before{background:var(--acc-aviso)}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-pill:is(.pv-verm){color:var(--acc-erro)!important}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-pill:is(.pv-verm)::before{background:var(--acc-erro)}
 html:not(#acc1):not(#acc2):not(#acc3) body #pvPainel.admin-command-center .pv-pill+.pv-pill{margin-left:var(--acc-e-3)}
