@@ -66,3 +66,31 @@ html:not(#pd):not(#pd2) body:not(#pd3) :is(.v19-enc-ver,.v19-mais){min-height:va
 html:not(#pd):not(#pd2) body:not(#pd3) :is(.cv2-cont,.pv2-cont,.pv-abas-n){font-size:12px!important;border-radius:var(--ds-r-1)!important}
 html:not(#pd):not(#pd2) body:not(#pd3) .client-payment-tabs>button{height:30px!important;min-height:30px!important}
 html:not(#pd):not(#pd2) body:not(#pd3) .client-profile-actions :is(.btn-primary,.btn-secondary,.btn-danger){min-height:var(--ds-altura)!important;height:var(--ds-altura)!important}
+
+/* ---------- 10. fase 3 (prestador) ---------- */
+/* botões do sistema dentro de barras de ações: 38 px (havia 34, 36, 40 e 42) */
+html:not(#pd):not(#pd2) body:not(#pd3) :is(.finance-actions,.ap2-consultar,.ap2-decidir,.tv-acoes,.provider-warehouse-row,.provider-settings-actions,.manifest-actions,.provider-work-actions,.rq-barra,.field-board-title,#providerDirectPickupPricingStatus) :is(button,.btn-primary,.btn-secondary,.btn-danger,.btn-success){
+  min-height:var(--ds-altura)!important;height:var(--ds-altura)!important;border-radius:var(--ds-r-2)!important;background-image:none!important;box-shadow:none!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .maritime-month-nav button{min-height:var(--ds-altura-p)!important;height:var(--ds-altura-p)!important;border-radius:var(--ds-r-2)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .sim-remove{width:var(--ds-altura)!important;height:var(--ds-altura)!important;min-height:0!important;border-radius:var(--ds-r-2)!important}
+/* «Opções» do painel: botão secundário do sistema */
+html:not(#pd):not(#pd2) body:not(#pd3) .pw-opcoes-botao{min-height:var(--ds-altura)!important;height:var(--ds-altura)!important;border:1px solid var(--ds-fio-forte)!important;border-radius:var(--ds-r-2)!important;
+  background:var(--ds-superficie)!important;background-image:none!important;color:var(--ds-tinta-900)!important;box-shadow:none!important}
+/* cartões e blocos: raio 8, sem sombra nem gradiente */
+html:not(#pd):not(#pd2) body:not(#pd3) :is(.pw-kpis,.ap2-grupo,.sim-volume-row,.rc-quadro,.field-board-side>section,.tf-busca,.perfil-dados,.provider-doc-overview>article,.provider-settings-card,.card>div[class=""],.card>div:not([class])){
+  border-radius:var(--ds-r-3)!important;box-shadow:none!important;background-image:none!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .provider-doc-overview>article{background:var(--ds-superficie)!important;border:1px solid var(--ds-fio)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .ig-codigo{border-radius:var(--ds-r-2)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .field-board-title strong{border-radius:var(--ds-r-1)!important}
+/* agenda: lugar do mapa como vazio do sistema (fundo afundado, sem tracejado nem gradiente) */
+html:not(#pd):not(#pd2) body:not(#pd3) .field-map-placeholder{background:var(--ds-afundado)!important;background-image:none!important;border:0!important;border-radius:var(--ds-r-3)!important}
+/* barras de recursos do terreno: cor lisa */
+html:not(#pd):not(#pd2) body:not(#pd3) .field-resource-bars i{border-radius:var(--ds-r-1)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .field-resource-bars u{background:var(--ds-marca)!important;background-image:none!important;border-radius:var(--ds-r-1)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .field-live-pill i{box-shadow:none!important}
+/* O meu perfil: capa como cartão do sistema (era faixa escura com gradiente) */
+html:not(#pd):not(#pd2) body:not(#pd3) .perfil-capa{border-radius:var(--ds-r-3)!important;background:var(--ds-superficie)!important;background-image:none!important;border:1px solid var(--ds-fio)!important;color:var(--ds-tinta-900)!important;box-shadow:none!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .perfil-capa h3{color:var(--ds-tinta-900)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .perfil-capa p{color:var(--ds-tinta-500)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .perfil-capa small{font:var(--ds-rotulo)!important;letter-spacing:0!important;opacity:1!important;color:var(--ds-tinta-500)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .perfil-capa .av-enorme{border-color:var(--ds-fio)!important}

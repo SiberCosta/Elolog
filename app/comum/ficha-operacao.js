@@ -78,7 +78,7 @@ async function abrir(codigo){cod=String(codigo||"").trim().toUpperCase();if(!cod
     p.addEventListener("click",ev=>{const t=ev.target;if(t.closest(".fo-fechar"))return fechar();const a=t.closest("[data-aba]");if(a){aba=a.dataset.aba;return desenhar()}
       const d=t.closest("[data-doc],[data-foto]");if(d){F().url(d.dataset.doc||d.dataset.foto).then(u=>window.open(u,"_blank","noopener")).catch(x=>aviso(F().erro(x),"error"));return}
       window.elologFichaAcoes?.clique(ev,f,recarregar)})}
-  document.body.classList.add("fo-aberta");p.querySelector(".fo-topo").innerHTML=`<div><small>FICHA DA OPERAÇÃO</small><h3>${esc(cod)}</h3></div><button type="button" class="fo-fechar" aria-label="Fechar a ficha">×</button>`;
+  document.body.classList.add("fo-aberta");p.querySelector(".fo-topo").innerHTML=`<div><small>Ficha da operação</small><h3>${esc(cod)}</h3></div><button type="button" class="fo-fechar" aria-label="Fechar a ficha">×</button>`;
   p.querySelector(".fo-corpo").innerHTML='<p class="fo-vazio">A carregar…</p>';p.querySelector(".fo-abas").innerHTML="";p.querySelector(".fo-passo").innerHTML="";
   try{f=await F().carregar(cod);desenhar()}catch(x){p.querySelector(".fo-corpo").innerHTML=`<p class="campo-erro">${esc(F().erro(x))}</p>`}}
 async function recarregar(){try{f=await F().carregar(cod);desenhar();window.dispatchEvent(new CustomEvent("elolog:operacao-alterada",{detail:{codigo:cod}}))}catch(x){aviso(F().erro(x),"error")}}
