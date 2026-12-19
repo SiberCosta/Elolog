@@ -75,6 +75,7 @@ function ligar(){const gM=window.getCargoManifests,sM=window.saveCargoManifests,
   if(typeof abr==="function")window.openProviderHistoryOrder=function(id){if(!ativo())return abr.apply(this,arguments);const a=arguments,t=this;abrirEncomenda(id).finally(()=>abr.apply(t,a))}}
 ligar();window.addEventListener("load",()=>{ligar();setTimeout(()=>ler(),3000)});
 const sp=window.showProviderPage;if(typeof sp==="function")window.showProviderPage=function(page){const r=sp.apply(this,arguments);if(ativo()&&/Manifest|Expedicao/i.test(page||""))ler().then(ok=>{if(ok)try{window.renderProviderManifestos?.();window.renderProviderExpeditionManifestSelection?.()}catch(_){}});return r};
-setInterval(()=>{if(ativo())ler()},90000);
+setInterval(()=>{if(ativo()&&!window.elologSinc?.ativo?.())ler()},90000);/* v224: com o motor ativo, chegam pelo Realtime */
+window.addEventListener("elolog:mudanca",e=>{if(ativo()&&(e.detail?.tabelas||[]).includes("manifestos"))ler().then(ok=>{if(ok)try{window.renderProviderManifestos?.()}catch(_){}})});
 window.elologManifestosServidor={ler,abrirEncomenda};
 })();

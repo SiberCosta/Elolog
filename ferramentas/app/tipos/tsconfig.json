@@ -1,5 +1,5 @@
 {
   "//": "Verificação de tipos JSDoc dos ficheiros com // @ts-check. Uso: npx -p typescript@5 tsc -p ferramentas/app/tipos",
   "compilerOptions": { "allowJs": true, "checkJs": true, "noEmit": true, "noImplicitAny": true, "target": "es2020", "lib": ["dom", "es2020"] },
-  "files": ["globais.d.ts", "../../../app/comum/sincronizador.js", "../../../app/comum/sinc-encomendas.js", "../../../app/comum/sinc-financeiro.js", "../../../app/comum/sinc-comunicacao.js"]
+  "files": ["globais.d.ts", "../../../app/comum/sincronizador.js", "../../../app/comum/sinc-encomendas.js", "../../../app/comum/sinc-financeiro.js", "../../../app/comum/sinc-comunicacao.js", "../../../app/comum/sinc-terreno.js"]
 }

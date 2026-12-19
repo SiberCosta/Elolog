@@ -9831,6 +9831,41 @@ W().elologSincComunicacao={reler,marcarLidas:(/** @type {string[]} */ids)=>{ids.
 })();
 
 ;
+/* ===== comum/sinc-terreno.js ===== */
+// @ts-check
+/* Elolog — fase 4 da sincronização: terreno, armazém, manifestos e encomendas diretas (v224). Usa o motor comum/sincronizador.js.
+   - trabalhos_terreno, recibos_armazem, manifestos e encomendas_diretas chegam pelo Realtime (as três últimas entram na publicação
+     com a migração 20261219100000) e, com a ligação em baixo, pelo polling incremental (updated_at).
+   - As ações do operador de terreno já funcionavam sem rede (guardadas no telemóvel e enviadas quando a ligação volta,
+     comum/terreno-dados.js): ficam como estão.
+   - Saem os relógios do terreno (60 s), dos manifestos (90 s) e da atualização geral de 60 s (dados-frescos.js) enquanto o motor
+     está ativo; o canal genérico de tempo-real.js deixa de abrir (fica só como reserva sem o motor). O indicador do topo mostra
+     «Em tempo real» quando o canal está ligado. */
+(function(){"use strict";
+/** @returns {any} */ const W=()=>/** @type {any} */(window);
+/** @returns {any} */ function eu(){try{return W().currentUser||(typeof currentUser!=="undefined"?currentUser:null)}catch(_){return null}}
+const papel=()=>{const u=eu();return u?.role==="prestador"&&u.providerCompany?.server===true?"prestador":u?.role==="cliente"&&u.authenticatedBy!=="local-demo"?"cliente":u?.role==="admin"?"admin":""};
+
+/** @type {Set<string>} */ const tabelas=new Set();let espera=0;
+/** @param {string} tabela */
+function reler(tabela){tabelas.add(tabela);clearTimeout(espera);espera=setTimeout(()=>{const t=[...tabelas];tabelas.clear();
+  if(t.includes("recibos_armazem")){if(document.querySelector("#foPainel"))try{W().elologFicha?.recarregar?.()}catch(_){}
+    try{W().elologSincronizarEncomendas?.sincronizar?.()}catch(_){}try{W().elologRececao?.desenhar?.()}catch(_){}}
+  /* terreno-servidor.js, manifestos-servidor.js, navegação e centro de comando ouvem este evento */
+  window.dispatchEvent(new CustomEvent("elolog:mudanca",{detail:{tabelas:t,origem:"sincronizador"}}))},250)}
+
+const S=W().elologSinc;
+/** @param {string} tabela @param {string} campos @param {() => boolean} ativa @param {string} [chave] */
+const fonte=(tabela,campos,ativa,chave)=>S?.registar({nome:tabela,tabela,campos,chave:chave||"id",carimbo:"updated_at",eventos:["UPDATE","INSERT"],ativa,aplicar:()=>{reler(tabela);return true},nova:()=>reler(tabela)});
+const equipa=()=>papel()==="prestador"||papel()==="admin";
+fonte("trabalhos_terreno","id,encomenda_id,estado,updated_at",()=>!!papel());
+fonte("recibos_armazem","encomenda_id,confirmado,updated_at",equipa,"encomenda_id");
+fonte("manifestos","id,estado,updated_at",equipa);
+fonte("encomendas_diretas","id,estado,updated_at",equipa);
+W().elologSincTerreno={reler};
+})();
+
+;
 /* ===== comum/centro-doc-modelo.js ===== */
 /* Elolog — Centro Documental (v125): documentos em cartões (Remetente, Destinatário, Dados do navio, Totais de carga), com o Azul Atlântico
    na estrutura e os campos críticos (volumes, peso, código de barras, estados) em alto contraste. Na folha A4 os cartões ficam em duas colunas;
@@ -9970,7 +10005,7 @@ function carregar(nome){const[url,obter]=LIBS[nome];if(obter())return Promise.re
 const qr=()=>carregar("qr").catch(()=>null);   // sem QR o documento abre na mesma, com o código escrito por extenso
 
 const absoluto=u=>new URL(u,location.href).href;
-const css=()=>absoluto("comum/centro-doc-folha.css?v=223");
+const css=()=>absoluto("comum/centro-doc-folha.css?v=224");
 const imagensProntas=raiz=>Promise.all([...raiz.querySelectorAll("img")].map(i=>i.complete&&i.naturalWidth?null:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,4000)})));
 
 /* imprimir: uma moldura escondida só com as folhas A4; o diálogo de impressão do navegador também permite «Guardar como PDF» */
@@ -12117,9 +12152,11 @@ function ligar(){const gJ=window.getFieldJobs,sJ=window.saveFieldJobs,gV=window.
 
 ligar();if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ligar);
 window.addEventListener("load",()=>{ligar();setTimeout(()=>ler().then(ok=>{if(ok)redesenhar()}),2500)});
-setInterval(()=>{if(ativo())ler().then(ok=>{if(ok&&document.getElementById("providerFieldTeam")?.classList.contains("active"))redesenhar()})},60000);
+const lerEDesenhar=()=>ler().then(ok=>{if(ok&&document.getElementById("providerFieldTeam")?.classList.contains("active"))redesenhar()});
+setInterval(()=>{if(ativo()&&!window.elologSinc?.ativo?.())lerEDesenhar()},60000);/* v224: com o motor de sincronização ativo, os serviços chegam pelo Realtime */
+window.addEventListener("elolog:mudanca",e=>{if(ativo()&&(e.detail?.tabelas||[]).includes("trabalhos_terreno"))lerEDesenhar()});
 const sp=window.showProviderFieldPage;if(typeof sp==="function")window.showProviderFieldPage=function(){const r=sp.apply(this,arguments);if(ativo())ler().then(ok=>{if(ok)redesenhar()});return r};
-window.elologTerrenoServidor={ler,servicos:()=>jobs,viaturas:()=>veiculos};
+window.elologTerrenoServidor={ler,lerEDesenhar,servicos:()=>jobs,viaturas:()=>veiculos};
 })();
 
 ;
@@ -12425,7 +12462,8 @@ function ligar(){const gM=window.getCargoManifests,sM=window.saveCargoManifests,
   if(typeof abr==="function")window.openProviderHistoryOrder=function(id){if(!ativo())return abr.apply(this,arguments);const a=arguments,t=this;abrirEncomenda(id).finally(()=>abr.apply(t,a))}}
 ligar();window.addEventListener("load",()=>{ligar();setTimeout(()=>ler(),3000)});
 const sp=window.showProviderPage;if(typeof sp==="function")window.showProviderPage=function(page){const r=sp.apply(this,arguments);if(ativo()&&/Manifest|Expedicao/i.test(page||""))ler().then(ok=>{if(ok)try{window.renderProviderManifestos?.();window.renderProviderExpeditionManifestSelection?.()}catch(_){}});return r};
-setInterval(()=>{if(ativo())ler()},90000);
+setInterval(()=>{if(ativo()&&!window.elologSinc?.ativo?.())ler()},90000);/* v224: com o motor ativo, chegam pelo Realtime */
+window.addEventListener("elolog:mudanca",e=>{if(ativo()&&(e.detail?.tabelas||[]).includes("manifestos"))ler().then(ok=>{if(ok)try{window.renderProviderManifestos?.()}catch(_){}})});
 window.elologManifestosServidor={ler,abrirEncomenda};
 })();
 
@@ -13454,7 +13492,9 @@ window.elologSemSaltos={proteger,parar};
 /* v221: «encomendas» passou para o motor de sincronização (comum/sincronizador.js + comum/sinc-encomendas.js) */
 /* v222: «simulacoes» e «pagamentos» passaram para comum/sinc-financeiro.js */
 /* v223: notificações, apoio, notas e histórico passaram para comum/sinc-comunicacao.js */
-const TABELAS=["trabalhos_terreno"];
+/* v224: «trabalhos_terreno» passou para comum/sinc-terreno.js. Com o motor de sincronização (comum/sincronizador.js) este canal
+   genérico já não é preciso; fica só como reserva se o motor não existir. */
+const TABELAS=window.elologSinc?[]:["encomendas","simulacoes","pagamentos","notificacoes","tickets","ticket_mensagens","trabalhos_terreno","encomenda_historico","cliente_notas"];
 let canal=null,ligado=false,espera=null,reserva=null,pendentes=new Set();
 const S=()=>window.ELOLogServidor;
 const comSessao=()=>{try{const u=typeof currentUser!=="undefined"?currentUser:window.currentUser;return !!(u&&S()?.ativo?.()&&(u.role==="cliente"||u.providerCompany?.server||u.role==="admin"))}catch(e){return false}};
@@ -13467,9 +13507,9 @@ function atualizarTudo(origem){
   try{if(document.visibilityState==="visible")document.dispatchEvent(new Event("visibilitychange"))}catch(e){}
   window.dispatchEvent(new CustomEvent("elolog:mudanca",{detail:{tabelas,origem}}))}
 function agendar(tabela){if(tabela)pendentes.add(tabela);clearTimeout(espera);espera=setTimeout(()=>atualizarTudo("tempo-real"),250)}
-function reservaLigar(){clearInterval(reserva);reserva=setInterval(()=>{if(!comSessao())return;if(!canal){ligar();return}if(!ligado&&document.visibilityState==="visible")atualizarTudo("reserva")},5000)}
+function reservaLigar(){clearInterval(reserva);reserva=setInterval(()=>{if(!comSessao()||!TABELAS.length)return;if(!canal){ligar();return}if(!ligado&&document.visibilityState==="visible")atualizarTudo("reserva")},5000)}
 async function ligar(){
-  if(canal||!comSessao())return;
+  if(canal||!comSessao()||!TABELAS.length)return;
   try{const sb=await S().cliente();if(!sb?.channel)return;
     canal=sb.channel("elolog-vivo-"+Math.random().toString(36).slice(2,8));
     TABELAS.forEach(t=>canal.on("postgres_changes",{event:"*",schema:"public",table:t},()=>agendar(t)));
@@ -14148,7 +14188,8 @@ function desenhar(){if(!ativo()){chip?.remove();chip=null;return}
   if(!chip||!chip.isConnected){chip=document.createElement("button");chip.type="button";chip.className="df-chip";chip.id="dadosFrescos";
     chip.addEventListener("click",()=>atualizar(true));zona.parentElement.insertBefore(chip,zona)}
   const off=navigator.onLine===false;chip.classList.toggle("df-off",off);chip.classList.toggle("df-a-ler",emCurso);
-  const t=off?`Sem ligação${ultima?" · dados de "+hora(ultima):""}`:emCurso?"A atualizar…":ultima?`Atualizado às ${hora(ultima)}`:"Atualizar dados";
+  const vivo=window.elologSinc?.ligado?.();/* v224: canal Realtime ligado */
+  const t=off?`Sem ligação${ultima?" · dados de "+hora(ultima):""}`:emCurso?"A atualizar…":vivo?"Em tempo real":ultima?`Atualizado às ${hora(ultima)}`:"Atualizar dados";
   chip.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg><span>${t}</span>`;
   chip.title=off?"Os dados podem estar desatualizados até voltar a ligação.":"Carregue para ler já os dados mais recentes do servidor.";
   chip.setAttribute("aria-label",t)}
@@ -14158,7 +14199,9 @@ async function atualizar(manual){if(!ativo()||emCurso)return;if(navigator.onLine
     window.dispatchEvent(new Event("elolog:atualizar"));
     if(manual)await window.elologVerificarVersao?.()}catch(_){}
   setTimeout(()=>{emCurso=false;ultima=Date.now();desenhar()},manual?900:300)}
-setInterval(()=>{if(document.visibilityState==="visible")atualizar(false)},60000);
+setInterval(()=>{if(document.visibilityState==="visible"&&!window.elologSinc?.ativo?.())atualizar(false)},60000);/* v224: com o motor ativo, os dados chegam pelo Realtime ou pelo polling incremental */
+/* v224: com o motor ativo, cada mudança recebida conta como dados frescos */
+window.addEventListener("elolog:sinc-mudou",()=>{ultima=Date.now();desenhar()});window.addEventListener("elolog:sinc-ligacao",()=>desenhar());
 window.addEventListener("focus",()=>{if(Date.now()-ultima>15000)atualizar(false)});
 window.addEventListener("online",()=>atualizar(false));window.addEventListener("offline",desenhar);
 /* a primeira leitura acontece ao entrar; depois disso o chip passa a mostrar a hora */

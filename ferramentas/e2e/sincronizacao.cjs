@@ -103,5 +103,15 @@ r=await pg.evaluate(async()=>{const fontes=elologSinc.estado().fontes.map(f=>f.n
 verif("fase 3: fontes notificações, apoio, notas e histórico",["notificacoes","tickets","ticket_mensagens","encomenda_historico"].every(n=>r.fontes.includes(n)),r.fontes);
 verif("fase 3: mensagem nova de apoio atualiza os ecrãs",Array.isArray(r.mud?.tabelas)&&r.mud.tabelas.includes("ticket_mensagens"),r.mud);
 verif("fase 3: lidas sem rede ficam por gravar e gravam quando a rede volta",r.pendentes===2&&r.depois===0&&r.chamadas===2,r);
+// 10) fase 4: terreno, armazém, manifestos; canal genérico desligado
+r=await pg.evaluate(async()=>{const fontes=elologSinc.estado().fontes.map(f=>f.nome);
+  let mud=null;const h=e=>{mud=e.detail};window.addEventListener("elolog:mudanca",h);
+  __canais.filter(c=>/^elolog-sinc/.test(c.n)&&c.vivo).pop().h.filter(x=>x.cfg.table==="trabalhos_terreno"&&x.cfg.event==="UPDATE").forEach(x=>x.fn({eventType:"UPDATE",new:{id:"tt1",estado:"concluida",updated_at:__agora()}}));
+  await new Promise(r=>setTimeout(r,400));window.removeEventListener("elolog:mudanca",h);
+  const generico=__canais.filter(c=>/^elolog-vivo/.test(c.n)&&c.vivo).length;
+  return{fontes,mud,generico,chip:document.getElementById("dadosFrescos")?.textContent||""}});
+verif("fase 4: fontes terreno, armazém, manifestos e encomendas diretas",["trabalhos_terreno","recibos_armazem","manifestos","encomendas_diretas"].every(n=>r.fontes.includes(n)),r.fontes);
+verif("fase 4: serviço de terreno alterado atualiza os ecrãs",Array.isArray(r.mud?.tabelas)&&r.mud.tabelas.includes("trabalhos_terreno"),r.mud);
+verif("fase 4: o canal genérico antigo não abre com o motor",r.generico===0,r);
 console.log(ok.map(x=>"OK    "+x).join("\n"));console.log(falhas.map(x=>"FALHA "+x).join("\n"));console.log("erros:",erros);
 console.log(`\n${ok.length} OK, ${falhas.length} falhas`);await nav.close();process.exit(falhas.length?1:0)})();

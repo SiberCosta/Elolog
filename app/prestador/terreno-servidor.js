@@ -78,7 +78,9 @@ function ligar(){const gJ=window.getFieldJobs,sJ=window.saveFieldJobs,gV=window.
 
 ligar();if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ligar);
 window.addEventListener("load",()=>{ligar();setTimeout(()=>ler().then(ok=>{if(ok)redesenhar()}),2500)});
-setInterval(()=>{if(ativo())ler().then(ok=>{if(ok&&document.getElementById("providerFieldTeam")?.classList.contains("active"))redesenhar()})},60000);
+const lerEDesenhar=()=>ler().then(ok=>{if(ok&&document.getElementById("providerFieldTeam")?.classList.contains("active"))redesenhar()});
+setInterval(()=>{if(ativo()&&!window.elologSinc?.ativo?.())lerEDesenhar()},60000);/* v224: com o motor de sincronização ativo, os serviços chegam pelo Realtime */
+window.addEventListener("elolog:mudanca",e=>{if(ativo()&&(e.detail?.tabelas||[]).includes("trabalhos_terreno"))lerEDesenhar()});
 const sp=window.showProviderFieldPage;if(typeof sp==="function")window.showProviderFieldPage=function(){const r=sp.apply(this,arguments);if(ativo())ler().then(ok=>{if(ok)redesenhar()});return r};
-window.elologTerrenoServidor={ler,servicos:()=>jobs,viaturas:()=>veiculos};
+window.elologTerrenoServidor={ler,lerEDesenhar,servicos:()=>jobs,viaturas:()=>veiculos};
 })();
