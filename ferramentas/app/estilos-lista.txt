@@ -97,3 +97,4 @@ comum/notificacoes-v4.css
 cliente/cliente-v2.css
 prestador/prestador-v2.css
 comum/listas-compactas.css
+comum/padrao.css

@@ -1,0 +1,57 @@
+/* Elolog — padrão comum (v216, fase 1 da auditoria de 18/12: «auditar todos os ecrãs… e seguir um padrão»).
+   Leva ao sistema de design (partilhado/estilos/sistema/) os componentes que aparecem em mais de um perfil e que a auditoria
+   encontrou fora do padrão. Só usa tokens do sistema; não muda textos, dados nem comportamento.
+   Regras: raios 4/6/8/12 (etiqueta/campo e botão/cartão/janela), sombra só no que flutua, sem gradientes nem pílulas,
+   sem maiúsculas, sem pontos de cor antes de estados, sem tracejados, botões a 32/38/44 px e filtros segmentados a 30 px. */
+
+/* ---------- 1. texto: sem maiúsculas forçadas em ecrãs e janelas ---------- */
+html:not(#pd):not(#pd2) body:not(#pd3) :is(#app .page,.pm-caixa,.modal-box,.client-modal-card) :not(input):not(textarea){text-transform:none!important;letter-spacing:normal}
+
+/* ---------- 2. janelas (.pm-caixa): campos e fecho como no sistema ---------- */
+html:not(#pd):not(#pd2) body:not(#pd3) .pm-caixa{border-radius:var(--ds-r-4)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .pm-caixa :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),select,textarea){
+  min-height:var(--ds-altura)!important;border:1px solid var(--ds-fio-forte)!important;border-radius:var(--ds-r-2)!important;background:var(--ds-superficie)!important;
+  color:var(--ds-tinta-900)!important;font:400 14px/1.4 var(--ds-letra)!important;box-shadow:none!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .pm-caixa textarea{min-height:88px!important;padding:var(--ds-e-2) var(--ds-e-3)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .pm-fechar{width:var(--ds-altura)!important;height:var(--ds-altura)!important;min-height:0!important;border-radius:var(--ds-r-2)!important;box-shadow:none!important;background-image:none!important}
+html:not(#pd):not(#pd2) body:not(#pd3) #pmTitulo{box-shadow:none!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .em-caixas .btn-secondary{min-height:var(--ds-altura)!important;height:var(--ds-altura)!important}
+
+/* ---------- 3. filtros segmentados: o mesmo componente dos separadores (controlos.css) ---------- */
+html:not(#pd):not(#pd2) body:not(#pd3) :is(.ed-filtros,.rc-chips,.cdoc-abas){display:inline-flex!important;flex-wrap:wrap;gap:2px!important;padding:3px!important;
+  background:var(--ds-afundado)!important;border:0!important;border-radius:var(--ds-r-3)!important;box-shadow:none!important}
+html:not(#pd):not(#pd2) body:not(#pd3) :is(.pa-periodo,.rc-chip,.cdoc-abas>button){display:inline-flex!important;align-items:center;gap:6px;min-height:30px!important;height:30px!important;
+  padding:0 var(--ds-e-3)!important;border:0!important;border-radius:var(--ds-r-2)!important;background:transparent!important;background-image:none!important;
+  color:var(--ds-tinta-700)!important;font:var(--ds-peso-medio) 13px/1 var(--ds-letra)!important;box-shadow:none!important}
+html:not(#pd):not(#pd2) body:not(#pd3) :is(.pa-periodo,.rc-chip,.cdoc-abas>button):is(.ativo,.on,[aria-pressed=true]){background:var(--ds-superficie)!important;color:var(--ds-tinta-900)!important;
+  font-weight:var(--ds-peso-forte)!important;box-shadow:var(--ds-sombra-1)!important}
+@media(hover:hover){html:not(#pd):not(#pd2) body:not(#pd3) :is(.pa-periodo,.rc-chip,.cdoc-abas>button):not(.ativo):not(.on):not([aria-pressed=true]):hover{color:var(--ds-tinta-900)!important;background:rgba(255,255,255,.6)!important}}
+html:not(#pd):not(#pd2) body:not(#pd3) :is(.pa-periodo,.rc-chip,.cdoc-abas>button):focus-visible{outline:2px solid var(--ds-marca);outline-offset:1px}
+
+/* ---------- 4. etiquetas de estado e contagens: forma das etiquetas do sistema (raio 4, sem ponto antes) ---------- */
+html:not(#pd):not(#pd2) body:not(#pd3) :is(.status[class*=status-],.sim-result-header>span,.provider-declarations-head>span,.provider-order-count,.manifest-status,.cdoc-estado,.cdoc-tipo,
+  .employee-status,.tv-rede,.tv-tipo,.et-num,.rc-pill,.rq-estado,.estado-pill,.em-contador){
+  display:inline-flex!important;align-items:center;min-height:22px!important;height:auto!important;padding:0 var(--ds-e-2)!important;border-radius:var(--ds-r-1)!important;
+  font:var(--ds-peso-medio) 12px/1.2 var(--ds-letra)!important;letter-spacing:0!important;box-shadow:none!important;background-image:none!important;white-space:nowrap}
+html:not(#pd):not(#pd2) body:not(#pd3) :is(.rc-pill,.rq-estado,.estado-pill,.status[class*=status-],.cdoc-estado,.employee-status,.manifest-status,.tv-rede)::before{display:none!important}
+html:not(#pd):not(#pd2) body:not(#pd3) :is(.sim-result-header>span,.provider-declarations-head>span,.provider-order-count,.et-num){background:var(--ds-afundado)!important;color:var(--ds-tinta-700)!important;border:0!important}
+
+/* ---------- 5. escolher ficheiro: campo do sistema, sem tracejado ---------- */
+html:not(#pd):not(#pd2) body:not(#pd3) :is(#app .page,.pm-caixa) input[type=file]{border-style:solid!important;border-color:var(--ds-fio-forte)!important;border-radius:var(--ds-r-2)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .client-doc-file-label{display:inline-flex!important;align-items:center;gap:var(--ds-e-2);min-height:var(--ds-altura)!important;padding:0 var(--ds-e-4)!important;
+  border:1px solid var(--ds-fio-forte)!important;border-radius:var(--ds-r-2)!important;background:var(--ds-superficie)!important;box-shadow:none!important}
+
+/* ---------- 6. Nova simulação / Criar encomenda (os três perfis) ---------- */
+html:not(#pd):not(#pd2) body:not(#pd3) :is(.sim-steps,.client-sim-section,.client-sim-results,.ss-resumo){border-radius:var(--ds-r-3)!important;box-shadow:none!important;background-image:none!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .recipient-source-option{border-radius:var(--ds-r-2)!important;box-shadow:none!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .ss-icone{border-radius:var(--ds-r-2)!important}
+
+/* ---------- 7. chat da equipa e email (prestador e administração) ---------- */
+html:not(#pd):not(#pd2) body:not(#pd3) :is(.ch-contacto,.em-item){border-radius:var(--ds-r-2)!important;box-shadow:none!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .ch-av{background:var(--ds-marca-suave)!important;background-image:none!important;color:var(--ds-marca)!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .em-contador{background:var(--ds-marca)!important;color:#fff!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .em-item.em-nova:not(.em-atual){border-left-width:1px!important;border-left-color:transparent!important}
+html:not(#pd):not(#pd2) body:not(#pd3) .ch-org{font:var(--ds-rotulo)!important;color:var(--ds-tinta-500)!important}
+
+/* ---------- 8. blocos de dados partilhados: raio de cartão ---------- */
+html:not(#pd):not(#pd2) body:not(#pd3) :is(.client-data-grid>div,.admin-module-grid,.proposal){border-radius:var(--ds-r-3)!important;box-shadow:none!important}
