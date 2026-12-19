@@ -14,7 +14,8 @@ function desenhar(){if(!ativo()){chip?.remove();chip=null;return}
   if(!chip||!chip.isConnected){chip=document.createElement("button");chip.type="button";chip.className="df-chip";chip.id="dadosFrescos";
     chip.addEventListener("click",()=>atualizar(true));zona.parentElement.insertBefore(chip,zona)}
   const off=navigator.onLine===false;chip.classList.toggle("df-off",off);chip.classList.toggle("df-a-ler",emCurso);
-  const t=off?`Sem ligação${ultima?" · dados de "+hora(ultima):""}`:emCurso?"A atualizar…":ultima?`Atualizado às ${hora(ultima)}`:"Atualizar dados";
+  const vivo=window.elologSinc?.ligado?.();/* v224: canal Realtime ligado */
+  const t=off?`Sem ligação${ultima?" · dados de "+hora(ultima):""}`:emCurso?"A atualizar…":vivo?"Em tempo real":ultima?`Atualizado às ${hora(ultima)}`:"Atualizar dados";
   chip.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg><span>${t}</span>`;
   chip.title=off?"Os dados podem estar desatualizados até voltar a ligação.":"Carregue para ler já os dados mais recentes do servidor.";
   chip.setAttribute("aria-label",t)}
@@ -24,7 +25,9 @@ async function atualizar(manual){if(!ativo()||emCurso)return;if(navigator.onLine
     window.dispatchEvent(new Event("elolog:atualizar"));
     if(manual)await window.elologVerificarVersao?.()}catch(_){}
   setTimeout(()=>{emCurso=false;ultima=Date.now();desenhar()},manual?900:300)}
-setInterval(()=>{if(document.visibilityState==="visible")atualizar(false)},60000);
+setInterval(()=>{if(document.visibilityState==="visible"&&!window.elologSinc?.ativo?.())atualizar(false)},60000);/* v224: com o motor ativo, os dados chegam pelo Realtime ou pelo polling incremental */
+/* v224: com o motor ativo, cada mudança recebida conta como dados frescos */
+window.addEventListener("elolog:sinc-mudou",()=>{ultima=Date.now();desenhar()});window.addEventListener("elolog:sinc-ligacao",()=>desenhar());
 window.addEventListener("focus",()=>{if(Date.now()-ultima>15000)atualizar(false)});
 window.addEventListener("online",()=>atualizar(false));window.addEventListener("offline",desenhar);
 /* a primeira leitura acontece ao entrar; depois disso o chip passa a mostrar a hora */

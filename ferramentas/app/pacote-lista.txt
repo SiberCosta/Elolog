@@ -143,6 +143,7 @@ comum/sincronizador.js
 comum/sinc-encomendas.js
 comum/sinc-financeiro.js
 comum/sinc-comunicacao.js
+comum/sinc-terreno.js
 comum/centro-doc-modelo.js
 comum/centro-doc-pdf.js
 comum/centro-doc.js

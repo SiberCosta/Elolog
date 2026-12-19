@@ -2,6 +2,14 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 19/12/2026 · Sincronização em tempo real, fase 4: terreno, armazém, manifestos e encomendas diretas
+- **Novo** `comum/sinc-terreno.js`: fontes `trabalhos_terreno`, `recibos_armazem` (chave `encomenda_id`), `manifestos` e `encomendas_diretas` (as três últimas no Realtime com a migração 20261219100000).
+- `terreno-servidor.js` e `manifestos-servidor.js` releem quando o motor avisa; os seus relógios (60 s e 90 s) só correm sem o motor.
+- `dados-frescos.js`: sem a atualização geral de 60 s com o motor ativo; o indicador do topo mostra «Em tempo real» com o canal ligado e a hora da última mudança recebida.
+- `tempo-real.js`: com o motor, o canal genérico deixa de abrir (fica como reserva se o motor não existir).
+- As ações do operador de terreno continuam a funcionar sem rede como antes (guardadas no telemóvel e enviadas quando a ligação volta).
+- Teste `ferramentas/e2e/sincronizacao.cjs`: 24 OK. Versão 223 → 224; service worker v316 → v317.
+
 ## [Por publicar] — 19/12/2026 · Sincronização em tempo real, fase 3: notificações, apoio, notas e histórico
 - **Novo** `comum/sinc-comunicacao.js`: fontes `notificacoes` (usa `updated_at` da migração 20261219100000), `tickets`, `ticket_mensagens` e `encomenda_historico` (só linhas novas, `created_at`), `cliente_notas` (administração).
 - Marcar notificações como lidas sem rede: ficam lidas e a gravação repete (5/15/45 s e ao voltar a ligação), em vez de reaparecerem como novas.
