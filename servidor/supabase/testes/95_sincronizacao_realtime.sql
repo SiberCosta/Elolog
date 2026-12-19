@@ -13,8 +13,11 @@ begin
     then ok := ok + 1; else falhas := falhas + 1; o := o || E'\nFALHA notificacoes.updated_at'; end if;
   select id into u from auth.users limit 1;
   if u is not null then
-    insert into public.notificacoes (user_id, tipo, titulo, corpo) values (u, 'alerta_seguranca', 'Teste 95', 'x') returning id, updated_at into n, antes;
-    perform pg_sleep(0.01);
+    insert into public.notificacoes (user_id, tipo, titulo, corpo) values (u, 'alerta_seguranca', 'Teste 95', 'x') returning id into n;
+    -- now() é fixo dentro da transação: recua o carimbo (o gatilho só corre em UPDATE, por isso desliga-se aqui só para preparar)
+    alter table public.notificacoes disable trigger trg_updated_at;
+    update public.notificacoes set updated_at = now() - interval '1 hour' where id = n returning updated_at into antes;
+    alter table public.notificacoes enable trigger trg_updated_at;
     perform set_config('request.jwt.claims', json_build_object('sub', u, 'role', 'authenticated')::text, true);
     set local role authenticated;
     update public.notificacoes set lida_em = now() where id = n;
