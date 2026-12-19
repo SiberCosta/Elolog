@@ -1,7 +1,7 @@
 // Edge Function «seguimento» (v109): emails de seguimento das simulações (com consentimento) e de boas-vindas depois de aprovar.
 //   processar  → só o agendador (x-cron-secret, tarefa elolog-seguimento, de hora a hora): envia o que está na hora.
 //   recuperacao → só o agendador (tarefa elolog-recuperacao, 5 em 5 min, só quando há emails na hora): sequência de
-//                 recuperação de simulações abandonadas (recuperacao.ts; migração 20261219100000).
+//                 recuperação de simulações abandonadas (recuperacao.ts; migração 20261219200000).
 //   sair {t}   → página site/seguimento.html (ligação «Deixar de receber» dos emails): qualquer pessoa com o token.
 // Segredos usados: BREVO_API_KEY, EMAIL_REMETENTE, EMAIL_NOME (opcional), SITE_URL (opcional, por omissão https://www.elolog.pt).
 // Opcionais: SEGUIMENTO_LOTE (por omissão 20 por hora), SEGUIMENTO_ATIVO=false (pausa sem perder nada).

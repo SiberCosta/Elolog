@@ -29,9 +29,12 @@ const CODIGO={};Object.entries(NOME).forEach(([k,v])=>CODIGO[v.toLowerCase()]=k)
 function estado(o){return o.estadoServidor||CODIGO[String(o.status||o.stage||"").toLowerCase()]||""}
 
 function daEmpresa(){try{return typeof providerCompanyOperations==="function"?providerCompanyOperations():ops()}catch(_){return ops()}}
-function linha(o,pagina){const cod=o.servidor.codigo||o.id,susp=o.suspended?'<span class="ds-etiqueta aviso">Suspensa</span> ':"";
-  return`<div class="admin-record-row"><div><strong>${esc(o.id)}</strong><small>${esc(o.client||"—")}, ${esc(o.destination||"—")}</small></div><span>${susp}${esc(NOME[estado(o)]||o.status||"—")}</span><button class="btn-secondary" type="button" data-etapa-ficha="${esc(cod)}" data-etapa-pagina="${esc(pagina)}">Abrir ficha</button></div>`}
+function linha(o,pagina){const cod=o.servidor.codigo||o.id,susp=o.suspended?'<span class="ds-etiqueta aviso">Suspensa</span> ':"",
+    /* v221: alteração otimista por confirmar e conflito com outra pessoa */
+    sinc=o.conflito?'<span class="ds-etiqueta erro">Alterada por outra pessoa</span> ':o.pendingMutation?'<span class="ds-etiqueta neutro" aria-live="polite">A sincronizar…</span> ':"";
+  return`<div class="admin-record-row"><div><strong>${esc(o.id)}</strong><small>${esc(o.client||"—")}, ${esc(o.destination||"—")}</small></div><span>${sinc}${susp}${esc(NOME[estado(o)]||o.status||"—")}</span><button class="btn-secondary" type="button" data-etapa-ficha="${esc(cod)}" data-etapa-pagina="${esc(pagina)}">Abrir ficha</button></div>`}
 function desenhar(pagina){const box=document.getElementById(pagina+"List"),quer=PAGINA[pagina];if(!box||!quer)return;
+  /* com alteração pendente, a encomenda aparece na etapa pedida (otimista) */
   const lista=daEmpresa().filter(o=>doServidor(o)&&quer.includes(estado(o)));
   box.innerHTML=lista.map(o=>linha(o,pagina)).join("")||(window.elologVazio?elologVazio.etapa(pagina):'<div class="provider-order-empty">Sem encomendas nesta etapa.</div>')}
 

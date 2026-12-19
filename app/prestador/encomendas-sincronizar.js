@@ -43,9 +43,9 @@ async function sincronizar(){if(aSincronizar||!P()?.online?.()||typeof operation
       if(o){/* v215: a mesma encomenda vista antes como cliente neste navegador traz servidor:true (sem id); passa a ter o id */if(!o.servidor?.id){o.servidor={id:r.id,codigo:r.codigo};mudou=true}
         /* v220: o servidor manda. Fica a empresa (senão as listas da empresa não a mostravam), o estado e a suspensão do servidor */
         if(!o.doServidor){o.doServidor=true;mudou=true}if(empresa&&!o.provider){o.provider=empresa;mudou=true}
-        if(o.estadoServidor!==r.estado){o.estadoServidor=r.estado;mudou=true}if(!!o.suspended!==!!r.suspensa){o.suspended=!!r.suspensa;mudou=true}if(r.moeda&&o.currency!==window.elologMoeda.norm(r.moeda)){o.currency=window.elologMoeda.norm(r.moeda);mudou=true}if(anterior&&o.simulationId!==anterior){o.simulationId=anterior;mudou=true}
+        if(!o.pendingMutation&&o.estadoServidor!==r.estado){o.estadoServidor=r.estado;mudou=true}if(!!o.suspended!==!!r.suspensa){o.suspended=!!r.suspensa;mudou=true}if(r.moeda&&o.currency!==window.elologMoeda.norm(r.moeda)){o.currency=window.elologMoeda.norm(r.moeda);mudou=true}if(anterior&&o.simulationId!==anterior){o.simulationId=anterior;mudou=true}
         if(r.estado==="cancelada"&&!FECHADA.test(String(o.status||""))){o.status=o.stage="Cancelada";o.updatedAt=new Date().toISOString();mudou=true}
-        else if(o.status!==etapa||o.stage!==etapa){o.status=o.stage=etapa;o.arrivalDate=r.chegada_prevista||o.arrivalDate;mudou=true}
+        else if(!o.pendingMutation&&(o.status!==etapa||o.stage!==etapa)){/* v221: alteração otimista por confirmar não é sobrescrita */o.status=o.stage=etapa;o.arrivalDate=r.chegada_prevista||o.arrivalDate;mudou=true}
         if(r.chegada_prevista&&o.arrivalDate!==r.chegada_prevista){o.arrivalDate=r.chegada_prevista;o.departureDate=r.partida_prevista;o.vessel=r.navio;mudou=true}continue}
       const rem=r.remetente||{},dest=r.destinatario||{};
       operations.push({id:r.codigo,simulationId:anterior||undefined,servidor:{id:r.id,codigo:r.codigo},doServidor:true,estadoServidor:r.estado,suspended:!!r.suspensa,client:r.clientes?.nome||r.cliente_nome||rem.nome||"Cliente",origin:r.origem,destination:r.destino,
@@ -70,7 +70,8 @@ function pagamentosServidor(linhas,pagos){if(typeof payments==="undefined")retur
 function arrancar(){ligarDecisao();if(arquivarPagamentos())redesenhar()}
 arrancar();if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",arrancar);
 window.addEventListener("load",()=>{arrancar();setTimeout(()=>sincronizar(),2500)});
-setInterval(()=>sincronizar(),60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)sincronizar()});
+/* v221: com o motor de sincronização ligado (Realtime ou polling incremental), a releitura completa a cada 60 s deixa de ser precisa */
+setInterval(()=>{if(!window.elologSinc?.ativo?.())sincronizar()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)sincronizar()});
 window.elologSincronizarEncomendas={sincronizar,arquivarPagamentos,cancelarNoServidor};
 })();
 /* v155: com servidor, os pedidos de simulação (ELO_SM-…) não são encomendas: ficam só em «Pedidos recebidos».

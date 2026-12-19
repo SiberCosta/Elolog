@@ -81,6 +81,6 @@ function ligar(){const w=(n,f)=>{const o=window[n];if(typeof o!=="function"||o._
   const rp=window.renderAdminPlatformPages;if(typeof rp==="function"&&!rp.__apoio){const nv=function(){const x=rp.apply(this,arguments);if(real()&&papel()==="admin"){desenhar();ler().then(desenhar)}return x};nv.__apoio=1;window.renderAdminPlatformPages=nv}}
 ligar();window.addEventListener("load",()=>{ligar();setTimeout(()=>ler().then(()=>desenhar()),3000)});
 const sp=window.showPage;if(typeof sp==="function")window.showPage=function(pg){const r=sp.apply(this,arguments);if(pg==="clientSupport"&&real())ler().then(desenhar);return r};
-setInterval(()=>{if(real())ler().then(desenhar)},60000);
+setInterval(()=>{if(real()&&!window.elologSinc?.ativo?.())ler().then(desenhar)},60000);/* v223: com o motor ativo, chegam pelo Realtime */
 window.elologApoio={ler,abrir,criar,desenhar};
 })();

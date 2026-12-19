@@ -1,4 +1,4 @@
-/* Elolog — Centro de Comando: «CRM — Recuperação de clientes» (migração 20261219100000).
+/* Elolog — Centro de Comando: «CRM — Recuperação de clientes» (migração 20261219200000).
    Simulações que o cliente deixou sem escolher prestador: indicadores do período, lista com pesquisa e filtros (EloUI.tabela)
    e ficha individual (EloUI.ficha) com propostas vistas, histórico de atividade e contactos, e as ações da equipa:
    email e WhatsApp manuais (abrem o programa de quem está a trabalhar; o contacto fica registado ao confirmar), registo de

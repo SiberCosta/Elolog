@@ -1,4 +1,4 @@
-/* Elolog — cliente: retomar simulações e acompanhamento com consentimento (CRM de recuperação, migração 20261219100000).
+/* Elolog — cliente: retomar simulações e acompanhamento com consentimento (CRM de recuperação, migração 20261219200000).
    - Sinais para o servidor só enquanto o ecrã de propostas está à vista: «propostas vistas» (o servidor calcula as propostas
      pelas tarifas reais e guarda o que mostrou), «proposta aberta» e um sinal de atividade a cada 60 s. Com atividade recente a
      simulação está «em utilização» e não é tratada como abandonada.

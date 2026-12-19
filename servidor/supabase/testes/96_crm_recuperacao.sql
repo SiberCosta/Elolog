@@ -1,4 +1,4 @@
--- Teste 95: migração 20261219100000 (CRM de recuperação de simulações). Usa os dados sintéticos (cliente, prestador com tarifa
+-- Teste 96: migração 20261219200000 (CRM de recuperação de simulações). Usa os dados sintéticos (cliente, prestador com tarifa
 -- Lisboa → São Tomé a 250 €/m³, administrador da plataforma). Cobre os testes pedidos: simulação iniciada e abandonada,
 -- concluída sem escolha, cliente que regressa e escolhe, cliente que recusa, contactos duplicados, falhas de envio,
 -- permissões e integridade dos dados e do histórico. Transação desfeita no fim.

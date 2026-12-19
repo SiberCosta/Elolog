@@ -4,7 +4,7 @@ Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (
 
 ## [Por publicar] — 19/12/2026 · CRM de recuperação de simulações abandonadas
 A ana aprovou o plano (19/12, cartão «Aprovar o plano do CRM e com que base legal para os emails?» → «Aprovar com consentimento explícito»): emails de recuperação só para quem marca a caixa no ecrã das propostas; WhatsApp só manual.
-- **Base de dados** (`supabase/migrations/20261219100000_crm_recuperacao.sql`):
+- **Base de dados** (`supabase/migrations/20261219200000_crm_recuperacao.sql`):
   - `seguimento_simulacoes` ganha o fluxo `recuperacao` e as colunas do CRM (estado, datas de abandono/recuperação/conversão, responsável, motivo, próximo contacto, tentativas, consentimento). Sem tabelas duplicadas.
   - Tabelas novas: `simulacao_atividade` (sinais e histórico), `crm_contactos` (contactos e resultados; um envio automático por passo e canal), `comunicacao_preferencias`, `crm_configuracao` (sequência 30 min / 24 h / 48 h / 4 dias / 7 dias, horas de silêncio, máximo de tentativas). RLS ligado, sem acesso direto.
   - Deteção: só é abandonada uma simulação sem atividade há 30 min e que não avançou; quem volta, envia ou recusa sai da sequência sozinho. Oposição a marketing cancela tudo.
@@ -13,8 +13,41 @@ A ana aprovou o plano (19/12, cartão «Aprovar o plano do CRM e com que base le
 - **Edge Function `seguimento`**: ação `recuperacao` com os 5 emails (`recuperacao.ts`). Preços só os que o servidor calcula, com a nota de que só ficam garantidos ao confirmar.
 - **Cliente** (`cliente/recuperacao.js`): cartão «Continuar simulação» no painel e ligação `?retomar=`, que repõe o formulário e mostra de novo as propostas; caixa de consentimento e «Pedir ajuda à equipa» nas propostas; Perfil › Comunicações.
 - **Centro de comando** (`administracao/cc-crm.js`, menu «Recuperação (CRM)»): contagens, taxas, tabela com pesquisa e filtros, ficha com histórico, registo de contactos (email, WhatsApp, chamada), acompanhamento e sequência automática. Só classes do sistema, sem CSS novo.
-- Testes: `servidor/supabase/testes/95_crm_recuperacao.sql` (20 verificações) e `servidor/supabase/functions/_testes/recuperacao.test.mts` (18).
-- Cache do service worker v313 → v314.
+- Testes: `servidor/supabase/testes/96_crm_recuperacao.sql` (20 verificações) e `servidor/supabase/functions/_testes/recuperacao.test.mts` (18).
+- Cache do service worker v317 → v318.
+## [Por publicar] — 19/12/2026 · Sincronização em tempo real, fase 4: terreno, armazém, manifestos e encomendas diretas
+- **Novo** `comum/sinc-terreno.js`: fontes `trabalhos_terreno`, `recibos_armazem` (chave `encomenda_id`), `manifestos` e `encomendas_diretas` (as três últimas no Realtime com a migração 20261219100000).
+- `terreno-servidor.js` e `manifestos-servidor.js` releem quando o motor avisa; os seus relógios (60 s e 90 s) só correm sem o motor.
+- `dados-frescos.js`: sem a atualização geral de 60 s com o motor ativo; o indicador do topo mostra «Em tempo real» com o canal ligado e a hora da última mudança recebida.
+- `tempo-real.js`: com o motor, o canal genérico deixa de abrir (fica como reserva se o motor não existir).
+- As ações do operador de terreno continuam a funcionar sem rede como antes (guardadas no telemóvel e enviadas quando a ligação volta).
+- Teste `ferramentas/e2e/sincronizacao.cjs`: 24 OK. Versão 223 → 224; service worker v316 → v317.
+
+## [Por publicar] — 19/12/2026 · Sincronização em tempo real, fase 3: notificações, apoio, notas e histórico
+- **Novo** `comum/sinc-comunicacao.js`: fontes `notificacoes` (usa `updated_at` da migração 20261219100000), `tickets`, `ticket_mensagens` e `encomenda_historico` (só linhas novas, `created_at`), `cliente_notas` (administração).
+- Marcar notificações como lidas sem rede: ficam lidas e a gravação repete (5/15/45 s e ao voltar a ligação), em vez de reaparecerem como novas.
+- Relógios retirados com o motor ativo: notificações (60 s) e apoio (60 s); estas tabelas saem de `tempo-real.js` (fica só `trabalhos_terreno`, fase 4).
+- O chat interno da equipa fica como está: lê-se por funções do servidor, sem leitura direta da tabela; pô-lo no Realtime pede abrir essa leitura (decisão de segurança à parte).
+- Teste `ferramentas/e2e/sincronizacao.cjs`: 21 OK. Versão 222 → 223; service worker v315 → v316.
+
+## [Por publicar] — 19/12/2026 · Sincronização em tempo real, fase 2: pedidos, propostas e pagamentos
+- **Migração** `20261219100000_sincronizacao_realtime.sql` (aplicar ANTES de publicar esta fase: sem ela o Realtime recusa a subscrição de `propostas` e o motor fica em polling): `propostas`, `recibos_armazem`, `manifestos` e `encomendas_diretas` entram na publicação `supabase_realtime`; `notificacoes.updated_at` (com gatilho e índice; preenchido com `lida_em`/`created_at`); gatilho de `updated_at` em `encomendas_diretas`. Teste SQL `95_sincronizacao_realtime.sql`.
+- **Novo** `comum/sinc-financeiro.js`: fontes `simulacoes`, `propostas` e `pagamentos` no motor; os ecrãs existentes releem uma vez por rajada (cotações e aprovação do prestador, área do cliente, propostas, pagamentos; evento `elolog:mudanca` para os restantes).
+- Cliente: aceitar ou recusar uma proposta é otimista («A sincronizar…» no cartão; erro → volta como estava, com a mensagem; sem rede → repete).
+- Pagamentos sem alteração otimista, de propósito: um valor só aparece registado depois de o servidor o confirmar.
+- Motor: na primeira leitura de cada fonte só se marca o ponto de partida (os ecrãs já leram tudo ao entrar).
+- Relógios retirados com o motor ativo: `prestador/servidor.js` (20 s), `cliente/propostas-cliente.js` (120 s); `simulacoes` e `pagamentos` saem do canal genérico de `tempo-real.js`.
+- Teste `ferramentas/e2e/sincronizacao.cjs`: 18 OK. Versão 221 → 222; service worker v314 → v315.
+
+## [Por publicar] — 19/12/2026 · Sincronização em tempo real, fase 1: motor e encomendas
+Pedido da ana (19/12): Optimistic UI + Supabase Realtime + polling de reserva, para a plataforma toda, por fases (um PR por fase). Escolheu JavaScript com tipos JSDoc.
+- **Novo motor** `comum/sincronizador.js` (`window.elologSinc`): um canal Realtime por sessão com `postgres_changes` por fonte registada (UPDATE com filtro `id=in.(…)`, até 100 ids; INSERT sem filtro, o RLS decide). Estados do canal num só sítio: SUBSCRIBED → última sincronização e polling desligado; CHANNEL_ERROR/TIMED_OUT/CLOSED → polling já e nova ligação ao fim de 15 s; 90 s sem mensagens → volta a subscrever. Polling incremental (`updated_at > lastSync`), 3 s → 60 s, 120 s em segundo plano. `mutar()` para alterações otimistas: pendente até à confirmação (resposta ou evento), rollback com a mensagem do servidor em caso de erro, repetição em falha de rede (2/5/10/20/40 s, verificando antes se a 1.ª chamada já chegou), conflito avisado e nunca sobrescrito.
+- **Fase 1** `comum/sinc-encomendas.js`: «Avançar» na ficha da operação e «Aprovar pedidos» (`transitar_encomenda`) mudam a etapa logo, com `pendingMutation` e a etiqueta «A sincronizar…» (ou «Alterada por outra pessoa») nas listas de etapa. A etapa continua a mudar só por `avancar_encomenda` (o UPDATE direto de `estado` é recusado por `trg_encomenda_estado_direto`; a função verifica requisitos e grava histórico, auditoria e notificações). Cliente e administração atualizam os ecrãs logo que a encomenda muda.
+- Saem os relógios das encomendas enquanto o motor está ativo: releitura completa a cada 60 s (prestador) e a cada 30 s (cliente); `encomendas` sai do canal genérico de `tempo-real.js`. A releitura completa não sobrescreve encomendas pendentes.
+- Tipos: `// @ts-check` + JSDoc; verificação com `npx -p typescript@5 tsc -p ferramentas/app/tipos` (0 erros).
+- Teste novo `ferramentas/e2e/sincronizacao.cjs` (Supabase simulado): 14 cenários OK — sucesso, erro, rede, conflito, queda e regresso do Realtime, pendente não sobrescrito, canal zumbi.
+- Versão dos ficheiros 220 → 221; cache do service worker v313 → v314.
+
 ## [Por publicar] — 19/12/2026 · Etapas do prestador com o estado real do servidor
 Pedido da ana (19/12): as encomendas «voltavam» à etapa anterior depois de avançadas, e os contadores do menu não batiam com as listas. «A aplicação não deve basear no cache do computador.»
 - **Causa:** nas páginas Receção e localização, Expedição, Em trânsito, Destino, Disponível e Entrega e levantamento, «Abrir registo» abria a janela antiga (`submitProviderStageRecord`, `manifestos.js`), que só mudava a etapa neste navegador. O servidor não sabia de nada e a sincronização seguinte (até 60 s) repunha a etapa real. As listas filtravam pelo nome da etapa (`armazen`), que não apanha o nome que vem do servidor (`Armazém`): o menu contava 1 encomenda e a página aparecia vazia.
