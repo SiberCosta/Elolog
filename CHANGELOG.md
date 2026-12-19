@@ -2,6 +2,12 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 19/12/2026 · Chat interno da equipa em tempo real
+- **Migração** `20261219110000_chat_tempo_real.sql`: cada mensagem nova (pessoal ou de grupo) manda um aviso Realtime privado para o canal `chat:<id>` de quem participa (só o identificador da conversa, sem texto). Política em `realtime.messages`: cada utilizador só ouve o seu canal. As tabelas do chat continuam sem leitura direta (RLS sem políticas, sem permissões) e só se leem pelas funções de sempre. Se o aviso falhar, a mensagem grava na mesma.
+- **Novo** `comum/sinc-chat.js`: liga o canal privado depois de entrar (com o token da sessão), religa aos 15 s e depois a cada minuto se cair, e desliga ao sair.
+- `comum/chat.js`: o aviso relê logo a conversa aberta, a lista e o contador do menu. Com o canal ligado, as releituras abrandam (conversa 4 s → 30 s, lista 15 s → 60 s, contador 30 s → 120 s). Sem canal ficam como antes.
+- Teste SQL `96_chat_tempo_real.sql` e cenário novo em `ferramentas/e2e/sincronizacao.cjs` (27 OK). Versão 224 → 225; service worker v317 → v318.
+
 ## [Por publicar] — 19/12/2026 · Sincronização em tempo real, fase 4: terreno, armazém, manifestos e encomendas diretas
 - **Novo** `comum/sinc-terreno.js`: fontes `trabalhos_terreno`, `recibos_armazem` (chave `encomenda_id`), `manifestos` e `encomendas_diretas` (as três últimas no Realtime com a migração 20261219100000).
 - `terreno-servidor.js` e `manifestos-servidor.js` releem quando o motor avisa; os seus relógios (60 s e 90 s) só correm sem o motor.

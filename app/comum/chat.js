@@ -2,7 +2,7 @@
    A equipa Elolog só fala entre si; cada prestador só dentro da sua empresa (a administração não vê o chat dos prestadores).
    Dentro da organização todos falam com todos e qualquer funcionário pode criar grupos e adicionar colegas.
    Servidor: rpc chat_contactos, chat_conversa, chat_enviar, chat_grupos, chat_grupo_criar/adicionar/sair/conversa/enviar, chat_por_ler.
-   A conversa aberta atualiza-se a cada 4 s; o contador do menu a cada 30 s. Sem servidor usa dados de exemplo nesta página. */
+   A conversa aberta atualiza-se a cada 4 s; o contador do menu a cada 30 s (com o tempo real ligado, chega por aviso e estes relógios abrandam). Sem servidor usa dados de exemplo nesta página. */
 (function(){
   const P=()=>window.elologProducao,esc=v=>P().esc(v);
   const FUNCAO={admin:"Administrador",operador:"Operador",apoio:"Apoio",admin_empresa:"Administrador",operador_terreno:"Terreno",armazem:"Armazém",financeiro:"Financeiro"};
@@ -96,9 +96,17 @@
     try{const n=online()?await rpc("chat_por_ler"):[...DEMO[perfil()],...DEMO.grupos[perfil()]].reduce((t,x)=>t+(x.por_ler||0),0);
       if(ultimo!=null&&n>ultimo&&!aberto())P().aviso(`Nova mensagem no chat da equipa (${n} por ler).`,"info");ultimo=n;marcar(n)}
     catch(e){if(/permiss|sess/i.test(e.message))parar=true}}
-  setInterval(()=>{if(aberto()&&C.atual&&!C.form&&document.visibilityState==="visible")abrirConversa(chave(C.atual),true)},4e3);
-  setInterval(async()=>{if(aberto()&&!C.form&&document.visibilityState==="visible"){await carregar();const r=C.j?.corpo.querySelector(".ch .em-lado");if(r)r.innerHTML=lista()}},15e3);
-  setInterval(contar,3e4);setInterval(()=>{if(ultimo)marcar(ultimo)},4e3);
+  /* Tempo real (comum/sinc-chat.js): com o canal privado ligado, cada mensagem nova chega como aviso e as releituras abrandam
+     (conversa 4 s → 30 s, lista 15 s → 60 s, contador 30 s → 120 s); sem canal ficam como antes. */
+  let rt=false,tConversa=0,tLista=0,tContar=0;
+  const pronto=()=>document.visibilityState==="visible";
+  async function relerConversa(){tConversa=Date.now();if(aberto()&&C.atual&&!C.form&&pronto())await abrirConversa(chave(C.atual),true)}
+  async function relerLista(){tLista=Date.now();if(aberto()&&!C.form&&pronto()){await carregar();const r=C.j?.corpo.querySelector(".ch .em-lado");if(r)r.innerHTML=lista()}}
+  function relerContador(){tContar=Date.now();return contar()}
+  let avisoEspera=0;const avisos=new Set();
+  function aviso(conversa){avisos.add(conversa||"");clearTimeout(avisoEspera);avisoEspera=setTimeout(async()=>{const l=[...avisos];avisos.clear();
+    if(C.atual&&(l.includes("")||l.includes(chave(C.atual))))await relerConversa();await relerLista();relerContador()},150)}
+  setInterval(()=>{const t=Date.now();if(t-tConversa>=(rt?3e4:4e3)-50)relerConversa();if(t-tLista>=(rt?6e4:15e3)-50)relerLista();if(t-tContar>=(rt?12e4:3e4)-50)relerContador()},1e3);setInterval(()=>{if(ultimo)marcar(ultimo)},4e3);
   if(typeof startApp==="function"){const ini=startApp;startApp=async function(){const r=await ini.apply(this,arguments);parar=false;ultimo=null;C.eu=null;setTimeout(contar,2500);return r}}
-  window.elologChat={abrir,contar};
+  window.elologChat={abrir,contar,aviso,tempoReal:v=>{rt=!!v},emTempoReal:()=>rt};
 })();
