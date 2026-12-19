@@ -1,6 +1,6 @@
 // @ts-check
 /* Elolog — fase 1 da sincronização: encomendas (v221). Usa o motor comum/sincronizador.js.
-   Prestador: as etapas mudam pela ficha da operação (avancar_encomenda), com Optimistic UI: a etapa muda logo no ecrã e fica
+   Prestador: as etapas mudam pela ficha da operação (avancar_encomenda) e por «Aprovar pedidos» (transitar_encomenda), com Optimistic UI: a etapa muda logo no ecrã e fica
    «A sincronizar…» até o servidor confirmar (resposta da função ou evento Realtime). Erro do servidor → volta à etapa confirmada,
    com a mensagem (ex.: «Falta: …»). Rede em baixo → fica a sincronizar e repete. Outra pessoa mudou a mesma encomenda → conflito avisado.
    A etapa só muda pela função do servidor: o UPDATE direto de «estado» é recusado (trg_encomenda_estado_direto), porque é a função que
@@ -55,23 +55,32 @@ Sinc()?.registar({nome:FONTE,tabela:"encomendas",campos:CAMPOS,carimbo:"updated_
   aplicar,
   nova:()=>reler()});/* encomenda nova: a leitura completa traz todos os dados */
 
-/* ---------- Optimistic UI na ficha da operação ---------- */
+/* ---------- Optimistic UI: ficha da operação e «Aprovar pedidos» ---------- */
+/** Muda a etapa com Optimistic UI e grava pela função do servidor. @param {string} id @param {string} para @param {string} deServidor
+ *  @param {() => Promise<any>} enviar @returns {Promise<any>} */
+async function avancarOtimista(id,para,deServidor,enviar){const S=Sinc(),o=porId(id);
+  if(!S?.ativo?.()||papel()!=="prestador"||!o||para==="cancelada")return enviar();
+  const de=o.estadoConfirmado||deServidor||o.estadoServidor||"";
+  const r=await S.mutar({fonte:FONTE,id,rotulo:"a encomenda "+o.id,
+    otimista:()=>{o.estadoConfirmado=de;o.pendingMutation=true;o.pendingFrom=de;o.pendingTo=para;o.conflito=null;porEtapa(o,para);redesenhar()},
+    enviar,confirma:(/** @type {any} */l)=>l.estado===para,anterior:(/** @type {any} */l)=>l.estado===de,
+    conflito:(/** @type {any} */l)=>{o.conflito={estado:l.estado};redesenhar()},
+    reverter:(/** @type {any} */l,/** @type {string} */motivo)=>{const volta=l?.estado||o.conflito?.estado||de;o.pendingMutation=false;o.pendingTo=o.pendingFrom=undefined;o.conflito=null;porEtapa(o,volta);o.estadoConfirmado=volta;redesenhar();
+      if(motivo)W().showPlatformNotice?.(`Encomenda ${o.id}: a etapa voltou a «${NOME[volta]||volta}». ${motivo}`,"error")}});
+  if(o.pendingMutation&&o.pendingTo===para&&r&&r.estado===para){o.pendingMutation=false;o.pendingTo=o.pendingFrom=undefined;redesenhar()}
+  return r||{id,estado:para,pendente:true}}
 function ligarFicha(){const F=W().elologFichaDados;if(!F||typeof F.avancar!=="function"||F.avancar.__sinc)return;const original=F.avancar;
   /** @this {any} @param {any} f @param {string} para */
-  const novo=async function(f,para,/** @type {any[]} */...resto){const S=Sinc(),id=f?.encomenda?.id,o=id&&porId(id);
-    if(!S?.ativo?.()||papel()!=="prestador"||!o||para==="cancelada")return original.call(this,f,para,...resto);
-    const de=o.estadoConfirmado||f.encomenda.estado||o.estadoServidor||"",ctx=this;
-    const r=await S.mutar({fonte:FONTE,id,rotulo:"a encomenda "+o.id,
-      otimista:()=>{o.estadoConfirmado=de;o.pendingMutation=true;o.pendingFrom=de;o.pendingTo=para;o.conflito=null;porEtapa(o,para);redesenhar()},
-      enviar:()=>original.call(ctx,f,para,...resto),
-      confirma:(/** @type {any} */l)=>l.estado===para,anterior:(/** @type {any} */l)=>l.estado===de,
-      conflito:(/** @type {any} */l)=>{o.conflito={estado:l.estado};redesenhar()},
-      reverter:(/** @type {any} */l,/** @type {string} */motivo)=>{const volta=l?.estado||o.conflito?.estado||de;o.pendingMutation=false;o.pendingTo=o.pendingFrom=undefined;o.conflito=null;porEtapa(o,volta);o.estadoConfirmado=volta;redesenhar();
-        if(motivo)W().showPlatformNotice?.(`Encomenda ${o.id}: a etapa voltou a «${NOME[volta]||volta}». ${motivo}`,"error")}});
-    if(o.pendingMutation&&o.pendingTo===para&&r&&r.estado===para){o.pendingMutation=false;o.pendingTo=o.pendingFrom=undefined;redesenhar()}
-    return r||{id,estado:para,pendente:true}};
+  const novo=function(f,para,/** @type {any[]} */...resto){const ctx=this;
+    return f?.encomenda?.id?avancarOtimista(f.encomenda.id,para,f.encomenda.estado,()=>original.call(ctx,f,para,...resto)):original.call(ctx,f,para,...resto)};
   /** @type {any} */(novo).__sinc=1;F.avancar=novo}
-ligarFicha();window.addEventListener("load",()=>setTimeout(ligarFicha,300));
+/* «Aprovar pedidos» (prestador/servidor.js) usa ELOLogServidor.transitarEncomenda */
+function ligarTransitar(){const S=W().ELOLogServidor;if(!S||typeof S.transitarEncomenda!=="function"||S.transitarEncomenda.__sinc)return;const original=S.transitarEncomenda;
+  /** @this {any} @param {string} id @param {string} para @param {string} nota */
+  const novo=function(id,para,nota){const ctx=this;return avancarOtimista(id,para,"",()=>original.call(ctx,id,para,nota))};
+  /** @type {any} */(novo).__sinc=1;S.transitarEncomenda=novo}
+function ligar(){ligarFicha();ligarTransitar()}
+ligar();window.addEventListener("load",()=>setTimeout(ligar,300));
 
 /* a releitura completa (encomendas-sincronizar.js) não mexe em encomendas pendentes e guarda a etapa confirmada */
 window.addEventListener("elolog:encomendas-sincronizadas",()=>{ops().forEach(o=>{if(o.estadoServidor&&!o.pendingMutation)o.estadoConfirmado=o.estadoServidor})});
