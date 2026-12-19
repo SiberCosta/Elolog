@@ -31,7 +31,8 @@ function linha(p,mk,n){const exp=expirada(p),tags=(mk[p.id]||[]).map(t=>`<span c
   return`<div class="pc-linha${exp?" pc-expirada":""}"><div><strong>${esc(eur(p.preco,p.moeda))}</strong>${tags?`<span class="pc-marcas">${tags}</span>`:""}
     <small>${n>1&&p.codigo?esc(p.codigo)+" · ":""}${prazo(p)?"Prazo "+esc(prazo(p))+" · ":""}${p.validade?(exp?`Expirou a ${esc(dia(p.validade))}`:`Válida até ${esc(dia(p.validade))}`):""}</small>
     ${p.mensagem?`<p>${esc(p.mensagem)}</p>`:""}</div>
-    ${exp?'<span class="pc-acoes"><small class="pc-nota">Já não pode ser aceite. Peça um preço novo ao prestador.</small></span>':
+    ${p.__pendente?'<span class="pc-acoes"><span class="ds-etiqueta neutro" aria-live="polite">A sincronizar…</span></span>':/* v222: decisão otimista à espera do servidor */
+    exp?'<span class="pc-acoes"><small class="pc-nota">Já não pode ser aceite. Peça um preço novo ao prestador.</small></span>':
     `<span class="pc-acoes"><button type="button" class="btn-secondary" data-pc-recusar="${esc(p.id)}">Recusar</button><button type="button" class="btn-primary" data-pc-aceitar="${esc(p.id)}">Aceitar ${esc(eur(p.preco,p.moeda))}</button></span>`}</div>`}
 
 function desenhar(){const pag=$("dashboard");if(!pag)return;let box=$("propostasCliente");
@@ -61,10 +62,14 @@ function confirmar(id){const p=lista.find(x=>x.id===id);if(!p)return;const outra
   j.mostrar(corpo,[{texto:"Voltar",acao:()=>j.fechar()},{texto:`Aceitar ${eur(p.preco,p.moeda)}`,principal:true,acao:async()=>{await decidir(id,true);j.fechar()}}])}
 
 async function decidir(id,aceitar){if(ocupado)return;ocupado=true;const sb=await S().cliente();
-  try{if(aceitar){const{data,error}=await sb.rpc("aceitar_proposta",{p_proposta:id});if(error)throw error;const e=Array.isArray(data)?data[0]:data;
-      aviso(`Aceite. Encomenda ${e?.codigo||""} criada; o prestador trata da aprovação.`,"success")}
+  /* v222: com o motor de sincronização ativo, a decisão é otimista (comum/sinc-financeiro.js) */
+  const p=lista.find(x=>x.id===id)||{id},F=window.elologSincFinanceiro,via=fn=>F?F.decidirProposta(p,aceitar,fn,desenhar):fn();
+  try{if(aceitar){const data=await via(async()=>{const{data,error}=await sb.rpc("aceitar_proposta",{p_proposta:id});if(error)throw error;return data});
+      if(window.elologSinc?.pendente?.("propostas",id))return;/* sem rede: fica «A sincronizar…» e o motor repete */
+      const e=Array.isArray(data)?data[0]:data;aviso(`Aceite. Encomenda ${e?.codigo||""} criada; o prestador trata da aprovação.`,"success")}
     else{const motivo=document.querySelector(`[data-pc-motivo="${id}"]`)?.value.trim()||null;
-      const{error}=await sb.rpc("recusar_proposta",{p_proposta:id,p_motivo:motivo});if(error)throw error;aviso("Preço recusado. O prestador pode indicar outro.","info")}
+      await via(async()=>{const{error}=await sb.rpc("recusar_proposta",{p_proposta:id,p_motivo:motivo});if(error)throw error;return null});
+      if(!window.elologSinc?.pendente?.("propostas",id))aviso("Preço recusado. O prestador pode indicar outro.","info")}
     await carregar();window.elologAtualizarCliente?.()}
   catch(e){aviso(S()?.mensagem?.(e)||e.message,"error")}finally{ocupado=false}}
 document.addEventListener("click",e=>{const a=e.target.closest("[data-pc-aceitar]"),r=e.target.closest("[data-pc-recusar]"),s=e.target.closest("[data-pc-sim]");
@@ -74,5 +79,5 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-pc-aceitar
   else if(r){const id=r.dataset.pcRecusar;r.closest(".pc-acoes").innerHTML=`<label class="pc-motivo">Motivo (opcional)<input data-pc-motivo="${esc(id)}" maxlength="300" placeholder="Ex.: acima do meu orçamento"></label><button type="button" class="btn-secondary" data-pc-voltar>Voltar</button><button type="button" class="btn-primary" data-pc-confirmar="${esc(id)}">Recusar preço</button>`;document.querySelector(`[data-pc-motivo="${id}"]`)?.focus()}
   else if(c)decidir(c.dataset.pcConfirmar,false);else if(v)desenhar()});
 const ini=window.startApp;if(typeof ini==="function")window.startApp=async function(){const r=await ini.apply(this,arguments);setTimeout(carregar,1300);return r};
-setTimeout(carregar,2800);setInterval(()=>{if(document.visibilityState==="visible")carregar()},120000);window.elologPropostasCliente={carregar,_teste:{marcas,set:l=>{lista=l;desenhar()}}};
+setTimeout(carregar,2800);setInterval(()=>{if(document.visibilityState==="visible"&&!window.elologSinc?.ativo?.())carregar()},120000);/* v222: com o motor ativo, as propostas chegam pelo Realtime */window.elologPropostasCliente={carregar,_teste:{marcas,set:l=>{lista=l;desenhar()}}};
 })();

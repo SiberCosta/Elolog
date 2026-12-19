@@ -2,6 +2,15 @@
 
 Registo das alterações feitas no âmbito da auditoria integral de 16/12/2026 (relatório e lista central de problemas AUD-001…068 em `elolog-producao`/projeto: `auditoria-2026-12-16/`). O histórico anterior está em `documentacao/HISTORICO_VERSOES.md`.
 
+## [Por publicar] — 19/12/2026 · Sincronização em tempo real, fase 2: pedidos, propostas e pagamentos
+- **Migração** `20261219100000_sincronizacao_realtime.sql` (aplicar ANTES de publicar esta fase: sem ela o Realtime recusa a subscrição de `propostas` e o motor fica em polling): `propostas`, `recibos_armazem`, `manifestos` e `encomendas_diretas` entram na publicação `supabase_realtime`; `notificacoes.updated_at` (com gatilho e índice; preenchido com `lida_em`/`created_at`); gatilho de `updated_at` em `encomendas_diretas`. Teste SQL `95_sincronizacao_realtime.sql`.
+- **Novo** `comum/sinc-financeiro.js`: fontes `simulacoes`, `propostas` e `pagamentos` no motor; os ecrãs existentes releem uma vez por rajada (cotações e aprovação do prestador, área do cliente, propostas, pagamentos; evento `elolog:mudanca` para os restantes).
+- Cliente: aceitar ou recusar uma proposta é otimista («A sincronizar…» no cartão; erro → volta como estava, com a mensagem; sem rede → repete).
+- Pagamentos sem alteração otimista, de propósito: um valor só aparece registado depois de o servidor o confirmar.
+- Motor: na primeira leitura de cada fonte só se marca o ponto de partida (os ecrãs já leram tudo ao entrar).
+- Relógios retirados com o motor ativo: `prestador/servidor.js` (20 s), `cliente/propostas-cliente.js` (120 s); `simulacoes` e `pagamentos` saem do canal genérico de `tempo-real.js`.
+- Teste `ferramentas/e2e/sincronizacao.cjs`: 18 OK. Versão 221 → 222; service worker v314 → v315.
+
 ## [Por publicar] — 19/12/2026 · Sincronização em tempo real, fase 1: motor e encomendas
 Pedido da ana (19/12): Optimistic UI + Supabase Realtime + polling de reserva, para a plataforma toda, por fases (um PR por fase). Escolheu JavaScript com tipos JSDoc.
 - **Novo motor** `comum/sincronizador.js` (`window.elologSinc`): um canal Realtime por sessão com `postgres_changes` por fonte registada (UPDATE com filtro `id=in.(…)`, até 100 ids; INSERT sem filtro, o RLS decide). Estados do canal num só sítio: SUBSCRIBED → última sincronização e polling desligado; CHANNEL_ERROR/TIMED_OUT/CLOSED → polling já e nova ligação ao fim de 15 s; 90 s sem mensagens → volta a subscrever. Polling incremental (`updated_at > lastSync`), 3 s → 60 s, 120 s em segundo plano. `mutar()` para alterações otimistas: pendente até à confirmação (resposta ou evento), rollback com a mensagem do servidor em caso de erro, repetição em falha de rede (2/5/10/20/40 s, verificando antes se a 1.ª chamada já chegou), conflito avisado e nunca sobrescrito.

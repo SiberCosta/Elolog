@@ -18,6 +18,7 @@ PASTA = os.path.join(os.path.dirname(__file__), '..', '..', 'servidor', 'supabas
 CONHECIDAS = {}
 # Testes que só imprimem um relatório: cada texto tem de aparecer (valores com os dados sintéticos de supabase/testes-dados.sql).
 ESPERADO = {
+    '95_sincronizacao_realtime.sql': ['RELATORIO ok=11 falhas=0'],
     '35_site_cores_calendario.sql': ['calendario_ativo=true calendario=1 1.º aviso=vermelho', 'cor inválida recusada=t'],
     '36_classificacoes.sql': ['fundo_inválido_recusado=true', 'site_vê_só_site=true', 'fundo=#13293D', 'sem_sessão_plataforma=0',
                               'avaliar_sem_sessão_recusado=true', 'nível_inválido_recusado=true', 'prestadores_com_media=1'],

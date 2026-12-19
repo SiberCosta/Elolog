@@ -124,7 +124,10 @@ function mudar(s){const antes=estado;estado=s;
 async function sondar(motivo){if(aSondar||!comSessao())return false;aSondar=true;let mudou=false;
   try{const sb=await S().cliente();
     for(const f of ativas()){try{const c=f.carimbo||"updated_at";const ctx=f.preparar?await f.preparar():null;let q=sb.from(f.tabela).select(f.campos);if(f.consulta)q=f.consulta(q,ctx);
-        const desde=lastSync.get(f.nome);if(desde)q=q.gt(c,desde);
+        const desde=lastSync.get(f.nome);
+        /* primeira vez: os ecrãs já leram tudo ao entrar; só se marca o ponto de partida (o registo mais recente) */
+        if(!desde){const{data:u,error:eu}=await q.order(c,{ascending:false}).limit(1);if(eu)throw eu;marcar(f.nome,u?.[0]?.[c]||new Date().toISOString());continue}
+        q=q.gt(c,desde);
         const{data,error}=await q.order(c,{ascending:true}).limit(200);if(error)throw error;
         for(const l of/** @type {Linha[]} */(data||[])){if(receber(f,l,"polling"))mudou=true}}
       catch(e){if(eRede(e))throw e;console.warn(`Sincronização (${f.nome}, ${motivo}):`,/** @type {any} */(e)?.message||e)}}
